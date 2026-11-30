@@ -26,6 +26,7 @@ ride, this is the branch.
 - Release builds are obfuscated (Play asks for it by Feb 2027).
 - Phones without Wi-Fi can install it again (Wi-Fi is only for the HUD and Amazfit links).
 - Two crash fixes from Play: reconnecting to the last wheel, and a memory leak on long rides when the phone clock jumps.
+- 0.25.0 (287): with a Garmin app paired, 286 closed when Garmin Connect sent a message, even with the watch off. Fixed.
 
 ## Please test
 
@@ -34,6 +35,7 @@ ride, this is the branch.
 - **Offline:** airplane mode in a downloaded square: route, turn cues, map? Tap the refresh button on "Update weekly on Wi-Fi": does it say your areas are up to date?
 - **Map:** navigate a two-stop route and a GPX track: turn cues at real turns, zoom right near turns?
 - **Engine sound:** which engine sounds wrong, and at what speed?
+- **Garmin:** watch off, then on and riding: does the app stay open and the data field show speed?
 - **Volume keys, screen off:** do click and hold fire? Say your phone model.
 - **Your language:** anything odd or cut off? Say the screen.
 - **Any wheel:** anything acting differently from the last build is a bug.
