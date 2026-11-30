@@ -49,8 +49,8 @@ android {
         applicationId = "com.eried.eucplanet"
         minSdk = 29
         targetSdk = 36
-        versionCode = 287
-        versionName = "0.25.0"
+        versionCode = 288
+        versionName = "0.25.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

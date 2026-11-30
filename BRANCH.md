@@ -41,7 +41,6 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Full phone: saving an alarm no longer closes the app, and the app no longer closes on every start. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
 - Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
-- Garmin: the app no longer closes when Garmin Connect sends a message (0.25.0 did, even with the watch off).
 
 ## Please test
 
@@ -50,7 +49,6 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Offline:** airplane mode in a downloaded square: route, turn cues, map?
 - **Engine sound:** which engine sounds wrong, and at what speed?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
-- **Garmin:** watch off, then on and riding: does the app stay open and the data field show speed?
 - **Volume keys, screen off:** do click and hold fire? Say your phone model.
 - **Your language:** anything odd or cut off? Say the screen.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?
