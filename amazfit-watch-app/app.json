@@ -5,8 +5,8 @@
     "appName": "EUC Planet",
     "appType": "app",
     "version": {
-      "code": 1,
-      "name": "0.1.0"
+      "code": 2,
+      "name": "0.1.1"
     },
     "icon": "icon.png",
     "vender": "eried",
@@ -25,7 +25,7 @@
   },
   "debug": false,
   "targets": {
-    "t-rex-3": {
+    "round-480": {
       "module": {
         "page": {
           "pages": [
@@ -61,11 +61,95 @@
         {
           "name": "t-rex-3",
           "deviceSource": 8716547
+        },
+        {
+          "name": "balance",
+          "deviceSource": 8519936
+        },
+        {
+          "name": "balance",
+          "deviceSource": 8519937
+        },
+        {
+          "name": "balance",
+          "deviceSource": 8519939
+        },
+        {
+          "name": "balance-2",
+          "deviceSource": 9568512
+        },
+        {
+          "name": "balance-2",
+          "deviceSource": 9568513
+        },
+        {
+          "name": "balance-2",
+          "deviceSource": 9568515
+        },
+        {
+          "name": "balance-3",
+          "deviceSource": 11141376
+        },
+        {
+          "name": "balance-3",
+          "deviceSource": 11141377
+        },
+        {
+          "name": "balance-3",
+          "deviceSource": 11141379
+        },
+        {
+          "name": "balance-ultra",
+          "deviceSource": 11075840
+        },
+        {
+          "name": "balance-ultra",
+          "deviceSource": 11075841
+        },
+        {
+          "name": "t-rex-3-pro-48mm",
+          "deviceSource": 10551552
+        },
+        {
+          "name": "t-rex-3-pro-48mm",
+          "deviceSource": 10551553
+        },
+        {
+          "name": "t-rex-3-pro-48mm",
+          "deviceSource": 10551555
+        },
+        {
+          "name": "t-rex-ultra-2",
+          "deviceSource": 10879232
+        },
+        {
+          "name": "t-rex-ultra-2",
+          "deviceSource": 10879233
+        },
+        {
+          "name": "t-rex-ultra-2",
+          "deviceSource": 10879235
+        },
+        {
+          "name": "cheetah-2-ultra",
+          "deviceSource": 9961728
+        },
+        {
+          "name": "cheetah-2-ultra",
+          "deviceSource": 9961729
+        },
+        {
+          "name": "active-max",
+          "deviceSource": 10813697
+        },
+        {
+          "name": "active-max",
+          "deviceSource": 10813699
         }
       ],
       "designWidth": 480
     },
-    "balance": {
+    "round-466": {
       "module": {
         "page": {
           "pages": [
@@ -91,16 +175,76 @@
       },
       "platforms": [
         {
-          "name": "balance",
-          "deviceSource": 8519936
+          "name": "t-rex-3-pro-44mm",
+          "deviceSource": 10682624
         },
         {
-          "name": "balance",
-          "deviceSource": 8519937
+          "name": "t-rex-3-pro-44mm",
+          "deviceSource": 10682625
         },
         {
-          "name": "balance",
-          "deviceSource": 8519939
+          "name": "t-rex-3-pro-44mm",
+          "deviceSource": 10682627
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 8913152
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 8913153
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 8913155
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 8913159
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 10092800
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 10092801
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 10092803
+        },
+        {
+          "name": "active-2-round",
+          "deviceSource": 10092807
+        },
+        {
+          "name": "active-3-premium",
+          "deviceSource": 10944768
+        },
+        {
+          "name": "active-3-premium",
+          "deviceSource": 10944769
+        },
+        {
+          "name": "active-3-premium",
+          "deviceSource": 10944771
+        },
+        {
+          "name": "active-3-premium",
+          "deviceSource": 10948867
+        },
+        {
+          "name": "cheetah-2-pro",
+          "deviceSource": 11010304
+        },
+        {
+          "name": "cheetah-2-pro",
+          "deviceSource": 11010305
+        },
+        {
+          "name": "cheetah-2-pro",
+          "deviceSource": 11010307
         }
       ],
       "designWidth": 480
