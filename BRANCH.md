@@ -40,6 +40,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - No more silent work when Android starts the app in the background: no map warm-up, no watch app opening by itself.
 - Full phone: saving an alarm no longer closes the app, and the app no longer closes on every start. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
+- Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
+- Garmin: the app no longer closes when Garmin Connect sends a message (0.25.0 did, even with the watch off).
 - iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.
 - iPhone: left out because iOS does not allow it: volume keys, starting or skipping music, a window over other apps, sending the HUD its app, the watches. It never had Android Auto.
 - iPhone: reconnects, records, speaks and beeps with the phone locked, and uploads when iOS gives it time. ENGO glasses are not tried with real glasses on an iPhone yet.
@@ -54,6 +56,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Offline:** airplane mode in a downloaded square: route, turn cues, map?
 - **Engine sound:** which engine sounds wrong, and at what speed?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
+- **Garmin:** watch off, then on and riding: does the app stay open and the data field show speed?
 - **Volume keys, screen off:** do click and hold fire? Say your phone model.
 - **Your language:** anything odd or cut off? Say the screen.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?
@@ -64,6 +67,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Voice:** swipe the app away mid-ride: do alarms and announcements still speak?
 - **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
 - **P6, V6:** tap Lock right after connecting.
+- **Amazfit, not a T-Rex 3:** ask for the install QR, then: does the dial fit your screen? Say the watch.
 - **Battery monitor:** does the liquid still move with the phone?
 - **Overlay Studio:** record a take with a stopwatch or G-force element, and one without.
 - **Watch:** the phone battery shown can be half a minute old. Any other value late?

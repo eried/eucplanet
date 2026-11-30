@@ -43,6 +43,12 @@
 -keep class javax.jmdns.** { *; }
 -dontwarn javax.jmdns.**
 
+# Garmin Connect IQ: Garmin Connect sends IQDevice, IQApp and IQMessage to us
+# inside broadcasts (SEND_MESSAGE_STATUS, device and app events), written by
+# their class names. Android looks those names up in our app when it reads the
+# intent, so an obfuscated name crashes the app on the first Garmin message.
+-keep class com.garmin.android.connectiq.** { *; }
+
 # Debug and verbose logging is stripped from release builds. Some of it sat
 # on the telemetry path (a string format per frame for a logcat line nobody
 # reads on a release install). Log.i / w / e stay: testers' crash traces and

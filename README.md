@@ -128,7 +128,8 @@ and Amazfit, and a [MotoEye or any Android helmet HUD](https://eucplanet.ried.no
   yourself from [docs/GARMIN_SETUP.md](docs/GARMIN_SETUP.md).
 - **Amazfit (Zepp OS)**: speed gauge, PWM, your batteries, horn and light
   remotes, the next turn and the physical buttons. Tested on the T-Rex 3, built
-  for the Balance too. Setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
+  for the other round Zepp OS 4 and 5 watches too (Balance, T-Rex 3 Pro, Active 2
+  and more). Setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
 - **Helmet HUD**: the dashboard mirrors to a MotoEye E6 or any Android HUD over
   local WiFi, with a Map + Nav screen that puts the route arrow over a moving map.
   The phone updates the HUD app for you after the first install.
