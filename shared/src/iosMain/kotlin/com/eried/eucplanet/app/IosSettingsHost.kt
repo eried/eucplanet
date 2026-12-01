@@ -96,7 +96,6 @@ internal object IosSettingsHost : SettingsHost {
         SettingsRow.ROTATION_LOCK,
         SettingsRow.VOICE_HEADSET_BUTTON,
         SettingsRow.AUTO_VOLUME,
-        SettingsRow.MEDIA_CONTROL,
         SettingsRow.PHONE_VOLUME,
         SettingsRow.VOICE_OUTPUT_CHANNEL,
         SettingsRow.HUD_APP_SEND,

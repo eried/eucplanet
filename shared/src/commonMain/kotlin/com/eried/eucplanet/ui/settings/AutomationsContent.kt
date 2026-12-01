@@ -269,8 +269,8 @@ fun AutomationsContent(viewModel: SettingsViewModel) {
         Spacer(Modifier.height(8.dp))
         }   // end volume gate
 
-        // Media pause and resume drive other apps' players, which iOS keeps
-        // to themselves, so a phone without media keys leaves this out.
+        // Media pause and resume: media keys on Android, the audio session on
+        // the iPhone (IosMediaAutomation). A phone with neither leaves it out.
         if (SettingsRow.MEDIA_CONTROL !in hiddenRows) {
         // --- Media control Section ---
         BringIntoViewSection(expanded = settings.mediaControl.pauseEnabled || settings.mediaControl.resumeEnabled) {

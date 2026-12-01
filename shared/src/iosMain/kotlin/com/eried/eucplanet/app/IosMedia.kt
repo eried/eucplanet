@@ -41,6 +41,15 @@ internal object IosMedia : MediaControls {
         }
     }
 
+    /** Lets the music go if this paused it, and nothing else (the speed resume). */
+    fun resumeIfHeld() = locked {
+        if (holding) {
+            holding = false
+            IosAudioSession.release(IosAudioSession.Others.PAUSE)
+            Log.i(TAG, "music let go to resume")
+        }
+    }
+
     override fun startMusic() { Log.i(TAG, "start music not on iOS") }
     override fun next() { Log.i(TAG, "next track not on iOS") }
     override fun previous() { Log.i(TAG, "previous track not on iOS") }

@@ -223,7 +223,7 @@ edits the shared code directly and porting drops to near zero.
 4. `TripRecorder` from `TripRepository` + `IosTrips`, Android's version as the base, over file, location, upload, health and voice ports. About 600 lines; iOS gains `adoptOrphanCsvs` and the mock-location flag.
 5. `LiveShareSession` from `ShareSession` + `IosShareSession` over a `ShareSocket` port. About 600 lines.
 6. Wheel link core: Android adopts `WheelReconnectHunt`; the virtual wheel, service reroute and write drain go shared. About 400 lines. Done ahead of it: the iPhone has Android's "connected but no data" watchdog (`IosWheelLink.armNoDataWatchdog`, 15 s, then the same notice and a clean release).
-7. Smaller: `VoiceAnnouncer` (about 300), `GpsPowerController` (about 220), map tile cache (about 180), AppHealth core (about 180), sync run state (about 175), accessory pairing scan (about 165), `MediaControlPolicy` to commonMain (iOS gains music pause and resume by speed through `IosMedia`).
+7. Smaller: `VoiceAnnouncer` (about 300), `GpsPowerController` (about 220), map tile cache (about 180), AppHealth core (about 180), sync run state (about 175), accessory pairing scan (about 165), `MediaControlPolicy` to commonMain (done: the iPhone pauses and resumes music by speed through `IosMediaAutomation` over `IosMedia`; media volume by speed stays hidden, iOS lets no app set it).
 
 ### Phase 4: Android features iOS allows (each matches an Android feature)
 

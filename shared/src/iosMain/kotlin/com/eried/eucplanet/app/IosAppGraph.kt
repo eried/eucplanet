@@ -288,14 +288,15 @@ object IosAppGraph {
 
     /**
      * The light, beeper and proximity lock automations, the same class
-     * Android runs. iOS has no media automation (MediaAutomation.None): no app
-     * may set the media volume or pause another app's music.
+     * Android runs, with music pause and resume by speed (IosMediaAutomation);
+     * no iPhone app may set the media volume, so that row stays hidden.
      */
     val automation: AutomationManager by lazy {
         AutomationManager(
             wheel = wheel.asAutomationWheel(),
             lockedDown = IosLockdown.controller::isEngaged,
             location = { IosLocation.fix.value },
+            media = IosMediaAutomation,
         )
     }
 
