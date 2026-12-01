@@ -138,6 +138,89 @@ manually.
   for every language in `CFBundleLocalizations`, with Info.plist holding the
   English. `IosPermissionTextsTest` fails when a prompt or a language is missing.
 
+## Audit and plan (2026-12-01)
+
+Read across every Android-only file, every iOS file and every host, at
+5cbe88886. Goal: the iPhone at Android's level in looks and behaviour, with as
+little platform code as possible, so each upstream round has less to port.
+
+**Where the code is:** shared commonMain 139,270 lines; Android-only `app`
+30,093; iPhone-only (iosMain + iosApp) 20,644. About 1,200 iOS lines and 1,300
+Android lines repeat an algorithm the other side also has.
+
+**Root cause of most gaps:** the app shell is written twice (`NavGraph.kt` +
+`MainActivity.setContent` against `MainViewController.kt`), and the iOS copy
+misses wiring. The rest is a handful of Compose files still in `:app` and
+logic copied into `Ios*` files instead of shared behind a port.
+
+### Phase 1: iPhone bugs (iOS files only, no Android change, S each)
+
+Shell (`MainViewController.kt`):
+- [ ] Dashboard Flic indicator does nothing: pass `onNavigateToFlic` (Settings tab 7).
+- [ ] TRIP tile and "View current/last trip" do nothing: pass `onNavigateToTripDetail`.
+- [ ] Trips, Backup settings opens the last tab with a stale back target: set the cloud tab and `settingsBack = "trips"`.
+- [ ] Trip not found shows a blank screen: go back, as Android does.
+- [ ] Dashboard view model made with `remember`, a new one per visit, old scope never cancelled.
+- [ ] Voice command line (`voiceCommands.toast`) never shown.
+- [ ] Theme editor ignores `live` and `pulse`: no live reskin, no identify flash.
+- [ ] No root `Surface(background)`; no synchronous theme seed (theme flash at launch).
+
+Behaviour:
+- [ ] `IosAppHealth`: "No backup" fires with a backup folder set (only checks Dropbox).
+- [ ] `IosTrips`: no 10 s back-off after a failed start; a second stop in the grace window overwrites `pendingTrip`, so the first trip is never uploaded (Android: `finalizePendingTripIfAny`).
+- [ ] `IosVoice.announceTrigger`: ignores "reset after report", can stack reports.
+- [ ] `CanvasText.ios`: `Font(null)` has no typeface, so alarm timeline labels are likely blank (use `matchFamilyStyle` as `StudioCanvasText.ios`).
+- [ ] Horn fallback only vibrates: play the shared `ToneSynth` beep.
+- [ ] Coarse location: read `accuracyAuthorization` (Precise Location off).
+- [ ] `IosPromptTones` copies `VoiceCueFigures` numbers instead of using them.
+
+Looks:
+- [ ] About: empty licence (bundle `license.txt`), empty branch and build stamp.
+- [ ] `edgeToEdgeDialogProperties` iOS actual: `usePlatformInsets = false` (possible double padding).
+- [ ] Trip fullscreen map keeps the status bar; Studio keeps the home indicator.
+- [ ] `shareJson` drops the subject.
+
+Settings rows shown but dead on iPhone (hide through `hiddenRows` or make them work):
+- [ ] Phone GPS interval and idle interval (throttle fixes in software, or hide).
+- [ ] Map cache sizes (`URLCache` capacity) and the Garmin interval (hide).
+
+Stale: comments in `IosSettingsHost.kt:124`, `IosDashboardHost.kt:24`,
+`IosTrips.kt:77`, `IosDashboardPorts.kt:157`; the Settings row above still
+lists the widget and spoken-command rows as hidden; the welcome tour clip now
+plays on iOS.
+
+### Phase 2: merge feature/ios into next-experimental
+
+Everything after this touches Android files. Done on feature/ios it conflicts
+with every upstream round; done on next-experimental after the merge, upstream
+edits the shared code directly and porting drops to near zero.
+
+### Phase 3: one code for both phones (ordered by lines saved against risk)
+
+1. Android drops its copies of shared code: `GpxIO` to `GpxText`, `ShareCrypto` to `ShareCipher`, `QrCodeImage` to `QrCodeCanvas`, the dead `StudioProResEncoder`. About 390 lines, parity tests already pin them.
+2. One shared shell: an `AppRoot` (root overlays, snackbar, voice line, theme editor) and one navigation graph (navigation-compose multiplatform). About 675 lines become one, and the Phase 1 shell bugs cannot come back. L.
+3. Compose still in `:app` moves to commonMain, which gives iOS the feature: `ExperimentalBanner`, `StorageFullStartScreen` (+ an iOS signal), `ServiceOverlay` (opened with a shake on iOS), `UserMarkerCropDialog` (same circular crop on both), the QR scanner shell.
+4. `TripRecorder` from `TripRepository` + `IosTrips`, Android's version as the base, over file, location, upload, health and voice ports. About 600 lines; iOS gains `adoptOrphanCsvs` and the mock-location flag.
+5. `LiveShareSession` from `ShareSession` + `IosShareSession` over a `ShareSocket` port. About 600 lines.
+6. Wheel link core: Android adopts `WheelReconnectHunt`; the virtual wheel, service reroute and write drain go shared; iOS gains the "connected but no data" watchdog. About 400 lines.
+7. Smaller: `VoiceAnnouncer` (about 300), `GpsPowerController` (about 220), map tile cache (about 180), AppHealth core (about 180), sync run state (about 175), accessory pairing scan (about 165), `MediaControlPolicy` to commonMain (iOS gains music pause and resume by speed through `IosMedia`).
+
+### Phase 4: Android features iOS allows (each matches an Android feature)
+
+- Universal links for `/share` and `/route`, a Share Extension for places (needs Associated Domains and an apple-app-site-association file on the site).
+- Hands-free listening through an App Intent (Siri, Action button), Android's headset button.
+- Offline areas through a background `URLSession`, so they finish locked.
+- Studio export offscreen; per-screen rotation (trip detail split, navigator).
+- Alarm vibration length through Core Haptics; dark and tinted app icons.
+- Later or outside our hands: PiP through `AVPictureInPictureController`, App Attest (server first), the HUD beacon (Apple's multicast entitlement).
+
+### Keeping it level
+
+- A drift guard for the shell until Phase 3.2: every `DashboardScreen` navigation callback is passed on both phones.
+- `AdvancedSpec` entries say which phones they apply to, so a row never shows where it does nothing.
+- Track the two numbers above (Android-only and iPhone-only lines) on every merge; both should go down.
+- Still only checked on a real iPhone by riders: Bluetooth wheels, ENGO, Flic, the camera and QR, voice commands, the iCloud folder, background scheduling.
+
 ## Parity pass (2026-11-08)
 
 Both phones driven by a virtual Begode Master, both on imperial units and
