@@ -182,6 +182,8 @@ object IosAppStart {
         // What runs around a ride (automations, announcements, auto-record,
         // charge alerts, periodic reports): the shared RideSession, as WheelService runs it.
         IosRideSession.start()
+        // Asks once for an App Store rating after a ride, as Android's RatingPrompt.
+        IosRatingPrompt.start()
         // The link to a HUD on the same Wi-Fi, as WheelService starts it on
         // Android: on while its setting is, in the background too.
         IosHudLink.start()

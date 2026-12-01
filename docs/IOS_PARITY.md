@@ -227,6 +227,8 @@ edits the shared code directly and porting drops to near zero.
 
 ### Phase 4: Android features iOS allows (each matches an Android feature)
 
+- Done: the store rating prompt. `RatingRules` is shared; `IosRatingPrompt` asks through `SKStoreReviewController` on an App Store install (receipt named "receipt", so never on TestFlight), after a ride ends with the app in front.
+
 - Universal links for `/share` and `/route`, a Share Extension for places (needs Associated Domains and an apple-app-site-association file on the site).
 - Done: hands-free listening through an App Intent, `ListenIntent` in `iosApp/AppDelegate.swift` (Shortcuts, Siri through a shortcut, the Action button), Android's headset button. Its name is the Listen tile's text in every language (`EUCIntentListen` in InfoPlist.strings, `IosPermissionTextsTest`). It opens the app, which the microphone needs.
 - Done: offline areas carry on in the background. When the 30 s of background time end, `IosTileJobs` asks for a background processing task (`IosBackgroundSync.TILES_ID`) and resumes when iOS grants it or the app is in front. A background `URLSession` would need the shared `TileDownload` to work on whole files; not done.
