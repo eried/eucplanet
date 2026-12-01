@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.sync.SyncRunState
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.sync.BackupFolder
 import com.eried.eucplanet.data.sync.BackupFolderHost
@@ -123,70 +124,26 @@ internal object IosFolderSync {
 
     // --- Sync all --------------------------------------------------------------
 
-    private var job: Job? = null
-    private var choice: CompletableDeferred<SyncChoice>? = null
-
-    private val _running = MutableStateFlow(false)
-    val running: StateFlow<Boolean> = _running.asStateFlow()
-
-    private val _cancelling = MutableStateFlow(false)
-    val cancelling: StateFlow<Boolean> = _cancelling.asStateFlow()
-
-    private val _progress = MutableStateFlow<Pair<Int, Int>?>(null)
-    val progress: StateFlow<Pair<Int, Int>?> = _progress.asStateFlow()
-
-    private val _result = MutableStateFlow<SyncResult?>(null)
-    val result: StateFlow<SyncResult?> = _result.asStateFlow()
-    fun consumeResult() { _result.value = null }
-
+    private val run = SyncRunState(scope, TAG)
+    val running: StateFlow<Boolean> get() = run.running
+    val cancelling: StateFlow<Boolean> get() = run.cancelling
+    val progress: StateFlow<Pair<Int, Int>?> get() = run.progress
+    val result: StateFlow<SyncResult?> get() = run.result
+    fun consumeResult() = run.consumeResult()
     /** How many conflicts the question is about, while the rider decides. */
-    private val _conflictCount = MutableStateFlow<Int?>(null)
-    val conflictCount: StateFlow<Int?> = _conflictCount.asStateFlow()
-
-    private val ui = object : DropboxSyncUi {
-        override suspend fun askConflict(count: Int, firstSettings: Boolean): SyncChoice {
-            val d = CompletableDeferred<SyncChoice>()
-            choice = d
-            _conflictCount.value = count
-            val picked = d.await()
-            _conflictCount.value = null
-            choice = null
-            return picked
-        }
-        override fun progress(done: Int, total: Int) { _progress.value = done to total }
-        override fun result(result: SyncResult) { _result.value = result }
-    }
+    val conflictCount: StateFlow<Int?> get() = run.conflictCount
 
     /** SyncManager.startSync: the rider's Sync all for the folder, never beside Dropbox's. */
     fun syncNow() {
         if (IosDropboxSync.running.value) return
-        if (!_running.compareAndSet(expect = false, update = true)) return
-        job = scope.launch {
-            try {
-                sync.runSync(ui)
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.w(TAG, "sync failed: ${e.message}")
-            } finally {
-                _progress.value = null
-                _conflictCount.value = null
-                choice = null
-                _cancelling.value = false
-                _running.value = false
-            }
-        }
+        run.start { sync.runSync(it) }
     }
 
-    fun resolve(picked: SyncChoice) {
-        choice?.complete(picked)
-    }
+    fun resolve(picked: SyncChoice) = run.resolve(picked)
 
     /** SyncManager.cancelActiveSync: the file in flight finishes, then the pass stops. */
     fun cancelActive() {
-        if (!_running.value) return
-        _cancelling.value = true
-        choice?.complete(SyncChoice.CANCEL)
-        job?.cancel()
+        run.cancel()
     }
 
     // --- the upload pass --------------------------------------------------------

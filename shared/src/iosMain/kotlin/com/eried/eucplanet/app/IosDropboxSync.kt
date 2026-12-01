@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.sync.SyncRunState
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.sync.BackgroundOutcome
 import com.eried.eucplanet.data.sync.DropboxSyncUi
@@ -54,30 +55,16 @@ object IosDropboxSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val g get() = IosAppGraph
 
-    private var job: Job? = null
-    private var choice: CompletableDeferred<SyncChoice>? = null
-
-    private val _running = MutableStateFlow(false)
-    val running: StateFlow<Boolean> = _running.asStateFlow()
-
-    private val _cancelling = MutableStateFlow(false)
-    val cancelling: StateFlow<Boolean> = _cancelling.asStateFlow()
-
-    private val _progress = MutableStateFlow<Pair<Int, Int>?>(null)
-    val progress: StateFlow<Pair<Int, Int>?> = _progress.asStateFlow()
-
-    private val _result = MutableStateFlow<SyncResult?>(null)
-    val result: StateFlow<SyncResult?> = _result.asStateFlow()
-    fun consumeResult() { _result.value = null }
-
+    private val run = SyncRunState(scope, TAG)
+    val running: StateFlow<Boolean> get() = run.running
+    val cancelling: StateFlow<Boolean> get() = run.cancelling
+    val progress: StateFlow<Pair<Int, Int>?> get() = run.progress
+    val result: StateFlow<SyncResult?> get() = run.result
+    fun consumeResult() = run.consumeResult()
     /** How many conflicts the question is about, while the rider decides. */
-    private val _conflictCount = MutableStateFlow<Int?>(null)
-    val conflictCount: StateFlow<Int?> = _conflictCount.asStateFlow()
-    private val _conflict = MutableStateFlow(false)
-    val conflict: StateFlow<Boolean> = _conflict.asStateFlow()
-
-    private val _firstSettings = MutableStateFlow(false)
-    val firstSettings: StateFlow<Boolean> = _firstSettings.asStateFlow()
+    val conflictCount: StateFlow<Int?> get() = run.conflictCount
+    val conflict: StateFlow<Boolean> get() = run.conflict
+    val firstSettings: StateFlow<Boolean> get() = run.firstSettings
 
     // --- the platform side of the shared passes ---------------------------
 
@@ -104,23 +91,6 @@ object IosDropboxSync {
             IosFolderSync.sync.mirrorJsonSubdirsMissingOnDropbox(IosFolderSync.jsonRoot(settings))
     }
 
-    private val ui = object : DropboxSyncUi {
-        override suspend fun askConflict(count: Int, firstSettings: Boolean): SyncChoice {
-            val d = CompletableDeferred<SyncChoice>()
-            choice = d
-            _firstSettings.value = firstSettings
-            _conflictCount.value = count
-            _conflict.value = true
-            val picked = d.await()
-            _conflict.value = false
-            _conflictCount.value = null
-            choice = null
-            return picked
-        }
-        override fun progress(done: Int, total: Int) { _progress.value = done to total }
-        override fun result(result: SyncResult) { _result.value = result }
-    }
-
     val trips: DropboxTripSync by lazy {
         DropboxTripSync(
             g.settings, g.database.tripDao(), g.dropbox, g.dropboxSettings,
@@ -134,38 +104,18 @@ object IosDropboxSync {
     fun syncNow() {
         // One Sync all at a time, as Android's shared syncRunning: never beside the folder's.
         if (IosFolderSync.running.value) return
-        if (!_running.compareAndSet(expect = false, update = true)) return
+        if (!run.start { trips.syncAll(it) }) return
         // As on Android: the rider asked for the library, and a watchdog pass
         // sits behind this one in case it stops halfway.
         scope.launch { g.settings.update { it.copy(dropboxPullRequested = true) } }
         schedule(DropboxTripSync.WATCHDOG_ATTEMPT, DropboxTripSync.delayForAttempt(DropboxTripSync.WATCHDOG_ATTEMPT))
-        job = scope.launch {
-            try {
-                trips.syncAll(ui)
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.w(TAG, "sync failed: ${e.message}")
-            } finally {
-                _progress.value = null
-                _conflict.value = false
-                _conflictCount.value = null
-                choice = null
-                _cancelling.value = false
-                _running.value = false
-            }
-        }
     }
 
-    fun resolve(picked: SyncChoice) {
-        choice?.complete(picked)
-    }
+    fun resolve(picked: SyncChoice) = run.resolve(picked)
 
     /** Android's cancelActiveSync: the file in flight finishes, then the pass stops. */
     fun cancelActive() {
-        if (!_running.value) return
-        _cancelling.value = true
-        choice?.complete(SyncChoice.CANCEL)
-        job?.cancel()
+        if (!run.cancel()) return
         cancelQueued()
         scope.launch { g.settings.update { it.copy(dropboxPullRequested = false) } }
     }
@@ -219,7 +169,7 @@ object IosDropboxSync {
      * False when it did not finish and a retry is queued.
      */
     private suspend fun runPass(attempt: Int): Boolean {
-        if (_running.value) {
+        if (run.running.value) {
             // WorkManager's retry: come back later, further up the curve.
             schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
             return false
@@ -230,7 +180,7 @@ object IosDropboxSync {
             val outcome = trips.backgroundPass(
                 attempt = attempt,
                 isStopped = { pass?.isActive != true },
-                foregroundRunning = { _running.value },
+                foregroundRunning = { run.running.value },
             )
             if (outcome == BackgroundOutcome.RETRY) {
                 schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
