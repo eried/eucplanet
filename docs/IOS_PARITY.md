@@ -200,8 +200,11 @@ Found on the way:
 - Debug builds only: opening the weather panel crashes about one time in three
   (SIGSEGV in Compose's `ComposableLambdaImpl.trackWrite`, an interface call
   through an empty table). The commit before these fixes does the same; a
-  Release build ran it eight times clean. Kotlin/Native's debug caches are the
-  likely cause; TestFlight builds are Release.
+  Release build ran it 23 times clean. Not the Kotlin/Native debug caches:
+  with `kotlin.native.cacheKind.iosSimulatorArm64=none` it still crashed 2 in 9.
+  So unoptimized debug code (or timing only debug exposes) in Compose's
+  ComposableLambdaImpl; TestFlight builds are Release. Worth a JetBrains
+  report if it ever shows in a Release crash log.
 - Android: with a light theme the status bar icons drew white on white (the
   bar followed the system's dark mode, not the app theme). Fixed in MainActivity:
   the bars' icons follow the app theme, as on the iPhone.
