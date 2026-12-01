@@ -1,11 +1,8 @@
 name: Play publish
 
-# Puts a signed build in front of people through Google Play. For the Android
-# Auto car screen this is not a convenience, it is the only route that exists:
-# Android Auto refuses to list a sideloaded Car App Library app whatever the
-# rider toggles. The "Unknown sources" developer setting covers media, messaging
-# and parked apps and explicitly does not cover template apps, so a GitHub APK
-# can never appear in a car. See https://developer.android.com/training/cars/testing
+# Puts a signed build in front of people through Google Play. Internal app
+# sharing also gives testers a build that counts as installed from Play, which a
+# GitHub APK never does, for anything that only works on a Play install.
 #
 # Three destinations:
 #
@@ -226,10 +223,10 @@ jobs:
           URL: ${{ steps.link.outputs.url }}
         run: |
           branch="${GITHUB_REF##*/}"
-          text="🚗 <b>${branch}</b> is on Play internal app sharing.%0A%0A"
+          text="📦 <b>${branch}</b> is on Play internal app sharing.%0A%0A"
           text="${text}1. Play Store, Settings, tap the Play Store version 7 times, turn on Internal app sharing%0A"
           text="${text}2. Open ${URL}%0A"
-          text="${text}3. Install, then plug into the car%0A%0A"
+          text="${text}3. Install and ride%0A%0A"
           text="${text}Uninstall any sideloaded copy first if the install fails."
           curl -sS -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
             -d "chat_id=${CHAT}" \
