@@ -3,7 +3,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -38,7 +37,7 @@ android {
             .map { it.name.removePrefix("values-") }
     }
     namespace = "com.eried.eucplanet.hud"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // The Motoeye E6 is an aftermarket motorcycle/EUC HUD running stock-ish

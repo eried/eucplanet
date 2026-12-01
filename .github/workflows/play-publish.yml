@@ -164,16 +164,22 @@ jobs:
       - name: Publish
         run: |
           set -o pipefail
+          # The watch app is its own bundle on the Wear OS form-factor track
+          # (AGP 9 cannot embed it in the phone bundle). It goes with every
+          # beta and production publish, with the phone's release notes, so a
+          # release never reaches riders without its watch app.
+          rm -rf wear/src/main/play
+          cp -r app/src/main/play wear/src/main/play
           case "${{ steps.dest.outputs.dest }}" in
             internal-sharing)
-              task=":app:uploadReleasePrivateBundle"; args="" ;;
+              cmd=":app:uploadReleasePrivateBundle" ;;
             beta)
-              task=":app:publishReleaseBundle"; args="--track beta" ;;
+              cmd=":app:publishReleaseBundle --track beta :wear:publishReleaseBundle --track wear:beta" ;;
             production)
-              task=":app:publishReleaseBundle"; args="--track production" ;;
+              cmd=":app:publishReleaseBundle --track production :wear:publishReleaseBundle --track wear:production" ;;
           esac
-          echo "::notice::Running $task $args"
-          ./gradlew "$task" $args --no-daemon --stacktrace 2>&1 | tee gradle.log
+          echo "::notice::Running $cmd"
+          ./gradlew $cmd --no-daemon --stacktrace 2>&1 | tee gradle.log
           grep -q 'BUILD SUCCESSFUL' gradle.log || {
             echo "::error::Gradle did not report BUILD SUCCESSFUL."; exit 1; }
 
@@ -209,6 +215,7 @@ jobs:
               echo "The link allows 100 downloads and expires after 60 days."
             else
               echo
+              echo "Phone and watch bundles uploaded (watch on the Wear OS track)."
               echo "Live once Play finishes processing. Release notes came from"
               echo "\`app/src/main/play/release-notes/\`."
             fi

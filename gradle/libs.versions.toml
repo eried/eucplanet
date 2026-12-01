@@ -1,5 +1,5 @@
 [versions]
-agp = "8.10.1"
+agp = "9.5.3"
 kotlin = "2.3.21"
 coil = "2.7.0"
 # KSP 2.3.x is KSP2 only (built on Kotlin 2.3.20); 2.3.7 shipped with Kotlin
@@ -30,7 +30,7 @@ okhttp = "4.12.0"
 kotlinxSerialization = "1.7.3"
 jmdns = "3.5.9"
 junit = "4.13.2"
-playPublisher = "3.12.1"
+playPublisher = "4.1.2"
 
 [libraries]
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
@@ -158,7 +158,6 @@ garmin-ciq = { group = "com.garmin.connectiq", name = "ciq-companion-app-sdk", v
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

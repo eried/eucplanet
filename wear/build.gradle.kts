@@ -3,9 +3,17 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.play.publisher)
 }
+
+// The watch app ships as its own bundle next to the phone's, under the same
+// applicationId, so every release uploads both. Its version follows the phone:
+// the code is 100000 + the phone's code (unique in the package, and it rises
+// with every phone release), the name is the phone's.
+val phoneGradle = rootProject.file("app/build.gradle.kts").readText()
+val phoneVersionCode = Regex("""versionCode\s*=\s*(\d+)""").find(phoneGradle)!!.groupValues[1].toInt()
+val phoneVersionName = Regex("""versionName\s*=\s*"([^"]+)"""").find(phoneGradle)!!.groupValues[1]
 
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
@@ -31,13 +39,10 @@ android {
         applicationId = "com.eried.eucplanet"
         minSdk = 30
         targetSdk = 36
-        // The wear APK shares the phone's applicationId, so Play needs its
-        // versionCode unique within the package and higher than the last wear
-        // upload. It is its own 1002xx series and does not track the phone's
-        // number: always increase it, never lower it to match, a lower code
-        // is a downgrade Play rejects.
-        versionCode = 100268
-        versionName = "0.22.0-beta1"
+        // Shares the phone's applicationId, so Play needs this code unique in
+        // the package and above the last watch upload (100268, embedded).
+        versionCode = 100000 + phoneVersionCode
+        versionName = phoneVersionName
     }
 
     signingConfigs {
@@ -132,4 +137,19 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+// Uploads go to the Wear OS form-factor tracks (wear:beta, wear:production),
+// picked per run with --track. Release notes are the phone's, copied into
+// src/main/play by the publish workflow (that folder is not committed).
+play {
+    val playCreds = rootProject.file("play-service-account.json")
+    if (playCreds.exists()) {
+        serviceAccountCredentials.set(playCreds)
+    } else {
+        useApplicationDefaultCredentials.set(true)
+    }
+    track.set("wear:beta")
+    defaultToAppBundles.set(true)
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
 }

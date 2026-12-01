@@ -14,6 +14,13 @@ Internal app sharing is the cheapest route to a build that counts as
 "installed from Play". A GitHub APK never does, so use it to test anything that
 only works on a Play install.
 
+The watch app is its own bundle, `wear-release.aab`, under the phone's
+applicationId. AGP 9 cannot embed it in the phone bundle any more, so beta and
+production publish both: the phone to `beta` or `production`, the watch to the
+Wear OS form-factor track (`wear:beta` or `wear:production`), with the phone's
+release notes. Its version code is 100000 plus the phone's, so it rises with
+every release. Internal app sharing sends the phone bundle only.
+
 ## Running it
 
 Actions tab, **Play publish**, **Run workflow**, pick a destination.
@@ -116,7 +123,7 @@ staged rollout to that share of users.
 
 ## One-time setup
 
-Two pieces, and they only have to be done once.
+These only have to be done once.
 
 ### 1. Keyless authentication (Workload Identity Federation)
 
@@ -169,7 +176,13 @@ The last one is only needed once you want the production destination. Leave it
 off while this is just for tester rounds: the workflow cannot reach production
 without it, which is a useful brake rather than a limitation.
 
-### 3. The production gate
+### 3. The Wear OS form factor
+
+Play Console, **Test and release**, **Advanced settings**, **Form factors**, add
+**Wear OS** once. Without it Play has no `wear:` tracks and the watch upload
+fails while the phone upload goes through.
+
+### 4. The production gate
 
 GitHub, repo **Settings**, **Environments**, open `production` (the first
 production run creates it), and add yourself under **Required reviewers**.

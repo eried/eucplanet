@@ -96,3 +96,6 @@ open-testing-state.md
 
 # Kotlin compiler daemon session scratch
 .kotlin/
+
+# Filled from app/src/main/play by the Play publish workflow.
+/wear/src/main/play/
