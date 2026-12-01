@@ -2,6 +2,7 @@ package com.eried.eucplanet.ui.recording
 
 import androidx.compose.foundation.layout.imePadding
 import android.annotation.SuppressLint
+import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -2325,9 +2326,14 @@ private fun RouteMapView(
                     w.setDimAmount(0f)
                     // Draw into the display cutout too, otherwise in landscape the
                     // notch side stays letterboxed and the content behind shows.
-                    w.attributes = w.attributes.apply {
-                        layoutInDisplayCutoutMode =
-                            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    // ALWAYS, not SHORT_EDGES: Android 15 deprecated SHORT_EDGES and
+                    // Play flags it. ALWAYS only exists from Android 11, so Android 10
+                    // keeps the strip beside the notch in landscape.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        w.attributes = w.attributes.apply {
+                            layoutInDisplayCutoutMode =
+                                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        }
                     }
                     WindowCompat.setDecorFitsSystemWindows(w, false)
                     WindowInsetsControllerCompat(w, w.decorView).apply {
