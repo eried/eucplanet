@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.navigator
 
+import androidx.compose.ui.graphics.asImageBitmap
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -219,8 +220,10 @@ private class AndroidRouteBuilderHost(private val context: Context) : RouteBuild
         }
         // On Apply, the 64x64 circular crop is encoded to base64 and handed on.
         pendingMarkerSource?.let { src ->
+            // Converted once per photo, never per recomposition (a drag recomposes at 60 Hz).
+            val srcImage = remember(src) { src.asImageBitmap() }
             UserMarkerCropDialog(
-                source = src,
+                source = srcImage,
                 onCancel = { pendingMarkerSource = null },
                 onApply = { cropped ->
                     onPicked(cropped.toBase64DataUrl())

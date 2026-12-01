@@ -1,62 +1,67 @@
 package com.eried.eucplanet.app
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.eried.eucplanet.platform.toByteArray
-import com.eried.eucplanet.ui.settings.eucstats.PickedAvatar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
-import platform.UIKit.UIBezierPath
 import platform.UIKit.UIGraphicsBeginImageContextWithOptions
 import platform.UIKit.UIGraphicsEndImageContext
 import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
 import platform.UIKit.UIImage
-import platform.UIKit.UIImagePNGRepresentation
+import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIImagePickerController
 import platform.UIKit.UIImagePickerControllerDelegateProtocol
-import platform.UIKit.UIImagePickerControllerEditedImage
 import platform.UIKit.UIImagePickerControllerOriginalImage
 import platform.UIKit.UIImagePickerControllerSourceType
 import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.darwin.NSObject
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
- * The leaderboard picture on the iPhone: the photo library with its own
- * square crop (allowsEditing), scaled to the same 256 px Android's crop
- * dialog writes, as a PNG. The navigator's marker photo uses the same picker
- * and crop ([openMarker]), cut to Android's 64 px circle.
+ * The photo library for the leaderboard picture and the navigator's marker
+ * photo. It hands over the whole photo, downsampled as Android's
+ * decodeDownsampledBitmap does, and the host shows the shared circular crop
+ * (ui/navigator/UserMarkerCropDialog), so both phones crop alike and write
+ * the same round PNG.
  */
 internal object IosAvatarPicker {
-    private const val OUTPUT_PX = 256.0
-    private const val MARKER_PX = 64.0
+    /** The long edge a picked photo is brought down to, as Android's decode cap. */
+    private const val MAX_EDGE_PX = 1024.0
 
     // UIImagePickerController holds its delegate weakly: the open one lives here.
     private var delegate: Delegate? = null
 
-    fun open(onPicked: (PickedAvatar?) -> Unit) = pick { image ->
-        // As on Android: a new pick drops the previous crop first.
-        onPicked(null)
-        encode(image)?.let(onPicked)
-    }
-
-    /** The marker photo: the same crop, as the 64 px circle's `data:image/png;base64,` URL. */
-    @OptIn(ExperimentalEncodingApi::class)
-    fun openMarker(onPicked: (dataUrl: String) -> Unit) = pick { image ->
-        circle(image, MARKER_PX)?.let { onPicked("data:image/png;base64," + Base64.Default.encode(it)) }
-    }
-
-    private fun pick(onImage: (UIImage) -> Unit) {
+    fun pickImage(onImage: (ImageBitmap) -> Unit) {
         val top = topViewController() ?: return
         val picker = UIImagePickerController()
         picker.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypePhotoLibrary
-        picker.allowsEditing = true
-        val d = Delegate(onImage) { delegate = null }
+        picker.allowsEditing = false
+        val d = Delegate({ image -> downsampled(image)?.let(onImage) }) { delegate = null }
         delegate = d
         picker.delegate = d
         top.presentViewController(picker, animated = true, completion = null)
+    }
+
+    /**
+     * [image] upright with its long edge at most [MAX_EDGE_PX], as a Compose
+     * picture. A full-size photo would cost tens of megabytes to crop.
+     */
+    @OptIn(ExperimentalForeignApi::class)
+    private fun downsampled(image: UIImage): ImageBitmap? {
+        val (w, h) = image.size.useContents { width to height }
+        if (w <= 0.0 || h <= 0.0) return null
+        val scale = minOf(1.0, MAX_EDGE_PX / maxOf(w, h))
+        val dw = w * scale
+        val dh = h * scale
+        // Drawing also applies the photo's orientation, so the pixels come out upright.
+        UIGraphicsBeginImageContextWithOptions(CGSizeMake(dw, dh), true, 1.0)
+        image.drawInRect(CGRectMake(0.0, 0.0, dw, dh))
+        val small = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        val jpeg = small?.let { UIImageJPEGRepresentation(it, 0.95) }?.toByteArray() ?: return null
+        return runCatching { org.jetbrains.skia.Image.makeFromEncoded(jpeg).toComposeImageBitmap() }.getOrNull()
     }
 
     private class Delegate(
@@ -64,8 +69,7 @@ internal object IosAvatarPicker {
         private val onDone: () -> Unit,
     ) : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
         override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, *>) {
-            val image = (didFinishPickingMediaWithInfo[UIImagePickerControllerEditedImage]
-                ?: didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage]) as? UIImage
+            val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
             picker.dismissViewControllerAnimated(true, completion = null)
             onDone()
             if (image == null) return
@@ -76,42 +80,5 @@ internal object IosAvatarPicker {
             picker.dismissViewControllerAnimated(true, completion = null)
             onDone()
         }
-    }
-
-    /**
-     * The centre square of [image] cut to a circle [px] wide on a clear
-     * background, as Android's UserMarkerCropDialog renders the marker.
-     */
-    @OptIn(ExperimentalForeignApi::class)
-    private fun circle(image: UIImage, px: Double): ByteArray? {
-        val (w, h) = image.size.useContents { width to height }
-        if (w <= 0.0 || h <= 0.0) return null
-        val scale = px / minOf(w, h)
-        val dw = w * scale
-        val dh = h * scale
-        UIGraphicsBeginImageContextWithOptions(CGSizeMake(px, px), false, 1.0)
-        UIBezierPath.bezierPathWithOvalInRect(CGRectMake(0.0, 0.0, px, px)).addClip()
-        image.drawInRect(CGRectMake((px - dw) / 2, (px - dh) / 2, dw, dh))
-        val round = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return round?.let { UIImagePNGRepresentation(it) }?.toByteArray()
-    }
-
-    /** The centre square of [image] at [OUTPUT_PX], as the preview and the base64 PNG. */
-    @OptIn(ExperimentalForeignApi::class, ExperimentalEncodingApi::class)
-    private fun encode(image: UIImage): PickedAvatar? {
-        val (w, h) = image.size.useContents { width to height }
-        if (w <= 0.0 || h <= 0.0) return null
-        val scale = OUTPUT_PX / minOf(w, h)
-        val dw = w * scale
-        val dh = h * scale
-        UIGraphicsBeginImageContextWithOptions(CGSizeMake(OUTPUT_PX, OUTPUT_PX), true, 1.0)
-        image.drawInRect(CGRectMake((OUTPUT_PX - dw) / 2, (OUTPUT_PX - dh) / 2, dw, dh))
-        val square = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        val png = square?.let { UIImagePNGRepresentation(it) }?.toByteArray() ?: return null
-        val bitmap = runCatching { org.jetbrains.skia.Image.makeFromEncoded(png).toComposeImageBitmap() }
-            .getOrNull() ?: return null
-        return PickedAvatar(bitmap, Base64.Default.encode(png))
     }
 }

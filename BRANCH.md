@@ -49,6 +49,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: the same crash fixes as Android (storage, settings, resets, ENGO on a slow link), and the same crew pass screen.
 - iPhone: the same optimization round as Android (dashboard pacing, live trip screen, parked GPS, engine pops, the settings reset notice), and the welcome clip as a video.
 - Android: the status bar's clock and icons show on a light theme (they were white on white). QR codes, GPX files and live group encryption use the same code as the iPhone.
+- iPhone: the leaderboard picture and the map marker photo use Android's circular pinch-and-drag crop (the picture was square before).
 - iPhone: a wheel that connects but sends nothing for 15 s is let go with the same notice as Android, so you can power-cycle it.
 - iPhone: screens turn to landscape where your rotate settings allow (trip details split, navigator), a Listen action for Shortcuts, Siri and the Action button, offline areas keep downloading when iOS gives background time, and the preliminary wheel banner.
 - iPhone: the Flic icon and the TRIP tile open their screens, a second stop no longer loses the first trip's upload, no "No backup" warning with a backup folder set, the triggered report resets the metrics when asked, alarm timeline labels show, About shows the licence and build.

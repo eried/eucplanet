@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.ui.navigator.toBase64DataUrl
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -178,7 +179,19 @@ internal object IosRouteBuilderHost : RouteBuilderHost {
     @Composable
     override fun rememberMarkerPhotoPicker(onPicked: (dataUrl: String) -> Unit): () -> Unit {
         val callback = rememberUpdatedState(onPicked)
-        return remember { { IosAvatarPicker.openMarker { callback.value(it) } } }
+        // The photo, then the shared circular crop, cut to the 64 px marker, as on Android.
+        var picked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        picked?.let { src ->
+            com.eried.eucplanet.ui.navigator.UserMarkerCropDialog(
+                source = src,
+                onCancel = { picked = null },
+                onApply = { cropped ->
+                    callback.value(cropped.toBase64DataUrl())
+                    picked = null
+                },
+            )
+        }
+        return remember { { IosAvatarPicker.pickImage { picked = it } } }
     }
 
     override fun openUrl(url: String) {

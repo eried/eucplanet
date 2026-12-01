@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.ui.navigator.toPngBase64
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -249,9 +250,31 @@ internal object IosSettingsHost : SettingsHost {
     @Composable
     override fun rememberAvatarPicker(onPicked: (PickedAvatar?) -> Unit): AvatarPicker {
         val callback = rememberUpdatedState(onPicked)
-        // The photo library's own square crop runs inside its sheet, so the
-        // dialog that asked never has to step aside for it.
-        return remember { AvatarPicker(launch = { IosAvatarPicker.open { callback.value(it) } }, cropping = false) }
+        // The photo, then the shared circular crop, as Android's host does:
+        // the same round 256 px PNG on both phones.
+        var picked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        picked?.let { src ->
+            com.eried.eucplanet.ui.navigator.UserMarkerCropDialog(
+                source = src,
+                onCancel = { picked = null },
+                onApply = { cropped ->
+                    callback.value(PickedAvatar(cropped, cropped.toPngBase64()))
+                    picked = null
+                },
+                // 256 px so the 96 dp preview is crisp (the server still re-encodes to 64).
+                outputSize = 256,
+            )
+        }
+        val launch = remember {
+            {
+                IosAvatarPicker.pickImage { image ->
+                    // As on Android: a new pick drops the previous crop first.
+                    callback.value(null)
+                    picked = image
+                }
+            }
+        }
+        return AvatarPicker(launch = launch, cropping = picked != null)
     }
 
     override fun shareJson(json: String, subject: String) {

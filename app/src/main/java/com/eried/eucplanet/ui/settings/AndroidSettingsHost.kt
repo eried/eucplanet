@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.settings
 
+import com.eried.eucplanet.ui.navigator.toPngBase64
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -252,11 +253,14 @@ private class AndroidSettingsHost(
         val src = picked
         // The crop step renders full-screen; the dialog that asked draws nothing else meanwhile.
         if (src != null && showCrop) {
+            // Converted once per photo: per recomposition it reallocated the
+            // texture on every drag event and hung the UI thread.
+            val srcImage = remember(src) { src.asImageBitmap() }
             UserMarkerCropDialog(
-                source = src,
+                source = srcImage,
                 onCancel = { showCrop = false },
                 onApply = { cropped ->
-                    onPicked(PickedAvatar(cropped.asImageBitmap(), cropped.toPngBase64()))
+                    onPicked(PickedAvatar(cropped, cropped.toPngBase64()))
                     showCrop = false
                 },
                 // 256px so the 96dp preview is crisp (server still re-encodes to 64).
@@ -278,9 +282,3 @@ private class AndroidSettingsHost(
     }
 }
 
-/** The cropped avatar as a base64 PNG (no data-URL prefix). */
-private fun android.graphics.Bitmap.toPngBase64(): String {
-    val baos = java.io.ByteArrayOutputStream()
-    compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
-    return android.util.Base64.encodeToString(baos.toByteArray(), android.util.Base64.NO_WRAP)
-}

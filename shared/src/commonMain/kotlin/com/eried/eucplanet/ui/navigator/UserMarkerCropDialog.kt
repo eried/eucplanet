@@ -1,56 +1,49 @@
 package com.eried.eucplanet.ui.navigator
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.Rect
-import android.graphics.RectF
-import android.util.Base64
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.eried.eucplanet.R
+import com.eried.eucplanet.resources.Res
+import com.eried.eucplanet.resources.action_apply
+import com.eried.eucplanet.resources.action_cancel
 import com.eried.eucplanet.ui.theme.appColors
-import java.io.ByteArrayOutputStream
+import org.jetbrains.compose.resources.stringResource
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.max
 
 /**
@@ -70,14 +63,15 @@ import kotlin.math.max
  *     cover the circle: `minScale = max(diameter / srcW, diameter / srcH)`.
  *   * Pan is clamped so the smaller-dimension edge never enters the circle.
  *
- * No external dependencies. Output is a Bitmap with a circular alpha mask
- * already burned in, the caller just encodes it to base64 PNG.
+ * No external dependencies. Output is an ImageBitmap with a circular alpha
+ * mask already burned in; the caller encodes it ([toPngBase64], [toBase64DataUrl]).
+ * Shared by both phones: each host only picks and downsamples the photo.
  */
 @Composable
 fun UserMarkerCropDialog(
-    source: Bitmap,
+    source: ImageBitmap,
     onCancel: () -> Unit,
-    onApply: (Bitmap) -> Unit,
+    onApply: (ImageBitmap) -> Unit,
     /** Output PNG size in px. Nav marker uses 64; the eucstats avatar uses a
      *  larger value so its preview isn't an upscaled, pixelated 64px image. */
     outputSize: Int = 64,
@@ -149,14 +143,6 @@ fun UserMarkerCropDialog(
         // absolute positioning here so the buttons can never be clipped off
         // the bottom of the dialog window (the Column / weight version
         // could end up off-screen on some screen sizes).
-        // The picked Bitmap converted to ImageBitmap ONCE per source. The
-        // previous code called source.asImageBitmap() inline in the Image
-        // composable, which built a brand-new ImageBitmap on EVERY
-        // recomposition -- and dragging the photo triggers a recomposition
-        // per pointer event (60 Hz), so the dialog effectively reallocated
-        // a multi-megabyte texture per frame and hung the UI thread within
-        // a second or two.
-        val sourceImageBitmap = remember(source) { source.asImageBitmap() }
         Box(modifier = Modifier.fillMaxSize()) {
             // The image, drawn FIRST so the dim overlay covers it.
             Box(
@@ -164,7 +150,7 @@ fun UserMarkerCropDialog(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    bitmap = sourceImageBitmap,
+                    bitmap = source,
                     contentDescription = null,
                     modifier = Modifier
                         .size(
@@ -226,7 +212,7 @@ fun UserMarkerCropDialog(
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
                 androidx.compose.material3.Button(
                     onClick = {
@@ -242,7 +228,7 @@ fun UserMarkerCropDialog(
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(stringResource(R.string.action_apply))
+                    Text(stringResource(Res.string.action_apply))
                 }
             }
         }
@@ -250,80 +236,74 @@ fun UserMarkerCropDialog(
 }
 
 /**
- * Renders a PNG-ready Bitmap ([outputSize] px square) of the circular region the rider chose,
- * with the alpha mask already burned in so the marker JS can drop the image
+ * Renders the circular region the rider chose, [outputSize] px square, with
+ * the alpha mask already burned in so the marker JS can drop the image
  * straight into a CSS background without further compositing.
  *
- * Math: a source-bitmap pixel at (sx, sy) is shown at screen position
+ * Math: a source pixel at (sx, sy) shows at
  *
- *     screenX = displayCenterX + (sx − srcW/2) · displayScale · scale + offsetX
- *     screenY = displayCenterY + (sy − srcH/2) · displayScale · scale + offsetY
+ *     screenX = displayCenterX + (sx - srcW/2) * displayScale * scale + offsetX
  *
- * where displayScale = displayBaseW / srcW. Inverting that for the centre
- * of the crop circle (which sits at displayCenterX, displayCenterY) gives
- * the source-bitmap coordinates of the disc to copy out.
+ * where displayScale = displayBaseW / srcW. Inverting it for the centre of the
+ * crop circle gives the source coordinates of the disc to copy out.
  */
-private fun renderCircleCrop(
-    source: Bitmap,
+internal fun renderCircleCrop(
+    source: ImageBitmap,
     scale: Float,
     offsetX: Float,
     offsetY: Float,
     displayBaseW: Float,
     circleRadiusPx: Float,
     outputSize: Int = 64
-): Bitmap {
+): ImageBitmap {
     val srcW = source.width.toFloat()
     val srcH = source.height.toFloat()
-    val displayScale = displayBaseW / srcW          // base-fit scale before user zoom
-    val effectiveScale = displayScale * scale       // px per source-pixel right now
+    val effectiveScale = displayBaseW / srcW * scale   // screen px per source px now
 
-    // Where the crop-circle centre lands in SOURCE-bitmap coordinates.
+    // Where the crop circle's centre lands in source coordinates.
     val srcCx = srcW / 2f - offsetX / effectiveScale
     val srcCy = srcH / 2f - offsetY / effectiveScale
     val srcR = circleRadiusPx / effectiveScale
 
-    val outSize = outputSize
-    val output = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ARGB_8888)
+    val left = (srcCx - srcR).toInt().coerceIn(0, source.width - 1)
+    val top = (srcCy - srcR).toInt().coerceIn(0, source.height - 1)
+    val right = (srcCx + srcR).toInt().coerceIn(left + 1, source.width)
+    val bottom = (srcCy + srcR).toInt().coerceIn(top + 1, source.height)
+
+    val output = ImageBitmap(outputSize, outputSize)
     val canvas = Canvas(output)
-
-    // Draw the photo region into the output and apply a circular
-    // alpha mask via DstIn so the result is a proper round avatar.
-    val srcRect = Rect(
-        (srcCx - srcR).toInt().coerceAtLeast(0),
-        (srcCy - srcR).toInt().coerceAtLeast(0),
-        (srcCx + srcR).toInt().coerceAtMost(source.width),
-        (srcCy + srcR).toInt().coerceAtMost(source.height)
+    canvas.drawImageRect(
+        image = source,
+        srcOffset = IntOffset(left, top),
+        srcSize = IntSize(right - left, bottom - top),
+        dstOffset = IntOffset.Zero,
+        dstSize = IntSize(outputSize, outputSize),
+        paint = Paint().apply { isAntiAlias = true; filterQuality = FilterQuality.High },
     )
-    val dstRect = RectF(0f, 0f, outSize.toFloat(), outSize.toFloat())
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    canvas.drawBitmap(source, srcRect, dstRect, paint)
-
-    // Apply circular alpha mask.
-    val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+    // Everything outside the circle is cleared, with a smooth edge: the square
+    // minus the circle (even-odd) drawn with Clear. A DstIn circle alone would
+    // only touch the pixels it covers and leave the corners, which is why
+    // Android's version once drew a full-size mask.
+    val size = outputSize.toFloat()
+    val outside = Path().apply {
+        fillType = PathFillType.EvenOdd
+        addRect(Rect(0f, 0f, size, size))
+        addOval(Rect(0f, 0f, size, size))
     }
-    val maskPath = Path().apply {
-        addCircle(outSize / 2f, outSize / 2f, outSize / 2f, Path.Direction.CW)
-    }
-    // A circle drawn into an ALPHA_8 mask, applied with DST_IN, keeps only
-    // the round area, with anti-aliased edges.
-    val maskBitmap = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ALPHA_8)
-    Canvas(maskBitmap).drawPath(maskPath, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.BLACK
+    canvas.drawPath(outside, Paint().apply {
+        isAntiAlias = true
+        color = Color.Black
+        blendMode = BlendMode.Clear
     })
-    canvas.drawBitmap(maskBitmap, 0f, 0f, maskPaint)
-
     return output
 }
 
-/**
- * Convenience for callers: encode a Bitmap as a `data:image/png;base64,...`
- * URL suitable for stuffing into a CSS `background-image` (the map JS reads
- * it that way) and for saving the nav marker photo via NavMarkerStore (on-disk PNG).
- */
-fun Bitmap.toBase64DataUrl(): String {
-    val baos = ByteArrayOutputStream()
-    compress(Bitmap.CompressFormat.PNG, 100, baos)
-    val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
-    return "data:image/png;base64,$b64"
-}
+/** The picture as a PNG, the platform's encoder (Android's Bitmap.compress, Skia on the iPhone). */
+expect fun ImageBitmap.encodePng(): ByteArray
+
+/** A base64 PNG with no data-URL prefix, as the leaderboard server takes an avatar. */
+@OptIn(ExperimentalEncodingApi::class)
+fun ImageBitmap.toPngBase64(): String = Base64.Default.encode(encodePng())
+
+/** A `data:image/png;base64,` URL, as the map JS and NavMarkerStore take the marker photo. */
+fun ImageBitmap.toBase64DataUrl(): String = "data:image/png;base64," + toPngBase64()
