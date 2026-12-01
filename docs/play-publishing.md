@@ -10,10 +10,9 @@ anywhere, and production needs a human to approve it.
 | Beta (open testing) | anyone who joins the public opt-in page | automatic on next-version, or manual |
 | Production | everyone | manual, and a reviewer has to approve |
 
-Android Auto is the reason this exists at all. Android Auto will not list a
-sideloaded Car App Library app, whatever the rider toggles, so a GitHub APK can
-never show the car screen. Internal app sharing is the cheapest route that
-counts as "installed from Play".
+Internal app sharing is the cheapest route to a build that counts as
+"installed from Play". A GitHub APK never does, so use it to test anything that
+only works on a Play install.
 
 ## Running it
 
