@@ -159,7 +159,7 @@ val iosAppArt = tasks.register<Sync>("generateIosAppArt") {
         into("files/overlay_presets")
     }
     from(rootProject.file("app/src/main/res/raw")) {
-        include("grain_*.bin")
+        include("grain_*.bin", "license.txt")
         into("files")
     }
     // BRouter's profiles and fallback tag table (IosBrouterProfiles).

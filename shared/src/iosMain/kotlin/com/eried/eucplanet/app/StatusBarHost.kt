@@ -9,6 +9,7 @@ import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.UIKit.UIViewController
 import platform.UIKit.addChildViewController
 import platform.UIKit.didMoveToParentViewController
+import platform.UIKit.setNeedsUpdateOfHomeIndicatorAutoHidden
 
 /**
  * The window's root: holds the Compose controller and answers the status bar
@@ -28,12 +29,20 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
             setNeedsStatusBarAppearanceUpdate()
         }
 
-    /** No status bar, while the Overlay Studio runs full screen. */
+    /**
+     * Full screen: no status bar and the home indicator fades, while the
+     * Overlay Studio or the trip's fullscreen map shows, as Android hides
+     * both system bars there.
+     */
     var hidden: Boolean = false
         set(value) {
             if (field == value) return
             field = value
             setNeedsStatusBarAppearanceUpdate()
+            // The home indicator is answered by the Swift root around this one
+            // (SceneDelegate.swift FullScreenHost): the call is a UIKit category
+            // method, which Kotlin can call but not override.
+            parentViewController?.setNeedsUpdateOfHomeIndicatorAutoHidden()
         }
 
     override fun viewDidLoad() {
@@ -51,6 +60,9 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
 
     override fun prefersStatusBarHidden(): Boolean = hidden
 }
+
+/** Whether a screen runs full screen now; SceneDelegate.swift fades the home indicator by it. */
+fun fullScreenNow(): Boolean = StatusBarHosts.current?.hidden == true
 
 /** The window's root once it shows, for screens that change the status bar. */
 internal object StatusBarHosts {

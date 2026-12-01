@@ -21,26 +21,31 @@ import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 
 /**
- * The iOS [DashboardHost]. The one panel with no iPhone side is the voice
- * vocabulary, which belongs to the spoken commands: it closes itself.
- * docs/IOS_PARITY.md lists what is missing.
+ * The iOS [DashboardHost]. docs/IOS_PARITY.md lists what is missing.
  */
 internal class IosDashboardHost : DashboardHost {
     private val info = NSBundle.mainBundle.infoDictionary
 
     override val versionName: String = info?.get("CFBundleShortVersionString") as? String ?: "?"
     override val versionCode: Int = (info?.get("CFBundleVersion") as? String)?.toIntOrNull() ?: 0
-    override val gitBranch: String = ""
-    override val buildStamp: String = ""
-    override val isDebugBuild: Boolean = false
-    override val isDevBuild: Boolean = false
+    // Stamped into Info.plist at build time (iosApp/stamp-version.sh), as
+    // Android's BuildConfig.GIT_BRANCH, BUILD_STAMP and DEBUG.
+    override val gitBranch: String = info?.get("EUCGitBranch") as? String ?: ""
+    override val buildStamp: String = info?.get("EUCBuildStamp") as? String ?: ""
+    override val isDebugBuild: Boolean = info?.get("EUCDebugBuild") as? String == "YES"
+    // As Android: a debug build off main is a dev build; a release (TestFlight) never is.
+    override val isDevBuild: Boolean = isDebugBuild && gitBranch.isNotEmpty() && gitBranch != "main" && gitBranch != "HEAD"
     // Spoken commands run on iOS too (IosVoiceCommands).
     override val supportsVoiceCommands: Boolean = true
     // No watch has an iPhone side (SettingsHost.hiddenSections, docs/IOS_PARITY.md).
     override val supportsWatches: Boolean = false
 
-    // The LICENSE file is not in the iOS bundle yet.
-    override fun licenseText(): String = ""
+    // The phone app's res/raw/license.txt, copied into the iOS resources (generateIosAppArt).
+    override fun licenseText(): String = runCatching {
+        kotlinx.coroutines.runBlocking {
+            com.eried.eucplanet.resources.Res.readBytes("files/license.txt").decodeToString()
+        }
+    }.getOrDefault("")
 
     override fun openUrl(url: String) {
         val target = NSURL.URLWithString(url) ?: return

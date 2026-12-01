@@ -34,6 +34,7 @@ import com.eried.eucplanet.ui.settings.eucstats.AvatarPicker
 import com.eried.eucplanet.ui.settings.eucstats.PickedAvatar
 import platform.UIKit.UIActivityViewController
 import platform.Foundation.NSURL
+import platform.Foundation.setValue
 import platform.UIKit.UIApplication
 
 /**
@@ -99,6 +100,11 @@ internal object IosSettingsHost : SettingsHost {
         SettingsRow.VOICE_OUTPUT_CHANNEL,
         SettingsRow.HUD_APP_SEND,
         SettingsRow.PHONE_HUD_WINDOW,
+        // CoreLocation picks its own fix rate (IosGpsPower sets accuracy and
+        // distance), the map tiles are cached by the system, and no watch links.
+        SettingsRow.PHONE_GPS_RATE,
+        SettingsRow.MAP_CACHE_SIZE,
+        SettingsRow.WATCH_RATES,
     )
 
     // Touch and hold, Edit, Add Widget: iOS's own words.
@@ -121,7 +127,6 @@ internal object IosSettingsHost : SettingsHost {
         return remember { { IosHorn.pick { path, name -> callback.value(path, name) } } }
     }
 
-    // Spoken commands are not on iOS yet, so there is nothing to ask for.
     @Composable
     override fun rememberMicPermission(): PermissionGate {
         // The microphone and speech recognition, both needed to listen. Re-read
@@ -252,6 +257,8 @@ internal object IosSettingsHost : SettingsHost {
     override fun shareJson(json: String, subject: String) {
         val top = topViewController() ?: return
         val sheet = UIActivityViewController(activityItems = listOf(json), applicationActivities = null)
+        // The subject Mail and the like take, as Android's EXTRA_SUBJECT.
+        sheet.setValue(subject, forKey = "subject")
         top.presentViewController(sheet, animated = true, completion = null)
     }
 }

@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.cinterop.ObjCSignatureOverride
 import org.jetbrains.compose.resources.StringResource
 import platform.AVFAudio.AVSpeechBoundary
+import platform.AVFAudio.outputVolume
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechSynthesizerDelegateProtocol
@@ -63,6 +64,8 @@ internal class IosVoice(
     private var held: IosAudioSession.Others? = null
     private var releaseJob: Job? = null
     private var watchdog: Job? = null
+    /** The on-demand report being said, as Android's triggerInFlight: one at a time, never queued. Main thread. */
+    private var trigger: AVSpeechUtterance? = null
 
     /**
      * True while a line is being spoken, as Android's VoiceService.isSpeaking:
@@ -75,12 +78,12 @@ internal class IosVoice(
     private inner class SpeechEnd : NSObject(), AVSpeechSynthesizerDelegateProtocol {
         @ObjCSignatureOverride
         override fun speechSynthesizer(synthesizer: AVSpeechSynthesizer, didFinishSpeechUtterance: AVSpeechUtterance) {
-            scope.launch { lineEnded() }
+            scope.launch { lineEnded(didFinishSpeechUtterance) }
         }
 
         @ObjCSignatureOverride
         override fun speechSynthesizer(synthesizer: AVSpeechSynthesizer, didCancelSpeechUtterance: AVSpeechUtterance) {
-            scope.launch { lineEnded() }
+            scope.launch { lineEnded(didCancelSpeechUtterance) }
         }
     }
     private val speechEnd = SpeechEnd()
@@ -124,6 +127,10 @@ internal class IosVoice(
     }
 
     fun speak(text: String, s: AppSettings? = null) {
+        utter(utteranceFor(text, s), s?.voiceAudioFocus)
+    }
+
+    private fun utteranceFor(text: String, s: AppSettings?): AVSpeechUtterance {
         val utterance = AVSpeechUtterance.speechUtteranceWithString(spoken(text))
         if (s != null) {
             // Android's 1.0 is the engine's normal pace; iOS's normal is its default rate.
@@ -131,7 +138,7 @@ internal class IosVoice(
             utterance.volume = s.voiceVolumePercent / 100f
             voiceFor(s.voiceLocale, s.voiceName)?.let { utterance.voice = it }
         }
-        utter(utterance, s?.voiceAudioFocus)
+        return utterance
     }
 
     /**
@@ -160,7 +167,8 @@ internal class IosVoice(
         }
     }
 
-    private fun lineEnded() {
+    private fun lineEnded(utterance: AVSpeechUtterance? = null) {
+        if (utterance != null && utterance === trigger) trigger = null
         pending = (pending - 1).coerceAtLeast(0)
         if (pending == 0) _isSpeaking.value = false
         if (pending == 0) scheduleRelease()
@@ -192,6 +200,7 @@ internal class IosVoice(
                 if (pending > 0 && !speech.speaking) {
                     Log.w("Voice", "speech ended without a callback; releasing the session")
                     pending = 0
+                    trigger = null
                     _isSpeaking.value = false
                     scheduleRelease()
                 }
@@ -277,8 +286,33 @@ internal class IosVoice(
         scope.launch { speak(Strings.text(Res.string.voice_welcome), settings.currentOrLoad()) }
     }
 
-    override fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean) =
-        announce(data, settings, periodic = false)
+    override fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean) {
+        // Lockdown silences app chatter, as on Android; alarms speak through speak().
+        if (IosLockdown.controller.isEngaged()) return
+        warnIfLowVolume()
+        scope.launch {
+            // Dropped while one is said, never queued, as VoiceService does.
+            if (trigger != null) return@launch
+            val parts = reports.buildReportParts(data, settings, isRecording = IosTrips.recording.value, periodic = false, vctx = Strings)
+            if (parts.isEmpty()) return@launch
+            Log.i("Voice", "announced (trigger): \"${parts.joinToString(", ")}\"")
+            val utterance = utteranceFor(parts.joinToString(", "), settings)
+            trigger = utterance
+            utter(utterance, settings.voiceAudioFocus)
+            // The sentence already holds the numbers, so clearing now loses
+            // nothing the rider is about to hear, as on Android: the tile, a
+            // Flic and a spoken command all agree.
+            if (settings.voiceReports.triggerResetAfter) {
+                IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll()
+            }
+        }
+    }
+
+    /** Android's warnIfLowVolume: a note when the phone's volume is at a fifth or less. */
+    private fun warnIfLowVolume() {
+        val volume = platform.AVFAudio.AVAudioSession.sharedInstance().outputVolume
+        if (volume <= 0.20f) IosAppGraph.notices.post(IosPhoneDevice.text(Res.string.voice_volume_low_toast))
+    }
 
     /** Stops the line being said and drops the queued ones, as for a spoken question. */
     fun stopSpeaking() {

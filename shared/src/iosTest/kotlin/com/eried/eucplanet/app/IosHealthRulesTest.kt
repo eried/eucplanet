@@ -49,6 +49,8 @@ class IosHealthRulesTest {
     @Test fun tripsWithNoBackup() {
         assertEquals(listOf(IosWarning.NO_BACKUP), iosWarnings(fine.copy(dropboxLinked = false)))
         assertEquals(emptyList(), iosWarnings(fine.copy(dropboxLinked = false, hasTrips = false)))
+        // A backup folder is a backup too, with no Dropbox.
+        assertEquals(emptyList(), iosWarnings(fine.copy(dropboxLinked = false, hasFolder = true)))
     }
 
     @Test fun theIdsAreAndroidsWhereTheWarningIsTheSame() {

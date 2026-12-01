@@ -216,6 +216,12 @@ enum class SettingsRow {
 
     /** Choosing a backup folder. Follows [SettingsHost.supportsBackupFolder]; not listed in hiddenRows. */
     BACKUP_FOLDER,
+    /** The Advanced phone GPS request intervals; a phone whose location service picks its own rate has nothing to set. */
+    PHONE_GPS_RATE,
+    /** The Advanced map tile cache sizes, for the map's own tile caches. */
+    MAP_CACHE_SIZE,
+    /** The Advanced watch report rates; a phone with no watch link has none. */
+    WATCH_RATES,
 }
 
 /**

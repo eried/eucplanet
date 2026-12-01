@@ -154,11 +154,12 @@ internal class IosDashboardPlatform(
         return name
     }
 
-    // CoreLocation through iosApp/LocationBridge.swift. iOS has no coarse-only
-    // grant to tell apart, and a phone with location off reports no access.
+    // CoreLocation through iosApp/LocationBridge.swift. Precise Location off is
+    // iOS's coarse grant; it still delivers fixes, and the dashboard asks this
+    // only to know whether the weather can find the phone, so it counts.
     override fun hasFineLocationPermission() = IosLocation.authorized.value
     override fun hasLocationPermission() = IosLocation.authorized.value
-    override fun locationServicesOn() = IosLocation.authorized.value
+    override fun locationServicesOn() = IosLocation.servicesOn.value
     override fun publishWeatherWidgets(forecast: WeatherForecast, settings: AppSettings, place: String?) =
         IosWeatherWidgets.publish(forecast, settings, place)
     // CoreBluetooth asks for permission itself on first use.

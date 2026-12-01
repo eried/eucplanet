@@ -119,11 +119,11 @@ internal class IosSettingsVoice(private val voice: IosVoice) : SettingsVoice {
 
 /** The listening cues, the same notes TonePlayer plays on Android. */
 internal object IosPromptTones : PromptTones {
-    override suspend fun playPrompt() = play(listOf(780 to 70, 1040 to 80), gapMs = 45, leadPadMs = 160, volumePct = 100)
-    override suspend fun playErrorPrompt() = play(listOf(420 to 110, 310 to 150), gapMs = 30, leadPadMs = 160, volumePct = 85)
+    override suspend fun playPrompt() = play(com.eried.eucplanet.voice.VoiceCueFigures.PROMPT)
+    override suspend fun playErrorPrompt() = play(com.eried.eucplanet.voice.VoiceCueFigures.ERROR)
 
-    private suspend fun play(notes: List<Pair<Int, Int>>, gapMs: Int, leadPadMs: Int, volumePct: Int) {
-        val r = ToneSynth.renderNotes(notes, gapMs, leadPadMs, volumePct, minFrames = 0) ?: return
+    private suspend fun play(f: com.eried.eucplanet.voice.VoiceCueFigures.Figure) {
+        val r = ToneSynth.renderNotes(f.notes, f.gapMs, f.leadPadMs, f.volumePct, minFrames = 0) ?: return
         IosTonePlayer.play(r)
     }
 }

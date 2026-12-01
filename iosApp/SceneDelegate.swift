@@ -35,7 +35,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // first Compose frame.
         let dark = UIColor(red: 13.0 / 255.0, green: 13.0 / 255.0, blue: 13.0 / 255.0, alpha: 1.0)
         w.backgroundColor = dark
-        let root = MainViewControllerKt.MainViewController()
+        let root = FullScreenHost(MainViewControllerKt.MainViewController())
         root.view.backgroundColor = dark
         w.rootViewController = root
         w.makeKeyAndVisible()
@@ -52,4 +52,33 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 || IosLinks.shared.handleUrl(url: url)
         }
     }
+}
+
+// The window's root around the shared UI's own root (StatusBarHost), which
+// answers the status bar. The home indicator fades while a screen runs full
+// screen (the Overlay Studio, the trip's fullscreen map), as Android hides
+// its navigation bar there; that answer is a UIKit category property, which
+// Kotlin cannot override, so it lives here.
+final class FullScreenHost: UIViewController {
+    private let inner: UIViewController
+
+    init(_ inner: UIViewController) {
+        self.inner = inner
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("not from a storyboard") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addChild(inner)
+        inner.view.frame = view.bounds
+        inner.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(inner.view)
+        inner.didMove(toParent: self)
+    }
+
+    override var childForStatusBarStyle: UIViewController? { inner }
+    override var childForStatusBarHidden: UIViewController? { inner }
+    override var prefersHomeIndicatorAutoHidden: Bool { StatusBarHostKt.fullScreenNow() }
 }

@@ -48,6 +48,8 @@ internal data class IosHealthState(
     val chargeAlertsOn: Boolean = false,
     val hasTrips: Boolean = false,
     val dropboxLinked: Boolean = false,
+    /** A backup folder is picked (Files app), as Android's syncFolderUri. */
+    val hasFolder: Boolean = false,
 )
 
 /** The iPhone's own warnings, in the order the list shows them. */
@@ -79,8 +81,9 @@ internal fun iosWarnings(s: IosHealthState): List<IosWarning> = buildList {
     if (s.radio == BluetoothRadio.NOT_ALLOWED) add(IosWarning.BLUETOOTH_NOT_ALLOWED)
     else if (s.radio == BluetoothRadio.OFF && s.hasWheel) add(IosWarning.BLUETOOTH_OFF)
     if (s.notificationsDenied && s.chargeAlertsOn) add(IosWarning.NOTIFICATIONS_OFF)
-    // Android's no-backup-folder warning; Dropbox is the iPhone's backup.
-    if (s.hasTrips && !s.dropboxLinked) add(IosWarning.NO_BACKUP)
+    // Android's no-backup-folder warning. On the iPhone Dropbox needs no
+    // folder, so either one is a backup.
+    if (s.hasTrips && !s.hasFolder && !s.dropboxLinked) add(IosWarning.NO_BACKUP)
 }
 
 /**
@@ -208,9 +211,9 @@ internal object IosAppHealth : AppHealth {
         return (attrs?.get(NSFileSystemFreeSize) as? NSNumber)?.longLongValue ?: 0L
     }
 
-    // The trips half of Android's no-backup warning; the Dropbox half is read here.
+    // Android's no-backup warning, from the dashboard; the Dropbox half is read here.
     override fun refreshBackupWarning(hasFolder: Boolean, hasTrips: Boolean) {
-        state.value = state.value.copy(hasTrips = hasTrips)
+        state.value = state.value.copy(hasTrips = hasTrips, hasFolder = hasFolder)
     }
 
     fun start() {
@@ -252,11 +255,11 @@ internal object IosAppHealth : AppHealth {
     /** The settings the checks read, as one comparable value. */
     private data class FromSettings(
         val autoRecordOnMotion: Boolean, val hasWheel: Boolean,
-        val chargeAlertsOn: Boolean, val dropboxLinked: Boolean,
+        val chargeAlertsOn: Boolean, val dropboxLinked: Boolean, val hasFolder: Boolean,
     ) {
         fun applyTo(s: IosHealthState) = s.copy(
             autoRecordOnMotion = autoRecordOnMotion, hasWheel = hasWheel,
-            chargeAlertsOn = chargeAlertsOn, dropboxLinked = dropboxLinked,
+            chargeAlertsOn = chargeAlertsOn, dropboxLinked = dropboxLinked, hasFolder = hasFolder,
         )
     }
 
@@ -265,6 +268,7 @@ internal object IosAppHealth : AppHealth {
         hasWheel = !s.lastDeviceAddress.isNullOrBlank(),
         chargeAlertsOn = s.chargingNotify80 || s.chargingNotifyFull || s.chargingNotifyCustom,
         dropboxLinked = s.dropboxAccessToken.isNotBlank(),
+        hasFolder = !s.syncFolderUri.isNullOrBlank(),
     )
 
     /** UNUserNotificationCenter answers off the main thread; the state is set on it. */

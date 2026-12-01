@@ -84,9 +84,15 @@ internal object IosTripDetailHost : TripDetailHost {
         )
     }
 
-    /** iOS shows the fullscreen dialog over everything already; nothing to set. */
+    /** The fullscreen map dialog: the status bar and home indicator step aside. */
     @Composable
-    override fun FullscreenMapWindow() = Unit
+    override fun FullscreenMapWindow() {
+        // Immersive, as Android hides its system bars for the fullscreen map.
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            StatusBarHosts.current?.hidden = true
+            onDispose { StatusBarHosts.current?.hidden = false }
+        }
+    }
 }
 
 /** Tells [onLoaded] when the page has loaded; the trip map and the EUC Viewer use it. */

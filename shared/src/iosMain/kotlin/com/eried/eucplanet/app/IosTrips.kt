@@ -74,10 +74,9 @@ import platform.Foundation.truncateFileAtOffset
  * rider's recording interval, with the phone's GPS from [IosLocation].
  *
  * The wheel's identity streams into the Extra column and the trip row through
- * the shared [TripWheelLog], as on Android. What Android's recorder also does
- * and this one does not yet: the external GPS box. The
- * discard grace before a sync exists on Android only with a backup folder,
- * which iOS has none of, so a stopped trip is final at once there as here. A
+ * the shared [TripWheelLog], as on Android, and an external GPS box feeds it
+ * when one is linked. With a backup folder a stopped trip waits the discard
+ * grace before it syncs, as on Android; without one it is final at once. A
  * recording the app was killed in is finalized or dropped at the next start
  * ([recoverKilledRecordings], the same sweep), except on a Bluetooth relaunch
  * moments after iOS ended the app mid-ride, where it carries on in the same
@@ -113,6 +112,8 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
     override val pendingTripId: StateFlow<Long?> = _pendingTripId.asStateFlow()
     private var pendingTrip: TripRecord? = null
     private var pendingFinalizeJob: Job? = null
+    /** When a start last failed; auto-record waits 10 s before trying again. */
+    @kotlin.concurrent.Volatile private var lastStartFailureMs = 0L
     private val _liveGpsKm = MutableStateFlow(0f)
     override val liveGpsDistanceKm: StateFlow<Float> = _liveGpsKm.asStateFlow()
 
@@ -186,6 +187,10 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         // Legal Mode Lockdown stops the recorders, as Android's TripRepository
         // does. Auto-record reaches this same function, so the policy is covered.
         if (IosLockdown.controller.isEngaged()) return
+        // Back off briefly after a failed start, as Android does: auto-record
+        // calls this on every moving packet (about 10 a second), and would
+        // otherwise spin retrying a doomed file open.
+        if (System.currentTimeMillis() - lastStartFailureMs < 10_000L) return
         if (!_recording.compareAndSet(expect = false, update = true)) return
         // The GPS goes to HIGH and keeps running in the background (IosGpsPower).
         IosLocation.start()
@@ -199,6 +204,7 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         } catch (e: Exception) {
             Log.e(TAG, "Could not open trip file $fileName; recording aborted", e)
             IosAppHealth.noteWriteFailed(e)
+            lastStartFailureMs = System.currentTimeMillis()
             NSFileManager.defaultManager.removeItemAtPath("$tripsDir/$fileName", null)   // no empty file per retry
             _recording.value = false
             return
@@ -209,6 +215,7 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         } catch (e: Exception) {
             Log.e(TAG, "Could not persist trip row; recording aborted", e)
             IosAppHealth.noteWriteFailed(e)
+            lastStartFailureMs = System.currentTimeMillis()
             w.close()
             NSFileManager.defaultManager.removeItemAtPath("$tripsDir/$fileName", null)
             _recording.value = false
@@ -351,6 +358,10 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         val rows = writer?.rows ?: 0
         writer?.close()
         writer = null
+        // A previous stop still in its grace window is finalized now, as
+        // Android does: only one trip is ever pending, and overwriting it
+        // would leave the earlier trip never uploaded.
+        finalizePendingTripIfAny()
         val t = trip ?: return
         trip = null
         _currentTripId.value = null
@@ -407,6 +418,14 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         }
         // Dropbox mirrors the trip too when it is linked, as finalizePendingTrip does.
         if (IosAppGraph.settings.get().dropboxAccessToken.isNotBlank()) IosDropboxSync.enqueue()
+    }
+
+    /** TripRepository.finalizePendingTripIfAny: brings a trip still in its grace window across the line. */
+    private suspend fun finalizePendingTripIfAny() {
+        if (pendingTrip == null) return
+        pendingFinalizeJob?.cancel()
+        pendingFinalizeJob = null
+        finalizePendingTrip()
     }
 
     /** TripRepository.finalizePendingTrip: the grace is over, so queue the trip for every upload. */

@@ -19,4 +19,17 @@ if [ "$CURRENT_PROJECT_VERSION" = "1" ]; then
   BUILD=$(git rev-list --count HEAD 2>/dev/null || true)
   [ -n "$BUILD" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" "$PLIST"
 fi
+# The branch, the HEAD commit time and the build configuration, for About
+# and the DEV footer, as Android bakes GIT_BRANCH, BUILD_STAMP and DEBUG into
+# BuildConfig (IosDashboardHost reads them).
+stamp() {
+  /usr/libexec/PlistBuddy -c "Delete :$1" "$PLIST" >/dev/null 2>&1 || true
+  /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$PLIST"
+}
+BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+EPOCH=$(git log -1 --format=%ct 2>/dev/null || date +%s)
+STAMP=$(TZ=UTC date -r "$EPOCH" +%y%m%d.%H%M)
+stamp EUCGitBranch string "$BRANCH"
+stamp EUCBuildStamp string "$STAMP"
+if [ "$CONFIGURATION" = "Debug" ]; then stamp EUCDebugBuild string YES; else stamp EUCDebugBuild string NO; fi
 exit 0

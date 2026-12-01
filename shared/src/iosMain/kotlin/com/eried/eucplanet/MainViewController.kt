@@ -76,6 +76,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eried.eucplanet.platform.Log
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
 
@@ -117,6 +118,13 @@ fun MainViewController(): UIViewController {
     // dashboard's shortcuts do (initialTabSectionKey).
     val settingsTab = (NSProcessInfo.processInfo.environment["EUC_SETTINGS_TAB"] as? String)?.toIntOrNull() ?: 0
     val statusBar = StatusBarHost()
+    // Seed the theme from the saved name before the first frame, as MainActivity
+    // does, so a light or custom theme does not flash the default one at launch.
+    runCatching {
+        kotlinx.coroutines.runBlocking {
+            kotlinx.coroutines.withTimeoutOrNull(700) { IosAppGraph.settings.get() }
+        }
+    }.getOrNull()?.let { IosAppGraph.theme.seedSync(it.activeThemeName) }
     val compose = ComposeUIViewController {
         if (tab != null) {
             ProbeScreen(link, wheel, tab)
@@ -124,7 +132,12 @@ fun MainViewController(): UIViewController {
             // As MainActivity does: the resolved active theme drives everything.
             val theme = IosAppGraph.theme
             LaunchedEffect(Unit) { theme.ensureResolved() }
-            val colors by theme.activeColors.collectAsState()
+            val resolved by theme.activeColors.collectAsState()
+            // The editor's live preview reskins the whole app while a slider
+            // drags, and the identify tool's pulse wins over both, as on Android.
+            val live by theme.live.collectAsState()
+            val pulse by theme.pulse.collectAsState()
+            val colors = pulse ?: live ?: resolved
             // The status bar's text follows the theme: dark on a light theme.
             LaunchedEffect(colors.isLight) { statusBar.lightContent = !colors.isLight }
             EucPlanetTheme(colors = colors) {
@@ -156,6 +169,9 @@ fun MainViewController(): UIViewController {
                 }
                 // Where the studio's close goes back to.
                 var studioBack by remember { mutableStateOf("dashboard") }
+                // Where the trip viewer goes back to: the trip list, or the
+                // dashboard when its TRIP tile or menu opened it.
+                var tripBack by remember { mutableStateOf("trips") }
                 // Where the metric detail goes back to: the dashboard, or the charging monitor's history.
                 var metricBack by remember { mutableStateOf("dashboard") }
                 // Settings goes back to where it was opened from (the dashboard, the charging monitor or the route builder).
@@ -164,6 +180,8 @@ fun MainViewController(): UIViewController {
                 // Navigation settings it opens show, as its back stack entry does
                 // on Android, and goes when the rider leaves it for the dashboard.
                 val routeStore = remember { ViewModelStore() }
+                val dashboardStore = remember { ViewModelStore() }
+                DisposableEffect(dashboardStore) { onDispose { dashboardStore.clear() } }
                 DisposableEffect(routeStore) { onDispose { routeStore.clear() } }
                 val leaveRoute = {
                     routeStore.clear()
@@ -224,7 +242,10 @@ fun MainViewController(): UIViewController {
                             host = IosLockdown.Host,
                         )
                     }
-                } else Box(Modifier.fillMaxSize()) {
+                } else androidx.compose.material3.Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+                ) { Box(Modifier.fillMaxSize()) {
                 when (screen) {
                     "scan" -> {
                         // Owned by a store cleared when the screen leaves, so the
@@ -264,15 +285,20 @@ fun MainViewController(): UIViewController {
                         val recordingVm = rememberViewModel { IosAppGraph.recordingViewModel() }
                         // Before the screen, so the screen's own handler (a trip
                         // import swallows back) is the newer one and wins.
-                        IosBackHandler { screen = if (screen == "trips") "dashboard" else "trips" }
+                        IosBackHandler { screen = if (screen == "trips") "dashboard" else tripBack }
                         if (screen == "trips") {
                             RecordingScreen(
                                 onBack = { screen = "dashboard" },
                                 onViewTrip = { trip ->
                                     tripArg = trip.id.toString()
+                                    tripBack = "trips"
                                     screen = "trip"
                                 },
-                                onOpenBackupSettings = { screen = "settings" },
+                                onOpenBackupSettings = {
+                                    leaderboardTab = SETTINGS_TAB_CLOUD
+                                    settingsBack = "trips"
+                                    screen = "settings"
+                                },
                                 onReplayTrip = { id ->
                                     studioTrip = id
                                     studioBack = "trips"
@@ -286,10 +312,21 @@ fun MainViewController(): UIViewController {
                             val trips by recordingVm.trips.collectAsState()
                             val trip = tripArg.toLongOrNull()?.let { id -> trips.find { it.id == id } }
                                 ?: if (tripArg.isBlank()) trips.firstOrNull() else null
+                            // A trip that is gone (deleted, or a stale link) goes back,
+                            // as NavGraph pops TripDetail when the trip is not found.
+                            LaunchedEffect(tripArg, trips) {
+                                val id = tripArg.toLongOrNull()
+                                val gone = if (id == null) tripArg.isNotBlank()
+                                    else trips.isNotEmpty() && trips.none { it.id == id } && recordingVm.getTripById(id) == null
+                                if (gone) {
+                                    Log.w("EucNav", "TripDetail: trip $tripArg not found, going back")
+                                    screen = tripBack
+                                }
+                            }
                             if (trip != null) {
                                 TripDetailScreen(
                                     trip = trip,
-                                    onBack = { screen = "trips" },
+                                    onBack = { screen = tripBack },
                                     onReplayTrip = { id ->
                                         tripArg = trip.id.toString()
                                         studioTrip = id
@@ -420,7 +457,14 @@ fun MainViewController(): UIViewController {
                         )
                     }
                     else -> {
-                        val viewModel = remember { IosAppGraph.dashboardViewModel() }
+                        // One for the app's life, as the dashboard's back stack entry
+                        // keeps it on Android (it is the graph's root).
+                        val viewModel = remember(dashboardStore) {
+                            ViewModelProvider.create(
+                                dashboardStore,
+                                viewModelFactory { initializer { IosAppGraph.dashboardViewModel() } },
+                            )[com.eried.eucplanet.ui.dashboard.DashboardViewModel::class]
+                        }
                         // The GPS icon follows the location grant, which CoreLocation
                         // reports a moment after launch and whenever the rider changes it.
                         LaunchedEffect(viewModel) {
@@ -443,6 +487,16 @@ fun MainViewController(): UIViewController {
                                 screen = "charging"
                             },
                             onNavigateToRecording = { screen = "trips" },
+                            onNavigateToFlic = {
+                                leaderboardTab = SETTINGS_TAB_INTEGRATION
+                                settingsBack = "dashboard"
+                                screen = "settings"
+                            },
+                            onNavigateToTripDetail = { id ->
+                                tripArg = id.toString()
+                                tripBack = "dashboard"
+                                screen = "trip"
+                            },
                             onNavigateToTripMeter = { screen = "tripmeter" },
                             onNavigateToMetric = { metric ->
                                 metricArg = metric
@@ -484,11 +538,20 @@ fun MainViewController(): UIViewController {
                         IosAppGraph.notices.post(getString(Res.string.share_link_invalid))
                     }
                 }
+                // A voice session's one line, replacing the last and staying up
+                // while the session is in that state, as MainActivity shows it.
+                LaunchedEffect(Unit) {
+                    com.eried.eucplanet.app.IosVoiceCommands.controller.toast.collectLatest { line ->
+                        if (line.isEmpty()) return@collectLatest
+                        rootSnackbar.currentSnackbarData?.dismiss()
+                        rootSnackbar.showSnackbar(line, duration = androidx.compose.material3.SnackbarDuration.Indefinite)
+                    }
+                }
                 SnackbarHost(
                     hostState = rootSnackbar,
                     modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
                 )
-                }
+                } }
                 // The crew pass, over whatever is showing, as Android's own activity is.
                 val pass by IosCrews.request.collectAsState()
                 pass?.let { p ->
@@ -515,6 +578,9 @@ fun MainViewController(): UIViewController {
 
 /** SettingsScreen's "Backups & leaderboards" section, LeaderboardSetupLaunch.SETTINGS_TAB_CLOUD on Android. */
 private const val SETTINGS_TAB_CLOUD = 4
+
+/** The section the dashboard's Flic indicator opens, Screen.Settings.createRoute(7) on Android. */
+private const val SETTINGS_TAB_INTEGRATION = 7
 
 /** The section the route builder's settings item opens, Screen.Settings.createRoute(8) on Android. */
 private const val SETTINGS_TAB_NAVIGATION = 8

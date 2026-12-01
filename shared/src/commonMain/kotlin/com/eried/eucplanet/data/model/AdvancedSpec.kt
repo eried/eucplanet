@@ -55,6 +55,9 @@ data class AdvancedSpec(
     val format: (Int) -> String = { it.toString() },
     val parse: (String) -> Int? = { it.toIntOrNull() },
     val allowSign: Boolean = false, // needed so the field accepts a decimal point
+    // The settings row this knob belongs to, so a phone that leaves the row out
+    // (SettingsHost.hiddenRows) does not show a knob that does nothing there.
+    val row: com.eried.eucplanet.ui.settings.SettingsRow? = null,
 )
 
 /** Decimal "x" factor display for the charging taper steppers (value stored x100). */
@@ -93,9 +96,9 @@ val ADVANCED_SPECS: List<AdvancedSpec> = listOf(
     AdvancedSpec("lockMaxSpeedKmh", AdvGroup.CONTROLS, Res.string.adv_lock_max_speed, Res.string.adv_lock_max_speed_desc,
         0..20, 1, unit = "km/h", get = { it.lockMaxSpeedKmh }, set = { s, v -> s.copy(lockMaxSpeedKmh = v) }),
     AdvancedSpec("phoneGpsIntervalMs", AdvGroup.RATES, Res.string.adv_phone_gps_interval, Res.string.adv_phone_gps_interval_desc,
-        250..10000, 250, get = { it.phoneGpsIntervalMs }, set = { s, v -> s.copy(phoneGpsIntervalMs = v) }),
+        250..10000, 250, get = { it.phoneGpsIntervalMs }, set = { s, v -> s.copy(phoneGpsIntervalMs = v) }, row = com.eried.eucplanet.ui.settings.SettingsRow.PHONE_GPS_RATE),
     AdvancedSpec("phoneGpsIdleIntervalMs", AdvGroup.RATES, Res.string.adv_phone_gps_idle_interval, Res.string.adv_phone_gps_idle_interval_desc,
-        2000..120000, 1000, get = { it.phoneGpsIdleIntervalMs }, set = { s, v -> s.copy(phoneGpsIdleIntervalMs = v) }),
+        2000..120000, 1000, get = { it.phoneGpsIdleIntervalMs }, set = { s, v -> s.copy(phoneGpsIdleIntervalMs = v) }, row = com.eried.eucplanet.ui.settings.SettingsRow.PHONE_GPS_RATE),
     AdvancedSpec("gpsIdleOffDelaySec", AdvGroup.RATES, Res.string.adv_gps_idle_off_delay, Res.string.adv_gps_idle_off_delay_desc,
         0..300, 15, unit = "s", get = { it.gpsIdleOffDelaySec }, set = { s, v -> s.copy(gpsIdleOffDelaySec = v) }),
     AdvancedSpec("gpsParkedDelaySec", AdvGroup.RATES, Res.string.adv_gps_parked_delay, Res.string.adv_gps_parked_delay_desc,
@@ -105,7 +108,7 @@ val ADVANCED_SPECS: List<AdvancedSpec> = listOf(
     AdvancedSpec("hudReportIntervalMs", AdvGroup.RATES, Res.string.adv_hud_report_interval, Res.string.adv_hud_report_interval_desc,
         50..2000, 25, get = { it.hudReportIntervalMs }, set = { s, v -> s.copy(hudReportIntervalMs = v) }),
     AdvancedSpec("garminReportIntervalMs", AdvGroup.RATES, Res.string.adv_garmin_report_interval, Res.string.adv_garmin_report_interval_desc,
-        100..2000, 25, get = { it.garminReportIntervalMs }, set = { s, v -> s.copy(garminReportIntervalMs = v) }),
+        100..2000, 25, get = { it.garminReportIntervalMs }, set = { s, v -> s.copy(garminReportIntervalMs = v) }, row = com.eried.eucplanet.ui.settings.SettingsRow.WATCH_RATES),
 
     AdvancedSpec("headlightReadbackMaxAgeMs", AdvGroup.CONTROLS,
         Res.string.adv_headlight_readback_age, Res.string.adv_headlight_readback_age_desc,
@@ -256,9 +259,9 @@ val ADVANCED_SPECS: List<AdvancedSpec> = listOf(
 
     // --- Map cache budgets ---
     AdvancedSpec("mapEncodedCacheMiB", AdvGroup.MAP_CACHE, Res.string.adv_map_encoded_cache, Res.string.adv_map_encoded_cache_desc,
-        1..32, 1, unit = "MiB", get = { it.mapEncodedCacheMiB }, set = { s, v -> s.copy(mapEncodedCacheMiB = v) }),
+        1..32, 1, unit = "MiB", get = { it.mapEncodedCacheMiB }, set = { s, v -> s.copy(mapEncodedCacheMiB = v) }, row = com.eried.eucplanet.ui.settings.SettingsRow.MAP_CACHE_SIZE),
     AdvancedSpec("mapHttpCacheMiB", AdvGroup.MAP_CACHE, Res.string.adv_map_http_cache, Res.string.adv_map_http_cache_desc,
-        16..256, 16, unit = "MiB", get = { it.mapHttpCacheMiB }, set = { s, v -> s.copy(mapHttpCacheMiB = v) }),
+        16..256, 16, unit = "MiB", get = { it.mapHttpCacheMiB }, set = { s, v -> s.copy(mapHttpCacheMiB = v) }, row = com.eried.eucplanet.ui.settings.SettingsRow.MAP_CACHE_SIZE),
 
     // --- Wheel access ---
     // InMotion V1 (V5/V8/V10/L6) BLE PIN. Typed 6-digit field; factory default

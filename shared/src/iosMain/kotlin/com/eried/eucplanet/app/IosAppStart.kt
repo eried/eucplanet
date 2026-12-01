@@ -159,6 +159,13 @@ object IosAppStart {
                 }
             }
         }
+        // SIMCTL_CHILD_EUC_TOUR=done marks the welcome tour seen (=again shows
+        // it), for scripted runs, which cannot tap its Skip. Saved.
+        (NSProcessInfo.processInfo.environment["EUC_TOUR"] as? String)?.let { tour ->
+            kotlinx.coroutines.runBlocking {
+                IosAppGraph.settings.update { it.copy(welcomeTutorialSeen = tour == "done") }
+            }
+        }
         // SIMCTL_CHILD_EUC_SPLITS=both turns the speed splits on (accel, brake,
         // both; off turns them off), from 5 in steps of 5 so a virtual wheel
         // that tops out at 20 km/h crosses some. Saved, like any settings change.

@@ -1754,9 +1754,11 @@ private fun AdvancedTab(
     viewModel: SettingsViewModel,
     reorgHandles: List<SectionHandle> = emptyList(),
 ) {
+    // Knobs for rows this phone leaves out are not drawn (AdvancedSpec.row).
+    val hiddenAdvanced = LocalSettingsHost.current.absentRows
     // Every knob currently off its default, drives both the "Reset all" enabled
     // state and the confirmation list.
-    val changed = ADVANCED_SPECS.filter { it.get(settings.advanced) != it.get(ADVANCED_DEFAULTS) }
+    val changed = ADVANCED_SPECS.filter { it.row !in hiddenAdvanced && it.get(settings.advanced) != it.get(ADVANCED_DEFAULTS) }
     var showResetConfirm by remember { mutableStateOf(false) }
 
     Column(
@@ -1973,7 +1975,7 @@ private fun AdvancedTab(
         MetricInfoBox(stringResource(Res.string.adv_rates_warning))
         // One collapsible card per group, fully driven by the AdvancedSpec registry.
         AdvGroup.values().forEach { group ->
-            val specs = ADVANCED_SPECS.filter { it.group == group }
+            val specs = ADVANCED_SPECS.filter { it.group == group && it.row !in hiddenAdvanced }
             if (specs.isEmpty()) return@forEach
             AdvancedCollapsable(titleRes = group.titleRes, stateKey = "adv-${group.name}") {
                 group.warningRes?.let { MetricInfoBox(stringResource(it)) }

@@ -82,7 +82,7 @@ private fun registryNames(absent: Set<SettingsRow>): Map<String, List<Pair<Strin
             .mapNotNull { ActionCatalog.byKey(it)?.labelRes }).map { it to null },
     // Each Advanced row sits in its group's card.
     "advanced" to AdvGroup.entries.map { it.titleRes to null } +
-        ADVANCED_SPECS.map { it.label to it.group.titleRes },
+        ADVANCED_SPECS.filter { it.row !in absent }.map { it.label to it.group.titleRes },
     // Words the HUD is known by that its rows never spell out.
     "integration" to listOf(Res.string.hud_search_corpus to null),
 )
