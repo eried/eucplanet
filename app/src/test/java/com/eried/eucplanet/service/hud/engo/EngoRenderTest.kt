@@ -21,9 +21,13 @@ class EngoRenderTest {
 
     private fun save(name: String, page: EngoPage, color: Boolean = true) {
         val px = EngoRaster.render(EngoLayout.render(page, EngoCaps(color)), color)
-        val f = File(out, "$name.png")
-        f.writeBytes(png(px, EngoRaster.W, EngoRaster.H, scale = 3))
-        assertTrue(f.length() > 0)
+        // The debug, release and branch unit tests run side by side and write the
+        // same names: each writes its own file and checks that, then moves it in,
+        // so one run never reads another's half-written page.
+        val tmp = File.createTempFile("$name-", ".png", out)
+        tmp.writeBytes(png(px, EngoRaster.W, EngoRaster.H, scale = 3))
+        assertTrue(tmp.length() > 0)
+        if (!tmp.renameTo(File(out, "$name.png"))) tmp.delete()
     }
 
     /** A plain RGB PNG (the unit test classpath has no java.awt). */
