@@ -106,11 +106,12 @@ class ChargingEstimator(
             // Pre-anchor (discharging) samples must not skew the charge slope.
             samples.clear()
         }
-        samples.addLast(Sample(timestampMs, smoothed))
-        // Drop samples older than the rolling window (keep at least one).
-        while (samples.size > 1 && timestampMs - samples.first().t > windowMs) {
-            samples.removeFirst()
-        }
+        // Rolling window (the newest sample always stays). addToWindow also
+        // starts over if the clock steps back and caps the count, so a clock
+        // that lies cannot grow this without end.
+        samples.addToWindow(
+            Sample(timestampMs, smoothed), timestampMs, { it.t }, windowMs, chargingSampleCap(windowMs),
+        )
     }
 
     /** Clear all session state (call when a charging session ends/starts fresh). */
@@ -199,3 +200,12 @@ class ChargingEstimator(
         return ((n * sumXY - sumX * sumY) / denom).toFloat()
     }
 }
+
+/**
+ * Sample cap for a charging window: room for 50 readings a second, more than
+ * any wheel sends. It follows the window because the rider can set that up to
+ * 20 minutes in Advanced, and a fixed cap sized for the 5 minute default cut
+ * the longer windows short. It only bites when timestamps lie.
+ */
+internal fun chargingSampleCap(windowMs: Long): Int =
+    (windowMs / 20L).coerceIn(10_000L, 200_000L).toInt()

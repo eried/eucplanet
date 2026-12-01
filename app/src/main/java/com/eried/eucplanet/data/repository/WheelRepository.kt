@@ -1,5 +1,6 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.service.addToWindow
 import android.content.Context
 import android.util.Log
 import com.eried.eucplanet.R
@@ -391,6 +392,13 @@ class WheelRepository(
     // current (both InMotion generations), gated on that capability in
     // deriveChargeStatus.
     private val chargeRiseDetector = ChargeRiseDetector()
+    /**
+     * Held while the charge inference above is advanced or cleared. Frames
+     * advance it on the telemetry thread and the disconnect handler clears
+     * it from its own; a frame still in flight could count on from the old
+     * run after the clear.
+     */
+    private val chargeDetectLock = Any()
 
     // Charging session (estimator + per-session history) lives here so the
     // prediction persists across navigation; updated each telemetry frame.
@@ -431,6 +439,21 @@ class WheelRepository(
     // PREDICTION_LOG_INTERVAL_MS while a charge session is active so the
     // chart can visualise how the prediction drifted over the session.
     private val predictionHistory = ArrayDeque<PredictionSample>()
+
+    // What the last snapshot published of the histories above. A snapshot goes
+    // out on every wheel frame, and it used to copy all seven histories each
+    // time (up to a thousand points each), though they gain a point every 15
+    // or 30 seconds. The copies are now made when [chargeHistChanged] says one
+    // of them moved, and handed out again as they are until the next change.
+    // Guarded by [chargeLock] like the histories themselves.
+    private var chargeHistChanged = true
+    private var pubChargeHist: List<MetricSample> = emptyList()
+    private var pubVoltHist: List<MetricSample> = emptyList()
+    private var pubTempHist: List<MetricSample> = emptyList()
+    private var pubPredictionHist: List<PredictionSample> = emptyList()
+    private var pubPackMin: List<List<MetricSample>> = emptyList()
+    private var pubPackMax: List<List<MetricSample>> = emptyList()
+    private var pubPackAvg: List<List<MetricSample>> = emptyList()
     private var lastPredictionLogMs = 0L
     // Trapezoidal energy integral for the session, signed by
     // ChargeEnergy.stepWh: positive is into the battery.
@@ -513,6 +536,14 @@ class WheelRepository(
             .toMutableMap()
     private var lastHistorySampleMs = 0L
 
+    /**
+     * Held for every read and change of the history buffers above. Samples
+     * are added on the telemetry thread and the Reset buttons clear from the
+     * screen's thread; a clear landing in the middle of a sample broke the
+     * list under the loop that was reading it.
+     */
+    private val historyLock = Any()
+
     private val _fullHistory = MutableStateFlow(FullMetricHistory())
     val fullHistory: StateFlow<FullMetricHistory> = _fullHistory.asStateFlow()
 
@@ -523,7 +554,7 @@ class WheelRepository(
      * Settings and trip records are untouched, fresh samples re-seed
      * the buffer at the next 1Hz tick.
      */
-    fun resetHistory(key: String) {
+    fun resetHistory(key: String) = synchronized(historyLock) {
         val current = _fullHistory.value
         _fullHistory.value = when (key) {
             "BATTERY" -> { battHist.clear(); current.copy(battery = emptyList()) }
@@ -552,11 +583,16 @@ class WheelRepository(
      * curve they were watching.
      */
     fun resetRideEnergy() {
-        sessionEnergyWh = 0f
-        sessionEnergyInWh = 0f
-        sessionEnergyOutWh = 0f
-        sessionLastEnergyMs = 0L
-        sessionLastPowerW = 0f
+        // The telemetry thread adds to these totals under the same lock. A
+        // reset that landed between its read and its write was undone, and
+        // Wh used carried on from the old total.
+        synchronized(chargeLock) {
+            sessionEnergyWh = 0f
+            sessionEnergyInWh = 0f
+            sessionEnergyOutWh = 0f
+            sessionLastEnergyMs = 0L
+            sessionLastPowerW = 0f
+        }
         rideEfficiency.reset()
         // Publish immediately so the tiles do not read the old total for the
         // second until the next telemetry frame lands.
@@ -577,7 +613,7 @@ class WheelRepository(
      * Reset metrics read as a button that did nothing. [connect] has always
      * cleared both when switching wheels; this is the same clear.
      */
-    fun resetAllHistory() {
+    fun resetAllHistory() = synchronized(historyLock) {
         battHist.clear(); tempHist.clear(); voltHist.clear()
         ampsHist.clear(); loadHist.clear(); speedHist.clear()
         extrasHist.values.forEach { it.clear() }
@@ -809,24 +845,34 @@ class WheelRepository(
         // is recording (see the gate below); with it stopped the IMU flow goes
         // quiet and this merge stops re-emitting frames for nobody.
         scope.launch {
+            // A reading that says what the wheel data already says is not
+            // published: see ImuPublishGate. Only this collector uses the gate.
+            val gate = com.eried.eucplanet.data.model.ImuPublishGate()
             phoneSensorRepository.imu.collect { s ->
                 val ext = externalGpsRepository.currentSample.value
                 val useExt = prioritizeExternalGps &&
                     externalGpsRepository.connectionState.value == ConnectionState.CONNECTED &&
                     ext?.accelXG != null
-                _wheelData.value = if (useExt) {
-                    val ax = ext!!.accelXG ?: 0f
-                    val ay = ext.accelZG ?: 0f
-                    _wheelData.value.copy(
-                        gForce = kotlin.math.sqrt(ax * ax + ay * ay),
-                        accelX = ax,
-                        accelY = ay
+                val ax: Float
+                val ay: Float
+                val g: Float
+                if (useExt) {
+                    ax = ext!!.accelXG ?: 0f
+                    ay = ext.accelZG ?: 0f
+                    g = kotlin.math.sqrt(ax * ax + ay * ay)
+                } else {
+                    g = s?.magnitude ?: 0f
+                    ax = s?.xG ?: 0f
+                    ay = s?.zG ?: 0f
+                }
+                val shown = _wheelData.value
+                if (gate.shouldPublish(
+                        android.os.SystemClock.elapsedRealtime(),
+                        shown.gForce, shown.accelX, shown.accelY, g, ax, ay,
                     )
-                } else _wheelData.value.copy(
-                    gForce = s?.magnitude ?: 0f,
-                    accelX = s?.xG ?: 0f,
-                    accelY = s?.zG ?: 0f
-                )
+                ) {
+                    _wheelData.value = _wheelData.value.copy(gForce = g, accelX = ax, accelY = ay)
+                }
                 kotlinx.coroutines.delay(IMU_FRAME_MS)
             }
         }
@@ -850,8 +896,11 @@ class WheelRepository(
                 }
                 kotlinx.coroutines.delay(100L)
                 val now = System.currentTimeMillis()
-                buf.addLast(MetricSample(now, _wheelData.value.speed / 3.6f)) // km/h -> m/s
-                while (buf.isNotEmpty() && now - buf.first().timestampMs > windowMs) buf.removeFirst()
+                // km/h -> m/s. addToWindow starts over if the clock steps back.
+                buf.addToWindow(
+                    MetricSample(now, _wheelData.value.speed / 3.6f), now,
+                    { it.timestampMs }, windowMs, maxCount = 64,
+                )
                 val fwdG = if (buf.size >= 2) {
                     val dt = (buf.last().timestampMs - buf.first().timestampMs) / 1000f
                     if (dt > 0.05f) (buf.last().value - buf.first().value) / dt / 9.80665f else 0f
@@ -1029,7 +1078,7 @@ class WheelRepository(
                         invalidateHeadlightReadback()
                         // Cut any constant alarm tone immediately (telemetry stops now,
                         // so the engine won't get another tick to clear it itself).
-                        alarmEngine.stopConstantTone()
+                        alarmEngine.wheelDisconnected()
                         initState = 0
                         pendingAuthKeyDeferred = null
                         pendingAuthConfirmDeferred = null
@@ -1053,10 +1102,12 @@ class WheelRepository(
                         _wheelHasBeeperVolume.value = false
                         _wheelSeriesCells.value = null
                         _chargeStatus.value = ChargeStatus.Disconnected
-                        chargeInferred = false
-                        chargeNegSamples = 0
-                        chargePosSamples = 0
-                        chargeRiseDetector.reset()
+                        synchronized(chargeDetectLock) {
+                            chargeInferred = false
+                            chargeNegSamples = 0
+                            chargePosSamples = 0
+                            chargeRiseDetector.reset()
+                        }
                         // The charging session (charge / voltage / pack / cell
                         // history, estimator, energy) is NOT cleared here: the
                         // Battery screen keeps it frozen so a BLE drop or a
@@ -1098,6 +1149,15 @@ class WheelRepository(
         }
     }
 
+    /**
+     * Held while the charging session is updated or wiped. The update runs on
+     * the telemetry thread and Reset data on the screen's thread; a wipe in
+     * the middle of an update left the session half cleared, with the old
+     * curve published once more after the reset.
+     */
+    private val chargeLock = Any()
+
+    /** Call with [chargeLock] held. */
     private fun updateChargingSession(data: WheelData, status: ChargeStatus) {
         // Connection-scoped: the session runs whenever a wheel is connected (so the
         // charts / Added / Rate keep updating while riding too). A disconnect
@@ -1115,6 +1175,7 @@ class WheelRepository(
                 committedFullEtaMs = null
                 committedFullAnchorMs = 0L
                 predictionHistory.clear()
+                chargeHistChanged = true
                 lastPredictionLogMs = 0L
                 sessionEnergyWh = 0f
                 sessionEnergyInWh = 0f
@@ -1193,22 +1254,33 @@ class WheelRepository(
             while (predictionHistory.size > PREDICTION_LOG_MAX_ENTRIES) {
                 predictionHistory.removeFirst()
             }
+            chargeHistChanged = true
+        }
+        if (chargeHistChanged) {
+            chargeHistChanged = false
+            pubChargeHist = chargePctHist.toList()
+            pubVoltHist = chargeVoltHist.toList()
+            pubTempHist = chargeTempHist.toList()
+            pubPredictionHist = predictionHistory.toList()
+            pubPackMin = packMinHist.map { it.toList() }
+            pubPackMax = packMaxHist.map { it.toList() }
+            pubPackAvg = packAvgHist.map { it.toList() }
         }
         _chargingSnapshot.value = ChargingSnapshot(
             estimate = est,
-            chargeHistory = chargePctHist.toList(),
-            voltageHistory = chargeVoltHist.toList(),
-            tempHistory = chargeTempHist.toList(),
+            chargeHistory = pubChargeHist,
+            voltageHistory = pubVoltHist,
+            tempHistory = pubTempHist,
             targetEtaMs = committedTargetEtaMs,
             fullEtaMs = committedFullEtaMs,
-            predictionHistory = predictionHistory.toList(),
+            predictionHistory = pubPredictionHist,
             sessionEnergyWh = sessionEnergyWh,
             sessionEnergyInWh = sessionEnergyInWh,
             sessionEnergyOutWh = sessionEnergyOutWh,
             estimatedChargedWh = estimatedChargedWh(est),
-            packMinHistory = packMinHist.map { it.toList() },
-            packMaxHistory = packMaxHist.map { it.toList() },
-            packAvgHistory = packAvgHist.map { it.toList() },
+            packMinHistory = pubPackMin,
+            packMaxHistory = pubPackMax,
+            packAvgHistory = pubPackAvg,
             packSeriesUnit = packHistUnit,
         )
     }
@@ -1219,6 +1291,7 @@ class WheelRepository(
         packMaxHist.clear()
         packAvgHist.clear()
         packHistUnit = "%"
+        chargeHistChanged = true
     }
 
     /**
@@ -1228,7 +1301,7 @@ class WheelRepository(
      * an empty snapshot; the next connected frame starts a fresh session (the
      * `!chargingSessionActive` init path in updateChargingSession).
      */
-    fun resetChargingSession() {
+    fun resetChargingSession() = synchronized(chargeLock) {
         chargingSessionActive = false
         chargingEstimator.reset()
         chargePctHist.clear(); chargeVoltHist.clear(); chargeTempHist.clear(); clearPackHist()
@@ -1332,6 +1405,7 @@ class WheelRepository(
     private fun pushHist(dq: ArrayDeque<MetricSample>, t: Long, v: Float) {
         dq.addLast(MetricSample(t, v))
         while (dq.size > 1000) dq.removeFirst()
+        chargeHistChanged = true
     }
 
     /**
@@ -1368,7 +1442,11 @@ class WheelRepository(
      * ones, holds through the trickle band) so the dashboard doesn't flicker as
      * the charger tapers near full. A moving wheel is never reported charging.
      */
-    private fun deriveChargeStatus(data: WheelData): ChargeStatus {
+    private fun deriveChargeStatus(data: WheelData): ChargeStatus =
+        synchronized(chargeDetectLock) { deriveChargeStatusLocked(data) }
+
+    /** Call with [chargeDetectLock] held. */
+    private fun deriveChargeStatusLocked(data: WheelData): ChargeStatus {
         if (bleManager.connectionState.value != ConnectionState.CONNECTED) {
             chargeInferred = false
             chargeNegSamples = 0
@@ -1500,10 +1578,7 @@ class WheelRepository(
         batteryEnvelope.reset()
         if (lastConnectedAddress != null && lastConnectedAddress != address) {
             // Different wheel, clear history
-            battHist.clear(); tempHist.clear(); voltHist.clear()
-            ampsHist.clear(); loadHist.clear(); speedHist.clear()
-            extrasHist.values.forEach { it.clear() }
-            _fullHistory.value = FullMetricHistory()
+            resetAllHistory()
             // Same rule for the Battery screen's charging session: a new wheel starts
             // fresh so its charge curve / packs / cells don't inherit the last wheel's.
             resetChargingSession()
@@ -1973,8 +2048,8 @@ class WheelRepository(
                 // First-connect priming for wheels that silently drop control
                 // commands pre-auth (P6). Mark done even on failure so we don't
                 // loop forever; the periodic re-prime below will retry.
-                runConnectAuthHandshake()
-                initialAuthDone = true
+                // Skipped while a Lock tap runs the same exchange: next cycle.
+                if (runConnectAuthHandshake()) initialAuthDone = true
             } else {
                 // Periodic re-prime for the P6: the wheel's "control endpoint
                 // primed" state expires shortly after the handshake. The
@@ -1982,7 +2057,11 @@ class WheelRepository(
                 // light/horn/max-speed writes keep working through a session.
                 if (needsConnectAuth && realtimeCycle > 0 &&
                     realtimeCycle % CONNECT_AUTH_REFRESH_INTERVAL == 0) {
-                    runConnectAuthHandshake()
+                    // A Lock tap in progress re-primes the wheel itself; keep
+                    // the telemetry coming this cycle.
+                    if (!runConnectAuthHandshake()) {
+                        bleManager.writeCommand(wheelAdapter.pollRealtime(), POLL)
+                    }
                 } else if (realtimeCycle > 0 &&
                     realtimeCycle % STATS_REFRESH_INTERVAL == 0) {
                     wheelAdapter.pollStats()?.let { bleManager.writeCommand(it, POLL) }
@@ -2008,7 +2087,25 @@ class WheelRepository(
      * auth steps but stops after the verify ACK, there is no lock packet
      * to send. Failure is logged and ignored; the user keeps their telemetry.
      */
-    private suspend fun runConnectAuthHandshake() {
+    private suspend fun runConnectAuthHandshake(): Boolean {
+        // Under the same lock as a Lock tap ([authenticateAndLock]). Both wait
+        // for the wheel's key on the same pending field, so a tap during the
+        // handshake took the field over and one of the two gave up after four
+        // seconds. A tap now waits for a handshake in progress. The other way
+        // round this does not wait: it is called from the poll loop, and a
+        // loop parked behind a Lock tap would stop the telemetry. The tap does
+        // the same exchange with the wheel anyway, so this turn is skipped.
+        if (!authMutex.tryLock()) return false
+        try {
+            connectAuthHandshakeLocked()
+        } finally {
+            authMutex.unlock()
+        }
+        return true
+    }
+
+    /** Call with [authMutex] held. */
+    private suspend fun connectAuthHandshakeLocked() {
         val authReqPacket = wheelAdapter.requestAuthKey() ?: return
         val keyDeferred = CompletableDeferred<ByteArray>()
         pendingAuthKeyDeferred = keyDeferred
@@ -2312,7 +2409,9 @@ class WheelRepository(
                 }
                 // Never let the charging-session bookkeeping throw out of the
                 // telemetry path, telemetry/dashboard must keep flowing regardless.
-                runCatching { updateChargingSession(_wheelData.value, _chargeStatus.value) }
+                runCatching {
+                    synchronized(chargeLock) { updateChargingSession(_wheelData.value, _chargeStatus.value) }
+                }
                 // Mirror wheel-reported tilt-back / alarm thresholds into the
                 // app's settings store on adapters that surface them (Veteran),
                 // so the Settings UI shows what the wheel firmware is actually
@@ -2327,54 +2426,55 @@ class WheelRepository(
                 val now = System.currentTimeMillis()
                 if (now - lastHistorySampleMs >= graphSampleIntervalMs) {
                     lastHistorySampleMs = now
-                    val d = _wheelData.value
-                    battHist.add(MetricSample(now, d.batteryPercent.toFloat()))
-                    tempHist.add(MetricSample(now, d.maxTemperature))
-                    voltHist.add(MetricSample(now, d.voltage))
-                    ampsHist.add(MetricSample(now, d.current))
-                    loadHist.add(MetricSample(now, d.pwm.absoluteValue))
-                    speedHist.add(MetricSample(now, d.speed.absoluteValue))
-                    // Sample every extra metric on the same tick. Each
-                    // EXTRA_HISTORY_METRICS entry feeds one buffer in
-                    // extrasHist; the extractor is read against the same
-                    // WheelData snapshot the legacy 6 use, so all rolling
-                    // history is time-aligned.
-                    for ((key, extractor) in EXTRA_HISTORY_METRICS) {
-                        // null = "no sample this tick" (e.g. an implausible or
-                        // absent temperature), so the buffer never records a
-                        // value the tile itself would refuse to show.
-                        extractor(d)?.let { extrasHist[key]?.add(MetricSample(now, it)) }
+                    synchronized(historyLock) {
+                        val d = _wheelData.value
+                        battHist.add(MetricSample(now, d.batteryPercent.toFloat()))
+                        tempHist.add(MetricSample(now, d.maxTemperature))
+                        voltHist.add(MetricSample(now, d.voltage))
+                        ampsHist.add(MetricSample(now, d.current))
+                        loadHist.add(MetricSample(now, d.pwm.absoluteValue))
+                        speedHist.add(MetricSample(now, d.speed.absoluteValue))
+                        // Sample every extra metric on the same tick. Each
+                        // EXTRA_HISTORY_METRICS entry feeds one buffer in
+                        // extrasHist; the extractor is read against the same
+                        // WheelData snapshot the legacy 6 use, so all rolling
+                        // history is time-aligned.
+                        for ((key, extractor) in EXTRA_HISTORY_METRICS) {
+                            // null = "no sample this tick" (e.g. an implausible or
+                            // absent temperature), so the buffer never records a
+                            // value the tile itself would refuse to show.
+                            extractor(d)?.let { extrasHist[key]?.add(MetricSample(now, it)) }
+                        }
+                        // Phone- and GPS-derived stat metrics aren't on WheelData,
+                        // so sample them from their injected sources on this same
+                        // tick. Store raw values (km/h, metres, percent) so the
+                        // stat math and the tile formatter agree, exactly like the
+                        // wheel extras above.
+                        sampleSourceHistory(now)
+                        // Drop anything older than the retention window from every
+                        // buffer, from the front: see HistoryWindow.
+                        val cutoff = now - historyWindowMs
+                        listOf(battHist, tempHist, voltHist, ampsHist, loadHist, speedHist)
+                            .forEach { HistoryWindow.dropOlderThan(it, cutoff) }
+                        extrasHist.values.forEach { HistoryWindow.dropOlderThan(it, cutoff) }
+                        // The buffers keep at least 5 min so widening the stats
+                        // length has data at once, but everything that reads them
+                        // (tile stats, sparklines, the detail screen, voice
+                        // answers) sees only the rider's chosen window. Publishing
+                        // the whole buffer made 30 s, 1, 2 and 3 min all read as
+                        // 5 min.
+                        val shownFrom = now - rollingWindowMs
+                        fun List<MetricSample>.shown() = HistoryWindow.shownFrom(this, shownFrom)
+                        _fullHistory.value = FullMetricHistory(
+                            battery = battHist.shown(),
+                            temperature = tempHist.shown(),
+                            voltage = voltHist.shown(),
+                            current = ampsHist.shown(),
+                            load = loadHist.shown(),
+                            speed = speedHist.shown(),
+                            extras = extrasHist.mapValues { (_, list) -> list.shown() }
+                        )
                     }
-                    // Phone- and GPS-derived stat metrics aren't on WheelData,
-                    // so sample them from their injected sources on this same
-                    // tick. Store raw values (km/h, metres, percent) so the
-                    // stat math and the tile formatter agree, exactly like the
-                    // wheel extras above.
-                    sampleSourceHistory(now)
-                    // Drop anything older than the retention window from every
-                    // buffer in one pass. List.removeAll touches each list
-                    // once so this stays linear in buffer size.
-                    val cutoff = now - historyWindowMs
-                    listOf(battHist, tempHist, voltHist, ampsHist, loadHist, speedHist)
-                        .forEach { it.removeAll { s -> s.timestampMs < cutoff } }
-                    extrasHist.values.forEach { it.removeAll { s -> s.timestampMs < cutoff } }
-                    // The buffers keep at least 5 min so widening the stats
-                    // length has data at once, but everything that reads them
-                    // (tile stats, sparklines, the detail screen, voice
-                    // answers) sees only the rider's chosen window. Publishing
-                    // the whole buffer made 30 s, 1, 2 and 3 min all read as
-                    // 5 min.
-                    val shownFrom = now - rollingWindowMs
-                    fun List<MetricSample>.shown() = filter { it.timestampMs >= shownFrom }
-                    _fullHistory.value = FullMetricHistory(
-                        battery = battHist.shown(),
-                        temperature = tempHist.shown(),
-                        voltage = voltHist.shown(),
-                        current = ampsHist.shown(),
-                        load = loadHist.shown(),
-                        speed = speedHist.shown(),
-                        extras = extrasHist.mapValues { (_, list) -> list.shown() }
-                    )
                 }
                 // Evaluate alarm rules against new telemetry
                 alarmEngine.evaluate(_wheelData.value)
@@ -2384,8 +2484,11 @@ class WheelRepository(
             }
             is DecodeResult.Settings -> {
                 val ws = result.data
+                val settingsChanged = _wheelSettings.value != ws
                 _wheelSettings.value = ws
-                Log.i(TAG, "Wheel settings: tiltback=${ws.maxSpeedKmh} beep=${ws.alarmSpeedKmh} lockState=${ws.lockState}")
+                if (settingsChanged) {
+                    Log.i(TAG, "Wheel settings: tiltback=${ws.maxSpeedKmh} beep=${ws.alarmSpeedKmh} lockState=${ws.lockState}")
+                }
 
                 // Settings frames arrive on every poll cycle: read the warm copy, and
                 // the store itself only for the reconcile, which may write back.

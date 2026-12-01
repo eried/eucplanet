@@ -516,6 +516,17 @@ class BleConnectionManager(
             return
         }
 
+        // A saved address that is not an address would throw further down,
+        // on every start. Leave things as they are; picking the wheel in the
+        // scan list saves a good address.
+        if (!isBluetoothAddress(address)) {
+            Log.e(TAG, "connect($address) skipped: not a Bluetooth address")
+            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
+                "Connect skipped: \"$address\" is not a Bluetooth address"
+            )
+            return
+        }
+
         // A real GATT connection needs the adapter on. Issuing connectGatt while
         // Bluetooth is off fails with status 133, and the reconnect loop retries
         // it every couple of seconds - each failed attempt leaks a GATT client
@@ -616,6 +627,8 @@ class BleConnectionManager(
      */
     private fun reconnectManualNow() {
         val address = currentAddress ?: return
+        // A virtual wheel's pseudo-address is not one the stack can dial.
+        if (!isBluetoothAddress(address)) return
         if (bluetoothManager.adapter?.isEnabled != true) {
             _connectionState.value = ConnectionState.DISCONNECTED
         _connectedSinceMs.value = 0L
@@ -774,10 +787,13 @@ class BleConnectionManager(
             Log.w(TAG, "gatt.disconnect() threw", e)
         }
         // Safety net: if callback doesn't fire, force-close after a short delay.
+        // Only the link this disconnect was for. A rider (or the reconnect)
+        // that connects again within the second has a new one in `gatt`, and
+        // the timer used to close that: connected, then gone a second later.
         scope.launch {
             delay(1000)
             val still = gatt
-            if (still != null) {
+            if (still != null && still === g) {
                 Log.w(TAG, "Forcing GATT close after timeout")
                 try { still.close() } catch (_: Exception) {}
                 gatt = null

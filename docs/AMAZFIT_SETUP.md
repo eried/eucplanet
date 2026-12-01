@@ -5,8 +5,11 @@ it does on Wear OS and Garmin Connect IQ. The three surfaces share settings,
 share the wire vocabulary, and can all be paired to the phone at the same
 time. This file walks through the developer setup, the simulator recipe, and
 how to get the app onto a real watch. Tested against the Amazfit T-Rex 3
-(Zepp OS 4, 480 x 480 round, API level 4.0); the Amazfit Balance is in the
-build targets because it has the same screen.
+(Zepp OS 4, 480 x 480 round, API level 4.0). The build also targets the other
+round Zepp OS 4 and 5 watches: Balance, Balance 2, Balance 3, Balance Ultra,
+T-Rex 3 Pro, T-Rex Ultra 2, Cheetah 2 Pro and Ultra, Active 2 (round),
+Active 3 Premium and Active Max. The dial sizes itself from the screen width,
+so the 466 px models get the same layout, a little smaller.
 
 ## Architecture in 30 seconds
 

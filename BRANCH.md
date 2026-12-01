@@ -9,35 +9,43 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.25.0 beta: everything from next-experimental, on the Play beta track and as a GitHub release.
-- Android Auto is gone for now. Play rejected 0.24.0 over it, so 0.24.0 never reached the beta.
-- ENGO smart glasses supported (ENGO 2 and 3), in Settings, Integration, Customize: pick a layout, fonts, and what each place shows as a number, a bar or a graph, with the next turn while you navigate.
-- HUD (MotoEye): opens by itself after the HUD powers on, turn arrow for the whole route, route line on every map, your own overlay over the map.
-- HUD map comes from the phone (online, cached or offline squares). The phone installs and updates the HUD app.
-- Offline areas: street map and routing with no signal, quieter bike routes, reroutes in about 8 s. A refresh button checks for newer squares.
-- Map: heading-up while navigating, closer zoom near turns, shortest stop order, GPX tracks ridden as drawn, reverse route.
-- Navigator view with your own tiles, and Trip compare beside another ride.
-- Engine sounds: eight recorded engines, the synthesised ones rebuilt.
-- Volume keys work with the screen off. New actions: volume up and down, mute, flashlight, engine sound.
-- Units: altitude as its own setting, UK starts on miles.
-- Better translations, and new languages like Portuguese (Portugal), Indonesian, Thai and English (UK).
-- InMotion V6, V8S and Begode Panther fixes. Watch: new layout.
-- Reset buttons grey out when there is nothing to reset.
-- Release builds are obfuscated (Play asks for it by Feb 2027).
-- Phones without Wi-Fi can install it again (Wi-Fi is only for the HUD and Amazfit links).
-- Two crash fixes from Play: reconnecting to the last wheel, and a memory leak on long rides when the phone clock jumps.
-- 0.25.1 (288), out on Play: with a Garmin app paired, 0.25.0 closed when Garmin Connect sent a message, even with the watch off. Fixed.
+- 0.26.0 beta: everything from next-experimental since 0.25.1, on the Play beta track and as a GitHub release.
+- Crash fixes: full phone storage ends the recording with a warning, damaged settings start from defaults, background starts keep the wheel link.
+- Full phone: opening the app no longer wipes alarms and wheel profiles, and saving a setting or an alarm no longer closes the app. It says the storage is full and reopens by itself once there is room.
+- Damaged settings file: the app says the settings were reset and points to Backups.
+- Crew pass: plain approval screen that shows who is asking and for what access.
+- Smaller crash fixes: KingSong speed setting, a damaged saved wheel address, chart and Battery Reset, long group rides with the map closed.
+- Resets: Reset metrics, the trip meter Reset and radar Disconnect can no longer close the app or be undone by an update in progress.
+- ENGO: the glasses should no longer fall behind or freeze on a slow link.
+- Lighter on the battery: half the dashboard drawing while riding, less work per wheel frame, no background upload checks when no backup or leaderboard is set up.
+- Parked or charging: GPS slows down after two minutes, full rate at the first movement (Advanced, Parked GPS delay).
+- Voice keeps speaking when the app is swiped away mid-ride.
+- Helmet HUD: the custom overlay is sent when it changes, not in every frame.
+- Backups: a folder with many trips is checked much faster. The background check runs every six hours.
+- Engine pops: letting off sharply gives one pop on every wheel, a little louder on the V8, V-twin, inline-4, V12 and small dirt bike. A preview no longer silences the engine sound of a connected wheel.
+- Engine list: some recorded engines are gone; a rider who had one gets the closest engine.
+- No more silent work when Android starts the app in the background: no map warm-up, no watch app opening by itself.
+- Fixes: alarm tone after a disconnect, navigation after Stop, a leaderboard rename undone by an upload, a quick reconnect dropped, P6 and V6 lock right after connecting, chart axis labels.
+- The newest strings (storage full, crew pass, offline updates) reread in every language.
+- Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
+- A little smaller to download (phone, watch and HUD apps). The full-screen trip map follows the Android 15 rules for the camera notch.
 
 ## Please test
 
-- **ENGO glasses:** pairing, reconnect, and does the glasses page match the phone preview?
-- **MotoEye:** power it on: does the HUD app show once and stay? Does the map follow the route?
-- **Offline:** airplane mode in a downloaded square: route, turn cues, map? Tap the refresh button on "Update weekly on Wi-Fi": does it say your areas are up to date?
-- **Map:** navigate a two-stop route and a GPX track: turn cues at real turns, zoom right near turns?
-- **Engine sound:** which engine sounds wrong, and at what speed?
-- **Volume keys, screen off:** do click and hold fire? Say your phone model.
-- **Your language:** anything odd or cut off? Say the screen.
-- **Any wheel:** anything acting differently from the last build is a bug.
+- **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
+- **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
+- **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?
+- **Reset metrics, trip meter Reset:** do the numbers go to zero and stay there?
+- **Backups and leaderboards:** does a trip still upload by itself after a ride, with the app closed?
+- **Dashboard:** does the speed dial still feel smooth? Any tile that lags behind?
+- **After a long stop or a charge:** does the trip record your position from the first metres?
+- **Voice:** swipe the app away mid-ride: do alarms and announcements still speak?
+- **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
+- **P6, V6:** tap Lock right after connecting.
+- **Amazfit, not a T-Rex 3:** ask for the install QR, then: does the dial fit your screen? Say the watch.
+- **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
+- **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?
+- **Any wheel:** anything acting differently from 0.25.1 is a bug.
 
 ## Reporting back
 

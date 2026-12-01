@@ -1,5 +1,7 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.service.addToWindow
+
 /**
  * Charging inferred from the pack percentage climbing while the wheel stands
  * still, for the families that say nothing else.
@@ -35,6 +37,10 @@ package com.eried.eucplanet.data.repository
  * minutes of it never fires, while a charger sustains it all afternoon.
  *
  * Kept free of Android so it can be unit-tested directly.
+ *
+ * [update] and [reset] take the same lock: frames arrive on the telemetry
+ * side while the disconnect handler resets from its own, and readings cleared
+ * halfway through a frame threw.
  */
 class ChargeRiseDetector(
     /** Climb per minute at or above which the pack counts as charging. */
@@ -68,6 +74,7 @@ class ChargeRiseDetector(
     /** Trailing readings, averaged into the level the rest of this works on. */
     private val recent = ArrayDeque<Pair<Long, Float>>()
 
+    @Synchronized
     fun reset() {
         rising = false
         refMs = 0L
@@ -84,6 +91,7 @@ class ChargeRiseDetector(
      * answers. The detector forgets its reference then, so a ride's motor
      * current cannot leave a stale latch behind for the charge that follows.
      */
+    @Synchronized
     fun update(nowMs: Long, percent: Float, applicable: Boolean): Boolean {
         if (!applicable) {
             reset()
@@ -146,8 +154,8 @@ class ChargeRiseDetector(
      * a minute of them is a level that only moves when the pack does.
      */
     private fun smoothedLevel(nowMs: Long, percent: Float): Float {
-        recent.addLast(nowMs to percent)
-        while (recent.size > 1 && nowMs - recent.first().first > SMOOTH_MS) recent.removeFirst()
+        // addToWindow starts over if the clock steps back, and caps the count.
+        recent.addToWindow(nowMs to percent, nowMs, { it.first }, SMOOTH_MS, maxCount = 5_000)
         var sum = 0f
         for (sample in recent) sum += sample.second
         return sum / recent.size

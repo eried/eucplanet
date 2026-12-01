@@ -104,6 +104,14 @@ class SyncManager(
         const val WATCHDOG_ATTEMPT = 8
         private const val BACKOFF_BASE_SECONDS = 15L
         private const val BACKOFF_MAX_SECONDS = 300L
+        // After this many attempts the outage is a long one (a server down for
+        // the night, a folder on a card that was taken out), about an hour and
+        // a half of trying every five minutes. From there on it is tried twice
+        // an hour, so it does not keep the phone busy for as long as it lasts.
+        // The five minute ceiling above still holds for everything before, so
+        // a trip that waited for the home Wi-Fi still lands within minutes.
+        private const val LONG_OUTAGE_ATTEMPT = 25
+        private const val LONG_OUTAGE_SECONDS = 1800L
 
         /**
          * How long to leave Dropbox alone after it refuses us outright.
@@ -115,6 +123,7 @@ class SyncManager(
 
         fun delayForAttempt(attempt: Int): Long {
             if (attempt <= 0) return 0L
+            if (attempt >= LONG_OUTAGE_ATTEMPT) return LONG_OUTAGE_SECONDS
             val shift = (attempt - 1).coerceAtMost(20)
             val raw = BACKOFF_BASE_SECONDS * (1L shl shift)
             return raw.coerceAtMost(BACKOFF_MAX_SECONDS)
@@ -162,12 +171,18 @@ class SyncManager(
     fun startPendingUploadWatcher() {
         scope.launch {
             settingsRepository.settings
-                .map { it.pendingUploadIntervalMin }
+                .map { PeriodicUploads.of(it) }
                 .distinctUntilChanged()
-                .collect {
-                    schedulePeriodicTripUpload(it)
-                    schedulePeriodicEucStatsUpload(it)
-                    schedulePeriodicDropboxSync(it)
+                .collect { plan ->
+                    // A destination that is not set up gets no periodic pass:
+                    // its worker would wake the app only to return at once.
+                    val work = WorkManager.getInstance(context)
+                    if (plan.folder) schedulePeriodicTripUpload(plan.intervalMin)
+                    else work.cancelUniqueWork(PERIODIC_UPLOAD_WORK_NAME)
+                    if (plan.leaderboard) schedulePeriodicEucStatsUpload(plan.intervalMin)
+                    else work.cancelUniqueWork(EUCSTATS_PERIODIC_WORK_NAME)
+                    if (plan.dropbox) schedulePeriodicDropboxSync(plan.intervalMin)
+                    else work.cancelUniqueWork(DROPBOX_PERIODIC_WORK_NAME)
                 }
         }
     }
@@ -2120,12 +2135,66 @@ class SyncManager(
     fun listFolderTripSizes(settings: AppSettings): Map<String, Long>? {
         val root = getSyncFolder(settings) ?: return null
         val trips = root.findFile(TRIPS_SUBFOLDER) ?: return emptyMap()
+        return listTripSizesInOneQuery(trips) ?: listTripSizesFileByFile(trips)
+    }
+
+    /**
+     * Name and size of every trip file, from one query to the storage
+     * provider. Null when the provider would not answer it, and the caller
+     * asks file by file as before.
+     *
+     * Asking file by file is three calls to the provider for each file (its
+     * name, whether it is a file, its size), so a library of a few hundred
+     * trips was about a thousand calls, on every backup pass.
+     */
+    internal fun listTripSizesInOneQuery(trips: DocumentFile): Map<String, Long>? {
+        val doc = android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME
+        val size = android.provider.DocumentsContract.Document.COLUMN_SIZE
+        val mime = android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE
+        return try {
+            val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(
+                trips.uri, android.provider.DocumentsContract.getDocumentId(trips.uri))
+            context.contentResolver.query(children, arrayOf(doc, size, mime), null, null, null)?.use { c ->
+                val out = LinkedHashMap<String, Long>()
+                while (c.moveToNext()) {
+                    val name = c.getString(0) ?: continue
+                    // A file, as DocumentFile.isFile means it: it has a type
+                    // and the type is not "folder".
+                    val type = c.getString(2)
+                    if (type.isNullOrEmpty() ||
+                        type == android.provider.DocumentsContract.Document.MIME_TYPE_DIR) continue
+                    if (!name.endsWith(".csv", ignoreCase = true)) continue
+                    // No size given reads as 0, as DocumentFile.length() does.
+                    out[name] = if (c.isNull(1)) 0L else c.getLong(1)
+                }
+                out
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "One-query listing of the trips folder failed, asking file by file", e)
+            null
+        }
+    }
+
+    /** The same listing asked file by file. Slow, but every provider answers it. */
+    internal fun listTripSizesFileByFile(trips: DocumentFile): Map<String, Long> {
         val out = LinkedHashMap<String, Long>()
         for (doc in trips.listFiles()) {
             val name = doc.name ?: continue
             if (doc.isFile && name.endsWith(".csv", ignoreCase = true)) out[name] = doc.length()
         }
         return out
+    }
+
+    /** Debug check: both listings of the configured folder, timed. */
+    internal fun timeFolderListings(settings: AppSettings): String {
+        val root = getSyncFolder(settings) ?: return "no folder"
+        val trips = root.findFile(TRIPS_SUBFOLDER) ?: return "no trips subfolder"
+        val t0 = System.nanoTime()
+        val slow = listTripSizesFileByFile(trips)
+        val t1 = System.nanoTime()
+        val fast = listTripSizesInOneQuery(trips)
+        val t2 = System.nanoTime()
+        return "entries=${slow.size} file_by_file_ms=${(t1 - t0) / 1_000_000} one_query_ms=${(t2 - t1) / 1_000_000} same=${fast == slow}"
     }
 
     /**

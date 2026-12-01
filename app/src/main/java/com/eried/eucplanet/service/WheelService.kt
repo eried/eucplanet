@@ -226,6 +226,12 @@ class WheelService : LifecycleService() {
      */
     private val phoneHudHistory =
         ArrayDeque<com.eried.eucplanet.ui.studio.StudioSample>()
+    // How often it takes a sample for the preset on show, and the copy last
+    // handed to the overlay, reused until the next sample. See
+    // OverlayHistoryNeed. Guarded by phoneHudHistory, like the deque.
+    @Volatile private var phoneHudHistoryEveryMs = OverlayHistoryNeed.TRAIL_MS
+    private var phoneHudHistoryAtMs = 0L
+    private var phoneHudHistoryShown: List<com.eried.eucplanet.ui.studio.StudioSample> = emptyList()
 
     /**
      * Never opened. StudioElementData requires a hub, and the offscreen
@@ -312,7 +318,37 @@ class WheelService : LifecycleService() {
         } catch (e: RuntimeException) {
             locationForegroundReady = false
             Log.e(TAG, "startForeground failed", e)
-            false
+            // Android 14+ refuses the location type while the app is not on
+            // screen, even with location granted, and that used to take the
+            // Bluetooth type down with it. Keep the wheel link: Bluetooth only.
+            // GPS comes back on the next start while the app is visible.
+            val bluetoothOnly = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            if (!canUseBluetooth || foregroundTypes == bluetoothOnly) return false
+            try {
+                startForeground(NOTIFICATION_ID, buildNotification(null), bluetoothOnly)
+                inForeground = true
+                lastNotificationShown = ""
+                true
+            } catch (e2: RuntimeException) {
+                Log.e(TAG, "startForeground (Bluetooth only) failed", e2)
+                false
+            }
+        }
+    }
+
+    /**
+     * Running with Bluetooth only because location was refused in the
+     * background? Once the app is on screen Android allows the location type
+     * again, so take it back and restart GPS for trips and navigation.
+     */
+    private fun regainLocationIfVisible() {
+        if (!inForeground || locationForegroundReady || shuttingDown) return
+        if (!com.eried.eucplanet.util.AppForeground.isForeground.value) return
+        val canUseLocation = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) ||
+            hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (!canUseLocation) return
+        if (promoteWithAvailableTypes() && locationForegroundReady) {
+            tripRepository.startLocationUpdates()
         }
     }
 
@@ -340,7 +376,7 @@ class WheelService : LifecycleService() {
         }
         wearMapBridge.onServiceStarted()
 
-        voiceService.initialize()
+        voiceService.acquire("service")
 
         // Update the notification, widget, Phone HUD and automations on telemetry
         // updates. Alarms are evaluated in WheelRepository.
@@ -503,7 +539,13 @@ class WheelService : LifecycleService() {
         // The Phone HUD hides while the app is in front, so it has to follow
         // the foreground flag as well as the settings.
         lifecycleScope.launch {
-            com.eried.eucplanet.util.AppForeground.isForeground.collect { applyPhoneHud() }
+            com.eried.eucplanet.util.AppForeground.isForeground.collect {
+                applyPhoneHud()
+                // A background start can leave the service on Bluetooth only.
+                // Opening the app is when Android allows location again, and
+                // nothing else is sure to send a start then, so ask here.
+                regainLocationIfVisible()
+            }
         }
 
         // ...and while the app is in picture-in-picture, which it has to be
@@ -651,18 +693,23 @@ class WheelService : LifecycleService() {
      * stopSelf() here breaks that promise and Android kills the whole app with
      * ForegroundServiceDidNotStartInTimeException, which is what a rider who
      * denied the permission and then tapped a wheel used to get. Honour the
-     * promise first with the one type that needs no permission (API 34+), then
-     * stop; if even that is refused, stop the old way, no worse than before.
+     * promise first with a type that needs no permission, then stop; if even
+     * that is refused, stop the old way, no worse than before.
+     *
+     * API 34+ uses shortService, which must also be listed in the manifest's
+     * foregroundServiceType or Android rejects it. Below 34 there is no
+     * shortService, and type 0 (none) is accepted there.
      */
     private fun stopWithoutBreakingTheForegroundPromise() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            runCatching {
-                startForeground(
-                    NOTIFICATION_ID, buildNotification(null),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE
-                )
-            }.onFailure { Log.w(TAG, "shortService fallback refused: ${it.message}") }
+        val fallbackType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE
+        } else {
+            0
         }
+        runCatching {
+            startForeground(NOTIFICATION_ID, buildNotification(null), fallbackType)
+        }.onFailure { Log.w(TAG, "Foreground fallback refused: ${it.message}") }
+        inForeground = false
         stopSelf()
     }
 
@@ -673,6 +720,7 @@ class WheelService : LifecycleService() {
             stopWithoutBreakingTheForegroundPromise()
             return START_NOT_STICKY
         }
+        regainLocationIfVisible()
 
         when (intent?.action) {
             ACTION_CONNECT -> {
@@ -853,7 +901,11 @@ class WheelService : LifecycleService() {
         try { renderWidget(null) } catch (_: Exception) {}
         // The window belongs to this service; nothing else would remove it.
         try { phoneHudWindow.hide() } catch (_: Exception) {}
-        synchronized(phoneHudHistory) { phoneHudHistory.clear() }
+        synchronized(phoneHudHistory) {
+            phoneHudHistory.clear()
+            phoneHudHistoryShown = emptyList()
+            phoneHudHistoryAtMs = 0L
+        }
         try { hudServer.stop() } catch (_: Exception) {}
         try { engoHudRenderer.stop() } catch (_: Exception) {}
         voiceJob?.cancel()
@@ -865,7 +917,7 @@ class WheelService : LifecycleService() {
         automationManager.resetMediaControl()
         automationManager.resetProximityLock()
         shareSession.leave()
-        voiceService.shutdown()
+        voiceService.release("service")
         wearMapBridge.onServiceStopped()
         tripRepository.stopLocationUpdates()
         lifecycleScope.launch { tripRepository.stopRecording() }
@@ -1118,12 +1170,16 @@ class WheelService : LifecycleService() {
         }
     }
 
-    private fun buildNotification(data: WheelData?): Notification {
-        val intent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent,
+    /** Opens the app from the notification. Built once: it never changes. */
+    private val openAppIntent: PendingIntent by lazy {
+        PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    private fun buildNotification(data: WheelData?): Notification {
+        val pendingIntent = openAppIntent
 
         val nav = navigationEngine.navState.value
         val text = if (nav.active) {
@@ -1334,6 +1390,7 @@ class WheelService : LifecycleService() {
             com.eried.eucplanet.data.store.OverlayPresetJson
                 .fromJson(org.json.JSONObject(phoneHudJsonCached))
         }.getOrNull() ?: return
+        phoneHudHistoryEveryMs = OverlayHistoryNeed.sampleIntervalMs(preset.elements.map { it.type })
         phoneHudWindow.show(preset.elements)
     }
 
@@ -1405,15 +1462,22 @@ class WheelService : LifecycleService() {
         //
         // Locked because onDestroy clears the deque from the main thread while
         // this runs on the collector's worker thread.
-        val history = synchronized(phoneHudHistory) {
-            phoneHudHistory.addLast(com.eried.eucplanet.ui.studio.StudioSample(now, data))
-            val cutoff = now - PHONE_HUD_HISTORY_MS
-            while (phoneHudHistory.isNotEmpty() && phoneHudHistory.first().timeMs < cutoff) {
-                phoneHudHistory.removeFirst()
+        val every = phoneHudHistoryEveryMs
+        val history = if (every == OverlayHistoryNeed.NONE) emptyList() else synchronized(phoneHudHistory) {
+            // A sample, and a new copy, only when one is due for what the
+            // preset draws. Between samples the last copy goes out again.
+            if (phoneHudHistoryAtMs == 0L || now - phoneHudHistoryAtMs >= every || now < phoneHudHistoryAtMs) {
+                phoneHudHistoryAtMs = now
+                phoneHudHistory.addLast(com.eried.eucplanet.ui.studio.StudioSample(now, data))
+                val cutoff = now - PHONE_HUD_HISTORY_MS
+                while (phoneHudHistory.isNotEmpty() && phoneHudHistory.first().timeMs < cutoff) {
+                    phoneHudHistory.removeFirst()
+                }
+                // Copied, not handed over: Compose needs a stable snapshot, and
+                // the deque keeps mutating underneath on the next sample.
+                phoneHudHistoryShown = phoneHudHistory.toList()
             }
-            // Copied, not handed over: Compose needs a stable snapshot, and
-            // the deque keeps mutating underneath on the next frame.
-            phoneHudHistory.toList()
+            phoneHudHistoryShown
         }
         phoneHudWindow.update(
             com.eried.eucplanet.ui.studio.StudioElementData(

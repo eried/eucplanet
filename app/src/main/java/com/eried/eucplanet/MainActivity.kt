@@ -191,6 +191,40 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * Starts WheelService when a setting needs it running: the Phone HUD, the
+     * HUD companion server, keep-alive and always-on voice.
+     *
+     * Only while this activity is visible. The settings collector keeps
+     * running after the rider leaves the app, and a setting written in the
+     * background (a restore, a Flic button, a watch command) used to call
+     * startForegroundService from the background, which Android 12+ refuses
+     * with an exception that closed the app. onResume calls this again, so a
+     * change made in the background takes effect when the rider comes back.
+     *
+     * Gated on permission because Android 14+ crashes startForeground with
+     * location/connectedDevice types if neither perm is granted. The
+     * HUD-force debug prop is honoured too so emulator testers don't have to
+     * find the Compose toggle by tap. Repeat calls are harmless: a plain start
+     * with no action falls straight through WheelService's onStartCommand.
+     */
+    private fun ensureWheelService(settings: AppSettings?) {
+        if (settings == null) return
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        val forceHud = com.eried.eucplanet.hud.protocol.HudDebug
+            .read("debug.eucplanet.hud.force") == "true"
+        val needsService = canStartWheelService() && (
+            (settings.voiceEnabled && settings.voiceAnnounceWhen == "ALWAYS") ||
+                settings.hudServerEnabled ||
+                settings.phoneHudEnabled ||
+                settings.keepAppAlive ||
+                forceHud
+            )
+        if (!needsService) return
+        runCatching { startForegroundService(Intent(this, WheelService::class.java)) }
+            .onFailure { android.util.Log.w("MainActivity", "WheelService start refused: ${it.message}") }
+    }
+
     private fun canStartWheelService(): Boolean {
         val hasBt = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                 ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) ==
@@ -297,12 +331,39 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    private val storageStillFull = MutableStateFlow(false)
+
+    /**
+     * Opened with no storage left: tries the database again and, once it
+     * opens, starts the app afresh. Afresh, because everything that was built
+     * on the shut database is in a state nobody has tested.
+     */
+    private fun reopenIfThereIsRoom(sayIfNot: Boolean) {
+        lifecycleScope.launch {
+            val opens = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    get<com.eried.eucplanet.data.db.AppDatabase>().openHelper.writableDatabase
+                }.isSuccess
+            }
+            if (!opens) {
+                if (sayIfNot) storageStillFull.value = true
+                return@launch
+            }
+            packageManager.getLaunchIntentForPackage(packageName)?.let {
+                startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            }
+            finishAffinity()
+            Runtime.getRuntime().exit(0)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         voiceCommands.micPrompter = {
             runOnUiThread { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
         }
         ensureWatchMapService(_settings.value)
+        ensureWheelService(_settings.value)
         // Pinging both watch bridges on every resume rather than only at process
         // start makes auto-launch reliable: opening the phone app brings the watch
         // app to the foreground each time, even if the watch service was killed for
@@ -555,31 +616,10 @@ class MainActivity : AppCompatActivity() {
                 com.eried.eucplanet.voice.VoiceTriggerGate.apply(
                     this@MainActivity, it.voiceCommands.headsetButton,
                 )
-                // Deliberately outside the `first` gate above.
-                //
-                // The service carries the Phone HUD, the HUD companion server,
-                // keep-alive and always-on voice. Evaluated on every emission so
-                // it starts on each launch and also when the rider switches one
-                // of those on mid-session, instead of at the next launch.
-                //
-                // Gated on permission because Android 14+ crashes startForeground
-                // with location/connectedDevice types if neither perm is granted.
-                // The HUD-force debug prop is honoured too so emulator testers
-                // don't have to find the Compose toggle by tap.
-                val forceHud = com.eried.eucplanet.hud.protocol.HudDebug
-                    .read("debug.eucplanet.hud.force") == "true"
-                val needsService = canStartWheelService() && (
-                    (it.voiceEnabled && it.voiceAnnounceWhen == "ALWAYS") ||
-                        it.hudServerEnabled ||
-                        it.phoneHudEnabled ||
-                        it.keepAppAlive ||
-                        forceHud
-                    )
-                // Repeat calls are harmless: a plain start with no action falls
-                // straight through WheelService's onStartCommand dispatch.
-                if (needsService) {
-                    startForegroundService(Intent(this@MainActivity, WheelService::class.java))
-                }
+                // Deliberately outside the `first` gate above. Evaluated on
+                // every emission so the service starts on each launch and also
+                // when the rider switches a feature on mid-session.
+                ensureWheelService(it)
             }
         }
 
@@ -627,6 +667,27 @@ class MainActivity : AppCompatActivity() {
             val pulseColors = themeController.pulse.collectAsState().value
             val themeColors = pulseColors ?: liveColors ?: resolvedColors
             EucPlanetTheme(colors = themeColors) {
+                // Opened with no storage left and the database would not open:
+                // say so and nothing else, until there is room. See
+                // StorageFullStartScreen for why the dashboard is not shown.
+                val noData by com.eried.eucplanet.util.StorageStart.dataUnavailable.collectAsState()
+                if (noData) {
+                    val stillFull by storageStillFull.collectAsState()
+                    // Looked at again whenever the rider comes back, from the
+                    // phone's storage settings above all.
+                    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                        reopenIfThereIsRoom(sayIfNot = false)
+                        onPauseOrDispose { }
+                    }
+                    com.eried.eucplanet.ui.common.StorageFullStartScreen(
+                        stillFull = stillFull,
+                        onFreeSpace = {
+                            get<com.eried.eucplanet.data.repository.AppHealthRepository>().openStorage()
+                        },
+                        onRetry = { reopenIfThereIsRoom(sayIfNot = true) },
+                    )
+                    return@EucPlanetTheme
+                }
                 // In PIP the navigation tree is replaced rather than overlaid:
                 // the window is a fraction of the screen and a scaled-down app
                 // is unreadable. The rest stays in composition, so leaving PIP

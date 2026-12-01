@@ -120,6 +120,8 @@ class OverlayStudioViewModel(
     companion object {
         /** Keep this many seconds of telemetry for graph elements. */
         private const val HISTORY_SECONDS = 360
+        // 360 s at the 10 Hz sample rate is 3600; twice that is headroom.
+        private const val HISTORY_MAX_SAMPLES = 7_200
         private const val DRAFT_DEBOUNCE_MS = 600L
         /** Hard cap on overlay elements in one layout. */
         const val MAX_ELEMENTS = 32
@@ -392,8 +394,14 @@ class OverlayStudioViewModel(
             wheelRepository.wheelData.sample(100L).collect { data ->
                 val now = System.currentTimeMillis()
                 val cutoff = now - HISTORY_SECONDS * 1000L
-                _history.value = (_history.value + StudioSample(now, data))
+                // A clock that stepped back starts the history over, and the
+                // count cap holds whatever the timestamps say.
+                val kept = _history.value.let { h ->
+                    if (h.isNotEmpty() && now < h.last().timeMs) emptyList() else h
+                }
+                _history.value = (kept + StudioSample(now, data))
                     .dropWhile { it.timeMs < cutoff }
+                    .takeLast(HISTORY_MAX_SAMPLES)
             }
         }
         viewModelScope.launch {
@@ -403,6 +411,14 @@ class OverlayStudioViewModel(
             // tween-animated against a separately-throttled trail.
             liveGForce.collect { pair ->
                 if (pair == null) return@collect
+                // Only for a preset with a G-force element. Without one the
+                // trail was still rebuilt on every motion reading, two copies
+                // of a thousand points fifty times a second. An element added
+                // later starts its trail from there, full within seconds.
+                if (!StudioNeeds.gForceTrail(_preset.value.elements)) {
+                    if (_liveGForceTrail.value.isNotEmpty()) _liveGForceTrail.value = emptyList()
+                    return@collect
+                }
                 _liveGForceTrail.update {
                     it.takeLast(LIVE_TRAIL_MAX - 1) +
                         androidx.compose.ui.geometry.Offset(pair.first, pair.second)

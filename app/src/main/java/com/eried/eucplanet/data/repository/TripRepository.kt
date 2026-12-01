@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.eried.eucplanet.util.TripCsv
 import java.io.File
@@ -59,7 +61,8 @@ class TripRepository(
      * is Dispatchers.IO, so this never runs inline on the constructing thread;
      * a Lazy alone does not guarantee that, the dispatcher does.
      */
-    private val shareSession: Lazy<com.eried.eucplanet.share.ShareSession>
+    private val shareSession: Lazy<com.eried.eucplanet.share.ShareSession>,
+    private val appHealth: AppHealthRepository,
 ) {
     companion object {
         private const val TAG = "TripRepo"
@@ -143,6 +146,11 @@ class TripRepository(
     // Cached so the non-suspend recomputeGpsTier can read it. Seconds of idle
     // before GPS is fully released; 0 = immediately. See GpsPowerPolicy / OFF.
     @Volatile private var gpsIdleOffDelaySec: Int = 30
+    // Seconds a connected wheel stands still before it counts as parked and
+    // GPS slows down; 0 = never. See ParkedDetector / GpsTier.PARKED.
+    @Volatile private var gpsParkedDelaySec: Int = 120
+    private val parkedDetector = com.eried.eucplanet.data.model.ParkedDetector()
+    @Volatile private var gpsParked = false
 
     // Demand-driven GPS power (GpsPowerPolicy). The stream only runs after a real
     // consumer calls startLocationUpdates(); once running it self-adjusts its tier
@@ -193,6 +201,7 @@ class TripRepository(
                 phoneGpsIntervalMs = it.phoneGpsIntervalMs.toLong().coerceAtLeast(100L)
                 phoneGpsIdleIntervalMs = it.phoneGpsIdleIntervalMs.toLong().coerceAtLeast(1000L)
                 gpsIdleOffDelaySec = it.gpsIdleOffDelaySec.coerceAtLeast(0)
+                gpsParkedDelaySec = it.gpsParkedDelaySec.coerceAtLeast(0)
                 // An interval change re-issues the request at the current tier.
                 currentGpsTier = null
                 recomputeGpsTier()
@@ -200,7 +209,38 @@ class TripRepository(
         }
         // Re-evaluate the GPS tier whenever any input changes.
         scope.launch { _recording.collect { recomputeGpsTier() } }
-        scope.launch { wheelRepository.connectionState.collect { recomputeGpsTier() } }
+        scope.launch {
+            wheelRepository.connectionState.collect {
+                // Parked belongs to one connection: a wheel that just
+                // connected has to stand still for the full delay again.
+                if (it != ConnectionState.CONNECTED) {
+                    parkedDetector.reset()
+                    gpsParked = false
+                }
+                recomputeGpsTier()
+            }
+        }
+        // Parked or not, from every frame, so the first one that moves brings
+        // the full rate back. The tier is only looked at again when it flips.
+        scope.launch {
+            wheelRepository.wheelData
+                .map { data ->
+                    val status = wheelRepository.chargeStatus.value
+                    parkedDetector.update(
+                        nowMs = android.os.SystemClock.elapsedRealtime(),
+                        moving = com.eried.eucplanet.service.AutoRecordPolicy.isMoving(data.speed),
+                        charging = status == com.eried.eucplanet.data.model.ChargeStatus.Charging ||
+                            status == com.eried.eucplanet.data.model.ChargeStatus.Full,
+                        stillMs = gpsParkedDelaySec * 1000L,
+                    )
+                }
+                .distinctUntilChanged()
+                .collect { parked ->
+                    gpsParked = parked &&
+                        wheelRepository.connectionState.value == ConnectionState.CONNECTED
+                    recomputeGpsTier()
+                }
+        }
         scope.launch { AppForeground.isForeground.collect { recomputeGpsTier() } }
         // Joining or leaving a group changes the tier the same way navigation
         // does. Resolved here, off the constructor thread, so the Lazy
@@ -230,22 +270,10 @@ class TripRepository(
             // seconds in the background; even thousands stay under a minute.
             runCatching { backfillWheelMetaFromFiles() }
         }
-        // App-start recovery sweep. Both workers also pick up orphaned/failed
-        // trips (folder: uploadStatus=3; eucstats: status 0 with UUID, 1, or 3),
-        // so this catches anything left behind by a previous session that
-        // couldn't finish its upload.
-        scope.launch {
-            val appSettings = runCatching { settingsRepository.get() }.getOrNull() ?: return@launch
-            if (appSettings.syncFolderUri != null) {
-                syncManager.enqueueTripUpload(appSettings)
-            }
-            if (appSettings.onlineUploadEnabled && syncManager.riderStoreId.value != null) {
-                syncManager.enqueueEucStatsUpload()
-            }
-            if (appSettings.dropboxAccessToken.isNotBlank()) {
-                syncManager.enqueueDropboxSync()
-            }
-        }
+        // The upload passes for trips a previous session left behind are queued
+        // once per start, by SyncManager.reconcileOnStart from EucPlanetApp. A
+        // second sweep used to sit here and queue the same three again, at
+        // once, which is the job-due-during-start-up that reconcile avoids.
     }
 
     // GPS-accumulated distance for the active recording. Reset at start, read at stop.
@@ -396,6 +424,7 @@ class TripRepository(
             sharing = gpsSharing,
             watchMapVisible = gpsWatchMapVisible,
             hudMapLinked = gpsHudMapLinked,
+            parked = gpsParked,
         )
         if (tier == GpsTier.OFF) {
             // Already off, or an off-grace already pending: stay put. Do NOT
@@ -452,6 +481,7 @@ class TripRepository(
         if (tier == currentGpsTier && locationUpdatesActive) return
         val (priority, interval) = when (tier) {
             GpsTier.HIGH -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIntervalMs
+            GpsTier.PARKED -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIdleIntervalMs
             GpsTier.BALANCED -> Priority.PRIORITY_BALANCED_POWER_ACCURACY to phoneGpsIdleIntervalMs
             GpsTier.LOW -> Priority.PRIORITY_LOW_POWER to phoneGpsIdleIntervalMs
             GpsTier.OFF -> return
@@ -747,7 +777,9 @@ class TripRepository(
             writer.open()
         } catch (e: Exception) {
             Log.e(TAG, "Could not open trip file ${file.name}; recording aborted", e)
+            appHealth.noteWriteFailed(e)
             lastStartFailureMs = System.currentTimeMillis()
+            runCatching { file.delete() }   // no empty file per retry
             _recording.value = false   // release the slot claimed above
             return
         }
@@ -777,6 +809,7 @@ class TripRepository(
             tripDao.insert(trip)
         } catch (e: Exception) {
             Log.e(TAG, "Could not persist trip row; recording aborted", e)
+            appHealth.noteWriteFailed(e)
             lastStartFailureMs = System.currentTimeMillis()
             runCatching { writer.close() }
             runCatching { file.delete() }
@@ -786,6 +819,10 @@ class TripRepository(
         }
         currentTrip = trip.copy(id = id)
         _currentTripId.value = id
+        // Clears a storage warning only if the phone has room again. A start
+        // that got this far is not proof: a full phone can still take the
+        // first few bytes.
+        appHealth.refreshStorageWarning()
 
         Log.i(TAG, "Recording started: $fileName")
         scope.launch {
@@ -803,7 +840,20 @@ class TripRepository(
             var rowsWithGps = 0
             var wasConnected = wheelRepository.connectionState.value ==
                 com.eried.eucplanet.ble.ConnectionState.CONNECTED
-            while (_recording.value) {
+            // Out of storage, the CSV row or the trip's database row fails to
+            // write. That used to escape this loop and close the whole app
+            // mid-ride. Now the trip ends with what was saved, and the
+            // dashboard says why.
+            // Only for this recording: a normal stop closes the writer too, and
+            // a write racing that close must not read as a full disk.
+            val loopTripId = _currentTripId.value
+            fun stopForFullStorage(e: Exception?) {
+                if (!_recording.value || _currentTripId.value != loopTripId) return
+                Log.e(TAG, "Storage full, stopping the recording", e)
+                appHealth.noteStorageFull()
+                scope.launch { if (_currentTripId.value == loopTripId) stopRecording() }
+            }
+            try { while (_recording.value) {
                 val data = wheelRepository.wheelData.value
                 // Gate the recorded point on freshness + accuracy so a cold start
                 // (GPS just came back from OFF) logs "no GPS yet" instead of the
@@ -853,7 +903,10 @@ class TripRepository(
                     lastWheelTripKm = null
                 }
                 wasConnected = wheelConnected
-                csvWriter?.writeRow(data, location, extSpeed, wheelConnected, pendingExtras.removeFirstOrNull())
+                if (csvWriter?.writeRow(data, location, extSpeed, wheelConnected, pendingExtras.removeFirstOrNull()) == false) {
+                    stopForFullStorage(null)
+                    break
+                }
                 rowsWritten++
                 if (location != null) {
                     rowsWithGps++
@@ -874,6 +927,8 @@ class TripRepository(
                     Log.i(TAG, "Recording: $rowsWritten rows ($rowsWithGps with GPS, ${"%.2f".format(gpsDistanceKm)} km)")
                 }
                 kotlinx.coroutines.delay(recordIntervalMs)
+            } } catch (e: android.database.sqlite.SQLiteFullException) {
+                stopForFullStorage(e)
             }
             Log.i(TAG, "Recorder loop ending: $rowsWritten rows, $rowsWithGps with GPS")
         }
@@ -934,7 +989,14 @@ class TripRepository(
         )
         // Write endTime/distance immediately so the trip list shows it correctly.
         // uploadStatus stays 0, we only flip it to 1 (queued for sync) after grace.
-        tripDao.update(finishedTrip)
+        try {
+            tripDao.update(finishedTrip)
+        } catch (e: android.database.sqlite.SQLiteFullException) {
+            // No room to save the end time. The rows are already in the CSV,
+            // and the row keeps its start, so the trip still shows.
+            Log.e(TAG, "Storage full, could not save the trip's end", e)
+            appHealth.noteStorageFull()
+        }
 
         // Voice announcement fires immediately so the user gets audible feedback
         // that the recording stopped, even if they end up discarding the trip in
@@ -990,6 +1052,22 @@ class TripRepository(
 
     /** Run the deferred finalize step: queue the trip for sync upload. */
     private suspend fun finalizePendingTrip() {
+        // Out of storage, the status update and the sync queue (WorkManager
+        // keeps its own database) both fail. That used to close the app a few
+        // seconds after a full disk ended the recording. The trip keeps its
+        // unfinalized status and is picked up by the next finalize sweep.
+        try {
+            finalizePendingTripOrThrow()
+        } catch (e: android.database.sqlite.SQLiteFullException) {
+            Log.e(TAG, "Storage full, trip left to the next finalize", e)
+            appHealth.noteStorageFull()
+            pendingTrip = null
+            _pendingTripId.value = null
+            pendingFinalizeJob = null
+        }
+    }
+
+    private suspend fun finalizePendingTripOrThrow() {
         val trip = pendingTrip ?: return
         val appSettings = settingsRepository.get()
         val willSync = appSettings.syncFolderUri != null
