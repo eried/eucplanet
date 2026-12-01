@@ -50,6 +50,7 @@ on:
           - internal-sharing
           - beta
           - production
+          - wear-beta
         default: internal-sharing
       announce:
         description: "Post the link to the Telegram releases channel (internal-sharing only)"
@@ -177,6 +178,10 @@ jobs:
               cmd=":app:publishReleaseBundle --track beta :wear:publishReleaseBundle --track wear:beta" ;;
             production)
               cmd=":app:publishReleaseBundle --track production :wear:publishReleaseBundle --track wear:production" ;;
+            wear-beta)
+              # Watch bundle only, to Wear OS open testing: proves Play delivers
+              # the separate watch bundle without touching the phone release.
+              cmd=":wear:publishReleaseBundle --track wear:beta" ;;
           esac
           echo "::notice::Running $cmd"
           ./gradlew $cmd --no-daemon --stacktrace 2>&1 | tee gradle.log
