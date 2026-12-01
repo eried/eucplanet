@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.repository.AppWarnings
 import com.eried.eucplanet.ble.BluetoothRadio
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.repository.AppWarning
@@ -93,27 +94,29 @@ internal fun iosWarnings(s: IosHealthState): List<IosWarning> = buildList {
  * too), with the platform checks re-read at launch, on every return to the
  * front and whenever a grant, the radio or a setting they depend on changes.
  */
-internal object IosAppHealth : AppHealth {
+/** Free space in Documents, where the trips and settings live. */
+@OptIn(ExperimentalForeignApi::class)
+private fun documentsFreeBytes(): Long {
+    val attrs = NSFileManager.defaultManager.attributesOfFileSystemForPath(IosAppGraph.documents, null)
+    return (attrs?.get(NSFileSystemFreeSize) as? NSNumber)?.longLongValue ?: 0L
+}
+
+/** The spoken notices, resolved off the caller's thread (a recording's, often). */
+private val noticeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+internal object IosAppHealth : AppWarnings(
+    monotonicMs = { kotlin.time.TimeSource.Monotonic.markNow().let { (it - healthClockStart).inWholeMilliseconds } },
+    freeBytes = ::documentsFreeBytes,
+    isOutOfStorage = { it.isOutOfStorage() },
+    say = { res -> noticeScope.launch { IosAppGraph.notices.post(getString(res)) } },
+    sayAtStart = { res -> noticeScope.launch { IosAppGraph.notices.postForStart(getString(res)) } },
+), AppHealth {
     /** "Backups and leaderboards" in the settings tab order, as on Android. */
-    private const val SETTINGS_TAB_BACKUPS = 4
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val list = MutableStateFlow<List<AppWarning>>(emptyList())
-    override val warnings: StateFlow<List<AppWarning>> = list.asStateFlow()
 
     private val state = MutableStateFlow(IosHealthState())
     private var started = false
-
-    override fun upsert(warning: AppWarning) {
-        val current = list.value
-        val idx = current.indexOfFirst { it.id == warning.id }
-        // In place, so a warning keeps its slot across refreshes, as on Android.
-        list.value = if (idx == -1) current + warning else current.toMutableList().also { it[idx] = warning }
-    }
-
-    override fun dismiss(id: String) {
-        list.value = list.value.filterNot { it.id == id }
-    }
 
     /**
      * Listening was refused for want of the microphone or speech recognition,
@@ -127,89 +130,9 @@ internal object IosAppHealth : AppHealth {
     /** Both are allowed now; the entry has nothing left to say. */
     fun microphoneGranted() = dismiss(MIC_ID)
 
-    /**
-     * The phone is out of storage: a trip recording stopped, or something
-     * could not be saved, as Android's AppHealthRepository.noteStorageFull. It
-     * stays until the phone has room again, see [refreshStorageWarning]. iOS
-     * has no link to its storage page, so the entry opens the app's settings,
-     * the same fallback Android uses. Raised from the recording's thread, so
-     * the list is changed on the main thread.
-     */
-    fun noteStorageFull() {
-        scope.launch {
-            upsert(
-                AppWarning(STORAGE_FULL_ID, Res.string.warnings_storage_full_title, Res.string.warnings_storage_full_body, fix = ::openAppSettings)
-            )
-        }
-        // Said out loud as well, wherever the rider is, as on Android. The card
-        // alone is a small triangle on the dashboard: a recording that stopped,
-        // or an alarm that was not saved, went by without a word. Not once per
-        // failed write though, a full phone fails many in a row.
-        val last = lastStorageNotice
-        if (last != null && last.elapsedNow() < STORAGE_NOTICE_GAP) return
-        lastStorageNotice = TimeSource.Monotonic.markNow()
-        scope.launch { IosAppGraph.notices.post(getString(Res.string.warnings_storage_full_title)) }
-    }
-
-    /**
-     * The settings file could not be read and the app started from the
-     * defaults, as on Android. Said once, and kept as a card that leads to
-     * Backups, where a settings backup is restored. It goes when the rider
-     * has followed it, or with the app: the next start reads a sound file.
-     */
-    fun noteSettingsReset() {
-        scope.launch {
-            upsert(
-                AppWarning(
-                    SETTINGS_RESET_ID,
-                    Res.string.warnings_settings_reset_title,
-                    Res.string.warnings_settings_reset_body,
-                    fix = { dismiss(SETTINGS_RESET_ID) },
-                    settingsTab = SETTINGS_TAB_BACKUPS,
-                )
-            )
-            IosAppGraph.notices.postForStart(getString(Res.string.warnings_settings_reset_title))
-        }
-    }
-
-    /**
-     * A write failed. Raises the storage warning when the cause is a phone out
-     * of room, and says whether it was; any other failure is the caller's.
-     */
-    fun noteWriteFailed(e: Throwable): Boolean {
-        if (!e.isOutOfStorage()) return false
-        noteStorageFull()
-        return true
-    }
-
-    /**
-     * A setting could not be saved, as on Android: said on screen as well,
-     * since the rider is usually in Settings then, but not once per keystroke
-     * of a text field.
-     */
-    fun noteSettingNotSaved(e: Throwable) {
-        noteWriteFailed(e)
-    }
-
-    @kotlin.concurrent.Volatile private var lastStorageNotice: TimeMark? = null
-
-    /**
-     * Clears the storage warning once the phone has room again. Free space is
-     * the test, not a write that happened to succeed: a full phone can still
-     * take a few bytes. On the main thread, where the list changes.
-     */
-    fun refreshStorageWarning() {
-        scope.launch {
-            if (list.value.none { it.id == STORAGE_FULL_ID }) return@launch
-            if (freeBytes() >= STORAGE_OK_BYTES) dismiss(STORAGE_FULL_ID)
-        }
-    }
-
-    @OptIn(ExperimentalForeignApi::class)
-    private fun freeBytes(): Long {
-        val attrs = NSFileManager.defaultManager.attributesOfFileSystemForPath(IosAppGraph.documents, null)
-        return (attrs?.get(NSFileSystemFreeSize) as? NSNumber)?.longLongValue ?: 0L
-    }
+    // iOS has no link to its storage page, so the full phone card opens the
+    // app's settings, the fallback Android uses too.
+    override fun openStorage() = openAppSettings()
 
     // Android's no-backup warning, from the dashboard; the Dropbox half is read here.
     override fun refreshBackupWarning(hasFolder: Boolean, hasTrips: Boolean) {
@@ -340,14 +263,6 @@ internal object IosAppHealth : AppHealth {
     /** Android's id for the same entry (AppHealthRepository.PERM_MIC_ID). */
     private const val MIC_ID = "perm.microphone"
 
-    /** Android's id for the same entry (AppHealthRepository.STORAGE_FULL_ID). */
-    private const val STORAGE_FULL_ID = "storage.full"
-    private const val SETTINGS_RESET_ID = "settings.reset"
-
-    /** Room for hours of trip rows; below this the warning stays (Android's value). */
-    private const val STORAGE_OK_BYTES = 10L * 1024 * 1024
-    private val STORAGE_NOTICE_GAP = 5.seconds
-
     /** The app's own page in the iPhone's Settings. */
     fun openSettings() = openAppSettings()
 
@@ -356,3 +271,6 @@ internal object IosAppHealth : AppHealth {
         UIApplication.sharedApplication.openURL(url, emptyMap<Any?, Any>(), null)
     }
 }
+
+/** Where the notice throttle's clock starts. */
+private val healthClockStart = kotlin.time.TimeSource.Monotonic.markNow()
