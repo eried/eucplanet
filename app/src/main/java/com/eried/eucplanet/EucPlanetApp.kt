@@ -47,6 +47,9 @@ class EucPlanetApp : Application(), Configuration.Provider {
      */
     lateinit var legalLockdown: com.eried.eucplanet.data.repository.LegalLockdownController
 
+    /** Watches for the end of a ride, to ask for a Play rating once. */
+    lateinit var ratingPrompt: com.eried.eucplanet.rating.RatingPrompt
+
     // KoinWorkerFactory looks the worker up in the global Koin context when
     // WorkManager first asks for it, and Koin starts before anything in
     // onCreate can touch WorkManager. TripRepository's start-up sweep can call
@@ -77,6 +80,7 @@ class EucPlanetApp : Application(), Configuration.Provider {
         hudServer = get()
         syncManager = get()
         legalLockdown = get()
+        ratingPrompt = get()
         CrashHandler.install(this) {
             get<com.eried.eucplanet.data.repository.AppHealthRepository>().noteStorageFull()
         }
@@ -116,6 +120,9 @@ class EucPlanetApp : Application(), Configuration.Provider {
         // All run a few seconds in so the rider id / link token have loaded, and
         // no-op when their destination is not configured.
         syncManager.reconcileOnStart()
+        // Waits for the end of a ride before it looks at anything; the card
+        // itself only shows from MainActivity, see RatingPrompt.
+        ratingPrompt.start()
         // The first offline route after a start no longer pays for BRouter's
         // first run: a short one runs near the rider a few seconds in, when a
         // square is downloaded. The location is read then, not here.

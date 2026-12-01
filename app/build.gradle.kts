@@ -48,8 +48,8 @@ android {
         applicationId = "com.eried.eucplanet"
         minSdk = 29
         targetSdk = 36
-        versionCode = 287
-        versionName = "0.25.0"
+        versionCode = 289
+        versionName = "0.26.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -400,6 +400,8 @@ dependencies {
 
     // Play Integrity API (Standard Integrity Manager for request-hash-bound tokens)
     implementation("com.google.android.play:integrity:1.4.0")
+    // Google's in-app rating card, asked for once (rating/RatingPrompt.kt)
+    implementation("com.google.android.play:review:2.0.2")
 
     // Unit tests for pure-Kotlin parsers (VariaAdapter, etc.)
     testImplementation(libs.junit)

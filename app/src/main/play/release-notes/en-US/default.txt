@@ -1,8 +1,6 @@
-- Offline areas: street map, routing and turn cues with no signal.
-- ENGO smart glasses supported (ENGO 2 and 3).
-- MotoEye HUD opens by itself, with the route on the map.
-- Share a route as a QR code or link. GPX tracks, heading-up map.
-- Dropbox syncs both ways, settings and themes too.
-- Crews: fly your crew's colours on eucstats.
-- Recorded engine sounds. Volume keys work with the screen off.
-- Better translations and new languages, like Portuguese (Portugal), Indonesian and Thai.
+- Crash fixes: a full phone no longer wipes alarms or closes the app, and a damaged settings file starts from defaults.
+- Lighter on the battery: half the dashboard drawing, slower GPS when parked or charging.
+- Engine sound: one clean pop when you let off sharply.
+- Crew pass: a plain approval screen.
+- Voice keeps speaking when the app is swiped away.
+- Faster backup checks, smaller download.

@@ -135,6 +135,8 @@ class FakeTripDao : TripDao {
     }
     override suspend fun delete(trip: TripRecord) { trips.removeIf { it.id == trip.id } }
     override fun observeCount(): Flow<Int> = flowOf(trips.size)
+    override suspend fun countFinishedRides(minKm: Float): Int =
+        trips.count { it.endTime != null && it.distanceKm >= minKm }
     override suspend fun deleteAll() { trips.clear() }
     override suspend fun getPendingUploads(): List<TripRecord> =
         trips.filter { it.endTime != null && it.uploadStatus in listOf(1, 3) }

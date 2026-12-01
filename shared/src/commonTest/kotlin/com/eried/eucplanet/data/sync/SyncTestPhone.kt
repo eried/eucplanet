@@ -92,6 +92,8 @@ class MemoryTripDao : TripDao {
     override suspend fun setEucstatsStatus(id: Long, status: Int) = edit({ it.id == id }) { it.copy(eucstatsStatus = status) }
     override suspend fun setEucstatsValidation(id: Long, validation: String?) =
         edit({ it.id == id }) { it.copy(eucstatsValidation = validation) }
+    override suspend fun countFinishedRides(minKm: Float): Int =
+        rows.value.count { it.endTime != null && it.distanceKm >= minKm }
     override suspend fun markUploaded(id: Long, at: Long) = edit({ it.id == id }) { it.copy(uploadStatus = 2, uploadedAt = at) }
     override suspend fun markFinalized(id: Long, folder: Boolean, eucstats: Boolean) = edit({ it.id == id }) {
         it.copy(

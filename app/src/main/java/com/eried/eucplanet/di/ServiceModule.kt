@@ -12,6 +12,7 @@ import com.eried.eucplanet.data.repository.RouteKeepAlive
 import com.eried.eucplanet.data.repository.WheelAlarms
 import com.eried.eucplanet.flic.ActionExecutor
 import com.eried.eucplanet.flic.AndroidFlicPairing
+import com.eried.eucplanet.rating.RatingPrompt
 import com.eried.eucplanet.flic.FlicManager
 import com.eried.eucplanet.service.AlarmEngine
 import com.eried.eucplanet.service.AutomationManager
@@ -105,4 +106,5 @@ val serviceModule = module {
         }
     }
     singleOf(::ExperimentalBannerState) { bind<com.eried.eucplanet.ui.dashboard.ExperimentalBannerFlag>() }
+    singleOf(::RatingPrompt)
 }
