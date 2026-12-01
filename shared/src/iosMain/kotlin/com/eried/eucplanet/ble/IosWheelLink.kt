@@ -6,6 +6,8 @@ import com.eried.eucplanet.ble.virtual.VirtualWheel
 import com.eried.eucplanet.ble.virtual.VirtualWheelRegistry
 import com.eried.eucplanet.diagnostics.DiagnosticsLogger
 import com.eried.eucplanet.platform.Log
+import com.eried.eucplanet.resources.Res
+import com.eried.eucplanet.resources.wheel_no_data_reset
 import com.eried.eucplanet.platform.System
 import com.eried.eucplanet.service.RestoredPeripheral
 import com.eried.eucplanet.service.WheelRestore
@@ -85,7 +87,11 @@ data class ScannedWheel(val address: String, val name: String?, val rssi: Int)
  * it up as an automatic connect, straight to service discovery when it is
  * still linked.
  */
-class IosWheelLink(private val adapter: WheelAdapter) : WheelLink {
+class IosWheelLink(
+    private val adapter: WheelAdapter,
+    /** A notice for the rider from no screen (AppNotifier.post). */
+    private val notify: (String) -> Unit = {},
+) : WheelLink {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -394,6 +400,7 @@ class IosWheelLink(private val adapter: WheelAdapter) : WheelLink {
         _connectedSinceMs.value = System.currentTimeMillis()
         DiagnosticsLogger.note("Connected: name=${currentName ?: "(none)"} adapter=${adapter.familyDisplayName}")
         writerJob = scope.launch { drainWrites() }
+        armNoDataWatchdog()
         // The BT signal metric and proximity lock read it, as on Android. A
         // virtual wheel has no radio, so it stays unknown.
         rssiJob = scope.launch {
@@ -407,7 +414,37 @@ class IosWheelLink(private val adapter: WheelAdapter) : WheelLink {
     /** Frames since the link came up; the first few are logged for the field log. */
     private var rxCount = 0
 
+    /** When the wheel last sent anything; the no-data watchdog reads it. */
+    private var lastDataMs = 0L
+
+    /**
+     * Android's "connected but no telemetry" detector: a healthy wheel streams
+     * within a second or two of connecting. If nothing at all arrives in
+     * [NO_DATA_TIMEOUT_MS], the wheel took the link but never started (a fast
+     * power cycle, a cold boot), so the rider is told once and the link is let
+     * go cleanly, freeing the wheel's one connection for a fresh try or another
+     * app. No repair storm: Android proved it never brings such a wheel back.
+     * Any frame keeps the link, so a slow wheel is never dropped.
+     */
+    private fun armNoDataWatchdog() {
+        val connectedAt = _connectedSinceMs.value
+        val linked = peripheral
+        val virtual = virtualWheel
+        scope.launch {
+            delay(NO_DATA_TIMEOUT_MS)
+            if (_connectionState.value == ConnectionState.CONNECTED && peripheral === linked &&
+                virtualWheel === virtual && _connectedSinceMs.value == connectedAt && lastDataMs < connectedAt
+            ) {
+                Log.w(TAG, "No telemetry ${NO_DATA_TIMEOUT_MS}ms after connect - releasing the phantom link")
+                DiagnosticsLogger.note("No telemetry after connect - releasing the link so the rider can power-cycle")
+                notify(org.jetbrains.compose.resources.getString(Res.string.wheel_no_data_reset))
+                disconnect()
+            }
+        }
+    }
+
     private fun emitNotification(bytes: ByteArray) {
+        lastDataMs = System.currentTimeMillis()
         if (rxCount++ < 3) Log.i(TAG, "Wheel data: ${bytes.size} bytes")
         DiagnosticsLogger.rx(bytes)
         for (result in adapter.onRawNotification(bytes)) _decodedResults.tryEmit(result)
@@ -731,6 +768,8 @@ class IosWheelLink(private val adapter: WheelAdapter) : WheelLink {
     private companion object {
         const val TAG = "IosWheelLink"
         const val CCCD_TIMEOUT_MS = 4_000L
+        /** No frame at all this long after connecting: the link is mute (Android's NO_DATA_TIMEOUT_MS). */
+        const val NO_DATA_TIMEOUT_MS = 15_000L
 
         /** The wheels' services: HM-10 (KingSong, Begode, Veteran, InMotion V1 notify), InMotion V1 write, Nordic UART. */
         val WHEEL_SERVICES = listOf(

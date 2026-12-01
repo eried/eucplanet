@@ -162,7 +162,7 @@ object IosAppGraph {
         }
     }
 
-    val link: IosWheelLink by lazy { IosWheelLink(adapter) }
+    val link: IosWheelLink by lazy { IosWheelLink(adapter, notify = { notices.post(it) }) }
 
     /**
      * The rear-view radar, as Android's radarModule builds it: one adapter
