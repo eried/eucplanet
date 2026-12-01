@@ -41,8 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import com.eried.eucplanet.platform.stringResource
+import com.eried.eucplanet.platform.format
 import com.eried.eucplanet.data.model.ActionCatalog
 import com.eried.eucplanet.data.model.ActionSpec
 import com.eried.eucplanet.data.model.ActionSurface
@@ -59,7 +59,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * One transport's live status for the Connections tab. Built by
- * [com.eried.eucplanet.MainActivity.buildServiceOverlaySnapshot] from the
+ * the phone (MainActivity on Android, MainViewController on the iPhone) from the
  * repositories / bridges the activity already injects, so the overlay stays
  * a pure renderer with no extra dependencies of its own.
  */
@@ -105,8 +105,8 @@ data class ServiceOverlaySnapshot(
 
 /**
  * Global open/close state + the snapshot to render. Lives as a singleton
- * because the volume-key trigger fires from
- * [com.eried.eucplanet.MainActivity.onKeyDown] (outside the Compose tree)
+ * because the trigger fires outside the Compose tree (volume-up in
+ * MainActivity.onKeyDown on Android, a shake in StatusBarHost on the iPhone)
  * and the overlay is rendered from `setContent`.
  */
 object ServiceOverlayState {
@@ -516,26 +516,4 @@ private fun historyFor(key: String, history: FullMetricHistory): List<MetricSamp
  * the full internal state of a linked device's snapshot (e.g. WheelData) in the
  * Connections tab.
  */
-fun reflectFields(obj: Any?): String {
-    if (obj == null) return "-"
-    val fields = obj.javaClass.declaredFields
-        .filter { !it.isSynthetic && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
-        .sortedBy { it.name }
-    return buildString {
-        fields.forEach { f ->
-            f.isAccessible = true
-            val raw = runCatching { f.get(obj) }.getOrNull()
-            append(f.name).append(": ").append(formatFieldValue(raw)).append('\n')
-        }
-    }.trimEnd().ifEmpty { "(no fields)" }
-}
-
-private fun formatFieldValue(v: Any?): String = when (v) {
-    null -> "-"
-    is Float -> "%.3f".format(v)
-    is Double -> "%.3f".format(v)
-    is List<*> -> v.joinToString(prefix = "[", postfix = "]") { formatFieldValue(it) }
-    is FloatArray -> v.joinToString(prefix = "[", postfix = "]") { "%.3f".format(it) }
-    is IntArray -> v.joinToString(prefix = "[", postfix = "]")
-    else -> v.toString()
-}
+expect fun reflectFields(obj: Any?): String

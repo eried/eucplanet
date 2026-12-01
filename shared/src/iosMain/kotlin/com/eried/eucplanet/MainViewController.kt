@@ -2,6 +2,7 @@ package com.eried.eucplanet
 
 import androidx.compose.ui.window.ComposeUIViewController
 import com.eried.eucplanet.app.IosAppGraph
+import com.eried.eucplanet.data.model.withUnitsToggled
 import com.eried.eucplanet.app.IosAppStart
 import com.eried.eucplanet.app.IosDebugSnaps
 import com.eried.eucplanet.app.IosLaunchHooks
@@ -568,6 +569,69 @@ fun MainViewController(): UIViewController {
                     modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
                 )
                 } }
+                // Service mode's debug overlay over every screen, opened with a shake
+                // (StatusBarHost.onShake), as volume-up opens it on Android.
+                val serviceOpen by com.eried.eucplanet.diagnostics.ServiceOverlayState.open.collectAsState()
+                val serviceSnapshot by com.eried.eucplanet.diagnostics.ServiceOverlayState.snapshot.collectAsState()
+                val overlayScope = androidx.compose.runtime.rememberCoroutineScope()
+                serviceSnapshot?.takeIf { serviceOpen }?.let { snap ->
+                    val state = com.eried.eucplanet.diagnostics.ServiceOverlayState
+                    fun go(to: String) {
+                        screen = to
+                        state.dismiss()
+                    }
+                    fun dashboardDialog(name: String) {
+                        com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open(name)
+                        go("dashboard")
+                    }
+                    com.eried.eucplanet.diagnostics.ServiceModeOverlay(
+                        snapshot = snap,
+                        onFireAction = { key ->
+                            com.eried.eucplanet.data.model.dispatchAction(
+                                key,
+                                ui = object : com.eried.eucplanet.data.model.ActionUi {
+                                    override fun openNavigation() = go("route")
+                                    override fun openStudio() {
+                                        studioTrip = null
+                                        studioBack = "dashboard"
+                                        go("studio")
+                                    }
+                                    override fun openAbout() = dashboardDialog("about")
+                                    override fun openService() = dashboardDialog("service")
+                                    override fun openTrips() = go("trips")
+                                    override fun openWeather() = dashboardDialog("weather")
+                                    override fun openCharging() {
+                                        chargingDetails = false
+                                        go("charging")
+                                    }
+                                    override fun toggleUnits() {
+                                        overlayScope.launch { IosAppGraph.settings.update(IosAppGraph.settings.get().withUnitsToggled()) }
+                                    }
+                                    override fun toggleAlarmsMuted() {
+                                        overlayScope.launch {
+                                            val c = IosAppGraph.settings.get()
+                                            IosAppGraph.settings.update(c.copy(alarmsMuted = !c.alarmsMuted))
+                                        }
+                                    }
+                                    override fun cycleSpeedSplits() {
+                                        overlayScope.launch {
+                                            val c = IosAppGraph.settings.get()
+                                            val next = com.eried.eucplanet.data.model.AccelSplitMode.of(c.accelSplit).next()
+                                            IosAppGraph.settings.update(c.copy(accelSplit = next.applyTo(c.accelSplit)))
+                                        }
+                                    }
+                                    override fun resetMetrics() {
+                                        overlayScope.launch { com.eried.eucplanet.app.IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll() }
+                                    }
+                                },
+                                fallback = { IosAppGraph.actions.dispatchActionByName(it) },
+                            )
+                            state.refresh(serviceOverlaySnapshot())
+                        },
+                        onRefresh = { state.refresh(serviceOverlaySnapshot()) },
+                        onDismiss = { state.dismiss() },
+                    )
+                }
                 // The crew pass, over whatever is showing, as Android's own activity is.
                 val pass by IosCrews.request.collectAsState()
                 pass?.let { p ->
@@ -589,7 +653,35 @@ fun MainViewController(): UIViewController {
         }
     }
     statusBar.child = compose
+    statusBar.onShake = { com.eried.eucplanet.diagnostics.ServiceOverlayState.show(serviceOverlaySnapshot()) }
     return statusBar
+}
+
+/** What Service mode's overlay shows, read now, as MainActivity.buildServiceOverlaySnapshot. */
+private fun serviceOverlaySnapshot(): com.eried.eucplanet.diagnostics.ServiceOverlaySnapshot {
+    val s = IosAppGraph.settings.current.value
+    val wheel = IosAppGraph.wheel
+    return com.eried.eucplanet.diagnostics.ServiceOverlaySnapshot(
+        wheel = wheel.wheelData.value,
+        history = wheel.fullHistory.value,
+        tripRecording = IosTrips.recording.value,
+        imperialUnits = com.eried.eucplanet.util.Units.unitSystemOf(s) == com.eried.eucplanet.util.Units.UnitSystem.IMPERIAL,
+        safetyActive = wheel.safetySpeedActive.value,
+        alarmsMuted = s.alarmsMuted,
+        speedSplitsOn = s.accelSplit.enabled,
+        connections = listOf(
+            com.eried.eucplanet.diagnostics.ConnectionInfo(
+                label = "Wheel (BLE)",
+                state = wheel.connectionState.value.name,
+                detail = buildString {
+                    append("device: ").append(wheel.connectedDeviceName.value ?: "-").append('\n')
+                    append("family: ").append(wheel.connectedFamilyId ?: "-")
+                    append("\n\n── all wheel data ──\n")
+                    append(com.eried.eucplanet.diagnostics.reflectFields(wheel.wheelData.value))
+                },
+            ),
+        ),
+    )
 }
 
 /** SettingsScreen's "Backups & leaderboards" section, LeaderboardSetupLaunch.SETTINGS_TAB_CLOUD on Android. */

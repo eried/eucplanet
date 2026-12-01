@@ -7,6 +7,9 @@ import platform.UIKit.UIStatusBarStyleLightContent
 import platform.UIKit.UIViewAutoresizingFlexibleHeight
 import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.UIKit.UIViewController
+import platform.UIKit.UIEvent
+import platform.UIKit.UIEventSubtype
+import platform.UIKit.UIEventSubtypeMotionShake
 import platform.UIKit.addChildViewController
 import platform.UIKit.didMoveToParentViewController
 import platform.UIKit.setNeedsUpdateOfHomeIndicatorAutoHidden
@@ -67,6 +70,22 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
                 )
             }
         }
+
+    /** A shake, while Service mode is on: opens the debug overlay, as volume-up does on Android. */
+    var onShake: () -> Unit = {}
+
+    // First responder, so the shake reaches this controller.
+    override fun canBecomeFirstResponder(): Boolean = true
+
+    override fun viewDidAppear(animated: Boolean) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
+    override fun motionEnded(motion: UIEventSubtype, withEvent: UIEvent?) {
+        if (motion == UIEventSubtypeMotionShake && com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.value) onShake()
+        else super.motionEnded(motion, withEvent)
+    }
 
     override fun viewDidLoad() {
         super.viewDidLoad()
