@@ -41,6 +41,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Full phone: saving an alarm no longer closes the app, and the app no longer closes on every start. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
 - Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
+- A little smaller to download (phone, watch and HUD apps). The full-screen trip map follows the Android 15 rules for the camera notch.
 
 ## Please test
 
