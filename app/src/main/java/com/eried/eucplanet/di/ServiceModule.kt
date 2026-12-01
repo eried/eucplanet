@@ -3,6 +3,7 @@ package com.eried.eucplanet.di
 import com.eried.eucplanet.audio.EngineSoundEngine
 import com.eried.eucplanet.audio.HornPlayer
 import com.eried.eucplanet.cheats.CheatState
+import com.eried.eucplanet.rating.RatingPrompt
 import com.eried.eucplanet.flic.FlicManager
 import com.eried.eucplanet.service.AlarmEngine
 import com.eried.eucplanet.service.AutomationManager
@@ -50,4 +51,5 @@ val serviceModule = module {
     singleOf(::HornPlayer)
     singleOf(::ThemeController)
     singleOf(::ExperimentalBannerState)
+    singleOf(::RatingPrompt)
 }

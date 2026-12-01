@@ -26,6 +26,10 @@ interface TripDao {
     @Query("SELECT COUNT(*) FROM trips")
     fun observeCount(): Flow<Int>
 
+    /** Finished rides of at least [minKm], for the Play rating prompt. */
+    @Query("SELECT COUNT(*) FROM trips WHERE endTime IS NOT NULL AND distanceKm >= :minKm")
+    suspend fun countFinishedRides(minKm: Float): Int
+
     @Query("DELETE FROM trips")
     suspend fun deleteAll()
 

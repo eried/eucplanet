@@ -409,6 +409,8 @@ dependencies {
 
     // Play Integrity API (Standard Integrity Manager for request-hash-bound tokens)
     implementation("com.google.android.play:integrity:1.4.0")
+    // Google's in-app rating card, asked for once (rating/RatingPrompt.kt)
+    implementation("com.google.android.play:review:2.0.2")
 
     // Unit tests for pure-Kotlin parsers (VariaAdapter, etc.)
     testImplementation(libs.junit)

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.eried.eucplanet.data.model.ActionUi
@@ -66,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     val garminBridge: com.eried.eucplanet.garmin.GarminBridge = get()
     val amazfitBridge: com.eried.eucplanet.amazfit.AmazfitBridge = get()
     val tripRepository: com.eried.eucplanet.data.repository.TripRepository = get()
+    private val ratingPrompt: com.eried.eucplanet.rating.RatingPrompt = get()
     val wheelRepository: com.eried.eucplanet.data.repository.WheelRepository = get()
     val metricsReset: com.eried.eucplanet.data.repository.MetricsReset = get()
     val incomingShareRepository:
@@ -357,6 +359,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Google's rating card. Google decides whether it really shows. */
+    private fun askForPlayRating() {
+        val manager = com.google.android.play.core.review.ReviewManagerFactory.create(this)
+        manager.requestReviewFlow().addOnCompleteListener { request ->
+            if (request.isSuccessful) {
+                manager.launchReviewFlow(this, request.result)
+            } else {
+                android.util.Log.w("RatingPrompt", "No rating card", request.exception)
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         voiceCommands.micPrompter = {
@@ -532,6 +546,23 @@ class MainActivity : AppCompatActivity() {
         // looking activity while they are still reading the rationale. The
         // LaunchedEffect inside setContent below fires once the first frame is
         // composed, so the dialog always lands on top of a real UI.
+
+        // The Play rating card, once, after a ride ends: only while this screen
+        // is on and nothing is recording, so it never interrupts a ride. The
+        // rules (Play install, ten rides, no recent crash) are in RatingPrompt.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                kotlinx.coroutines.flow.combine(
+                    ratingPrompt.rideEnded,
+                    tripRepository.recording,
+                ) { ended, recording -> ended && !recording }.collect { due ->
+                    if (!due) return@collect
+                    // Let the stop finish writing the ride it is about to count.
+                    kotlinx.coroutines.delay(2000)
+                    if (!tripRepository.recording.value && ratingPrompt.takeIfDue()) askForPlayRating()
+                }
+            }
+        }
 
         lifecycleScope.launch {
             // True for the first settings emission this activity sees. Counted

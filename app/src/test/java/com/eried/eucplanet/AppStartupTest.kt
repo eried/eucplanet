@@ -28,6 +28,7 @@ class AppStartupTest {
             "hudServer.hashCode()",
             "syncManager.reconcileOnStart()",
             "OfflineWarmUp.start(",
+            "ratingPrompt.start()",
         )) {
             assertTrue("$call is no longer called from EucPlanetApp.onCreate", onCreate.contains(call))
         }

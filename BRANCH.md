@@ -4,7 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
-- Nothing beyond next-version (0.26.0 beta) yet.
+- Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 
 ## Please test
 
