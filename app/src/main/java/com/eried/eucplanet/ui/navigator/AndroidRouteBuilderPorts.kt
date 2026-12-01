@@ -10,7 +10,7 @@ import com.eried.eucplanet.data.repository.TripRepository
 import com.eried.eucplanet.nav.offline.OfflineTiles
 import com.eried.eucplanet.ui.dashboard.toPhoneLocation
 import com.eried.eucplanet.util.GpxData
-import com.eried.eucplanet.util.GpxIO
+import com.eried.eucplanet.util.GpxText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,8 +22,9 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * The route builder on Android: TripRepository's fixes, BatteryManager, the
- * offline tile store, the document provider with GpxIO's XmlPullParser
- * reader, and HttpURLConnection for a shortened map link.
+ * offline tile store, the document provider with the shared GpxText reader
+ * and writer (the same bytes the old XmlPullParser GpxIO read and wrote,
+ * GpxTextParityTest), and HttpURLConnection for a shortened map link.
  */
 class AndroidRouteBuilderPorts(
     private val context: Context,
@@ -53,14 +54,14 @@ class AndroidRouteBuilderPorts(
     override fun servedTiles(): Set<String>? = offlineTiles.served()
 
     override fun readGpx(file: String): GpxData? =
-        context.contentResolver.openInputStream(Uri.parse(file))?.use { GpxIO.parse(it) }
+        context.contentResolver.openInputStream(Uri.parse(file))?.use { GpxText.parse(it.readBytes()) }
 
     override fun writeGpx(file: String, route: NavRoute) {
         // Keep the .gpx extension even if the rider cleared it in the
         // system save dialog; otherwise the file is hard to spot and
         // won't filter back into the open dialog later.
         val target = ensureGpxExtension(Uri.parse(file))
-        context.contentResolver.openOutputStream(target)?.use { GpxIO.write(route, it) }
+        context.contentResolver.openOutputStream(target)?.use { it.write(GpxText.write(route).encodeToByteArray()) }
     }
 
     /** Renames the just-created document to append ".gpx" when it is missing. */

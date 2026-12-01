@@ -132,3 +132,13 @@ internal object IosVoiceCommands : DashboardVoiceCommands, VoiceListening {
         override suspend fun playErrorPrompt() = play(VoiceCueFigures.ERROR)
     }
 }
+
+/**
+ * Listening started from outside the app's screens: the Listen action in
+ * Shortcuts, Siri or the Action button (iosApp/AppDelegate.swift ListenIntent),
+ * Android's headset button (VoiceTriggerActivity). notify: nothing on screen
+ * said it started, so the cue says so.
+ */
+fun listenFromShortcut() {
+    IosVoiceCommands.controller.listen(notify = true)
+}

@@ -109,15 +109,15 @@ class ShareSession(
     /** This phone's sender id in the current room: HMAC(deviceSecret, roomId),
      *  so a rejoin from the same phone replaces its own ghost, and no two rooms
      *  share an id. Set on every join; the random start is only a placeholder. */
-    @Volatile private var myId: String = ShareCrypto.b64u(ShareCrypto.randomBytes(8))
+    @Volatile private var myId: String = ShareCipher.b64u(ShareCipher.randomBytes(8))
 
     private suspend fun senderIdFor(roomId: String): ByteArray {
         var secret = settingsRepository.get().share.deviceSecret
         if (secret.isBlank()) {
-            secret = ShareCrypto.b64u(ShareCrypto.randomBytes(16))
+            secret = ShareCipher.b64u(ShareCipher.randomBytes(16))
             settingsRepository.update { it.copy(share = it.share.copy(deviceSecret = secret)) }
         }
-        return ShareCrypto.hmacSha256(ShareCrypto.unb64u(secret), roomId.toByteArray())
+        return ShareCipher.hmacSha256(ShareCipher.unb64u(secret), roomId.toByteArray())
     }
 
     /** "Rider #NNNN" from this phone's sender id in the room: the same phone keeps the same
@@ -188,9 +188,9 @@ class ShareSession(
     override suspend fun join(link: ShareLink, identity: Identity) {
         closeSocket()
         closing = false
-        key = ShareCrypto.deriveKey(link.key)
+        key = ShareCipher.deriveKey(link.key)
         val idBytes = senderIdFor(link.roomId)
-        myId = ShareCrypto.b64u(idBytes.copyOf(9))
+        myId = ShareCipher.b64u(idBytes.copyOf(9))
         val me = if (identity.mode == IdentityMode.ANON) identity.copy(name = anonymousName(idBytes)) else identity
         // Before the first suspension point, so this still runs on the tap that
         // opened the group: Android 12+ refuses a foreground-service start once
@@ -288,7 +288,7 @@ class ShareSession(
                 val from = j.optString("from"); if (from == myId) return
                 val k = key ?: return
                 val roomId = (state.value as? ShareState.Joined)?.link?.roomId ?: return
-                val plain = runCatching { ShareCrypto.decrypt(k, roomId, ShareCrypto.unb64u(j.getString("ct"))) }.getOrNull() ?: return
+                val plain = runCatching { ShareCipher.decrypt(k, roomId, ShareCipher.unb64u(j.getString("ct"))) }.getOrNull() ?: return
                 val p = SharePayload.fromJson(String(plain)) ?: return
                 // Hoisted out of the update{} lambda: a CAS retry re-runs f, and
                 // trail.add / getOrPut are not idempotent, so they must run exactly
@@ -390,7 +390,7 @@ class ShareSession(
         val payload = SharePayload(myId, st.me.name, st.me.mode, st.me.color, st.me.icon, st.me.avatarUrl, st.me.flag,
             loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing else null, now, stats)
         val k = key ?: return
-        val ct = ShareCrypto.b64u(ShareCrypto.encrypt(k, st.link.roomId, payload.toJson().toByteArray()))
+        val ct = ShareCipher.b64u(ShareCipher.encrypt(k, st.link.roomId, payload.toJson().toByteArray()))
         sock.send(JSONObject().put("from", myId).put("ct", ct).toString())
         lastPubMs = now; lastLat = loc.latitude; lastLng = loc.longitude
     }

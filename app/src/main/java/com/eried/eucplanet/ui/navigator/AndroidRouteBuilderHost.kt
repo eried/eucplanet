@@ -37,8 +37,8 @@ import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import com.eried.eucplanet.R
 import com.eried.eucplanet.ui.dashboard.QR_MAX_PX
-import com.eried.eucplanet.ui.dashboard.QrCodeImage
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.eried.eucplanet.ui.dashboard.QrCodeCanvas
+import com.eried.eucplanet.util.QrEncoder
 import kotlinx.coroutines.launch
 
 /** The Android [RouteBuilderHost], over the Activity the route builder sits in. */
@@ -265,8 +265,7 @@ private class AndroidRouteBuilderHost(private val context: Context) : RouteBuild
 
     @Composable
     override fun QrCode(content: String, sizePx: Int, modifier: Modifier, mediumEcc: Boolean) {
-        if (mediumEcc) QrCodeImage(content = content, sizePx = sizePx, modifier = modifier, ecc = ErrorCorrectionLevel.M)
-        else QrCodeImage(content = content, sizePx = sizePx, modifier = modifier)
+        QrCodeCanvas(content = content, sizePx = sizePx, modifier = modifier, ecc = if (mediumEcc) QrEncoder.Ecc.M else QrEncoder.Ecc.Q)
     }
 
     @Composable

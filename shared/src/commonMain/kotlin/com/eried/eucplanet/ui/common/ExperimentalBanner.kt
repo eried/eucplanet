@@ -1,7 +1,5 @@
 package com.eried.eucplanet.ui.common
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalUriHandler
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.eried.eucplanet.BuildConfig
-import com.eried.eucplanet.R
+import com.eried.eucplanet.platform.UrlQuery
+import com.eried.eucplanet.resources.Res
+import com.eried.eucplanet.resources.action_cancel
+import com.eried.eucplanet.resources.experimental_banner
+import com.eried.eucplanet.resources.experimental_dialog_body
+import com.eried.eucplanet.resources.experimental_dialog_report
+import com.eried.eucplanet.resources.experimental_dialog_title
 import com.eried.eucplanet.ui.theme.appColors
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /**
  * Thin orange strip on the dashboard inviting users to report issues for
@@ -50,13 +51,15 @@ import java.nio.charset.StandardCharsets
 fun ExperimentalBanner(
     state: com.eried.eucplanet.ui.dashboard.ExperimentalBannerFlag,
     detectedWheelName: String? = null,
-    detectedFirmware: String? = null
+    detectedFirmware: String? = null,
+    // The app version the issue form is prefilled with, from the phone's host.
+    versionName: String,
 ) {
     // Only show for wheels outside the verified or rider-tested set. A null name
     // (disconnected) hides the banner, there's nothing to report yet.
     if (!isPreliminaryWheel(detectedWheelName)) return
 
-    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     var showDialog by remember { mutableStateOf(false) }
 
     val bannerAccent = MaterialTheme.appColors.statusWarn
@@ -67,7 +70,7 @@ fun ExperimentalBanner(
             .background(bannerAccent.copy(alpha = 0.18f))
             .clickable {
                 if (state.explainerSeen) {
-                    openIssueForm(context, detectedWheelName, detectedFirmware)
+                    runCatching { uriHandler.openUri(issueFormUrl(versionName, detectedWheelName, detectedFirmware)) }
                 } else {
                     showDialog = true
                 }
@@ -83,7 +86,7 @@ fun ExperimentalBanner(
             modifier = Modifier.size(18.dp)
         )
         Text(
-            text = stringResource(R.string.experimental_banner),
+            text = stringResource(Res.string.experimental_banner),
             style = MaterialTheme.typography.bodySmall,
             color = bannerAccent
         )
@@ -92,20 +95,20 @@ fun ExperimentalBanner(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text(stringResource(R.string.experimental_dialog_title)) },
-            text = { Text(stringResource(R.string.experimental_dialog_body)) },
+            title = { Text(stringResource(Res.string.experimental_dialog_title)) },
+            text = { Text(stringResource(Res.string.experimental_dialog_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     state.explainerSeen = true
                     showDialog = false
-                    openIssueForm(context, detectedWheelName, detectedFirmware)
+                    runCatching { uriHandler.openUri(issueFormUrl(versionName, detectedWheelName, detectedFirmware)) }
                 }) {
-                    Text(stringResource(R.string.experimental_dialog_report))
+                    Text(stringResource(Res.string.experimental_dialog_report))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             }
         )
@@ -119,26 +122,17 @@ fun ExperimentalBanner(
  * by GitHub, so we always include `app_version` and add `wheel` + `firmware`
  * only when the values are valid template options or non-empty strings.
  */
-private fun openIssueForm(
-    context: android.content.Context,
+internal fun issueFormUrl(
+    versionName: String,
     wheelName: String?,
     firmware: String?
-) {
-    val params = StringBuilder("template=wheel_report.yml")
-    params.append("&app_version=").append(urlEncode(BuildConfig.VERSION_NAME))
-
-    val wheelOption = matchWheelTemplateOption(wheelName)
-    if (wheelOption != null) {
-        params.append("&wheel=").append(urlEncode(wheelOption))
-    }
-    if (!firmware.isNullOrBlank()) {
-        params.append("&firmware=").append(urlEncode(firmware))
-    }
-
-    val url = "https://github.com/eried/eucplanet/issues/new?$params"
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    context.startActivity(intent)
+): String {
+    val q = UrlQuery("https://github.com/eried/eucplanet/issues/new")
+        .appendQueryParameter("template", "wheel_report.yml")
+        .appendQueryParameter("app_version", versionName)
+    matchWheelTemplateOption(wheelName)?.let { q.appendQueryParameter("wheel", it) }
+    if (!firmware.isNullOrBlank()) q.appendQueryParameter("firmware", firmware)
+    return q.build()
 }
 
 /**
@@ -167,9 +161,6 @@ private fun matchWheelTemplateOption(name: String?): String? {
         else -> null
     }
 }
-
-private fun urlEncode(s: String): String =
-    URLEncoder.encode(s, StandardCharsets.UTF_8.name())
 
 /**
  * Model-name fragments for wheels confirmed on real hardware - the author's

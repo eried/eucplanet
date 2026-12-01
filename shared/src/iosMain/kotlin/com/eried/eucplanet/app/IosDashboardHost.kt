@@ -80,7 +80,8 @@ internal class IosDashboardHost : DashboardHost {
     override fun rememberNavigation(): DashboardNavigation = rememberIosDashboardNavigation()
 
     @Composable
-    override fun ExperimentalBanner(state: ExperimentalBannerFlag, detectedWheelName: String?, detectedFirmware: String?) = Unit
+    override fun ExperimentalBanner(state: ExperimentalBannerFlag, detectedWheelName: String?, detectedFirmware: String?) =
+        com.eried.eucplanet.ui.common.ExperimentalBanner(state, detectedWheelName, detectedFirmware, versionName)
 
     @Composable
     override fun RadarMini(targetSide: String, modifier: Modifier, onOpenSettings: () -> Unit) =

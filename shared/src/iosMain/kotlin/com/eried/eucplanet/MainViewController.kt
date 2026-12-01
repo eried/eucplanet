@@ -216,6 +216,22 @@ fun MainViewController(): UIViewController {
                 // Legal Mode Lockdown replaces every screen, as MainActivity swaps
                 // its whole graph: only the locked screen and the scan screen exist.
                 val lockedDown by IosLockdown.controller.engaged.collectAsState()
+                // Which screens may turn to landscape, from the rider's rotate
+                // settings, as MainActivity sets requestedOrientation per route.
+                // Lockdown and the Studio stay portrait, as there.
+                val rotation by IosAppGraph.settings.settings.collectAsState(initial = null)
+                LaunchedEffect(screen, rotation, lockedDown) {
+                    val s = rotation
+                    statusBar.allowLandscape = !lockedDown && s != null && when (screen) {
+                        "dashboard" -> s.rotateDashboard
+                        "route" -> s.rotateNavigator
+                        "studio" -> false
+                        "settings" -> s.rotateSettings
+                        "trip" -> s.rotateTripDetail
+                        "trips" -> s.rotateTripList
+                        else -> s.rotateOtherScreens
+                    }
+                }
                 if (lockedDown) {
                     var lockScreen by remember { mutableStateOf("lockdown") }
                     if (lockScreen == "scan") {

@@ -47,9 +47,17 @@
         <key>UIColorName</key>
         <string>LaunchBackground</string>
     </dict>
+    <!-- Each screen narrows this to what the rider's rotate settings allow
+         (StatusBarHost.allowLandscape), as Android sets requestedOrientation. -->
+    <!-- The Listen action's name in Shortcuts and for Siri (ListenIntent),
+         translated in each <locale>.lproj/InfoPlist.strings. -->
+    <key>EUCIntentListen</key>
+    <string>Listen</string>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
     <!-- Compose Multiplatform aborts at launch without this. -->
     <key>CADisableMinimumFrameDurationOnPhone</key>
@@ -104,6 +112,7 @@
     <array>
         <string>com.eried.eucplanet.ios.sync.refresh</string>
         <string>com.eried.eucplanet.ios.sync.processing</string>
+        <string>com.eried.eucplanet.ios.tiles</string>
     </array>
     <!-- The ride Live Activity, Android's ongoing ride notification. -->
     <key>NSSupportsLiveActivities</key>

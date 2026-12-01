@@ -25,9 +25,9 @@ class IosPermissionTextsTest {
 
     private val plist = repoFile("iosApp/Info.plist").readText()
 
-    /** Info.plist's usage descriptions, key to English text. */
+    /** Info.plist's usage descriptions and the app's own EUC* texts (the Listen action's name), key to English text. */
     private val english: Map<String, String> =
-        Regex("<key>(NS\\w+UsageDescription)</key>\\s*<string>([^<]*)</string>")
+        Regex("<key>(NS\\w+UsageDescription|EUC\\w+)</key>\\s*<string>([^<]*)</string>")
             .findAll(plist).associate { it.groupValues[1] to it.groupValues[2] }
 
     private val locales: List<String> =
@@ -53,5 +53,20 @@ class IosPermissionTextsTest {
     @Test
     fun englishMatchesInfoPlist() {
         assertEquals(english, strings("en"))
+    }
+
+    /** The Listen action's name is the dashboard's Listen tile, word for word, in every language. */
+    @Test
+    fun listenActionNameIsTheListenTile() {
+        val androidFolder = mapOf(
+            "en" to "values", "en-GB" to "values-en-rGB", "es-419" to "values-b+es+419", "id" to "values-in",
+            "nb" to "values-no", "pt-BR" to "values-pt-rBR", "pt-PT" to "values-pt-rPT",
+            "zh-Hans" to "values-zh", "zh-Hant" to "values-zh-rTW",
+        )
+        for (locale in locales + "en") {
+            val res = repoFile("app/src/main/res/${androidFolder[locale] ?: "values-$locale"}/strings.xml").readText()
+            val tile = Regex("<string name=\"action_chip_voice_listen\">([^<]*)</string>").find(res)!!.groupValues[1]
+            assertEquals("$locale EUCIntentListen", tile, strings(locale)["EUCIntentListen"])
+        }
     }
 }

@@ -1,5 +1,6 @@
 import UIKit
 import Shared
+import AppIntents
 
 // UIKit host for the shared Compose UI. Everything on screen comes from the
 // shared module; this file starts the services (IosAppStart) and
@@ -55,5 +56,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
         return true
+    }
+}
+
+// Listen, from Shortcuts, Siri ("Hey Siri, Listen" once the rider adds it as
+// a shortcut) or the Action button: Android's headset button, which iOS keeps
+// for Siri. It opens the app, as the microphone needs it in front, and starts
+// the same listening session as the dashboard's Listen tile.
+@available(iOS 16.0, *)
+struct ListenIntent: AppIntent {
+    static var title: LocalizedStringResource = LocalizedStringResource("EUCIntentListen", table: "InfoPlist")
+    static var openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        IosVoiceCommandsKt.listenFromShortcut()
+        return .result()
     }
 }

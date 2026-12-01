@@ -25,4 +25,15 @@ class ExperimentalBannerTest {
         assertTrue(isPreliminaryWheel("KS-S22"))
         assertFalse(isPreliminaryWheel(null))
     }
+
+    @Test fun `the report link prefills the version, the wheel and the firmware`() {
+        val url = issueFormUrl("0.25.0", "InMotion V12 HS", "1.2 beta")
+        org.junit.Assert.assertEquals(
+            "https://github.com/eried/eucplanet/issues/new?template=wheel_report.yml&app_version=0.25.0" +
+                "&wheel=InMotion%20V12%20HS&firmware=1.2%20beta",
+            url,
+        )
+        // A wheel the template does not list leaves the field to the rider.
+        assertFalse(issueFormUrl("0.25.0", "Mystery Wheel", null).contains("wheel="))
+    }
 }

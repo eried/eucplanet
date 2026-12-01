@@ -7,3 +7,5 @@
 "NSPhotoLibraryAddUsageDescription" = "EUC Planet 会将叠加工作室的照片、片段和视频保存到你的照片图库。";
 "NSLocalNetworkUsageDescription" = "EUC Planet 在你的 Wi-Fi 上查找 HUD，并向它发送实时骑行数据。";
 "NSSpeechRecognitionUsageDescription" = "EUC Planet 会把你的语音指令转成文字，以便回应。";
+/* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
+"EUCIntentListen" = "聆听";

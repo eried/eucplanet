@@ -7,3 +7,5 @@
 "NSPhotoLibraryAddUsageDescription" = "EUC Planet saves the Overlay Studio's photos, clips and videos to your photo library.";
 "NSLocalNetworkUsageDescription" = "EUC Planet finds the HUD on your Wi-Fi and sends it live ride data.";
 "NSSpeechRecognitionUsageDescription" = "EUC Planet turns your voice commands into text to answer them.";
+/* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
+"EUCIntentListen" = "Listen";

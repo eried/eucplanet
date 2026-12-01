@@ -7,3 +7,5 @@
 "NSPhotoLibraryAddUsageDescription" = "Το EUC Planet αποθηκεύει τις φωτογραφίες, τα κλιπ και τα βίντεο του Overlay Studio στη βιβλιοθήκη φωτογραφιών σας.";
 "NSLocalNetworkUsageDescription" = "Το EUC Planet βρίσκει το HUD στο Wi-Fi σας και του στέλνει ζωντανά δεδομένα διαδρομής.";
 "NSSpeechRecognitionUsageDescription" = "Το EUC Planet μετατρέπει τις φωνητικές σας εντολές σε κείμενο για να απαντά σε αυτές.";
+/* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
+"EUCIntentListen" = "Ακρόαση";

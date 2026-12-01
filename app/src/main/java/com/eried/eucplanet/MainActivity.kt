@@ -667,6 +667,16 @@ class MainActivity : AppCompatActivity() {
             val liveColors = themeController.live.collectAsState().value
             val pulseColors = themeController.pulse.collectAsState().value
             val themeColors = pulseColors ?: liveColors ?: resolvedColors
+            // The system bars' icons follow the app's theme, not the phone's
+            // dark mode: a light theme on a phone in dark mode drew white
+            // icons on the white bar. The iPhone does the same (StatusBarHost).
+            val barsView = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.LaunchedEffect(themeColors.isLight) {
+                androidx.core.view.WindowCompat.getInsetsController(window, barsView).apply {
+                    isAppearanceLightStatusBars = themeColors.isLight
+                    isAppearanceLightNavigationBars = themeColors.isLight
+                }
+            }
             EucPlanetTheme(colors = themeColors) {
                 // Opened with no storage left and the database would not open:
                 // say so and nothing else, until there is room. See

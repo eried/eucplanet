@@ -1,5 +1,7 @@
 package com.eried.eucplanet.app
 
+import kotlinx.coroutines.flow.combine
+import platform.BackgroundTasks.BGTask
 import btools.util.joinPath
 import com.eried.eucplanet.nav.offline.OfflineTileStore
 import com.eried.eucplanet.nav.offline.OfflineTiles
@@ -37,8 +39,10 @@ import platform.UIKit.UIBackgroundTaskInvalid
  * Wi-Fi only when asked. The queue is a file beside the tiles, so a
  * download the app was closed in starts again (resuming its part) at the
  * next launch. iOS lets an app run on for a short while in the background:
- * a download carries on that long, then stops and resumes when the app is
- * back in front. The weekly Wi-Fi update check runs at launch and on each
+ * a download carries on that long, then stops and asks for a background
+ * processing task (IosBackgroundSync.TILES_ID), and carries on when iOS
+ * grants one or when the app is back in front, whichever comes first, as
+ * WorkManager carries Android's on with the screen off. The weekly Wi-Fi update check runs at launch and on each
  * return to the front once it is due.
  */
 internal class IosTileJobs(
@@ -65,6 +69,32 @@ internal class IosTileJobs(
     var tiles: OfflineTiles? = null
 
     override val progress: Flow<Map<String, Float>> = _progress.asStateFlow()
+
+    /** iOS granted a background processing task: paused downloads carry on until it ends. */
+    private val granted = MutableStateFlow(false)
+
+    /**
+     * The background processing task iOS granted for the offline areas: the
+     * paused downloads run until the queue is empty or iOS takes the time back,
+     * and then the task is done (or asked for again).
+     */
+    fun runInBackground(task: BGTask) {
+        Log.i(TAG, "background time for the offline areas")
+        granted.value = true
+        val job = scope.launch {
+            // Until every square has finished (or failed for good).
+            _progress.first { it.isEmpty() }
+            granted.value = false
+            task.setTaskCompletedWithSuccess(true)
+        }
+        task.expirationHandler = {
+            granted.value = false
+            synchronized(lock) { entries.values.forEach { it.paused = true } }
+            job.cancel()
+            if (synchronized(lock) { entries.isNotEmpty() }) IosBackgroundSync.requestTiles()
+            task.setTaskCompletedWithSuccess(false)
+        }
+    }
 
     /** The queue left from the last run, and the weekly check, from now on. */
     fun start() {
@@ -139,8 +169,10 @@ internal class IosTileJobs(
                     return
                 }
                 TileDownload.Outcome.RETRY -> if (e.paused) {
-                    // Cut short by the background: again once the app is in front.
-                    IosForeground.visible.first { it }
+                    // Cut short by the background: again once the app is in
+                    // front or iOS grants background time, whichever is first.
+                    IosBackgroundSync.requestTiles()
+                    combine(IosForeground.visible, granted) { front, bg -> front || bg }.first { it }
                 } else {
                     e.attempts++
                     save()
@@ -156,8 +188,11 @@ internal class IosTileJobs(
     private fun keepRunning(e: Entry): UIBackgroundTaskIdentifier {
         var id: UIBackgroundTaskIdentifier = UIBackgroundTaskInvalid
         id = UIApplication.sharedApplication.beginBackgroundTaskWithName("tile ${e.job.name}") {
-            Log.i(TAG, "${e.job.name}: background time is up, resuming in front")
-            e.paused = true
+            // A granted processing task keeps the app running; only its own end pauses then.
+            if (!granted.value) {
+                Log.i(TAG, "${e.job.name}: background time is up, asking iOS for more")
+                e.paused = true
+            }
             UIApplication.sharedApplication.endBackgroundTask(id)
         }
         return id

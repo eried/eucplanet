@@ -202,8 +202,9 @@ Found on the way:
   through an empty table). The commit before these fixes does the same; a
   Release build ran it eight times clean. Kotlin/Native's debug caches are the
   likely cause; TestFlight builds are Release.
-- Android: with a light theme the status bar icons draw white on white (the
-  bar follows the system's dark mode, not the app theme). For next-experimental.
+- Android: with a light theme the status bar icons drew white on white (the
+  bar followed the system's dark mode, not the app theme). Fixed in MainActivity:
+  the bars' icons follow the app theme, as on the iPhone.
 - `packBalanceTolerancePct` is read nowhere, on either phone. For next-experimental.
 - The simulator cannot be tapped from the Mac without idb (blocked here), so
   free tapping on iOS waits for a real iPhone or for idb.
@@ -216,9 +217,9 @@ edits the shared code directly and porting drops to near zero.
 
 ### Phase 3: one code for both phones (ordered by lines saved against risk)
 
-1. Android drops its copies of shared code: `GpxIO` to `GpxText`, `ShareCrypto` to `ShareCipher`, `QrCodeImage` to `QrCodeCanvas`, the dead `StudioProResEncoder`. About 390 lines, parity tests already pin them.
+1. Done: Android reads and writes GPX with the shared `GpxText`, encrypts live groups with `ShareCipher` and draws QR codes with `QrCodeCanvas`. `GpxIO` and `ShareCrypto` moved to `app/src/test`, where the parity tests keep them as the reference; ZXing stays for the route card bitmap and scanning. `StudioProResEncoder` stays: it is kept on purpose to revive the MOV export, and compiles to nothing.
 2. One shared shell: an `AppRoot` (root overlays, snackbar, voice line, theme editor) and one navigation graph (navigation-compose multiplatform). About 675 lines become one, and the Phase 1 shell bugs cannot come back. L.
-3. Compose still in `:app` moves to commonMain, which gives iOS the feature: `ExperimentalBanner`, `StorageFullStartScreen` (+ an iOS signal), `ServiceOverlay` (opened with a shake on iOS), `UserMarkerCropDialog` (same circular crop on both), the QR scanner shell.
+3. Compose still in `:app` moves to commonMain, which gives iOS the feature: `ExperimentalBanner` (done: shared, the iPhone shows it; the report link is built with `UrlQuery`), `StorageFullStartScreen` (+ an iOS signal), `ServiceOverlay` (opened with a shake on iOS), `UserMarkerCropDialog` (same circular crop on both), the QR scanner shell.
 4. `TripRecorder` from `TripRepository` + `IosTrips`, Android's version as the base, over file, location, upload, health and voice ports. About 600 lines; iOS gains `adoptOrphanCsvs` and the mock-location flag.
 5. `LiveShareSession` from `ShareSession` + `IosShareSession` over a `ShareSocket` port. About 600 lines.
 6. Wheel link core: Android adopts `WheelReconnectHunt`; the virtual wheel, service reroute and write drain go shared; iOS gains the "connected but no data" watchdog. About 400 lines.
@@ -227,9 +228,10 @@ edits the shared code directly and porting drops to near zero.
 ### Phase 4: Android features iOS allows (each matches an Android feature)
 
 - Universal links for `/share` and `/route`, a Share Extension for places (needs Associated Domains and an apple-app-site-association file on the site).
-- Hands-free listening through an App Intent (Siri, Action button), Android's headset button.
-- Offline areas through a background `URLSession`, so they finish locked.
-- Studio export offscreen; per-screen rotation (trip detail split, navigator).
+- Done: hands-free listening through an App Intent, `ListenIntent` in `iosApp/AppDelegate.swift` (Shortcuts, Siri through a shortcut, the Action button), Android's headset button. Its name is the Listen tile's text in every language (`EUCIntentListen` in InfoPlist.strings, `IosPermissionTextsTest`). It opens the app, which the microphone needs.
+- Done: offline areas carry on in the background. When the 30 s of background time end, `IosTileJobs` asks for a background processing task (`IosBackgroundSync.TILES_ID`) and resumes when iOS grants it or the app is in front. A background `URLSession` would need the shared `TileDownload` to work on whole files; not done.
+- Done: per-screen rotation from the rider's rotate settings (dashboard, navigator, settings, trip detail, trip list, other screens; the Studio and Lockdown stay portrait), `StatusBarHost.allowLandscape` and `FullScreenHost` in `SceneDelegate.swift`. The system rotation-lock switches stay hidden: iOS has no way round its lock.
+- Studio export offscreen.
 - Alarm vibration length through Core Haptics; dark and tinted app icons.
 - Later or outside our hands: PiP through `AVPictureInPictureController`, App Attest (server first), the HUD beacon (Apple's multicast entitlement).
 

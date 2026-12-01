@@ -129,6 +129,7 @@ private class AndroidDashboardHost(
         state = state,
         detectedWheelName = detectedWheelName,
         detectedFirmware = detectedFirmware,
+        versionName = versionName,
     )
 
     @Composable
@@ -155,7 +156,7 @@ private class AndroidDashboardHost(
     }
 
     @Composable
-    override fun QrCode(content: String, sizeDp: Int) = QrCodeImage(content = content, sizeDp = sizeDp)
+    override fun QrCode(content: String, sizeDp: Int) = QrCodeCanvas(content = content, sizeDp = sizeDp)
 
     @Composable
     override fun AppLogo(modifier: Modifier) = androidx.compose.foundation.Image(

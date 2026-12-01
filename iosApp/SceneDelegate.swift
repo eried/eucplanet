@@ -81,4 +81,8 @@ final class FullScreenHost: UIViewController {
     override var childForStatusBarStyle: UIViewController? { inner }
     override var childForStatusBarHidden: UIViewController? { inner }
     override var prefersHomeIndicatorAutoHidden: Bool { StatusBarHostKt.fullScreenNow() }
+    // The screen showing says which way it may turn (StatusBarHost.allowLandscape).
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        StatusBarHostKt.landscapeAllowedNow() ? .allButUpsideDown : .portrait
+    }
 }

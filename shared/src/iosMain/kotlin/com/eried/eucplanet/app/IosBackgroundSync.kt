@@ -51,6 +51,8 @@ object IosBackgroundSync {
     private const val TAG = "IosBackgroundSync"
     const val REFRESH_ID = "com.eried.eucplanet.ios.sync.refresh"
     const val PROCESSING_ID = "com.eried.eucplanet.ios.sync.processing"
+    /** Offline areas a download left unfinished when the app's background time ran out (IosTileJobs). */
+    const val TILES_ID = "com.eried.eucplanet.ios.tiles"
     private const val WEATHER_ONLY_MIN = 60
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -59,6 +61,17 @@ object IosBackgroundSync {
     // iOS ends the app on a request whose handler it does not hold.
     @Volatile
     private var registered = false
+    @Volatile
+    private var tilesRegistered = false
+
+    /** Asks iOS for time to finish the offline areas, on any network, as soon as it will. */
+    fun requestTiles() {
+        if (!tilesRegistered) return
+        submit(BGProcessingTaskRequest(TILES_ID).apply {
+            requiresNetworkConnectivity = true
+            requiresExternalPower = false
+        })
+    }
 
     /**
      * Registers the two handlers and asks again each time the app leaves the
@@ -74,6 +87,11 @@ object IosBackgroundSync {
                 if (task != null) handle(task)
             }
         }.all { it }
+        // The offline areas, as Android's WorkManager carries a tile download
+        // on with the screen off: iOS gives the time when it suits it.
+        tilesRegistered = scheduler.registerForTaskWithIdentifier(TILES_ID, usingQueue = null) { task ->
+            if (task != null) IosAppGraph.offlineJobs.runInBackground(task)
+        }
         if (!registered) Log.w(TAG, "The tasks are not in Info.plist, no background sync")
         NSNotificationCenter.defaultCenter.addObserverForName(
             UIApplicationDidEnterBackgroundNotification, null, NSOperationQueue.mainQueue,
@@ -124,7 +142,9 @@ object IosBackgroundSync {
         val uploads = settings.syncFolderUri != null || settings.dropboxAccessToken.isNotBlank() ||
             IosEucStats.uploadsOn(settings)
         if (!uploads && !IosWeatherWidgets.placed()) {
-            scheduler.cancelAllTaskRequests()
+            // Only the sync's own two: an offline area waiting for time keeps its request.
+            scheduler.cancelTaskRequestWithIdentifier(REFRESH_ID)
+            scheduler.cancelTaskRequestWithIdentifier(PROCESSING_ID)
             return
         }
         // Android's floor for periodic work is 15 minutes; so is this one.

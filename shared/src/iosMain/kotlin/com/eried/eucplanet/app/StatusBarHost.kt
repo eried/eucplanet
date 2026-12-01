@@ -10,6 +10,9 @@ import platform.UIKit.UIViewController
 import platform.UIKit.addChildViewController
 import platform.UIKit.didMoveToParentViewController
 import platform.UIKit.setNeedsUpdateOfHomeIndicatorAutoHidden
+import platform.UIKit.UIInterfaceOrientationMaskPortrait
+import platform.UIKit.UIWindowSceneGeometryPreferencesIOS
+import platform.UIKit.setNeedsUpdateOfSupportedInterfaceOrientations
 
 /**
  * The window's root: holds the Compose controller and answers the status bar
@@ -45,6 +48,26 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
             parentViewController?.setNeedsUpdateOfHomeIndicatorAutoHidden()
         }
 
+    /**
+     * Whether the screen showing may turn to landscape, from the rider's
+     * rotate settings for it (MainViewController), as Android's
+     * requestedOrientation. Off turns a landscape phone back to portrait.
+     */
+    var allowLandscape: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            // Answered by the Swift root (SceneDelegate.swift FullScreenHost),
+            // as the home indicator: a category property Kotlin cannot override.
+            parentViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            if (!value) {
+                view.window?.windowScene?.requestGeometryUpdateWithPreferences(
+                    UIWindowSceneGeometryPreferencesIOS(UIInterfaceOrientationMaskPortrait),
+                    errorHandler = null,
+                )
+            }
+        }
+
     override fun viewDidLoad() {
         super.viewDidLoad()
         StatusBarHosts.current = this
@@ -60,6 +83,9 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
 
     override fun prefersStatusBarHidden(): Boolean = hidden
 }
+
+/** Whether the screen showing may turn to landscape; SceneDelegate.swift answers iOS by it. */
+fun landscapeAllowedNow(): Boolean = StatusBarHosts.current?.allowLandscape == true
 
 /** Whether a screen runs full screen now; SceneDelegate.swift fades the home indicator by it. */
 fun fullScreenNow(): Boolean = StatusBarHosts.current?.hidden == true
