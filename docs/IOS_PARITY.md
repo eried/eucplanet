@@ -233,7 +233,7 @@ edits the shared code directly and porting drops to near zero.
 - Done: hands-free listening through an App Intent, `ListenIntent` in `iosApp/AppDelegate.swift` (Shortcuts, Siri through a shortcut, the Action button), Android's headset button. Its name is the Listen tile's text in every language (`EUCIntentListen` in InfoPlist.strings, `IosPermissionTextsTest`). It opens the app, which the microphone needs.
 - Done: offline areas carry on in the background. When the 30 s of background time end, `IosTileJobs` asks for a background processing task (`IosBackgroundSync.TILES_ID`) and resumes when iOS grants it or the app is in front. A background `URLSession` would need the shared `TileDownload` to work on whole files; not done.
 - Done: per-screen rotation from the rider's rotate settings (dashboard, navigator, settings, trip detail, trip list, other screens; the Studio and Lockdown stay portrait), `StatusBarHost.allowLandscape` and `FullScreenHost` in `SceneDelegate.swift`. The system rotation-lock switches stay hidden: iOS has no way round its lock.
-- Studio export offscreen.
+- Done: Studio replay export renders off screen on the iPhone too (`IosStudioOffscreen`, an `ImageComposeScene` with the same replay layers as Android's StudioOffscreenSession, at the screen's density). Checked: a 900-frame MP4 in about 26 s on the simulator, frames moving, graphs filling.
 - Alarm vibration length through Core Haptics; dark and tinted app icons.
 - Later or outside our hands: PiP through `AVPictureInPictureController`, App Attest (server first), the HUD beacon (Apple's multicast entitlement).
 

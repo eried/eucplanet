@@ -5,6 +5,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 ## Worked on
 
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
+- iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.
 - iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.

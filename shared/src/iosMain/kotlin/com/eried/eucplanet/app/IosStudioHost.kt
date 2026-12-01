@@ -277,8 +277,8 @@ internal class IosStudioHost : IosStudioRender(), StudioHost {
 
     override fun thumbnail(frame: ImageBitmap): ImageBitmap? = com.eried.eucplanet.app.thumbnail(frame)
 
-    // Replay exports render on screen, the path the Android emulator takes.
-    override val offscreenSupported: Boolean = false
+    // Replay exports render off screen (IosStudioOffscreen), as Android's do.
+    override val offscreenSupported: Boolean = true
 
     override suspend fun createOffscreen(
         widthPx: Int,
@@ -286,7 +286,7 @@ internal class IosStudioHost : IosStudioRender(), StudioHost {
         rotation: Int,
         themeColors: AppThemeColors,
         produce: (Int) -> OverlayFrameSpec,
-    ): StudioOffscreen? = null
+    ): StudioOffscreen? = IosStudioOffscreen.create(widthPx, heightPx, rotation, themeColors, this, produce)
 
     // The gallery button opens the Photos app, as Android opens its gallery.
     override fun openGallery() {
