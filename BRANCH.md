@@ -9,7 +9,7 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.26.0 beta: everything from next-experimental since 0.25.1, on the Play beta track and as a GitHub release.
+- 0.26.0 (289) beta: everything from next-experimental since 0.25.1, on the Play beta track and as a GitHub pre-release.
 - Crash fixes: full phone storage ends the recording with a warning, damaged settings start from defaults, background starts keep the wheel link.
 - Full phone: opening the app no longer wipes alarms and wheel profiles, and saving a setting or an alarm no longer closes the app. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
