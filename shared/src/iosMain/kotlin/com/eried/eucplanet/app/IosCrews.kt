@@ -183,62 +183,24 @@ internal fun <T : Any> IosQrScanner(
         onCode(code)
     }
 
-    Column(modifier) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.appColors.surfaceVariant)
-                .align(Alignment.CenterHorizontally),
-            contentAlignment = Alignment.Center,
-        ) {
-            when {
-                sdk == null || !available -> CameraIcon()
-                auth == 2 -> UIKitView(
-                    factory = { sdk.makeScannerView(onCode) },
-                    modifier = Modifier.fillMaxSize(),
-                    onRelease = { sdk.stopScannerView(it) },
-                )
-                else -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(24.dp),
-                ) {
-                    CameraIcon()
-                    Spacer(Modifier.height(14.dp))
-                    OutlinedButton(
-                        onClick = {
-                            if (auth == 0) sdk.requestAccess { ok -> auth = if (ok) 2 else 1 }
-                            else NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
-                                UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null)
-                            }
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.appColors.outline),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.appColors.textButton,
-                        ),
-                    ) { Text(stringResource(Res.string.share_camera_allow), maxLines = 1) }
-                }
-            }
-        }
-        invalidNote?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.appColors.statusDanger,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+    // The shared frame (the capped square and the note), as Android's scanner draws it.
+    com.eried.eucplanet.ui.navigator.QrScannerFrame(note = invalidNote, modifier = modifier) {
+        when {
+            sdk == null || !available -> com.eried.eucplanet.ui.navigator.QrCameraIcon()
+            auth == 2 -> UIKitView(
+                factory = { sdk.makeScannerView(onCode) },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { sdk.stopScannerView(it) },
+            )
+            else -> com.eried.eucplanet.ui.navigator.CameraPermissionPrompt(
+                onAllow = {
+                    if (auth == 0) sdk.requestAccess { ok -> auth = if (ok) 2 else 1 }
+                    else NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
+                        UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any>(), null)
+                    }
+                },
             )
         }
     }
 }
 
-@Composable
-private fun CameraIcon() = Icon(
-    Icons.Default.PhotoCamera,
-    contentDescription = stringResource(Res.string.share_camera_needed),
-    tint = MaterialTheme.appColors.textSecondary,
-    modifier = Modifier.size(40.dp),
-)
