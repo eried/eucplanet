@@ -52,6 +52,7 @@ class RatingRulesTest {
 
     @Test fun `the crash header still writes the version where the rule reads it`() {
         val src = File("src/main/java/com/eried/eucplanet/util/CrashHandler.kt").readText()
-        assertTrue(src.contains("appendLine(\"App: \${context.packageName} \$versionName\")"))
+        // The header line itself; CrashReport.report writes the lines it is given.
+        assertTrue(src.contains("\"App: \${context.packageName} \$versionName\""))
     }
 }

@@ -166,45 +166,24 @@ fun <T : Any> QrScannerArea(
         misfitShown = null
     }
 
-    Column(modifier) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = shareBlockMaxWidth())
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.appColors.surfaceVariant)
-                .align(Alignment.CenterHorizontally),
-            contentAlignment = Alignment.Center
-        ) {
-            if (granted) {
-                QrCameraPreview(
-                    lifecycleOwner = lifecycleOwner,
-                    parse = parse,
-                    onFound = onFound,
-                    onUnreadable = { text ->
-                        lastInvalidMs.set(System.currentTimeMillis())
-                        misfitShown = misfit(text)
-                        invalidShown = true
-                    },
-                )
-            } else {
-                CameraPermissionPrompt(
-                    onAllow = {
-                        if (permanentlyDenied) context.openAppSettings()
-                        else permissionLauncher.launch(Manifest.permission.CAMERA)
-                    }
-                )
-            }
-        }
-        if (invalidShown) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                misfitShown ?: invalidText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.appColors.statusDanger,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+    QrScannerFrame(note = if (invalidShown) misfitShown ?: invalidText else null, modifier = modifier) {
+        if (granted) {
+            QrCameraPreview(
+                lifecycleOwner = lifecycleOwner,
+                parse = parse,
+                onFound = onFound,
+                onUnreadable = { text ->
+                    lastInvalidMs.set(System.currentTimeMillis())
+                    misfitShown = misfit(text)
+                    invalidShown = true
+                },
+            )
+        } else {
+            CameraPermissionPrompt(
+                onAllow = {
+                    if (permanentlyDenied) context.openAppSettings()
+                    else permissionLauncher.launch(Manifest.permission.CAMERA)
+                }
             )
         }
     }
@@ -213,32 +192,6 @@ fun <T : Any> QrScannerArea(
 /** How long a "that is not a share link" note stays under the preview after
  *  the last unreadable frame. */
 private const val INVALID_NOTE_MS = 2_500L
-
-/** The camera square before the rider has said yes: the subject of the ask,
- *  and one button. No paragraph explaining a camera. */
-@Composable
-private fun CameraPermissionPrompt(onAllow: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(24.dp)
-    ) {
-        Icon(
-            Icons.Default.PhotoCamera,
-            contentDescription = stringResource(R.string.share_camera_needed),
-            tint = MaterialTheme.appColors.textSecondary,
-            modifier = Modifier.size(40.dp),
-        )
-        Spacer(Modifier.height(14.dp))
-        OutlinedButton(
-            onClick = onAllow,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.appColors.outline),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.appColors.textButton
-            )
-        ) { Text(stringResource(R.string.share_camera_allow), maxLines = 1) }
-    }
-}
 
 /** Whether the camera is allowed right now, asked of the system rather than
  *  of whatever this composition last remembered. */

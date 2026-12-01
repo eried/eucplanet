@@ -1,19 +1,23 @@
 [versions]
-agp = "8.10.1"
-kotlin = "2.3.21"
+agp = "8.13.2"
+kotlin = "2.4.21"
 coil = "2.7.0"
-# KSP 2.3.x is KSP2 only (built on Kotlin 2.3.20); 2.3.7 shipped with Kotlin
-# 2.3.21 (2.3.12 and later need AGP 8.12).
-ksp = "2.3.7"
-composeBom = "2025.04.01"
-# Koin 4.2 needs Kotlin 2.3. It pulls lifecycle 2.10, activity 1.12, work 2.11
-# and Compose runtime/foundation 1.10 in transitively, above the pins below.
-koin = "4.2.2"
-# 2.7 is the first Room whose processor runs under KSP2 (2.6.1 fails with
-# "unexpected jvm signature V").
-room = "2.7.2"
+ksp = "2.3.12"
+composeBom = "2026.06.00"
+room = "2.8.4"
 lifecycle = "2.8.7"
 coroutines = "1.9.0"
+atomicfu = "0.33.0"
+koin = "4.2.2"
+# Compose Multiplatform for the shared UI. 1.11 is the line that matches the
+# androidx Compose 1.11 the BOM brings (1.12 needs compileSdk 37 and AGP 9).
+composeMultiplatform = "1.11.1"
+cmpMaterial3 = "1.9.0"
+# The icon set stopped at 1.7.3 upstream; it still runs on the 1.11 line.
+cmpMaterialIcons = "1.7.3"
+# The JetBrains lifecycle line for the shared view models; on Android it
+# resolves to androidx.lifecycle, which the app already pins higher.
+cmpLifecycle = "2.9.6"
 navigation = "2.8.5"
 maplibre = "11.5.2"
 datastore = "1.1.1"
@@ -73,6 +77,8 @@ navigation-compose = { group = "androidx.navigation", name = "navigation-compose
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-common = { group = "androidx.room", name = "room-common", version.ref = "room" }
+sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version = "2.6.2" }
 room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 
 # Koin (dependency injection, multiplatform)
@@ -85,6 +91,18 @@ koin-test-junit4 = { group = "io.insert-koin", name = "koin-test-junit4" }
 
 # Coroutines
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+# Locks and atomics for the shared module (synchronized on iOS).
+atomicfu = { group = "org.jetbrains.kotlinx", name = "atomicfu", version.ref = "atomicfu" }
+# Dependency injection for shared code; Hilt reads from it (see SharedKoin).
+koin-core = { group = "io.insert-koin", name = "koin-core", version.ref = "koin" }
+cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
+cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
+cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
+cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "cmpMaterial3" }
+cmp-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "cmpLifecycle" }
+cmp-lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "cmpLifecycle" }
+cmp-material-icons = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "cmpMaterialIcons" }
+cmp-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 
 # Location
@@ -95,6 +113,7 @@ maplibre = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "map
 
 # DataStore
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
 
 # Flic 2
 flic2 = { group = "com.github.50ButtonsEach", name = "flic2lib-android", version = "2.0.1" }
@@ -158,6 +177,8 @@ garmin-ciq = { group = "com.garmin.connectiq", name = "ciq-companion-app-sdk", v
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

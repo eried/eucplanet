@@ -76,7 +76,11 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
             ACTION_SURVEY_STATS -> stats(intent.getStringExtra(EXTRA_KIND).orEmpty())
             ACTION_SURVEY_FOLDER -> scope.launch {
                 val sync = get<com.eried.eucplanet.data.sync.SyncManager>()
-                Log.i(TAG, "SURVEY_FOLDER " + sync.timeFolderListings(settingsRepository.get()))
+                // The folder is listed in one query by SafBackupFolder; this times it.
+                val t0 = System.nanoTime()
+                val sizes = sync.listFolderTripSizes(settingsRepository.get())
+                val ms = (System.nanoTime() - t0) / 1_000_000
+                Log.i(TAG, "SURVEY_FOLDER entries=${sizes?.size ?: -1} one_query_ms=$ms")
             }
             ACTION_SURVEY_DISCONNECT -> {
                 Log.i(TAG, "SURVEY_DISCONNECT")

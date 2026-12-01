@@ -5,6 +5,19 @@ New features before they settle. Ride it only when you can cut the ride short.
 ## Worked on
 
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
+- iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.
+- iPhone: left out because iOS does not allow it: volume keys, starting or skipping music, a window over other apps, sending the HUD its app, the watches. It never had Android Auto.
+- iPhone: reconnects, records, speaks and beeps with the phone locked, and uploads when iOS gives it time. ENGO glasses are not tried with real glasses on an iPhone yet.
+- iPhone: built with Xcode 27 (iOS 27 SDK), which needs the scene start-up: the app no longer closes at launch with it.
+- iPhone: the same crash fixes as Android (storage, settings, resets, ENGO on a slow link), and the same crew pass screen.
+- iPhone: the same optimization round as Android (dashboard pacing, live trip screen, parked GPS, engine pops, the settings reset notice), and the welcome clip as a video.
+- Android: the status bar's clock and icons show on a light theme (they were white on white). QR codes, GPX files and live group encryption use the same code as the iPhone.
+- iPhone: with Service mode on, a shake opens the debug overlay (volume-up on Android).
+- iPhone: the QR scanner square keeps Android's size in landscape.
+- iPhone: the leaderboard picture and the map marker photo use Android's circular pinch-and-drag crop (the picture was square before).
+- iPhone: a wheel that connects but sends nothing for 15 s is let go with the same notice as Android, so you can power-cycle it.
+- iPhone: screens turn to landscape where your rotate settings allow (trip details split, navigator), a Listen action for Shortcuts, Siri and the Action button, offline areas keep downloading when iOS gives background time, and the preliminary wheel banner.
+- iPhone: the Flic icon and the TRIP tile open their screens, a second stop no longer loses the first trip's upload, no "No backup" warning with a backup folder set, the triggered report resets the metrics when asked, alarm timeline labels show, About shows the licence and build.
 
 ## Please test
 

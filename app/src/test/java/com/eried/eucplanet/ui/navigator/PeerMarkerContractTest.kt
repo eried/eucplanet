@@ -12,8 +12,8 @@ import java.io.File
  */
 class PeerMarkerContractTest {
 
-    private val page = File("src/main/java/com/eried/eucplanet/ui/navigator/MapHtml.kt").readText()
-    private val screen = File("src/main/java/com/eried/eucplanet/ui/navigator/RouteBuilderScreen.kt").readText()
+    private val page = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigator/MapHtml.kt").readText()
+    private val screen = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigator/RouteBuilderScreen.kt").readText()
 
     /** The page's peer code: label, dot, tap handling and nativeSetPeers. */
     private val peerScript: String

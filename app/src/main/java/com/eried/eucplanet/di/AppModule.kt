@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -14,7 +16,11 @@ import com.eried.eucplanet.data.db.WheelProfileDao
 import com.eried.eucplanet.data.store.SettingsJson
 import com.eried.eucplanet.data.store.LegalLockdownStore
 import com.eried.eucplanet.data.repository.AppHealthRepository
+import com.eried.eucplanet.data.store.LockdownStore
+import com.eried.eucplanet.data.store.lockdownDataStore
 import com.eried.eucplanet.data.store.SettingsStore
+import com.eried.eucplanet.data.store.androidStartingUnits
+import com.eried.eucplanet.data.store.settingsDataStore
 import com.eried.eucplanet.util.isOutOfStorage
 import com.eried.eucplanet.util.mayRebuildDatabase
 import kotlinx.coroutines.runBlocking
@@ -28,8 +34,11 @@ import java.util.Locale
 
 /** Settings, the Legal Mode Lockdown store, and the Room database with its DAOs. */
 val appModule = module {
-    single { AppModule.provideSettingsStore(androidContext(), get()) }
-    single { AppModule.provideLegalLockdownStore(androidContext(), get()) }
+    // The settings DataStore is its own definition: SettingsStore, now in
+    // :shared, takes it in its constructor instead of a Context.
+    single { androidContext().settingsDataStore }
+    single { AppModule.provideSettingsStore(androidContext(), get(), get()) }
+    single<LockdownStore> { AppModule.provideLegalLockdownStore(androidContext(), get()) }
     single { AppModule.provideDatabase(androidContext()) }
     factory { AppModule.provideTripDao(get()) }
     factory { AppModule.provideAlarmDao(get()) }
@@ -41,11 +50,20 @@ object AppModule {
     private const val DB_NAME = "eucplanet.db"
     private const val TAG = "AppModule"
 
-    fun provideSettingsStore(context: Context, health: AppHealthRepository): SettingsStore {
+    fun provideSettingsStore(
+        context: Context,
+        dataStore: DataStore<Preferences>,
+        health: AppHealthRepository,
+    ): SettingsStore {
+        // Looked at before the store first opens the file.
+        val fileThere = context.preferencesDataStoreFile(SettingsStore.FILE_NAME)
+            .let { it.exists() && it.length() > 0 }
         val store = SettingsStore(
-            context,
+            dataStore,
+            startingUnits = { androidStartingUnits(context) },
             onWriteFailed = { health.noteSettingNotSaved(it) },
             onReset = { health.noteSettingsReset() },
+            fileWasThere = fileThere,
         )
         // The copy from the old database only matters while there is no
         // settings file yet. The file is written on the first start and is
@@ -63,7 +81,7 @@ object AppModule {
 
     /** Legal Mode Lockdown state. Its own store, never part of AppSettings. */
     fun provideLegalLockdownStore(context: Context, health: AppHealthRepository): LegalLockdownStore =
-        LegalLockdownStore(context) { health.noteSettingNotSaved(it) }
+        LegalLockdownStore(context.lockdownDataStore) { health.noteSettingNotSaved(it) }
 
     fun provideDatabase(context: Context): AppDatabase {
         return openOrRecover(context)

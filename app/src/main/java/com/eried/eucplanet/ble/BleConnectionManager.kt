@@ -38,20 +38,17 @@ import kotlinx.coroutines.launch
 import com.eried.eucplanet.ble.virtual.VirtualWheel
 import com.eried.eucplanet.ble.virtual.VirtualWheelRegistry
 import java.util.UUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.toJavaUuid
+import kotlin.uuid.toKotlinUuid
 
-enum class ConnectionState {
-    DISCONNECTED,
-    SCANNING,
-    CONNECTING,
-    INITIALIZING,
-    CONNECTED
-}
-
+// BleProfile carries the shared kotlin.uuid.Uuid; GATT calls take java.util.UUID.
+@OptIn(ExperimentalUuidApi::class)
 class BleConnectionManager(
     private val context: Context,
     private val wheelAdapter: WheelAdapter,
     private val appNotifier: com.eried.eucplanet.util.AppNotifier
-) {
+) : WheelLink {
     companion object {
         private const val TAG = "BleConnection"
         /** The first manual connect after a fresh install commonly returns GATT
@@ -86,23 +83,8 @@ class BleConnectionManager(
          *  stack's own 30 s supervision window so a legitimately slow callback
          *  still wins. */
         private const val CONNECT_NO_CALLBACK_TIMEOUT_MS = 35_000L
-        /** One reconnect-scan window. Bounded so a LOW_LATENCY scan is never
-         *  held open forever (Android downgrades or blocks abusive scanners). */
-        private const val RECONNECT_SCAN_WINDOW_MS = 60_000L
-        /** Pauses between re-armed reconnect-scan cycles. Grows so a wheel
-         *  that is genuinely gone (powered off, left at home) costs little
-         *  battery, while one that comes back mid-ride is still caught. */
-        private val RECONNECT_SCAN_PAUSES_MS = longArrayOf(5_000L, 15_000L, 30_000L, 60_000L)
-        /** How long a reconnect hunt scans at full speed. After that the wheel
-         *  is most likely off or left behind, and a LOW_LATENCY scan half the
-         *  time all night kept the phone warm, so it drops to LOW_POWER: a
-         *  wheel coming back is still found, a few seconds later. Opening the
-         *  app restarts the full-speed hunt. */
-        private const val RECONNECT_LOW_POWER_AFTER_MS = 10 * 60_000L
-
-        /** True once a reconnect hunt that began at [huntStartMs] has run its full-speed stretch. */
-        internal fun reconnectLowPowerDue(nowMs: Long, huntStartMs: Long): Boolean =
-            nowMs - huntStartMs >= RECONNECT_LOW_POWER_AFTER_MS
+        // The reconnect hunt's windows, pauses, low-power switch and delays
+        // are shared with the iPhone: see WheelReconnect.
 
         // Client Characteristic Configuration Descriptor: same for every wheel family.
         val CCCD_UUID: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -112,13 +94,13 @@ class BleConnectionManager(
     private val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
 
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
-    val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
+    override val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     /** Connected wheel's display label: the BLE advertised name, with
      *  " (virtual)" appended for simulator wheels. Set on every connect;
      *  the UI only reads it while [connectionState] is CONNECTED. */
     private val _connectedDeviceName = MutableStateFlow<String?>(null)
-    val connectedDeviceName: StateFlow<String?> = _connectedDeviceName.asStateFlow()
+    override val connectedDeviceName: StateFlow<String?> = _connectedDeviceName.asStateFlow()
 
     /**
      * Address of the wheel behind the current connect target (virtual wheels
@@ -128,15 +110,15 @@ class BleConnectionManager(
      * actually live. Drives the per-wheel alarm binding.
      */
     private val _connectedAddress = MutableStateFlow<String?>(null)
-    val connectedAddress: StateFlow<String?> = _connectedAddress.asStateFlow()
+    override val connectedAddress: StateFlow<String?> = _connectedAddress.asStateFlow()
 
     /** The connected wheel's address, or null while not fully connected. */
-    fun connectedAddressOrNull(): String? =
+    override fun connectedAddressOrNull(): String? =
         if (_connectionState.value == ConnectionState.CONNECTED) _connectedAddress.value else null
 
     /** Brand of the connected wheel, from the active adapter. Set on connect. */
     private val _connectedBrand = MutableStateFlow<String?>(null)
-    val connectedBrand: StateFlow<String?> = _connectedBrand.asStateFlow()
+    override val connectedBrand: StateFlow<String?> = _connectedBrand.asStateFlow()
 
     /**
      * Re-read the active adapter's [WheelAdapter.brand] and push the result
@@ -145,18 +127,18 @@ class BleConnectionManager(
      * (NOSFET wheels vs LeaperKim) and the initial value chosen at
      * connect time is pre-detection.
      */
-    fun refreshBrand() {
+    override fun refreshBrand() {
         _connectedBrand.value = wheelAdapter.brand
     }
 
     private val _decodedResults = MutableSharedFlow<DecodeResult>(extraBufferCapacity = 64)
     /** Stream of decoded results from the active wheel adapter. */
-    val decodedResults: SharedFlow<DecodeResult> = _decodedResults.asSharedFlow()
+    override val decodedResults: SharedFlow<DecodeResult> = _decodedResults.asSharedFlow()
 
     /** Live link RSSI in dBm (negative), or null when unknown / disconnected.
      *  The wheel telemetry doesn't carry it, so we read it off the GATT link. */
     private val _rssiDbm = MutableStateFlow<Int?>(null)
-    val rssiDbm: StateFlow<Int?> = _rssiDbm.asStateFlow()
+    override val rssiDbm: StateFlow<Int?> = _rssiDbm.asStateFlow()
 
     private var gatt: BluetoothGatt? = null
 
@@ -176,9 +158,9 @@ class BleConnectionManager(
      * the wheel been connected" is a question a rider asks out loud when the
      * dashboard looks frozen and they want to know whether to trust it.
      */
-    val connectedSinceMs: StateFlow<Long> = _connectedSinceMs.asStateFlow()
+    override val connectedSinceMs: StateFlow<Long> = _connectedSinceMs.asStateFlow()
 
-    // Poll the link RSSI once a second while connected so the BT dBm metric and
+    // Poll the link RSSI once a second (WheelReconnect.RSSI_POLL_MS) while connected so the BT dBm metric and
     // the proximity-lock feature stay snappy. A no-op on virtual connections.
     private val rssiJob = scope.launch {
         while (true) {
@@ -186,7 +168,7 @@ class BleConnectionManager(
                 _rssiDbm.value = null
                 _connectionState.first { it == ConnectionState.CONNECTED }
             }
-            delay(1_000)
+            delay(WheelReconnect.RSSI_POLL_MS)
             if (_connectionState.value == ConnectionState.CONNECTED) {
                 runCatching { gatt?.readRemoteRssi() }
             }
@@ -237,7 +219,7 @@ class BleConnectionManager(
     @Volatile private var connectAttemptSeq = 0
 
     // Completed reconnect-scan windows since the link was last up. Indexes into
-    // RECONNECT_SCAN_PAUSES_MS; reset when the wheel is seen or connects.
+    // WheelReconnect.SCAN_PAUSES_MS; reset when the wheel is seen or connects.
     @Volatile private var reconnectScanCycle = 0
     // When the current reconnect hunt began (elapsedRealtime), 0 when none is
     // running, and whether it has dropped to the low-power scan.
@@ -352,12 +334,15 @@ class BleConnectionManager(
         scope.launch {
             // The BLE stack isn't ready the instant the adapter reports ON.
             // Give it a beat, then re-check nothing changed before reconnecting.
-            delay(1500)
-            if (shouldReconnect &&
-                !autoConnectSuppressed &&
-                currentAddress == address &&
-                _connectionState.value != ConnectionState.CONNECTED &&
-                bluetoothManager.adapter?.isEnabled == true
+            delay(WheelReconnect.BLUETOOTH_ON_SETTLE_MS)
+            if (WheelReconnect.huntAfterBluetoothOn(
+                    armed = shouldReconnect,
+                    suppressed = autoConnectSuppressed,
+                    target = currentAddress,
+                    address = address,
+                    state = _connectionState.value,
+                    adapterOn = bluetoothManager.adapter?.isEnabled == true,
+                )
             ) {
                 Log.i(TAG, "Bluetooth turned on; scanning to reconnect to $address")
                 reconnectViaScan(address, currentName)
@@ -385,7 +370,7 @@ class BleConnectionManager(
         _connectionState.value = ConnectionState.SCANNING
         val now = android.os.SystemClock.elapsedRealtime()
         if (reconnectScanCycle == 0 || reconnectHuntStartMs == 0L) reconnectHuntStartMs = now
-        val lowPower = reconnectLowPowerDue(now, reconnectHuntStartMs)
+        val lowPower = WheelReconnect.lowPowerDue(now, reconnectHuntStartMs)
         if (lowPower && !reconnectLowPower) {
             Log.i(TAG, "Reconnect scan for $address: no wheel for 10 min, low-power scan from now")
         }
@@ -426,7 +411,7 @@ class BleConnectionManager(
         // back in range at minute 3, no event ever fires, and the app sits
         // disconnected until the rider opens it.
         scope.launch {
-            delay(RECONNECT_SCAN_WINDOW_MS)
+            delay(WheelReconnect.SCAN_WINDOW_MS)
             if (reconnectScanCallback !== cb) return@launch
             Log.i(TAG, "Reconnect scan window over for $address (cycle $reconnectScanCycle)")
             stopReconnectScan()
@@ -434,14 +419,12 @@ class BleConnectionManager(
                 _connectionState.value = ConnectionState.DISCONNECTED
         _connectedSinceMs.value = 0L
             }
-            val pause = RECONNECT_SCAN_PAUSES_MS[
-                minOf(reconnectScanCycle, RECONNECT_SCAN_PAUSES_MS.lastIndex)
-            ]
+            val pause = WheelReconnect.pauseAfterWindow(reconnectScanCycle)
             reconnectScanCycle++
             delay(pause)
-            if (shouldReconnect && !autoConnectSuppressed &&
-                currentAddress == address &&
-                _connectionState.value == ConnectionState.DISCONNECTED
+            if (WheelReconnect.huntAgain(
+                    shouldReconnect, autoConnectSuppressed, currentAddress, address, _connectionState.value,
+                )
             ) {
                 reconnectViaScan(address, name)
             }
@@ -462,12 +445,16 @@ class BleConnectionManager(
      * over, so it drops back to low power after the same 10 minutes.
      */
     private fun onAppForeground() {
-        if (!shouldReconnect || autoConnectSuppressed || reconnectHuntStartMs == 0L) return
         val address = currentAddress ?: return
-        if (bluetoothManager.adapter?.isEnabled != true) return
-        val state = _connectionState.value
-        if (state == ConnectionState.DISCONNECTED ||
-            (state == ConnectionState.SCANNING && reconnectLowPower)
+        if (WheelReconnect.restartOnForeground(
+                armed = shouldReconnect,
+                suppressed = autoConnectSuppressed,
+                hunting = reconnectHuntStartMs != 0L,
+                hasTarget = true,
+                adapterOn = bluetoothManager.adapter?.isEnabled == true,
+                state = _connectionState.value,
+                lowPower = reconnectLowPower,
+            )
         ) {
             Log.i(TAG, "App opened; full-speed reconnect scan for $address")
             reconnectScanCycle = 0
@@ -491,7 +478,7 @@ class BleConnectionManager(
     }
 
     @SuppressLint("MissingPermission")
-    fun connect(address: String, name: String? = null, isAuto: Boolean = false) {
+    override fun connect(address: String, name: String?, isAuto: Boolean) {
         // Single chokepoint for every wheel connection. While the rider is on
         // the scan screen, hold every AUTO-connect (app start, reconnect loop,
         // post-scan re-arm); a wheel the rider picks (isAuto = false) always
@@ -649,7 +636,7 @@ class BleConnectionManager(
      * AUTO connection so the rider isn't pulled back to the previous wheel
      * mid-search. A connection the rider chose explicitly is left untouched.
      */
-    fun suppressAutoConnect() {
+    override fun suppressAutoConnect() {
         autoConnectSuppressed = true
         // The scan screen runs its own scan; never leave a reconnect scan racing it.
         stopReconnectScan()
@@ -665,7 +652,7 @@ class BleConnectionManager(
      * only when still disconnected (a fresh pick already moved us off
      * DISCONNECTED). A null address just lifts the hold.
      */
-    fun resumeAutoConnect(reconnectAddress: String?, reconnectName: String?) {
+    override fun resumeAutoConnect(reconnectAddress: String?, reconnectName: String?) {
         autoConnectSuppressed = false
         if (reconnectAddress != null && _connectionState.value == ConnectionState.DISCONNECTED) {
             connect(reconnectAddress, reconnectName, isAuto = true)
@@ -751,7 +738,7 @@ class BleConnectionManager(
     }
 
     @SuppressLint("MissingPermission")
-    fun disconnect() {
+    override fun disconnect() {
         shouldReconnect = false
         stopReconnectScan()
         currentAddress = null
@@ -811,7 +798,7 @@ class BleConnectionManager(
      * queued ahead of polls and retried hard. Defaults to COMMAND so anything
      * that is not explicitly routine keeps the careful treatment.
      */
-    fun writeCommand(data: ByteArray, kind: BleWriteQueue.Kind = BleWriteQueue.Kind.COMMAND) {
+    override fun writeCommand(data: ByteArray, kind: BleWriteQueue.Kind) {
         // Push-only adapters (Begode, Veteran, KingSong) return an empty
         // array from poll* to signal "nothing to send; just wait for the
         // wheel's notifications". Drop those on the floor instead of
@@ -1069,16 +1056,16 @@ class BleConnectionManager(
                     } else if (shouldReconnect && status != 0) {
                         val reconnectAddress = currentAddress
                         scope.launch {
-                            delay(2000)
+                            delay(WheelReconnect.DROP_DELAY_MS)
                             // Hold the auto-reconnect while the rider is on the
                             // scan screen choosing a wheel; resume once they
                             // leave it. Skip if they meanwhile picked another
                             // wheel or a connection is already underway.
-                            while (autoConnectSuppressed) delay(300)
-                            if (shouldReconnect &&
-                                reconnectAddress != null &&
-                                currentAddress == reconnectAddress &&
-                                _connectionState.value == ConnectionState.DISCONNECTED
+                            while (autoConnectSuppressed) delay(WheelReconnect.SUPPRESSED_POLL_MS)
+                            if (reconnectAddress != null &&
+                                WheelReconnect.huntAfterDrop(
+                                    shouldReconnect, currentAddress, reconnectAddress, _connectionState.value,
+                                )
                             ) {
                                 // Scan-first, not a blind connectGatt: a wheel
                                 // that just dropped takes seconds to resume
@@ -1119,7 +1106,7 @@ class BleConnectionManager(
             }
 
             var profile = wheelAdapter.bleProfile()
-            var service = gatt.getService(profile.serviceUuid)
+            var service = gatt.getService(profile.serviceUuid.toJavaUuid())
             if (service == null) {
                 // Name-based routing picked the wrong adapter (most often: an
                 // unrecognised name fell through to the InMotion V2 default,
@@ -1129,10 +1116,10 @@ class BleConnectionManager(
                 val discoveredUuids = gatt.services.map { it.uuid }.toSet()
                 Log.w(TAG, "Adapter ${wheelAdapter.familyDisplayName} service ${profile.serviceUuid} not on wheel; " +
                         "discovered services=$discoveredUuids - attempting fallback")
-                val rerouted = wheelAdapter.pickAdapterByDiscoveredServices(discoveredUuids, currentName)
+                val rerouted = wheelAdapter.pickAdapterByDiscoveredServices(discoveredUuids.mapTo(HashSet()) { it.toKotlinUuid() }, currentName)
                 if (rerouted) {
                     profile = wheelAdapter.bleProfile()
-                    service = gatt.getService(profile.serviceUuid)
+                    service = gatt.getService(profile.serviceUuid.toJavaUuid())
                     if (service != null) {
                         Log.i(TAG, "Adapter rerouted by service-UUID to ${wheelAdapter.familyDisplayName}")
                         _connectedBrand.value = wheelAdapter.brand
@@ -1148,9 +1135,9 @@ class BleConnectionManager(
             // the notify one. InMotion V1 splits them (notify 0xFFE4 under
             // 0xFFE0, write 0xFFE9 under 0xFFE5); every other family keeps both
             // on one service, so effectiveWriteServiceUuid == serviceUuid there.
-            val writeService = gatt.getService(profile.effectiveWriteServiceUuid)
-            rxCharacteristic = writeService?.getCharacteristic(profile.writeCharacteristic)
-            val txCharacteristic = service.getCharacteristic(profile.notifyCharacteristic)
+            val writeService = gatt.getService(profile.effectiveWriteServiceUuid.toJavaUuid())
+            rxCharacteristic = writeService?.getCharacteristic(profile.writeCharacteristic.toJavaUuid())
+            val txCharacteristic = service.getCharacteristic(profile.notifyCharacteristic.toJavaUuid())
 
             if (rxCharacteristic == null || txCharacteristic == null) {
                 failConnectAndTeardown(gatt,
@@ -1169,18 +1156,7 @@ class BleConnectionManager(
             val resolvedWriteType = BleProfile.writeTypeFor(profile.writeType, props)
             forcedWriteType = resolvedWriteType.takeIf { it != profile.writeType }
             com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
-                "Write characteristic props=0x${"%02x".format(props)}" +
-                    " (" + buildString {
-                        if (props and BluetoothGattCharacteristic.PROPERTY_WRITE != 0) append("write ")
-                        if (props and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0) {
-                            append("write-no-response")
-                        }
-                    }.trim().ifEmpty { "none" } + ")" +
-                    ", using " +
-                    (if (resolvedWriteType == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) {
-                        "write-no-response"
-                    } else "write-with-response") +
-                    (if (forcedWriteType != null) " (switched from the family default)" else "")
+                BleProfile.writeTypeNote(props, resolvedWriteType, switched = forcedWriteType != null)
             )
 
             // Enable notifications on TX. The CCCD descriptor write is what

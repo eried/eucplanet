@@ -18,11 +18,11 @@ class MapProvidersTest {
 
     @Test fun `no surface depends on carto`() {
         val sources = listOf(
-            "../hud-protocol/src/main/java/com/eried/eucplanet/hud/protocol/MapLayers.kt",
+            "../hud-protocol/src/androidMain/kotlin/com/eried/eucplanet/hud/protocol/MapLayers.kt",
             "../hud/src/main/java/com/eried/eucplanet/hud/net/HudTileCache.kt",
-            "src/main/java/com/eried/eucplanet/ui/navigator/MapHtml.kt",
+            "../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigator/MapHtml.kt",
             "src/main/java/com/eried/eucplanet/map/MapTileCache.kt",
-            "src/main/java/com/eried/eucplanet/ui/recording/TripDetailScreen.kt",
+            "../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/recording/TripMapHtml.kt",
         )
         val offenders = sources.filter { File(it).readText().contains("cartocdn") }
         assertTrue("still on carto: $offenders", offenders.isEmpty())
@@ -83,7 +83,7 @@ class MapProvidersTest {
         val renderers = listOf(
             "../hud/src/main/java/com/eried/eucplanet/hud/ui/screens/MapScreen.kt",
             "../hud/src/main/java/com/eried/eucplanet/hud/overlay/OverlayElements.kt",
-            "src/main/java/com/eried/eucplanet/ui/studio/StudioOverlayElements.kt",
+            "../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/studio/StudioOverlayElements.kt",
         )
         val offenders = renderers.filter { !File(it).readText().contains("maxNativeZoom") }
         assertTrue("fetch past the provider's depth: $offenders", offenders.isEmpty())
@@ -106,7 +106,8 @@ class MapProvidersTest {
     }
 
     @Test fun `the hud style picker offers real styles, not carto slugs`() {
-        val settings = File("src/main/java/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
+        // The HUD rows are shared: the iPhone drives the HUD too.
+        val settings = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/settings/HudSettingsSection.kt").readText()
         // Anchor on the picker's own comment: "val options" appears many
         // times in the settings screen.
         val options = settings.substringAfter("Raw internal codes on purpose")
@@ -117,11 +118,34 @@ class MapProvidersTest {
     }
 
     @Test fun `both leaflet surfaces draw the reference layer`() {
-        val tripHtml = File("src/main/java/com/eried/eucplanet/ui/recording/TripDetailScreen.kt").readText()
-        val navHtml = File("src/main/java/com/eried/eucplanet/ui/navigator/MapHtml.kt").readText()
+        val tripHtml = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/recording/TripMapHtml.kt").readText()
+        val navHtml = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigator/MapHtml.kt").readText()
+        val table = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/map/MapLayersJs.kt").readText()
         assertTrue(tripHtml.contains("if (layer.ref)"))
         assertTrue(navHtml.contains("if (layer.ref)"))
         // The JSON bridge carries the field at all.
-        assertTrue(navHtml.contains("ref:'\${l.refUrlTemplate}'"))
+        assertTrue(table.contains("ref:'\${l.refUrlTemplate}'"))
+    }
+
+    @Test fun `shared code reads the same layer table as the hud protocol`() {
+        // shared/build.gradle.kts compiles hud-protocol's MapLayers.kt into
+        // :shared under com.eried.eucplanet.map, for the trip viewer on both
+        // phones. The two must be one table, entry for entry.
+        fun hud(l: MapLayers.Layer) = listOf(l.id, l.urlTemplate, l.refUrlTemplate, l.extraRefUrlTemplate,
+            l.attribution, l.attributionShort, l.maxNativeZoom, l.subdomains, l.detectRetina, l.communityHosted)
+        fun shared(l: com.eried.eucplanet.map.MapLayers.Layer) = listOf(l.id, l.urlTemplate, l.refUrlTemplate,
+            l.extraRefUrlTemplate, l.attribution, l.attributionShort, l.maxNativeZoom, l.subdomains,
+            l.detectRetina, l.communityHosted)
+        assertEquals(MapLayers.ALL.map(::hud), com.eried.eucplanet.map.MapLayers.ALL.map(::shared))
+        assertEquals("SATELLITE", com.eried.eucplanet.map.MapLayers.byId("SAT").id)
+    }
+
+    @Test fun `the trip viewer's style menu is the navigator's`() {
+        // The trip viewer is shared code and names its menu with Res strings;
+        // so does the navigator's list. Same layers, order and names.
+        val nav = com.eried.eucplanet.ui.navigator.RouteBuilderViewModel.MAP_LAYERS.map { it.id to it.labelRes.key }
+        val trip = com.eried.eucplanet.ui.recording.TRIP_MAP_LAYER_LABELS.map { it.id to it.label.key }
+        assertEquals(nav, trip)
+        assertEquals(MapLayers.ALL.map { it.id }, trip.map { it.first })
     }
 }

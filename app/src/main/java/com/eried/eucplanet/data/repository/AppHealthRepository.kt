@@ -13,40 +13,11 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import com.eried.eucplanet.R
+import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.util.isOutOfStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-/** A string resource used as an argument of a warning's text. */
-data class WarningTextRes(val res: Int)
-
-/**
- * A single user-actionable warning surfaced in the dashboard top bar.
- *
- * [id] dedupes so the same source can call [AppHealthRepository.upsert] repeatedly
- * without producing duplicates. [fix] runs on the UI thread when the rider taps
- * the Fix button, typically opens the system Settings App-Details page, but
- * future warning sources (failed trip import, …) can pass any handler.
- */
-data class AppWarning(
-    val id: String,
-    val titleRes: Int,
-    val bodyRes: Int,
-    /**
-     * What fills the placeholders in [bodyRes], in order: a plain value, or a
-     * [WarningTextRes] for a piece that is itself a string of the app, such
-     * as the label of the button the text tells the rider to press.
-     */
-    val bodyArgs: List<Any> = emptyList(),
-    val fix: () -> Unit = {},
-    /**
-     * Settings tab to open instead of running [fix], for the warnings whose
-     * remedy is inside the app rather than in system settings. The dashboard
-     * knows how to navigate; this layer only says where to.
-     */
-    val settingsTab: Int? = null,
-)
 
 /**
  * Aggregates "things the rider should know about" into a single flow that the
@@ -136,8 +107,8 @@ class AppHealthRepository(
 
     private fun micWarning() = AppWarning(
         id = PERM_MIC_ID,
-        titleRes = R.string.warnings_perm_mic_title,
-        bodyRes = R.string.warnings_perm_mic_body,
+        titleRes = Res.string.warnings_perm_mic_title,
+        bodyRes = Res.string.warnings_perm_mic_body,
         fix = { openAppSettings() }
     )
 
@@ -163,8 +134,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_NOTIFICATIONS_ID,
-                        titleRes = R.string.warnings_perm_notifications_title,
-                        bodyRes = R.string.warnings_perm_notifications_body,
+                        titleRes = Res.string.warnings_perm_notifications_title,
+                        bodyRes = Res.string.warnings_perm_notifications_body,
                         fix = { openAppSettings() }
                     )
                 )
@@ -197,8 +168,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_BLUETOOTH_ID,
-                        titleRes = R.string.warnings_perm_bluetooth_title,
-                        bodyRes = R.string.warnings_perm_bluetooth_body,
+                        titleRes = Res.string.warnings_perm_bluetooth_title,
+                        bodyRes = Res.string.warnings_perm_bluetooth_body,
                         fix = { openAppSettings() }
                     )
                 )
@@ -233,8 +204,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = LOCATION_SERVICES_ID,
-                    titleRes = R.string.warnings_location_services_title,
-                    bodyRes = R.string.warnings_location_services_body,
+                    titleRes = Res.string.warnings_location_services_title,
+                    bodyRes = Res.string.warnings_location_services_body,
                     fix = { openLocationSettings() }
                 )
             )
@@ -249,8 +220,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = PERM_LOCATION_ID,
-                    titleRes = R.string.warnings_perm_location_title,
-                    bodyRes = R.string.warnings_perm_location_body,
+                    titleRes = Res.string.warnings_perm_location_title,
+                    bodyRes = Res.string.warnings_perm_location_body,
                     fix = { openAppSettings() }
                 )
             )
@@ -275,8 +246,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_PIP_ID,
-                        titleRes = R.string.warnings_pip_blocked_title,
-                        bodyRes = R.string.warnings_pip_blocked_body,
+                        titleRes = Res.string.warnings_pip_blocked_title,
+                        bodyRes = Res.string.warnings_pip_blocked_body,
                         fix = { openPipSettings() }
                     )
                 )
@@ -295,8 +266,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_OVERLAY_ID,
-                        titleRes = R.string.warnings_hud_blocked_title,
-                        bodyRes = R.string.warnings_hud_blocked_body,
+                        titleRes = Res.string.warnings_hud_blocked_title,
+                        bodyRes = Res.string.warnings_hud_blocked_body,
                         fix = { openOverlaySettings() }
                     )
                 )
@@ -311,8 +282,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = BATTERY_OPT_ID,
-                    titleRes = R.string.warnings_battery_opt_title,
-                    bodyRes = R.string.warnings_battery_opt_body,
+                    titleRes = Res.string.warnings_battery_opt_title,
+                    bodyRes = Res.string.warnings_battery_opt_body,
                     fix = { requestIgnoreBatteryOptimizations() }
                 )
             )
@@ -374,8 +345,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = BACKUP_FOLDER_ID,
-                    titleRes = R.string.warnings_no_backup_title,
-                    bodyRes = R.string.warnings_no_backup_body,
+                    titleRes = Res.string.warnings_no_backup_title,
+                    bodyRes = Res.string.warnings_no_backup_body,
                     settingsTab = SETTINGS_TAB_BACKUPS,
                 )
             )
@@ -447,8 +418,8 @@ class AppHealthRepository(
         upsert(
             AppWarning(
                 id = STORAGE_FULL_ID,
-                titleRes = R.string.warnings_storage_full_title,
-                bodyRes = R.string.warnings_storage_full_body,
+                titleRes = Res.string.warnings_storage_full_title,
+                bodyRes = Res.string.warnings_storage_full_body,
                 fix = { openStorageSettings() }
             )
         )
@@ -472,8 +443,8 @@ class AppHealthRepository(
         upsert(
             AppWarning(
                 id = SETTINGS_RESET_ID,
-                titleRes = R.string.warnings_settings_reset_title,
-                bodyRes = R.string.warnings_settings_reset_body,
+                titleRes = Res.string.warnings_settings_reset_title,
+                bodyRes = Res.string.warnings_settings_reset_body,
                 fix = { dismiss(SETTINGS_RESET_ID) },
                 settingsTab = SETTINGS_TAB_BACKUPS,
             )

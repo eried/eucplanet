@@ -61,6 +61,10 @@ class EucPlanetApp : Application(), Configuration.Provider {
             .build()
 
     override fun onCreate() {
+        // Before injection: a singleton may read a shared string as it is built.
+        com.eried.eucplanet.platform.AndroidStrings.install(StringIds::id, StringIds::pluralId, StringIds::arrayId)
+        // The server this build talks to, which a crews pairing code is checked against.
+        com.eried.eucplanet.data.eucstats.EucStatsServer.apiBaseUrl = BuildConfig.EUCSTATS_API_BASE_URL
         super.onCreate()
         startKoin {
             androidContext(this@EucPlanetApp)
@@ -127,6 +131,7 @@ class EucPlanetApp : Application(), Configuration.Provider {
             kotlinx.coroutines.flow.flow {
                 emitAll(get<com.eried.eucplanet.data.repository.TripRepository>().lastKnownLocation)
             }.map { it?.let { l -> com.eried.eucplanet.data.model.GeoPoint(l.latitude, l.longitude) } },
+            com.eried.eucplanet.util.AppForeground.isForeground,
         )
         // Legal Mode Lockdown stops service mode too. DiagnosticsLogger is an
         // object with no injection, so the armed state is mirrored onto it here,

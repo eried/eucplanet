@@ -35,7 +35,7 @@ class OverlayHistoryNeedTest {
     fun `every element type that reads the history is known here`() {
         // The elements that read StudioElementData.history, found in the code
         // that draws them. A new one that does has to be given a rate.
-        val src = java.io.File("src/main/java/com/eried/eucplanet/ui/studio/StudioOverlayElements.kt").readText()
+        val src = java.io.File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/studio/StudioOverlayElements.kt").readText()
         val dispatch = Regex("""OverlayElementType\.(\w+) -> (\w+)\(""").findAll(src)
             .associate { it.groupValues[2] to it.groupValues[1] }
         val readers = dispatch.filter { (fn, _) ->

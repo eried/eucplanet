@@ -10,7 +10,8 @@ import java.io.File
  * helper still calls them for old Android versions and is not ours to change.
  */
 class EdgeToEdgeApiGuardTest {
-    private val sources = File("src/main/java").walkTopDown()
+    // The phone app and the shared module's Android code, where window code can live.
+    private val sources = (File("src/main/java").walkTopDown() + File("../shared/src/androidMain").walkTopDown())
         .filter { it.isFile && (it.extension == "kt" || it.extension == "java") }
         .toList()
 
@@ -34,7 +35,9 @@ class EdgeToEdgeApiGuardTest {
 
     @Test
     fun `the fullscreen trip map still draws into the display cutout`() {
-        val trip = File("src/main/java/com/eried/eucplanet/ui/recording/TripDetailScreen.kt").readText()
+        // The fullscreen map's window is set up by the Android trip detail host
+        // (the screen itself is shared with the iPhone).
+        val trip = File("src/main/java/com/eried/eucplanet/ui/recording/AndroidTripDetailHost.kt").readText()
         assertTrue(trip.contains("LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS"))
     }
 }

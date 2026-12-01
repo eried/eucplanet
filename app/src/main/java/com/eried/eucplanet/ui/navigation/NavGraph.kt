@@ -108,13 +108,17 @@ fun NavGraph(navController: NavHostController) {
                 },
                 onNavigateToTripMeter = {
                     navController.navigateSingle(Screen.TripMeterDetail.route)
-                }
+                },
+                viewModel = org.koin.compose.viewmodel.koinViewModel(),
+                host = com.eried.eucplanet.ui.dashboard.rememberAndroidDashboardHost(),
             )
         }
         composable(Screen.Scan.route) {
             ScanScreen(
                 onDeviceSelected = { navController.popSingle() },
-                onBack = { navController.popSingle() }
+                onBack = { navController.popSingle() },
+                viewModel = org.koin.compose.viewmodel.koinViewModel(),
+                host = com.eried.eucplanet.ui.scan.rememberAndroidScanHost(),
             )
         }
         composable(
@@ -127,12 +131,15 @@ fun NavGraph(navController: NavHostController) {
             val tab = backStackEntry.arguments?.getInt("tab") ?: 0
             SettingsScreen(
                 onBack = { navController.popSingle() },
-                initialTab = tab
+                initialTab = tab,
+                viewModel = koinViewModel(),
+                host = com.eried.eucplanet.ui.settings.rememberAndroidSettingsHost(),
             )
         }
         composable(Screen.Flic.route) {
             FlicScreen(
-                onBack = { navController.popSingle() }
+                onBack = { navController.popSingle() },
+                viewModel = org.koin.compose.viewmodel.koinViewModel(),
             )
         }
         composable(
@@ -148,7 +155,9 @@ fun NavGraph(navController: NavHostController) {
                 onOpenBackupSettings = {
                     navController.navigateSingle(Screen.Settings.createRoute(4))
                 },
-                replayTripId = if (tid >= 0L) tid else null
+                replayTripId = if (tid >= 0L) tid else null,
+                viewModel = org.koin.compose.viewmodel.koinViewModel(),
+                host = com.eried.eucplanet.ui.studio.rememberAndroidStudioHost(),
             )
         }
         composable(Screen.RouteBuilder.route) {
@@ -156,7 +165,9 @@ fun NavGraph(navController: NavHostController) {
                 onExit = { navController.popSingle() },
                 onOpenNavSettings = {
                     navController.navigateSingle(Screen.Settings.createRoute(8))
-                }
+                },
+                viewModel = koinViewModel(),
+                host = com.eried.eucplanet.ui.navigator.rememberAndroidRouteBuilderHost(),
             )
         }
         composable(Screen.Recording.route) {
@@ -170,7 +181,9 @@ fun NavGraph(navController: NavHostController) {
                 },
                 onReplayTrip = { id ->
                     navController.navigateSingle(Screen.OverlayStudio.createRoute(id))
-                }
+                },
+                viewModel = koinViewModel(),
+                host = com.eried.eucplanet.ui.recording.rememberAndroidRecordingHost(),
             )
         }
         composable(
@@ -203,7 +216,8 @@ fun NavGraph(navController: NavHostController) {
                     onReplayTrip = { id ->
                         navController.navigateSingle(Screen.OverlayStudio.createRoute(id))
                     },
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    host = com.eried.eucplanet.ui.recording.rememberAndroidTripDetailHost(),
                 )
             }
             if (notFound) {
@@ -224,28 +238,21 @@ fun NavGraph(navController: NavHostController) {
                     navController.popBackStack()
                 }
             } else {
-                // Route argument shape:
-                //   "BATTERY"                  → single tab
-                //   "SPEED,BATTERY,POWER"      → 3 tabs, default initial 0
-                //   "SPEED,BATTERY,POWER|2"    → 3 tabs, pre-select POWER
-                // The "|<index>" suffix is optional and lets the composite
-                // tile side-tap pre-select a specific tab WITHOUT changing
-                // the tab order, riders see the same strip regardless of
-                // which sub-tile they tapped on the dashboard.
-                val (keysPart, idxPart) = metricName.split("|", limit = 2)
-                    .let { if (it.size == 2) it[0] to it[1] else metricName to "0" }
-                val keys = keysPart.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                val initialIdx = idxPart.toIntOrNull()?.coerceIn(0, (keys.size - 1).coerceAtLeast(0)) ?: 0
+                // "BATTERY", "SPEED,BATTERY,POWER" or "SPEED,BATTERY,POWER|2";
+                // see MetricDetailRoute.
+                val route = com.eried.eucplanet.ui.dashboard.MetricDetailRoute.parse(metricName)
                 MetricDetailScreen(
-                    metricKeys = keys,
-                    initialTabIndex = initialIdx,
-                    onBack = { navController.popSingle() }
+                    metricKeys = route.keys,
+                    initialTabIndex = route.initialIndex,
+                    onBack = { navController.popSingle() },
+                    viewModel = koinViewModel(),
                 )
             }
         }
         composable(Screen.TripMeterDetail.route) {
             com.eried.eucplanet.ui.dashboard.TripMeterDetailScreen(
-                onBack = { navController.popSingle() }
+                onBack = { navController.popSingle() },
+                viewModel = koinViewModel(),
             )
         }
         composable(
@@ -259,7 +266,9 @@ fun NavGraph(navController: NavHostController) {
                 initialDetailsOpen = backStackEntry.arguments?.getBoolean("details") == true,
                 onBack = { navController.popSingle() },
                 onOpenHistory = { navController.navigateSingle(Screen.MetricDetail.createRoute("BATTERY")) },
-                onOpenSettings = { navController.navigateSingle(Screen.Settings.createRoute(9)) }
+                onOpenSettings = { navController.navigateSingle(Screen.Settings.createRoute(9)) },
+                viewModel = koinViewModel(),
+                host = com.eried.eucplanet.ui.charging.rememberAndroidChargingHost(),
             )
         }
     }

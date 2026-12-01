@@ -334,6 +334,7 @@
     <string name="voice_commands_title">音声コマンド</string>
     <string name="voice_commands_enable_desc">音声でアプリを使えます。ダッシュボードの音声ボタンを長押しして、「音声コマンドを聞き取る」を選びます。</string>
     <string name="voice_commands_bind_desc">聞き取りは Flic、音量キー、ウォッチ、HUD に割り当てられます。</string>
+    <string name="voice_commands_bind_desc_iphone">聞き取りは Flic と HUD に割り当てられます。</string>
     <string name="voice_prompt_cue">聞き取り時の合図</string>
     <string name="voice_music_listening">聞き取り中の音楽</string>
     <string name="voice_music_pause">一時停止</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">ポート</string>
     <string name="hud_hotspot_unknown_hint">HUD とスマホが同じ Wi-Fi ネットワークに接続されているか確認してください。スマホのホットスポットを使う場合は、先にオンにしてください。</string>
     <string name="hud_hotspot_on_hint">スマホのホットスポットがオンです。HUD をこのスマホの Wi-Fi につなぐとリンクが有効になります。</string>
+    <string name="hud_setup_hint_iphone">HUD と iPhone を同じ Wi-Fi に接続するか、HUD をこの iPhone のインターネット共有に接続してください。iOS に確認されたら、EUC Planet がローカルネットワーク上のデバイスを検索することを許可してください。</string>
     <string name="hud_overlay_subsection">カスタムオーバーレイ</string>
     <string name="hud_overlay_subsection_desc">Overlay Studio のプリセットを背景なしで HUD のカスタムオーバーレイ画面にインポートします。プリセットはここにコピーされるため、スタジオで後から編集しても再インポートするまで HUD には反映されません。</string>
     <string name="hud_overlay_select_preset">プリセットをインポート</string>
@@ -791,6 +793,7 @@
     <string name="welcome_tut_outro_buttons">多くのボタンには追加アクションがあります。長押しを試してみてください</string>
     <string name="welcome_tut_outro_alarms">設定 → %1$s で強力なカスタムアラームエディターを試してください</string>
     <string name="welcome_tut_outro_integrations">連携機能もお試しください: ヘルメット HUD、Wear OS ウォッチ、Flic ボタン、Garmin Connect IQ、後方レーダー</string>
+    <string name="welcome_tut_outro_integrations_iphone">連携機能もお試しください: ヘルメット HUD、Flic ボタン、後方レーダー。ウォッチは iPhone ではまだ使えません</string>
     <string name="welcome_tut_share">設定 → %1$s でトリップをバックアップしましょう。%2$s で確認したり、eucviewer.ried.no でバックアップを分析したりできます。\n\n同じセクションから eucstats.ried.no の公開リーダーボードに参加できます</string>
     <string name="welcome_tut_outro_end">走行中はアプリを見ずに、前方に集中してください！</string>
     <string name="welcome_tut_speed">現在の速度です。設定 → %1$s で単位を変更できます</string>
@@ -1269,6 +1272,7 @@
     <string name="alarm_repeat_help_many_instant">%1$s の間、測定値ごとに再通知します。</string>
     <string name="alarm_predict_help_now">%1$s になった瞬間に通知します。</string>
     <string name="alarm_predict_help_lead">最近の傾向から、%2$s になる約 %1$s 秒前に通知します。</string>
+    <string name="about_share_crash">クラッシュログを共有</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">クレジット</string>
@@ -2004,6 +2008,13 @@
     <string name="warnings_hud_blocked_body">他のアプリの上に描画する権限が取り消されたため、マップや音楽の上にオーバーレイは表示されません。</string>
     <string name="warnings_no_backup_title">トリップがバックアップされていません</string>
     <string name="warnings_no_backup_body">トリップはこのスマホにしか保存されていません。バックアップフォルダを選んでおけば、スマホを紛失・初期化してもトリップは失われません。</string>
+    <string name="warnings_location_always_title">位置情報が「常に」ではありません</string>
+    <string name="warnings_location_always_body">アプリがバックグラウンドの間、自動記録はルートを記録できません。位置情報を「常に」に許可してください。</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth が許可されていません</string>
+    <string name="warnings_bluetooth_denied_body">Bluetooth の使用が許可されるまで、EUC Planet はホイールに接続できません。タップして許可してください。</string>
+    <string name="warnings_bluetooth_off_body">Bluetooth がオンになるまで、EUC Planet はホイールに接続できません。</string>
+    <string name="warnings_perm_notifications_alerts_body">EUC Planet が通知を送れるようになるまで、充電の通知は届きません。タップして許可してください。</string>
+    <string name="warnings_no_backup_dropbox_body">トリップはこのスマホにしか保存されていません。Dropbox を連携しておけば、スマホを紛失・初期化してもトリップは失われません。</string>
     <string name="warnings_pip_blocked_title">ピクチャー イン ピクチャーがブロックされています</string>
     <string name="warnings_pip_blocked_body">Android で EUC Planet のピクチャー イン ピクチャーが拒否される設定になっているため、アプリを離れてもフローティングウィンドウは表示されません。</string>
     <string name="online_rejoin_confirm">再参加</string>
@@ -2031,6 +2042,8 @@
     <string name="scan_bluetooth_off_body">ホイールをスキャンするには Bluetooth をオンにしてください。</string>
     <string name="scan_bluetooth_off_title">Bluetooth がオフです</string>
     <string name="scan_enable_bluetooth">Bluetooth をオンにする</string>
+    <string name="bluetooth_turn_on_control_center">コントロールセンターで Bluetooth をオンにしてください</string>
+    <string name="platform_feature_not_yet">iPhone ではまだ使えません</string>
     <string name="studio_cfg_radar_distance_labels">距離ラベル</string>
     <string name="studio_radar_none">レーダーなし</string>
     <string name="studio_radar_clear">車両なし</string>
@@ -2559,6 +2572,7 @@
     <string name="widget_standalone_slot">単独ボタン %1$d</string>
         <string name="widget_customize">カスタマイズ</string>
     <string name="widget_how_to_add">ホーム画面を長押しし、ウィジェットをタップして EUC Planet を選びます。</string>
+    <string name="widget_how_to_add_iphone">ホーム画面を長押しし、「編集」、「ウィジェットを追加」の順にタップして EUC Planet を選びます。</string>
 <string name="trip_customize">カスタマイズ</string>
     <string name="trip_trim">表示範囲を絞る</string>
     <string name="trip_trim_title">トリップの表示範囲を絞る</string>

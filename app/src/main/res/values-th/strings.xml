@@ -299,6 +299,7 @@
     <string name="voice_commands_title">คำสั่งเสียง</string>
     <string name="voice_commands_enable_desc">สั่งงานแอปด้วยเสียงของคุณ กดปุ่มเสียงบนแดชบอร์ดค้างไว้ แล้วเลือกฟังคำสั่งเสียง</string>
     <string name="voice_commands_bind_desc">ผูกการฟังคำสั่งกับปุ่ม Flic ปุ่มปรับเสียง นาฬิกา หรือ HUD</string>
+    <string name="voice_commands_bind_desc_iphone">ผูกการฟังคำสั่งกับปุ่ม Flic หรือ HUD</string>
     <string name="voice_prompt_cue">สัญญาณเมื่อเริ่มฟัง</string>
     <string name="voice_music_listening">เพลงขณะฟังคำสั่ง</string>
     <string name="voice_music_pause">หยุดชั่วคราว</string>
@@ -492,6 +493,7 @@
     <string name="hud_server_port">พอร์ต</string>
     <string name="hud_hotspot_unknown_hint">ดูให้แน่ใจว่า HUD กับโทรศัพท์อยู่ใน Wi-Fi วงเดียวกัน ถ้าใช้ฮอตสปอตของโทรศัพท์ ให้เปิดฮอตสปอตก่อน</string>
     <string name="hud_hotspot_on_hint">ฮอตสปอตของโทรศัพท์เปิดอยู่ ต่อ HUD เข้า Wi-Fi ของโทรศัพท์เครื่องนี้เพื่อเปิดใช้ลิงก์</string>
+    <string name="hud_setup_hint_iphone">เชื่อมต่อ HUD และ iPhone กับ Wi-Fi เดียวกัน หรือเชื่อมต่อ HUD กับฮอตสปอตส่วนบุคคลของ iPhone เครื่องนี้ เมื่อ iOS ถาม ให้อนุญาต EUC Planet ค้นหาอุปกรณ์ในเครือข่ายภายใน</string>
     <string name="hud_overlay_subsection">โอเวอร์เลย์กำหนดเอง</string>
     <string name="hud_overlay_subsection_desc">นำเข้าพรีเซ็ตจาก Overlay Studio ไปยังหน้าจอโอเวอร์เลย์กำหนดเองของ HUD โดยไม่มีพื้นหลัง พรีเซ็ตจะคัดลอกมาเก็บไว้ที่นี่ ถ้าแก้ในสตูดิโอทีหลัง HUD จะไม่เปลี่ยนจนกว่าคุณจะนำเข้าใหม่</string>
     <string name="hud_overlay_select_preset">นำเข้าพรีเซ็ต</string>
@@ -1045,6 +1047,7 @@
     <string name="welcome_tut_speed">ความเร็วของคุณแบบเรียลไทม์ เปลี่ยนหน่วยได้ในการตั้งค่า → %1$s</string>
     <string name="welcome_tut_metrics">แบตเตอรี่ อุณหภูมิ แรงดัน และอื่นๆ แบบเรียลไทม์ จัดเรียงใหม่ได้ในการตั้งค่า → %1$s</string>
     <string name="welcome_tut_actions">ปุ่มควบคุมด่วน ปรับแต่งได้ที่เดียวกัน ในหัวข้อ %1$s</string>
+    <string name="welcome_tut_outro_integrations_iphone">ลองใช้การเชื่อมต่อต่างๆ: HUD บนหมวกกันน็อก ปุ่ม Flic และเรดาร์มองหลัง ส่วนนาฬิกายังไม่มีบน iPhone</string>
     <string name="welcome_tut_map">เปิดตัวนำทางเพื่อวางแผนเส้นทาง รับการนำทางแบบเลี้ยวต่อเลี้ยว หรือแชร์ตำแหน่งสดสำหรับการขี่เป็นกลุ่ม</string>
     <string name="welcome_tut_gps">แตะเพื่อดูข้อมูลเรียลไทม์ที่นี่ จะปรับเทียบความเร็วล้อตามความเร็ว GPS ก็ได้ด้วย ดูค่าปรับเทียบทีหลังได้ที่ การตั้งค่า → %1$s</string>
     <string name="welcome_tut_camera">อัดวิดีโอพร้อมโอเวอร์เลย์ข้อมูลเรียลไทม์ สร้างโอเวอร์เลย์สวยๆ ของคุณเองและส่งออกไปทำวิดีโอด้วยข้อมูลจากทริปที่ผ่านมา</string>
@@ -1300,6 +1303,8 @@
     <string name="scan_bluetooth_off_title">บลูทูธปิดอยู่</string>
     <string name="scan_bluetooth_off_body">เปิดบลูทูธเพื่อสแกนหาล้อ</string>
     <string name="scan_enable_bluetooth">เปิดบลูทูธ</string>
+    <string name="bluetooth_turn_on_control_center">เปิดบลูทูธในศูนย์ควบคุม</string>
+    <string name="platform_feature_not_yet">ยังไม่มีบน iPhone</string>
     <string name="scan_show_all_title">แสดงอุปกรณ์ทั้งหมด</string>
     <string name="scan_show_all_subtitle">เปิดไว้ถ้าล้อของคุณไม่ขึ้นในรายการ</string>
     <string name="metric_detail_title">ประวัติ</string>
@@ -1510,6 +1515,7 @@
     <string name="trip_tools_combine_failed">รวมทริปเหล่านั้นไม่ได้</string>
     <string name="widget_customize">ปรับแต่ง</string>
     <string name="widget_how_to_add">กดค้างที่หน้าจอหลัก แตะวิดเจ็ต แล้วเลือก EUC Planet</string>
+    <string name="widget_how_to_add_iphone">แตะค้างที่หน้าจอโฮม แตะแก้ไข แล้วแตะเพิ่มวิดเจ็ต จากนั้นเลือก EUC Planet</string>
     <string name="trip_customize">ปรับแต่ง</string>
     <string name="trip_trim">ตัดช่วงที่แสดง</string>
     <string name="trip_trim_title">ตัดช่วงมุมมองทริป</string>
@@ -1664,6 +1670,7 @@
     <string name="alarm_predict_help_lead">เตือนประมาณ %1$s วิ ก่อน %2$s จากแนวโน้มล่าสุด</string>
     <string name="alarm_predict_label">การเตือนแบบคาดการณ์</string>
     <string name="alarm_predict_realtime">ทันที</string>
+    <string name="about_share_crash">แชร์บันทึกข้อขัดข้อง</string>
     <string name="about_thanks">เครดิต</string>
     <string name="about_thanks_body">ผมเบื่อแอป EUC ที่พัฒนาช้าเกินไป ดูล้าสมัย ตั้งกฎเข้มเกินเหตุกับฟีเจอร์ใหม่ มองชุมชนเป็นแค่ลูกค้า และลืมไปว่าผู้ขี่ EUC จะดีที่สุดก็ตอนที่ช่วยเหลือกัน แอปนี้พยายามทำตรงกันข้าม</string>
     <string name="about_license">สัญญาอนุญาต</string>
@@ -2439,6 +2446,13 @@
     <string name="warnings_hud_blocked_body">สิทธิ์แสดงทับแอปอื่นถูกปิดไปแล้ว โอเวอร์เลย์จึงไม่แสดงทับแผนที่หรือเพลง</string>
     <string name="warnings_no_backup_title">ทริปยังไม่ได้สำรอง</string>
     <string name="warnings_no_backup_body">ทริปมีอยู่แค่ในโทรศัพท์เครื่องนี้ เลือกโฟลเดอร์สำรองข้อมูลไว้ เผื่อโทรศัพท์หายหรือโดนล้างเครื่อง ทริปจะได้ไม่หายไปด้วย</string>
+    <string name="warnings_location_always_title">ตำแหน่งไม่ได้ตั้งเป็นตลอดเวลา</string>
+    <string name="warnings_location_always_body">การบันทึกอัตโนมัติบันทึกเส้นทางไม่ได้ขณะแอปทำงานเบื้องหลัง อนุญาตตำแหน่งแบบตลอดเวลา</string>
+    <string name="warnings_bluetooth_denied_title">ไม่ได้อนุญาตบลูทูธ</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet เชื่อมต่อล้อของคุณไม่ได้จนกว่าจะได้รับอนุญาตให้ใช้บลูทูธ แตะเพื่ออนุญาต</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet เชื่อมต่อล้อของคุณไม่ได้จนกว่าจะเปิดบลูทูธ</string>
+    <string name="warnings_perm_notifications_alerts_body">การแจ้งเตือนการชาร์จจะไม่ถึงคุณจนกว่า EUC Planet จะได้รับอนุญาตให้ส่งการแจ้งเตือน แตะเพื่ออนุญาต</string>
+    <string name="warnings_no_backup_dropbox_body">ทริปมีอยู่แค่ในโทรศัพท์เครื่องนี้ เชื่อมต่อ Dropbox ไว้ เผื่อโทรศัพท์หายหรือโดนล้างเครื่อง ทริปจะได้ไม่หายไปด้วย</string>
     <string name="warnings_pip_blocked_title">ภาพซ้อนภาพถูกบล็อก</string>
     <string name="warnings_pip_blocked_body">Android ตั้งค่าไม่ให้ EUC Planet ใช้ฟีเจอร์นี้ หน้าต่างลอยจึงจะไม่แสดงเมื่อคุณออกจากแอป</string>
     <string name="online_rejoin_confirm">เข้าร่วมอีกครั้ง</string>

@@ -18,7 +18,7 @@ import org.junit.Test
 class StudioMetricKeysTest {
 
     private val phoneKeys: Set<String> = run {
-        val src = File("../app/src/main/java/com/eried/eucplanet/ui/studio/StudioMetric.kt").readText()
+        val src = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/studio/StudioMetric.kt").readText()
         Regex("""(?m)^\s+[A-Z][A-Z0-9_]*\("([^"]+)",\s*"""")
             .findAll(src).map { it.groupValues[1] }.toSet()
     }

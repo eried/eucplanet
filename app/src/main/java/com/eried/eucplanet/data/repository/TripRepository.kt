@@ -9,14 +9,17 @@ import android.util.Log
 import com.eried.eucplanet.R
 import com.eried.eucplanet.ble.ConnectionState
 import com.eried.eucplanet.data.db.TripDao
+import com.eried.eucplanet.data.model.GpsIdleOff
 import com.eried.eucplanet.data.model.GpsPowerPolicy
 import com.eried.eucplanet.data.model.GpsSignalEvent
 import com.eried.eucplanet.data.model.GpsTier
 import com.eried.eucplanet.data.model.TripRecord
 import com.eried.eucplanet.util.AppForeground
 import com.eried.eucplanet.data.sync.SyncManager
+import com.eried.eucplanet.data.sync.eucStatsUploadsOn
 import com.eried.eucplanet.service.VoiceService
 import com.eried.eucplanet.util.CsvWriter
+import com.eried.eucplanet.ui.dashboard.toPhoneLocation
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -63,7 +66,7 @@ class TripRepository(
      */
     private val shareSession: Lazy<com.eried.eucplanet.share.ShareSession>,
     private val appHealth: AppHealthRepository,
-) {
+) : RideRecording {
     companion object {
         private const val TAG = "TripRepo"
         // After stopRecording with sync configured, we hold the trip in a "pending"
@@ -79,10 +82,19 @@ class TripRepository(
         LocationServices.getFusedLocationProviderClient(context)
 
     private val _recording = MutableStateFlow(false)
-    val recording: StateFlow<Boolean> = _recording.asStateFlow()
+    override val recording: StateFlow<Boolean> = _recording.asStateFlow()
 
     private val _currentLocation = MutableStateFlow<Location?>(null)
     val currentLocation: StateFlow<Location?> = _currentLocation.asStateFlow()
+
+    /** [currentLocation] in the units WheelRepository's history buffers keep. */
+    override fun currentFix(): GpsFix? = currentLocation.value?.let { loc ->
+        GpsFix(
+            speedKmh = if (loc.hasSpeed()) loc.speed * 3.6f else null,
+            altitudeM = if (loc.hasAltitude()) loc.altitude.toFloat() else null,
+            accuracyM = if (loc.hasAccuracy()) loc.accuracy else null,
+        )
+    }
 
     private val _lastKnownLocation = MutableStateFlow<Location?>(null)
     /**
@@ -121,6 +133,10 @@ class TripRepository(
     val allTrips: Flow<List<TripRecord>> = tripDao.observeAll()
     val tripCount: Flow<Int> = tripDao.observeCount()
 
+    /** Every trip file this phone holds, for comparing against a backup. */
+    suspend fun allTripFileNames(): List<String> =
+        tripDao.observeAll().first().map { it.fileName }
+
     private var csvWriter: CsvWriter? = null
     private var currentTrip: TripRecord? = null
     private var recordJob: kotlinx.coroutines.Job? = null
@@ -129,13 +145,10 @@ class TripRepository(
     @Volatile private var tripHadMockFix = false
 
     // The wheel's identity for the active recording, accumulated while it is still
-    // connected. Snapshotting only at stop loses it whenever the rider powers the wheel
-    // off to end the ride - see [WheelIdentity].
-    private val wheelIdentity = WheelIdentity()
-
-    // Last identity JSON already flushed to the current row, so the mid-ride persist
-    // writes only when it actually changes (≈once per ride) rather than every tick.
-    private var lastPersistedWheelMeta: String? = null
+    // connected, and the Extra-column pairs it streams. Snapshotting only at stop
+    // loses it whenever the rider powers the wheel off to end the ride - see
+    // [WheelIdentity] and [TripWheelLog], shared with the iPhone's recorder.
+    private val wheelLog = TripWheelLog()
 
     // Advanced: phone GPS (fused-location) update interval, mirrored from settings
     // so the non-suspend location-request builder can read it synchronously. A
@@ -169,24 +182,19 @@ class TripRepository(
     @Volatile private var currentGpsTier: GpsTier? = null
     // Pending fully-off after the idle grace (gpsIdleOffDelaySec); cancelled the
     // moment any input changes, since recompute re-decides.
-    private var idleOffJob: kotlinx.coroutines.Job? = null
+    private val idleOff = GpsIdleOff(scope)
     // GPS signal state machine (drives the "GPS acquired/lost" voice). It runs
     // ONLY while a trip is recording or navigation is active - when GPS is both
     // needed AND the app is kept awake, so a stale stream means a genuine
     // satellite loss rather than OEM doze throttling our background location. It
     // never voices the app's own power management (idle power-down, or re-engage
     // on app open / wheel connect). Announces only a GENUINE satellite loss/regain.
-    @Volatile private var gpsTracking = false        // true while recording or navigating
-    @Volatile private var gpsHasFix = false          // FIXED (true) vs ACQUIRING (false) while tracking
-    @Volatile private var acquiringFromLoss = false  // this ACQUIRING followed a genuine loss, not a power-on
-    @Volatile private var lastFixMs = 0L
-    private var lossJob: kotlinx.coroutines.Job? = null
-    private val GPS_LOST_MS = 10_000L                 // no fresh fix for this long while tracking = signal lost
-    private val _gpsSignalEvents =
-        kotlinx.coroutines.flow.MutableSharedFlow<GpsSignalEvent>(extraBufferCapacity = 4)
+    // The shared state machine (GpsSignalWatch), fed every fix and told when
+    // tracking starts and stops.
+    private val gpsSignal = com.eried.eucplanet.data.model.GpsSignalWatch(scope)
     /** Genuine GPS acquired/lost events; power management is never emitted here.
-     *  WheelService speaks these directly. */
-    val gpsSignalEvents: kotlinx.coroutines.flow.SharedFlow<GpsSignalEvent> = _gpsSignalEvents
+     *  WheelService speaks these through the shared RideSession. */
+    val gpsSignalEvents: kotlinx.coroutines.flow.SharedFlow<GpsSignalEvent> = gpsSignal.events
 
     // Ultra battery saving: freshness gates so a cold GPS-off -> record start
     // never logs the stale last-known position (a fake jump at the track start).
@@ -311,52 +319,14 @@ class TripRepository(
 
     // --- GPS signal state machine: voice for genuine satellite loss/regain only ---
 
-    private fun onGpsFix() {
-        lastFixMs = System.currentTimeMillis()
-        if (gpsTracking && !gpsHasFix) {
-            gpsHasFix = true
-            // Announce "acquired" only if this fix ends a genuine loss - not the
-            // first fix after powering GPS on (that transition is silent).
-            if (acquiringFromLoss) {
-                acquiringFromLoss = false
-                _gpsSignalEvents.tryEmit(GpsSignalEvent.ACQUIRED)
-            }
-        }
-        armLossWatchdog()
-    }
-
-    /** (Re)arm the no-fix watchdog. Fires only while tracking: if no fresh fix
-     *  arrives within GPS_LOST_MS the signal counts as genuinely lost. */
-    private fun armLossWatchdog() {
-        lossJob?.cancel(); lossJob = null
-        if (!gpsTracking) return
-        lossJob = scope.launch {
-            delay(GPS_LOST_MS)
-            if (gpsTracking && gpsHasFix) {
-                gpsHasFix = false
-                acquiringFromLoss = true
-                _gpsSignalEvents.tryEmit(GpsSignalEvent.LOST)
-            }
-        }
-    }
+    private fun onGpsFix() = gpsSignal.onFix()
 
     /** Enter tracking (a recording or navigation just started). Silent: a recent fix stays FIXED,
      *  otherwise we wait for the first fix, which is a power-on and not voiced. */
-    private fun startGpsTracking() {
-        if (gpsTracking) return
-        gpsTracking = true
-        acquiringFromLoss = false
-        gpsHasFix = System.currentTimeMillis() - lastFixMs < GPS_LOST_MS && _currentLocation.value != null
-        if (gpsHasFix) armLossWatchdog()
-    }
+    private fun startGpsTracking() = gpsSignal.startTracking(havePosition = _currentLocation.value != null)
 
     /** Leave tracking (no recording or navigation, or GPS off). Silent. */
-    private fun stopGpsTracking() {
-        gpsTracking = false
-        gpsHasFix = false
-        acquiringFromLoss = false
-        lossJob?.cancel(); lossJob = null
-    }
+    private fun stopGpsTracking() = gpsSignal.stopTracking()
 
     /**
      * Ensure the demand-driven GPS stream is running. Callers no longer force a
@@ -426,29 +396,9 @@ class TripRepository(
             hudMapLinked = gpsHudMapLinked,
             parked = gpsParked,
         )
-        if (tier == GpsTier.OFF) {
-            // Already off, or an off-grace already pending: stay put. Do NOT
-            // re-bridge or reschedule on every recompute - the wheel's connection
-            // state flips during reconnect scans, and re-entering here would
-            // thrash GPS on and off (spurious acquired/lost, wasted battery).
-            if (currentGpsTier == GpsTier.OFF || idleOffJob != null) return
-            if (gpsIdleOffDelaySec <= 0) {
-                applyTier(GpsTier.OFF)
-            } else {
-                // Hold a cheap low-power fix through the grace, then fully off if
-                // still idle - so a quick app switch doesn't drop the GPS.
-                applyTier(GpsTier.LOW)
-                idleOffJob = scope.launch {
-                    delay(gpsIdleOffDelaySec * 1000L)
-                    applyTier(GpsTier.OFF)
-                    idleOffJob = null
-                }
-            }
-        } else {
-            // Leaving idle: cancel any pending off and apply the live tier.
-            idleOffJob?.cancel(); idleOffJob = null
-            applyTier(tier)
-        }
+        // OFF goes through the idle grace (a LOW fix, then released); any
+        // other tier cancels a pending off. Shared with the iPhone.
+        idleOff.decide(tier, currentGpsTier, gpsIdleOffDelaySec, ::applyTier)
     }
 
     @SuppressLint("MissingPermission")
@@ -642,43 +592,36 @@ class TripRepository(
      * dropped (row + file) and can't then be re-adopted. Idempotent: once an
      * end time is set the row no longer matches [TripDao.getUnfinished].
      */
-    suspend fun finalizeUnfinishedTrips() {
-        for (trip in tripDao.getUnfinished()) {
-            // Never touch the live recording (none at cold start, but guard).
-            if (trip.id == _currentTripId.value) continue
+    suspend fun finalizeUnfinishedTrips() = recoverKilledRecordings(
+        tripDao.getUnfinished(),
+        // Never touch the live recording (none at cold start, but guard).
+        liveTripId = _currentTripId.value,
+        readCsv = { trip ->
             val file = getTripFile(trip)
-            val text = if (file.exists()) runCatching { file.readText() }.getOrNull() else null
-            val rows = text?.let { (it.count { c -> c == '\n' } - 1).coerceAtLeast(0) } ?: 0
-            val metrics = text?.let { TripCsv.metricsFrom(parseTripQuads(it)) }
-            val finalized = finalizedTripOrNull(trip, metrics, rows)
-            if (finalized != null) {
-                tripDao.update(finalized)
-                Log.i(TAG, "Finalized killed recording ${trip.fileName} ($rows rows, ${finalized.distanceKm} km)")
-            } else {
-                // Nothing usable was captured before the kill: drop the zombie row
-                // and its empty file so it doesn't linger as a 0 km trip.
-                tripDao.delete(trip)
-                runCatching { if (file.exists()) file.delete() }
-                Log.i(TAG, "Dropped empty killed recording ${trip.fileName}")
-            }
-        }
-    }
+            if (file.exists()) runCatching { file.readText() }.getOrNull() else null
+        },
+        keep = { finalized, rows ->
+            tripDao.update(finalized)
+            Log.i(TAG, "Finalized killed recording ${finalized.fileName} ($rows rows, ${finalized.distanceKm} km)")
+        },
+        drop = { trip ->
+            // Nothing usable was captured before the kill: drop the zombie row
+            // and its empty file so it doesn't linger as a 0 km trip.
+            tripDao.delete(trip)
+            val file = getTripFile(trip)
+            runCatching { if (file.exists()) file.delete() }
+            Log.i(TAG, "Dropped empty killed recording ${trip.fileName}")
+        },
+    )
 
     // Wall-clock of the last failed recording start (e.g. an unwritable trips
     // directory). Used to throttle the motion-gated auto-record path so it
     // doesn't reattempt on every telemetry packet after a failure.
     @Volatile private var lastStartFailureMs = 0L
 
-    /** Fold whatever the wheel currently reports into [wheelIdentity]; blanks are ignored. */
+    /** Fold whatever the wheel currently reports into the trip's identity; blanks are ignored. */
     private suspend fun captureWheelIdentity() {
-        wheelIdentity.merge(
-            brand = wheelRepository.connectedBrand.value,
-            model = wheelRepository.modelName.value,
-            serial = wheelRepository.wheelSerial.value,
-            bleMac = settingsRepository.currentOrLoad().lastDeviceAddress,
-            bleName = wheelRepository.connectedDeviceName.value,
-            firmware = wheelRepository.firmwareVersion.value,
-        )
+        wheelLog.capture(wheelRepository, settingsRepository.currentOrLoad().lastDeviceAddress)
     }
 
     // Multi-wheel distance: the wheel's session trip counter is only
@@ -689,21 +632,8 @@ class TripRepository(
     private var tripWheelKmAccum = 0f
     private var lastWheelTripKm: Float? = null
 
-    // CSV Extra-column event queue: one key=value pair leaves per written
-    // row, so a multi-key event (the wheel identity block) spills onto
-    // consecutive rows exactly like euc.world's extra column does.
-    private val pendingExtras = ArrayDeque<String>()
-    // Pairs already written to the CSV for the CURRENT connection block, so a
-    // late-arriving serial adds one row instead of repeating the whole block,
-    // while a reconnect (cleared set) re-emits everything.
-    private val emittedExtras = HashSet<String>()
-
     /** Queue any not-yet-written identity pairs of the current connection block. */
-    private fun queueWheelIdentityExtras() {
-        for (pair in wheelIdentity.extraPairs()) {
-            if (emittedExtras.add(pair)) pendingExtras.addLast(pair)
-        }
-    }
+    private fun queueWheelIdentityExtras() = wheelLog.queueIdentity()
 
     /**
      * Flush the accumulated wheel identity onto the current row the first time it
@@ -716,10 +646,8 @@ class TripRepository(
      * same accumulator value, so the two can never disagree.
      */
     private suspend fun persistWheelIdentityIfChanged() {
-        val json = wheelIdentity.toJson() ?: return
-        if (json == lastPersistedWheelMeta) return
         val id = currentTrip?.id ?: return
-        lastPersistedWheelMeta = json
+        val json = wheelLog.jsonIfChanged() ?: return
         runCatching { tripDao.updateWheelMeta(id, json) }
     }
 
@@ -789,10 +717,7 @@ class TripRepository(
         _liveGpsDistanceKm.value = 0f
         lastGpsPoint = null
         tripHadMockFix = false
-        wheelIdentity.clear()          // never inherit the previous ride's wheel
-        lastPersistedWheelMeta = null
-        pendingExtras.clear()
-        emittedExtras.clear()
+        wheelLog.reset()               // never inherit the previous ride's wheel
         tripWheelKmAccum = 0f
         lastWheelTripKm = null
         captureWheelIdentity()
@@ -868,13 +793,11 @@ class TripRepository(
                 // when the rider prioritises external GPS and the sample is
                 // recent (a staler reading would freeze the column); otherwise
                 // the writer falls back to the phone's GPS speed.
-                val extSample = externalGpsRepository.currentSample.value
-                val extSpeed = extSample
-                    ?.takeIf {
-                        settingsRepository.currentOrLoad().gpsPrioritizeExternal &&
-                            System.currentTimeMillis() - it.timestamp < recordIntervalMs * 3
-                    }
-                    ?.speedKmh
+                val extSpeed = externalSpeedForTrip(
+                    externalGpsRepository.currentSample.value,
+                    settingsRepository.currentOrLoad().gpsPrioritizeExternal,
+                    recordIntervalMs,
+                )
                 val wheelConnected = wheelRepository.connectionState.value ==
                     com.eried.eucplanet.ble.ConnectionState.CONNECTED
                 // Keep the wheel's identity current while it is still talking to us; the
@@ -885,7 +808,7 @@ class TripRepository(
                 // wheel.disconnected marker on drop, so a trip that switches wheels
                 // mid-ride stays reconstructable from the file alone.
                 if (wheelConnected) {
-                    if (!wasConnected) emittedExtras.clear() // reconnect: re-emit the block
+                    if (!wasConnected) wheelLog.onReconnect() // reconnect: re-emit the block
                     captureWheelIdentity()
                     persistWheelIdentityIfChanged()
                     queueWheelIdentityExtras()
@@ -899,11 +822,11 @@ class TripRepository(
                     }
                     lastWheelTripKm = wtd
                 } else if (wasConnected) {
-                    pendingExtras.addLast("wheel.disconnected=1")
+                    wheelLog.onDisconnect()
                     lastWheelTripKm = null
                 }
                 wasConnected = wheelConnected
-                if (csvWriter?.writeRow(data, location, extSpeed, wheelConnected, pendingExtras.removeFirstOrNull()) == false) {
+                if (csvWriter?.writeRow(data, location?.toPhoneLocation(), extSpeed, wheelConnected, wheelLog.nextExtra()) == false) {
                     stopForFullStorage(null)
                     break
                 }
@@ -978,7 +901,7 @@ class TripRepository(
         // accumulated - by now a powered-off wheel reads back as all-nulls, which merge
         // ignores rather than letting it erase what we already know.
         captureWheelIdentity()
-        val wheelMeta = wheelIdentity.toJson()
+        val wheelMeta = wheelLog.identity.toJson()
         val finishedTrip = trip.copy(
             endTime = System.currentTimeMillis(),
             distanceKm = distance,
@@ -1009,7 +932,7 @@ class TripRepository(
         }
 
         val willSync = appSettings.syncFolderUri != null
-        val willEucstats = appSettings.onlineUploadEnabled && syncManager.riderStoreId.value != null
+        val willEucstats = eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)
 
         // No upload destination at all: nothing to defer. Trip is already
         // saved locally above; just exit.
@@ -1071,7 +994,7 @@ class TripRepository(
         val trip = pendingTrip ?: return
         val appSettings = settingsRepository.get()
         val willSync = appSettings.syncFolderUri != null
-        val willEucstats = appSettings.onlineUploadEnabled && syncManager.riderStoreId.value != null
+        val willEucstats = eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)
         // One targeted update: the row read before the grace window is stale by
         // now (a Dropbox pass may have marked it), so only the two statuses go.
         if (willSync || willEucstats) {
@@ -1087,7 +1010,7 @@ class TripRepository(
         // for upload (pending=1 / failed=3 / orphaned=0), so this is also the
         // automatic retry path: a trip that failed last ride gets one more
         // shot the next time the rider finishes a ride.
-        if (appSettings.onlineUploadEnabled && syncManager.riderStoreId.value != null) {
+        if (eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)) {
             syncManager.enqueueEucStatsUpload()
             Log.i(TAG, "Eucstats upload enqueued (incl. retry sweep for prior failures)")
         }
@@ -1141,73 +1064,22 @@ class TripRepository(
     }
 
     /**
-     * Write a section of [source] out as a new trip and return its row.
-     *
-     * Non-destructive: [source] is untouched, so a misjudged range costs the
-     * rider nothing but a spare entry they can delete.
-     *
-     * The new trip gets no `tripUuid`, which is what keeps it off the eucstats
-     * leaderboard: upload eligibility is a query requiring a non-null uuid. It
-     * still lands in the trips directory, so Dropbox and local backup pick it up
-     * like any other file.
-     *
-     * @param startMs absolute epoch millis, inclusive
-     * @param endMs absolute epoch millis, inclusive
-     * @return the new trip, or null when the range held no rows
+     * The trip tools (section, split, combine, rename, change wheel), shared
+     * with the iPhone in [TripTools] so both write the same files and rows.
+     * Lazy: the init block's backfill can reach it before this line runs.
      */
-    suspend fun saveTripSection(source: TripRecord, startMs: Long, endMs: Long): TripRecord? {
-        val srcFile = getTripFile(source)
-        if (!srcFile.exists()) return null
-        return saveSectionInternal(source, srcFile, startMs, endMs, index = 0)
-    }
-
-    /** Shared by [saveTripSection] and [splitTrip]. [index] > 0 numbers the
-     *  piece so a split does not produce several identically named files. */
-    private suspend fun saveSectionInternal(
-        source: TripRecord,
-        srcFile: File,
-        startMs: Long,
-        endMs: Long,
-        index: Int,
-    ): TripRecord? {
-        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) +
-            if (index > 0) "_$index" else ""
-        val destName = TripDerive.sectionFileName(source.fileName, stamp)
-        val destFile = File(getTripsDir(), destName)
-        val rows = runCatching { TripDerive.writeSection(srcFile, destFile, startMs, endMs) }
-            .getOrElse { e ->
-                Log.e(TAG, "Could not write trip section", e)
-                runCatching { destFile.delete() }
-                return null
-            }
-        if (rows <= 0) {
-            runCatching { destFile.delete() }
-            return null
-        }
-        stampDerived(destFile, source.wheelMetaJson)
-        val metrics = TripCsv.metricsFrom(readQuads(destFile))
-        val record = TripRecord(
-            fileName = destName,
-            startTime = if (metrics.valid) metrics.startMs else startMs,
-            endTime = if (metrics.valid) metrics.endMs else endMs,
-            distanceKm = metrics.distanceKm,
-            sampleCount = rows,
-            // Deliberately null. See the KDoc above and TripDerive.
-            tripUuid = null,
-            wheelMetaJson = source.wheelMetaJson,
+    private val tools by lazy {
+        TripTools(
+            tripDao,
+            AndroidTripToolFiles { getTripsDir() },
+            profileNames = { wheelProfileDao.allNames() },
+            resync = { resyncEditedTrip(it) },
         )
-        val id = tripDao.insert(record)
-        return record.copy(id = id)
     }
 
-    /** The wheel the trip row knows, written into a derived file; see
-     *  [TripDerive.stampDerived]. Best effort: a file that cannot carry it
-     *  is still a valid trip. */
-    private fun stampDerived(file: File, wheelJson: String?) {
-        val identity = WheelChoice.fromJson(wheelJson)?.extraFields().orEmpty()
-        runCatching { TripDerive.stampDerived(file, identity) }
-            .onFailure { Log.w(TAG, "Could not stamp derived ${file.name}", it) }
-    }
+    /** See [TripTools.saveTripSection]. */
+    suspend fun saveTripSection(source: TripRecord, startMs: Long, endMs: Long): TripRecord? =
+        tools.saveTripSection(source, startMs, endMs)
 
     /** First trip.name= in the Extra column, the way the sync parser reads it. */
     private fun readTripNameFromCsv(file: File): String? {
@@ -1227,179 +1099,17 @@ class TripRepository(
         return null
     }
 
-    /** Date, lat, lon and odometer per row, for metric recomputation. */
-    private fun readQuads(file: File): List<TripCsv.Quad> {
-        val out = ArrayList<TripCsv.Quad>()
-        file.bufferedReader().use { reader ->
-            val header = reader.readLine()?.lowercase()?.split(",")?.map { it.trim() } ?: return out
-            val iLat = TripCsv.Columns.latitude(header)
-            val iLon = TripCsv.Columns.longitude(header)
-            val iMil = TripCsv.Columns.mileage(header)
-            while (true) {
-                val line = reader.readLine() ?: break
-                val p = line.split(",")
-                out.add(
-                    TripCsv.Quad(
-                        date = p.getOrNull(0).orEmpty(),
-                        lat = p.getOrNull(iLat)?.toDoubleOrNull() ?: 0.0,
-                        lon = p.getOrNull(iLon)?.toDoubleOrNull() ?: 0.0,
-                        mileage = p.getOrNull(iMil)?.toFloatOrNull() ?: 0f,
-                    )
-                )
-            }
-        }
-        return out
-    }
+    /** See [TripTools.backfillWheelMetaFromFiles]. */
+    private suspend fun backfillWheelMetaFromFiles() = tools.backfillWheelMetaFromFiles()
 
-    private suspend fun backfillWheelMetaFromFiles() {
-        for (trip in tripDao.tripsWithoutWheelMeta()) {
-            val file = getTripFile(trip)
-            if (!file.exists()) continue
-            val json = runCatching { readWheelJsonFromCsv(file) }.getOrNull()
-            // "{}" = looked, nothing there. Distinguishable from NULL (never
-            // looked) so the sweep converges instead of re-reading forever.
-            tripDao.updateWheelMeta(trip.id, json ?: "{}")
-        }
-    }
+    /** See [TripTools.knownWheels]. */
+    suspend fun knownWheels(): List<WheelChoice> = tools.knownWheels()
 
-    /** First wheel.name= / wheel.mac= / brand / model in the Extra column,
-     *  as the same JSON shape the recorder caches. Streams; a long ride
-     *  never sits in memory. */
-    private fun readWheelJsonFromCsv(file: java.io.File): String? {
-        var name: String? = null; var mac: String? = null
-        var brand: String? = null; var model: String? = null
-        file.bufferedReader().use { reader ->
-            val header = reader.readLine() ?: return null
-            val idx = header.lowercase().split(",").map { it.trim() }.indexOf("extra")
-            if (idx < 0) return null
-            reader.forEachLine { line ->
-                val cell = line.split(",").getOrNull(idx)?.trim().orEmpty()
-                if (cell.startsWith("wheel.", ignoreCase = true)) {
-                    val v = cell.substringAfter('=').trim().take(80)
-                    if (v.isNotEmpty()) when {
-                        cell.startsWith("wheel.name=", true) -> name = name ?: v
-                        cell.startsWith("wheel.mac=", true) -> mac = mac ?: v
-                        cell.startsWith("wheel.brand=", true) -> brand = brand ?: v
-                        cell.startsWith("wheel.model=", true) -> model = model ?: v
-                    }
-                }
-            }
-        }
-        if (name == null && mac == null) return null
-        return org.json.JSONObject().apply {
-            name?.let { put("ble_name", it) }
-            mac?.let { put("ble_mac", it) }
-            brand?.let { put("brand", it) }
-            model?.let { put("model", it) }
-        }.toString()
-    }
+    /** See [TripTools.changeTripWheel]. */
+    suspend fun changeTripWheel(trip: TripRecord, wheel: WheelChoice): Boolean = tools.changeTripWheel(trip, wheel)
 
-    /**
-     * Every wheel name worth offering in the trip-tools picker.
-     *
-     * Two sources, because neither is complete on its own. Saved profiles cover
-     * wheels this phone has paired with; the trips themselves cover wheels that
-     * only ever arrived as an imported CSV, which is exactly the case where the
-     * rider is most likely to be correcting a wrong label.
-     */
-    suspend fun knownWheels(): List<WheelChoice> {
-        val fromProfiles = runCatching { wheelProfileDao.allNames() }.getOrDefault(emptyList())
-            .map { WheelChoice(name = it) }
-        val fromTrips = runCatching {
-            tripDao.allWheelMeta().mapNotNull { WheelChoice.fromJson(it) }
-        }.getOrDefault(emptyList())
-        // Distinct the way eucviewer groups: label plus serial or MAC. A
-        // profile that only knows a name folds into a trip identity with the
-        // same label once one exists, so the list does not show a wheel twice.
-        val byKey = LinkedHashMap<String, WheelChoice>()
-        for (w in fromTrips + fromProfiles) {
-            if (w.isEmpty) continue
-            if (byKey.values.any { it.label == w.label && (w.mac == null || it.mac == w.mac) }) continue
-            byKey.putIfAbsent(w.key, w)
-        }
-        return byKey.values.sortedBy { it.label.lowercase() }
-    }
-
-    /**
-     * Reassign which wheel a trip was ridden on.
-     *
-     * Rewrites BOTH the database row and the CSV's Extra column, so the app,
-     * a shared file and eucviewer agree. The original CSV is kept alongside as
-     * `.bak` until the rewrite succeeds, then replaced atomically-ish, because a
-     * half-written trip file would be unrecoverable.
-     *
-     * This never touches an existing leaderboard entry: the caller warns the
-     * rider when [TripRecord.eucstatsStatus] says the ride is already up there.
-     *
-     * @return true when the row was updated
-     */
-    suspend fun changeTripWheel(trip: TripRecord, wheel: WheelChoice): Boolean {
-        val file = getTripFile(trip)
-        if (file.exists()) {
-            val tmp = File(file.parentFile, file.name + ".rewrite")
-            val ok = runCatching { TripDerive.rewriteWheelIdentity(file, tmp, wheel.extraFields()); true }
-                .getOrElse { e ->
-                    Log.e(TAG, "Wheel rewrite failed for ${trip.fileName}", e)
-                    runCatching { tmp.delete() }
-                    false
-                }
-            if (ok && tmp.exists()) {
-                val bak = File(file.parentFile, file.name + ".bak")
-                runCatching { bak.delete() }
-                if (file.renameTo(bak) && tmp.renameTo(file)) {
-                    runCatching { bak.delete() }
-                } else {
-                    // Put things back rather than leaving the rider with neither.
-                    runCatching { if (!file.exists()) bak.renameTo(file) }
-                    runCatching { tmp.delete() }
-                    Log.e(TAG, "Could not swap in the rewritten ${trip.fileName}")
-                }
-            }
-        }
-        // The cache is replaced, not merged: merging kept the old wheel's
-        // brand and model under the new name, the same stale identity the
-        // file rewrite above now clears.
-        tripDao.updateWheelMeta(trip.id, wheel.toJson())
-        resyncEditedTrip(trip.id)
-        return true
-    }
-
-    /**
-     * Give a trip a rider-set name (blank clears it, falling back to the date).
-     *
-     * The name is written into the CSV Extra column as `trip.name=` so it
-     * survives export and a Dropbox round-trip with no sidecar file, and cached
-     * on the DB row for a fast list / title. Same atomic .rewrite -> .bak swap
-     * as [changeTripWheel] so a mid-write kill can never leave the rider with
-     * neither file. Re-syncs afterwards.
-     */
-    suspend fun renameTrip(trip: TripRecord, name: String): Boolean {
-        val clean = name.trim().take(60)
-        val file = getTripFile(trip)
-        if (file.exists()) {
-            val tmp = File(file.parentFile, file.name + ".rewrite")
-            val ok = runCatching { TripDerive.rewriteTripName(file, tmp, clean); true }
-                .getOrElse { e ->
-                    Log.e(TAG, "Trip name rewrite failed for ${trip.fileName}", e)
-                    runCatching { tmp.delete() }
-                    false
-                }
-            if (ok && tmp.exists()) {
-                val bak = File(file.parentFile, file.name + ".bak")
-                runCatching { bak.delete() }
-                if (file.renameTo(bak) && tmp.renameTo(file)) {
-                    runCatching { bak.delete() }
-                } else {
-                    runCatching { if (!file.exists()) bak.renameTo(file) }
-                    runCatching { tmp.delete() }
-                    Log.e(TAG, "Could not swap in the renamed ${trip.fileName}")
-                }
-            }
-        }
-        tripDao.updateCustomName(trip.id, clean.ifBlank { null })
-        resyncEditedTrip(trip.id)
-        return true
-    }
+    /** See [TripTools.renameTrip]. */
+    suspend fun renameTrip(trip: TripRecord, name: String): Boolean = tools.renameTrip(trip, name)
 
     /** Dropbox backup state for one trip, by file name. */
     suspend fun setDropboxStatusByName(fileName: String, status: Int, at: Long?) =
@@ -1431,69 +1141,12 @@ class TripRepository(
         runCatching { syncManager.pushEditedTripNow(tripId) }
     }
 
-    /**
-     * Cut [source] into pieces at [boundariesMs] (absolute epoch millis, each
-     * the first sample of a new piece) and save each as its own trip.
-     *
-     * Non-destructive: [source] is untouched. Pieces carry no `tripUuid`, so
-     * they are backed up but never reach the leaderboard.
-     *
-     * @return the pieces created, empty when nothing could be written
-     */
-    suspend fun splitTrip(source: TripRecord, boundariesMs: List<Long>): List<TripRecord> {
-        if (boundariesMs.isEmpty()) return emptyList()
-        val srcFile = getTripFile(source)
-        if (!srcFile.exists()) return emptyList()
-        // Turn the cut points into inclusive ranges covering the whole ride.
-        val edges = (listOf(Long.MIN_VALUE) + boundariesMs.sorted()) + listOf(Long.MAX_VALUE)
-        val out = ArrayList<TripRecord>()
-        for (i in 0 until edges.size - 1) {
-            val from = edges[i]
-            val to = if (edges[i + 1] == Long.MAX_VALUE) Long.MAX_VALUE else edges[i + 1] - 1
-            val piece = saveSectionInternal(source, srcFile, from, to, index = i + 1)
-            if (piece != null) out.add(piece)
-        }
-        // A piece is a new file in the trips folder, which the folder worker
-        // and the Dropbox sync would both pick up eventually - but only at
-        // their next run. A rename pushes straight away, and a rider who just
-        // cut a ride in three has the same expectation.
-        out.forEach { resyncEditedTrip(it.id) }
-        return out
-    }
+    /** See [TripTools.splitTrip]. */
+    suspend fun splitTrip(source: TripRecord, boundariesMs: List<Long>): List<TripRecord> =
+        tools.splitTrip(source, boundariesMs)
 
-    /**
-     * Merge [sources] into one new trip, oldest first.
-     *
-     * Non-destructive, and the result carries no `tripUuid` for the same reason
-     * a split piece does not: it is a trip the rider assembled, not one the app
-     * recorded.
-     */
-    suspend fun combineTrips(sources: List<TripRecord>): TripRecord? {
-        val ordered = sources.sortedBy { it.startTime }
-        val files = ordered.map { getTripFile(it) }.filter { it.exists() }
-        if (files.size < 2) return null
-        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val destName = TripDerive.sectionFileName(ordered.first().fileName, stamp + "_join")
-        val destFile = File(getTripsDir(), destName)
-        val rows = runCatching { TripDerive.writeJoined(files, destFile) }.getOrElse { e ->
-            Log.e(TAG, "Could not join trips", e)
-            runCatching { destFile.delete() }
-            return null
-        }
-        if (rows <= 0) { runCatching { destFile.delete() }; return null }
-        stampDerived(destFile, ordered.first().wheelMetaJson)
-        val metrics = TripCsv.metricsFrom(readQuads(destFile))
-        val record = TripRecord(
-            fileName = destName,
-            startTime = if (metrics.valid) metrics.startMs else ordered.first().startTime,
-            endTime = if (metrics.valid) metrics.endMs else ordered.last().endTime,
-            distanceKm = metrics.distanceKm,
-            sampleCount = rows,
-            tripUuid = null,
-            wheelMetaJson = ordered.first().wheelMetaJson,
-        )
-        return record.copy(id = tripDao.insert(record)).also { resyncEditedTrip(it.id) }
-    }
+    /** See [TripTools.combineTrips]. */
+    suspend fun combineTrips(sources: List<TripRecord>): TripRecord? = tools.combineTrips(sources)
 
     /**
      * Delete [trips] from this phone, moving their backup copies into the
@@ -1557,123 +1210,3 @@ internal fun isMockLocation(loc: Location): Boolean =
     if (Build.VERSION.SDK_INT >= 31) loc.isMock
     else @Suppress("DEPRECATION") loc.isFromMockProvider
 
-/**
- * Accumulates the connected wheel's identity over the course of a ride.
- *
- * Model, serial and firmware live in [WheelRepository] StateFlows that are nulled the
- * moment BLE drops, and the normal way to end a ride is to power the wheel off, so
- * reading them once at stop hands back nulls, the upload carries no serial or MAC, and
- * eucstats has nothing to key the wheel on. Such a trip still counts for the rider but
- * reaches no wheel or brand board at all.
- *
- * Merging as the ride runs fixes that: once a field is known it stays known, because a
- * later blank is ignored. A real value still replaces an earlier real value (identity
- * trickles in - the MAC at connect, the serial only once the wheel answers).
- */
-class WheelIdentity {
-    private val fields = java.util.concurrent.ConcurrentHashMap<String, String>()
-
-    fun merge(
-        brand: String? = null,
-        model: String? = null,
-        serial: String? = null,
-        bleMac: String? = null,
-        bleName: String? = null,
-        firmware: String? = null,
-    ) {
-        put("brand", brand); put("model", model); put("serial", serial)
-        put("ble_mac", bleMac); put("ble_name", bleName); put("firmware", firmware)
-    }
-
-    private fun put(key: String, value: String?) {
-        if (!value.isNullOrBlank()) fields[key] = value
-    }
-
-    fun clear() = fields.clear()
-
-    /**
-     * The identity as CSV Extra-column pairs, stable order. MAC is upper
-     * case without separators (the ecosystem convention for wheel MACs).
-     */
-    fun extraPairs(): List<String> {
-        val out = ArrayList<String>(6)
-        fields["ble_name"]?.let { out.add("wheel.name=$it") }
-        fields["ble_mac"]?.let { out.add("wheel.mac=" + it.replace(":", "").replace("-", "").uppercase()) }
-        fields["brand"]?.let { out.add("wheel.brand=$it") }
-        fields["model"]?.let { out.add("wheel.model=$it") }
-        fields["serial"]?.let { out.add("wheel.serial=$it") }
-        fields["firmware"]?.let { out.add("wheel.firmware=$it") }
-        return out
-    }
-
-    /** Same shape and blank-handling as [buildWheelMetaJson] - it delegates to it. */
-    fun toJson(): String? = buildWheelMetaJson(
-        brand = fields["brand"],
-        model = fields["model"],
-        serial = fields["serial"],
-        bleMac = fields["ble_mac"],
-        bleName = fields["ble_name"],
-        firmware = fields["firmware"],
-    )
-}
-
-/**
- * Builds a JSON object string with the connected wheel's metadata.
- * Returns null if ALL fields are null or blank (nothing to record).
- * Only non-null, non-blank values are included in the JSON.
- */
-fun buildWheelMetaJson(
-    brand: String?,
-    model: String?,
-    serial: String?,
-    bleMac: String?,
-    bleName: String?,
-    firmware: String?,
-): String? {
-    val obj = org.json.JSONObject()
-    if (!brand.isNullOrBlank())    obj.put("brand", brand)
-    if (!model.isNullOrBlank())    obj.put("model", model)
-    if (!serial.isNullOrBlank())   obj.put("serial", serial)
-    if (!bleMac.isNullOrBlank())   obj.put("ble_mac", bleMac)
-    if (!bleName.isNullOrBlank())  obj.put("ble_name", bleName)
-    if (!firmware.isNullOrBlank()) obj.put("firmware", firmware)
-    return if (obj.length() == 0) null else obj.toString()
-}
-
-/**
- * Header-driven extraction of (date, lat, lon, mileage) rows from a trip CSV.
- * Top-level so the orphan-adopt and killed-recording finalize share it and it is
- * unit-testable without Room / files.
- */
-internal fun parseTripQuads(text: String): List<TripCsv.Quad> {
-    val lines = text.split('\n')
-    if (lines.size < 2) return emptyList()
-    val h = lines[0].split(',').map { it.trim().lowercase(Locale.US) }
-    val iDate = TripCsv.Columns.date(h); if (iDate < 0) return emptyList()
-    val iLat = TripCsv.Columns.latitude(h); val iLon = TripCsv.Columns.longitude(h)
-    val iMile = TripCsv.Columns.mileage(h)
-    return lines.asSequence().drop(1).mapNotNull { ln ->
-        val c = ln.split(',')
-        if (iDate >= c.size || c[iDate].isBlank()) return@mapNotNull null
-        fun d(i: Int) = if (i in 0 until c.size) c[i].trim().toDoubleOrNull() ?: 0.0 else 0.0
-        fun fl(i: Int) = if (i in 0 until c.size) c[i].trim().toFloatOrNull() ?: 0f else 0f
-        TripCsv.Quad(c[iDate].trim(), d(iLat), d(iLon), fl(iMile))
-    }.toList()
-}
-
-/**
- * The finalized copy of a killed recording, reconstructed from its CSV metrics,
- * or null when nothing usable was captured (empty / header-only / no valid rows)
- * so the caller drops the zombie row. Always a copy of the SAME row (id /
- * fileName / uuid preserved) -- the finalize path UPDATEs, never inserts, so
- * recovery can never produce a duplicate. Pure, for unit tests.
- */
-internal fun finalizedTripOrNull(trip: TripRecord, metrics: TripCsv.Metrics?, rows: Int): TripRecord? {
-    if (metrics == null || !metrics.valid || rows <= 0) return null
-    return trip.copy(
-        startTime = metrics.startMs,
-        endTime = metrics.endMs,
-        distanceKm = metrics.distanceKm,
-        sampleCount = rows,
-    )
-}

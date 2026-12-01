@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundleDisplayName</key>
+    <string>EUC Planet</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
+    <!-- Only HTTPS and hashing: no export compliance question on each upload. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string>LaunchBackground</string>
+    </dict>
+    <!-- Each screen narrows this to what the rider's rotate settings allow
+         (StatusBarHost.allowLandscape), as Android sets requestedOrientation. -->
+    <!-- The Listen action's name in Shortcuts and for Siri (ListenIntent),
+         translated in each <locale>.lproj/InfoPlist.strings. -->
+    <key>EUCIntentListen</key>
+    <string>Listen</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <!-- Compose Multiplatform aborts at launch without this. -->
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+    <!-- Keep the wheel link and the trip recording alive with the screen off,
+         like the Android foreground service. Free signing allows both. -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>en-GB</string>
+        <string>es-419</string>
+        <string>bg</string>
+        <string>cs</string>
+        <string>da</string>
+        <string>de</string>
+        <string>el</string>
+        <string>es</string>
+        <string>fi</string>
+        <string>fr</string>
+        <string>hu</string>
+        <string>id</string>
+        <string>it</string>
+        <string>ja</string>
+        <string>ko</string>
+        <string>nl</string>
+        <string>nb</string>
+        <string>pl</string>
+        <string>pt-BR</string>
+        <string>pt-PT</string>
+        <string>ro</string>
+        <string>ru</string>
+        <string>sk</string>
+        <string>sv</string>
+        <string>th</string>
+        <string>tr</string>
+        <string>uk</string>
+        <string>vi</string>
+        <string>zh-Hans</string>
+        <string>zh-Hant</string>
+    </array>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+        <string>bluetooth-central</string>
+        <string>location</string>
+        <string>fetch</string>
+        <string>processing</string>
+    </array>
+    <!-- Dropbox and leaderboard uploads while the app is not open
+         (IosBackgroundSync.kt names the same two). -->
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>com.eried.eucplanet.ios.sync.refresh</string>
+        <string>com.eried.eucplanet.ios.sync.processing</string>
+        <string>com.eried.eucplanet.ios.tiles</string>
+    </array>
+    <!-- The ride Live Activity, Android's ongoing ride notification. -->
+    <key>NSSupportsLiveActivities</key>
+    <true/>
+    <!-- Plain http to a local server only (a dev eucstats or a crews pairing
+         against a laptop, launched with EUCSTATS_API_BASE_URL). Everything
+         else stays HTTPS. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <!-- eucplanet://pair?code=...: the crew pass, as Android's CrewsPairActivity
+         intent filter. The link carries a short-lived code, never an identity.
+         Also eucplanet://weather (a widget's tap), and eucplanet://share/... and
+         eucplanet://route/..., the site's "Open in EUC Planet" (IosLinks). -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.eried.eucplanet.pair</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>eucplanet</string>
+            </array>
+        </dict>
+    </array>
+    <key>NSCameraUsageDescription</key>
+    <string>EUC Planet uses the camera for the Overlay Studio and to read the crew pass QR code shown on eucstats.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>EUC Planet listens for your voice commands when you ask it to. EUC Planet records sound with the Overlay Studio's videos while the microphone is on.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>EUC Planet turns your voice commands into text to answer them.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>EUC Planet saves the Overlay Studio's photos, clips and videos to your photo library.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>EUC Planet connects to your wheel over Bluetooth to show live ride data.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>EUC Planet uses your location for GPS speed, trip recording and automatic lights.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>EUC Planet keeps recording your trip while the screen is off.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>EUC Planet finds the HUD on your Wi-Fi and sends it live ride data.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_eucplanet._tcp</string>
+    </array>
+</dict>
+</plist>

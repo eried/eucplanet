@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
     alias(libs.plugins.play.publisher)
 }
 
@@ -184,7 +183,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -278,12 +276,6 @@ android {
     }
 }
 
-// Room writes the schema of every @Database version here. The files are
-// committed: MigrationAllTest validates each migration against the current one.
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 dependencies {
     if (embedWear) {
         "releaseWearApp"(project(":wear"))
@@ -296,11 +288,12 @@ dependencies {
     // module so the phone and the HUD compile against the same Kotlin
     // classes, no manual JSON parity drift.
     implementation(project(":hud-protocol"))
+    implementation(project(":shared"))
     implementation(libs.kotlinx.serialization.json)
 
-    // OkHttp powers the outbound WebSocket [HudServer] uses to dial the HUD
-    // and push telemetry frames. Built-in WebSocket support, no extra module
-    // needed beyond the core artifact.
+    // OkHttp powers the outbound WebSocket the HUD link dials the HUD with
+    // (AndroidHudSockets, behind the shared HudServer). Built-in WebSocket
+    // support, no extra module needed beyond the core artifact.
     implementation(libs.okhttp)
 
     // JmDNS: when the rider leaves the HUD IP blank, the phone falls back
@@ -354,7 +347,6 @@ dependencies {
     // Room
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
 
     // DataStore (settings live here as a single JSON blob so schema bumps
     // never wipe rider configuration. Room is reserved for trips, alarms
@@ -383,7 +375,6 @@ dependencies {
 
     // WorkManager (background trip upload)
     implementation(libs.work.runtime)
-    implementation(project(":brouter"))
 
     // Drag-to-reorder for settings lists
     implementation(libs.reorderable)
@@ -492,10 +483,10 @@ tasks.withType<Test>().configureEach {
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("translationFiles")
 }
 
-// The settings search reads its words from the settings code, not a hand list.
-apply(from = "settings-search-index.gradle.kts")
-android.sourceSets.getByName("main").java.srcDir(layout.buildDirectory.dir("generated/settingsSearch"))
-tasks.named("preBuild") { dependsOn("generateSettingsSearchIndex") }
+// R.string ids for the strings :shared names (AndroidStrings).
+apply(from = "string-ids.gradle.kts")
+android.sourceSets.getByName("main").java.srcDir(layout.buildDirectory.dir("generated/stringIds"))
+tasks.named("preBuild") { dependsOn("generateStringIds") }
 
 // kotlinOptions {} is an error since Kotlin 2.2; same JVM 17 target via compilerOptions.
 kotlin {

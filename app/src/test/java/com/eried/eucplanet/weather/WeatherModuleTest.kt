@@ -365,9 +365,13 @@ class WeatherModuleTest {
     // --- Surfaces -----------------------------------------------------------
 
     @Test fun `the source picker is a combo and the flyout wears the nav popup style`() {
-        val nav = File("src/main/java/com/eried/eucplanet/ui/settings/NavigatorSettingsContent.kt").readText()
-        assertTrue(nav.contains("ExposedDropdownMenuBox"))
-        val flyout = File("src/main/java/com/eried/eucplanet/ui/dashboard/WeatherFlyout.kt").readText()
+        // The weather block is shared (the iPhone shows it too); the navigator
+        // section draws it.
+        val nav = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/settings/NavigatorSettingsContent.kt").readText()
+        assertTrue(nav.contains("WeatherSettingsContent("))
+        val weather = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/settings/WeatherSettingsContent.kt").readText()
+        assertTrue(weather.contains("ExposedDropdownMenuBox"))
+        val flyout = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/dashboard/WeatherFlyout.kt").readText()
         // Nav-popup family: inverse panel, rounded, shadowed.
         assertTrue(flyout.contains("navPopupPanel"))
         assertTrue(flyout.contains("RoundedCornerShape(12.dp)"))
@@ -397,13 +401,13 @@ class WeatherModuleTest {
     }
 
     @Test fun `the icon and flyout only exist when the module is enabled`() {
-        val dash = File("src/main/java/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
+        val dash = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
         assertTrue(dash.contains("if (weatherSettings.enabled)"))
         assertTrue(dash.contains("showWeatherFlyout && weatherSettings.enabled"))
     }
 
     @Test fun `the score scale tokens are registered for the theme editor`() {
-        val theme = File("src/main/java/com/eried/eucplanet/ui/theme/AppThemeColors.kt").readText()
+        val theme = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/theme/AppThemeColors.kt").readText()
         assertTrue(theme.contains("ThemeTokenSpec(\"weatherGood\""))
         assertTrue(theme.contains("ThemeTokenSpec(\"weatherBad\""))
         assertTrue(theme.contains("weatherGood = weatherGood.takeOrElse"))
