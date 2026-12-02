@@ -42,8 +42,8 @@ val ShareState.Joined.activePeers: List<PeerState>
 
 /**
  * The live location share as the navigator sees it: the room, this rider's
- * own stats line, and joining, starting and leaving a group. Android's is
- * ShareSession (the relay's WebSocket and the AES-GCM payloads); a phone
+ * own stats line, and joining, starting and leaving a group. Both phones run
+ * [LiveShareSession] (the relay's WebSocket and the AES-GCM payloads); a phone
  * without one has no share to offer.
  */
 interface LiveShare {
