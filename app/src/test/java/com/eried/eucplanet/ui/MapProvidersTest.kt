@@ -22,6 +22,7 @@ class MapProvidersTest {
             "../hud/src/main/java/com/eried/eucplanet/hud/net/HudTileCache.kt",
             "../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigator/MapHtml.kt",
             "src/main/java/com/eried/eucplanet/map/MapTileCache.kt",
+            "../shared/src/commonMain/kotlin/com/eried/eucplanet/map/TileCache.kt",
             "../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/recording/TripMapHtml.kt",
         )
         val offenders = sources.filter { File(it).readText().contains("cartocdn") }
@@ -93,9 +94,9 @@ class MapProvidersTest {
         // Studio map element and the HUD tile cache draw single bitmaps, so
         // they fetch the Esri reference (labels) tile and draw it over the
         // base instead of showing a label-less map.
-        // The Studio map element draws through the shared MapTileCache since
-        // PR #25, so the compositing lives there now.
-        val studio = File("src/main/java/com/eried/eucplanet/map/MapTileCache.kt").readText()
+        // The Studio map element draws through MapTileCache since PR #25, and
+        // the base-to-reference rule is the shared TileCache's, both phones.
+        val studio = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/map/TileCache.kt").readText()
         val hud = File("../hud/src/main/java/com/eried/eucplanet/hud/net/HudTileCache.kt").readText()
         assertTrue(studio.contains("_Gray_Reference/"))
         // The HUD cache takes both URLs from the registry rather than a table

@@ -15,6 +15,9 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
+import com.eried.eucplanet.map.TileCache
+import com.eried.eucplanet.map.TileRules
+import com.eried.eucplanet.map.TileXyz
 import com.eried.eucplanet.platform.HttpClient
 import com.eried.eucplanet.platform.HttpRequest
 import com.eried.eucplanet.platform.Log
@@ -31,16 +34,12 @@ import com.eried.eucplanet.ui.studio.camera.StudioCameraHub
 import com.eried.eucplanet.ui.studio.camera.StudioVideoHub
 import com.eried.eucplanet.ui.studio.recording.OverlayFrameSpec
 import com.eried.eucplanet.ui.theme.AppThemeColors
-import kotlinx.atomicfu.locks.SynchronizedObject
-import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.skia.Image as SkImage
@@ -105,52 +104,30 @@ internal open class IosStudioRender : StudioRender {
 
 /**
  * The map tiles the studio's map element draws, as Android's MapTileCache:
- * the last 64 decoded in memory, each fetched once however many maps ask,
- * the HTTP cache under it (NSURLSession's). A gray base tile gets its
- * reference labels drawn over it. A tile the provider cannot give, with no
- * signal say, is drawn from the downloaded offline map when one covers it
- * (first, with "Prefer offline" on), and kept like the online one.
+ * the shared [TileCache] (64 decoded, each fetched once, offline order) over
+ * the HTTP cache (NSURLSession's). A gray base tile gets its reference labels
+ * drawn over it.
  */
 internal object IosMapTiles {
-    private const val DECODED_TILE_COUNT = 64
-    private const val OFFLINE_PIXELS = 256
-    private const val USER_AGENT = "EUCPlanet-Maps/1.0 (github.com/eried/eucplanet)"
-
-    private val lock = SynchronizedObject()
-    private val decoded = LinkedHashMap<String, ImageBitmap>()
-    private val inFlight = HashMap<String, Deferred<ImageBitmap?>>()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cache = TileCache(
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        preferOffline = {
+            IosAppGraph.settings.current.value.offlineRouting.mode ==
+                com.eried.eucplanet.data.model.OfflineRoutingMode.PREFER
+        },
+        online = { url -> fetch(url) },
+        offline = { xyz -> IosOfflineMap.bitmap(xyz.z, xyz.x, xyz.y, TileRules.OFFLINE_PIXELS) },
+    )
     private val http by lazy { HttpClient() }
 
-    fun get(url: String): ImageBitmap? = synchronized(lock) {
-        // Least recently used goes first: a read moves the tile to the end.
-        decoded.remove(url)?.also { decoded[url] = it }
-    }
+    fun get(url: String): ImageBitmap? = cache.get(url)
 
-    suspend fun load(url: String, zoom: Int = -1, x: Int = 0, y: Int = 0): Boolean {
-        get(url)?.let { return true }
-        val job = synchronized(lock) {
-            inFlight.getOrPut(url) {
-                scope.async {
-                    val prefer = IosAppGraph.settings.current.value.offlineRouting.mode ==
-                        com.eried.eucplanet.data.model.OfflineRoutingMode.PREFER
-                    fun offline() = if (zoom < 0) null else IosOfflineMap.bitmap(zoom, x, y, OFFLINE_PIXELS)
-                    val first = if (prefer) offline() else null
-                    (first ?: fetch(url) ?: if (!prefer) offline() else null)?.also { tile ->
-                        synchronized(lock) {
-                            decoded[url] = tile
-                            while (decoded.size > DECODED_TILE_COUNT) decoded.remove(decoded.keys.first())
-                        }
-                    }.also { synchronized(lock) { inFlight.remove(url) } }
-                }
-            }
-        }
-        return job.await() != null
-    }
+    suspend fun load(url: String, zoom: Int = -1, x: Int = 0, y: Int = 0): Boolean =
+        cache.load(url, if (zoom < 0) null else TileXyz(zoom, x, y)) != null
 
     private fun fetch(url: String): ImageBitmap? {
         val base = fetchImage(url) ?: return null
-        val referenceUrl = url.replace("_Gray_Base/", "_Gray_Reference/")
+        val referenceUrl = TileRules.referenceUrl(url)
         if (referenceUrl == url) return base.toComposeImageBitmap()
         val reference = fetchImage(referenceUrl) ?: return base.toComposeImageBitmap()
         val surface = Surface.makeRasterN32Premul(base.width, base.height)
@@ -161,7 +138,7 @@ internal object IosMapTiles {
 
     private fun fetchImage(url: String): SkImage? = runCatching {
         val response = http.execute(
-            HttpRequest(url, HttpRequest.Body.None, headers = listOf("User-Agent" to USER_AGENT)),
+            HttpRequest(url, HttpRequest.Body.None, headers = listOf("User-Agent" to TileRules.USER_AGENT)),
         )
         if (!response.isSuccessful || response.body.isEmpty()) null
         else SkImage.makeFromEncoded(response.body)
