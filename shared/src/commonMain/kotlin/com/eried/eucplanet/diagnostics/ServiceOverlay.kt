@@ -463,9 +463,10 @@ private val serviceMetricKeys: List<String> = listOf(
  * The overlay's raw readout for [key]. Float fields read through
  * [MetricRegistry.readRaw] (as held, no plausibility filter); a missing
  * temperature slot prints "-". The Int fields stay direct reads, because the
- * registry holds them as Float and printing that would add ".0".
+ * registry holds them as Float and printing that would add ".0". Public
+ * so the phone app's MetricRegistryTest can check it.
  */
-internal fun rawMetricValue(key: String, wheel: WheelData): String {
+fun rawMetricValue(key: String, wheel: WheelData): String {
     fun fmt(pattern: String): String =
         MetricRegistry.readRaw(key, wheel)?.let { pattern.format(it) } ?: "-"
     return when (key) {
