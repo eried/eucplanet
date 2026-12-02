@@ -15,11 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
  * (https://eucplanet.ried.no/share#...) and a shared route (.../route#...),
  * as MainActivity.consumeShareIntent takes them from Android's App Links.
  *
- * The iPhone has no universal link for eucplanet.ried.no, so the site's
- * "Open in EUC Planet" hands the same link over under the app's own scheme
- * (Info.plist CFBundleURLTypes): eucplanet://share/<room.key> and
- * eucplanet://route/<1.data>. The https form reads too, for the day a tapped
- * link opens the app by itself.
+ * A tapped https link opens the app by itself (a universal link: the
+ * associated domain in EucPlanet.entitlements and the site's
+ * .well-known/apple-app-site-association; SceneDelegate hands it here). The
+ * app's own scheme (Info.plist CFBundleURLTypes) reads too:
+ * eucplanet://share/<room.key> and eucplanet://route/<1.data>, which the
+ * site's "Open in EUC Planet" writes.
  */
 object IosLinks {
     private const val TAG = "IosLinks"

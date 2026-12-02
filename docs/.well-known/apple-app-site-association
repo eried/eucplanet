@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["WA6DVMW865.com.eried.eucplanet.ios"],
+        "components": [
+          { "/": "/share*", "comment": "A live location share (share#room.key), as Android's App Link" },
+          { "/": "/route*", "comment": "A shared route (route#1.data), as Android's App Link" }
+        ]
+      }
+    ]
+  }
+}

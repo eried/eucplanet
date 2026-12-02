@@ -19,6 +19,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         AppDelegate.whenUiAllowed { [weak self] in self?.showUi(in: windowScene) }
         // A cold launch from a link brings the link here, not to openURLContexts.
         handle(connectionOptions.urlContexts)
+        // The same for a tapped https://eucplanet.ried.no/share or /route link
+        // (a universal link, docs/.well-known/apple-app-site-association).
+        connectionOptions.userActivities.forEach(handleWeb)
+    }
+
+    // A universal link while the app runs, as Android's App Link.
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        handleWeb(userActivity)
+    }
+
+    private func handleWeb(_ activity: NSUserActivity) {
+        guard activity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = activity.webpageURL?.absoluteString else { return }
+        _ = IosLinks.shared.handleUrl(url: url)
     }
 
     // eucplanet:// links (Info.plist CFBundleURLTypes) while the app runs.
