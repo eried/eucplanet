@@ -16,12 +16,13 @@ import com.eried.eucplanet.data.model.GpsSignalEvent
 import com.eried.eucplanet.data.model.GpsSignalWatch
 import com.eried.eucplanet.data.model.GpsTier
 import com.eried.eucplanet.data.model.LocationEngine
+import com.eried.eucplanet.data.model.AppSettings
+import com.eried.eucplanet.data.model.ExternalGpsSample
 import com.eried.eucplanet.data.model.TripRecord
+import com.eried.eucplanet.data.model.WheelData
 import com.eried.eucplanet.util.AppForeground
 import com.eried.eucplanet.data.sync.SyncManager
-import com.eried.eucplanet.data.sync.eucStatsUploadsOn
 import com.eried.eucplanet.service.VoiceService
-import com.eried.eucplanet.util.CsvWriter
 import com.eried.eucplanet.ui.dashboard.toPhoneLocation
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -40,11 +41,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.eried.eucplanet.util.FileTextSink
+import com.eried.eucplanet.util.TextSink
 import com.eried.eucplanet.util.TripCsv
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class TripRepository(
     private val context: Context,
@@ -70,20 +70,88 @@ class TripRepository(
 ) : RideRecording {
     companion object {
         private const val TAG = "TripRepo"
-        // After stopRecording with sync configured, we hold the trip in a "pending"
-        // state for this long so the user has a chance to discard it (e.g., a stray
-        // short trip from moving the wheel by hand) before it's enqueued for upload.
-        // Without a sync folder there's nothing to defer, the trip just stays in
-        // the local DB regardless, so the grace window is skipped entirely.
-        private const val FINALIZE_GRACE_MS = 15_000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
-    private val _recording = MutableStateFlow(false)
-    override val recording: StateFlow<Boolean> = _recording.asStateFlow()
+    // What the shared recorder asks of this phone. Every member is read when
+    // used, so the fields declared further down are in place by then.
+    private val recorderHost = object : TripRecorderHost {
+        override val tripDao: TripDao get() = this@TripRepository.tripDao
+        override val settings: SettingsRepository get() = settingsRepository
+
+        override fun newTripSink(fileName: String): TextSink = FileTextSink(File(getTripsDir(), fileName))
+
+        override fun deleteTripFile(fileName: String) {
+            val file = File(getTripsDir(), fileName)
+            if (file.exists()) file.delete()
+        }
+
+        override fun readTripText(fileName: String): String? {
+            val file = File(getTripsDir(), fileName)
+            return if (file.exists()) runCatching { file.readText() }.getOrNull() else null
+        }
+
+        override fun startLocation() {
+            // Missing permission at recording start, made obvious in the logs.
+            if (!hasLocationPermission()) {
+                Log.w(TAG, "Starting recording WITHOUT location permission, trip will have no GPS")
+            }
+            // May already run for WheelService; GPS is wanted without a wheel too.
+            startLocationUpdates()
+        }
+
+        override fun currentFix(): PhoneLocation? = _currentLocation.value?.toPhoneLocation()
+
+        // Location.distanceTo's own computation (the WGS84 ellipsoid), as a Float.
+        override fun distanceMeters(from: PhoneLocation, to: PhoneLocation): Double {
+            val out = FloatArray(1)
+            Location.distanceBetween(from.latitude, from.longitude, to.latitude, to.longitude, out)
+            return out[0].toDouble()
+        }
+
+        override fun externalGpsSample(): ExternalGpsSample? = externalGpsRepository.currentSample.value
+
+        override fun wheelData(): WheelData = wheelRepository.wheelData.value
+        override fun wheelConnected(): Boolean =
+            wheelRepository.connectionState.value == ConnectionState.CONNECTED
+
+        override suspend fun captureWheel(log: TripWheelLog) =
+            log.capture(wheelRepository, settingsRepository.currentOrLoad().lastDeviceAddress)
+
+        override fun lockdownEngaged(): Boolean = legalLockdown.isEngaged()
+
+        override fun noteWriteFailed(e: Throwable) { appHealth.noteWriteFailed(e) }
+        override fun noteStorageFull() = appHealth.noteStorageFull()
+        override fun refreshStorageWarning() = appHealth.refreshStorageWarning()
+        override fun isStorageFull(e: Throwable): Boolean = e is android.database.sqlite.SQLiteFullException
+
+        override fun announceRecordingStarted() =
+            voiceService.announceEvent(context.getString(R.string.voice_recording_started))
+        override fun announceRecordingFinished() =
+            voiceService.announceEvent(context.getString(R.string.voice_recording_finished))
+
+        override fun eucStatsUploadsOn(settings: AppSettings): Boolean =
+            com.eried.eucplanet.data.sync.eucStatsUploadsOn(settings, syncManager.riderStoreId.value)
+        override fun enqueueFolderUpload(settings: AppSettings) = syncManager.enqueueTripUpload(settings)
+        override fun enqueueEucStatsUpload() {
+            syncManager.enqueueEucStatsUpload()
+            Log.i(TAG, "Eucstats upload enqueued (incl. retry sweep for prior failures)")
+        }
+        override fun enqueueDropboxSync() = syncManager.enqueueDropboxSync()
+
+        override fun newTripUuid(): String = java.util.UUID.randomUUID().toString()
+    }
+
+    /**
+     * The recorder, shared with the iPhone: start, row loop, stop, the discard
+     * grace before the uploads, and the killed-recording sweep.
+     */
+    private val recorder = TripRecorder(recorderHost, scope, TripRecorderRules.ANDROID)
+
+    override val recording: StateFlow<Boolean> = recorder.recording
 
     private val _currentLocation = MutableStateFlow<Location?>(null)
     val currentLocation: StateFlow<Location?> = _currentLocation.asStateFlow()
@@ -114,22 +182,15 @@ class TripRepository(
 
     // Id of the TripRecord currently being recorded (null when idle). Used so the trip detail
     // screen can tell whether it is viewing the live-recording trip and animate the marker.
-    private val _currentTripId = MutableStateFlow<Long?>(null)
-    val currentTripId: StateFlow<Long?> = _currentTripId.asStateFlow()
+    val currentTripId: StateFlow<Long?> = recorder.currentTripId
 
     // Id of the trip that just finished recording and is in the discard-grace window.
-    // Non-null only while we're waiting out [FINALIZE_GRACE_MS] before triggering sync /
-    // voice announcement. Cleared when the trip is finalized or discarded by the user.
-    private val _pendingTripId = MutableStateFlow<Long?>(null)
-    val pendingTripId: StateFlow<Long?> = _pendingTripId.asStateFlow()
+    // Cleared when the trip is finalized or discarded by the user.
+    val pendingTripId: StateFlow<Long?> = recorder.pendingTripId
 
-    // Live GPS-accumulated trip distance, in km. Mirrors the [gpsDistanceKm]
-    // accumulator below so the trip-row label can show the same source of
-    // truth the SAVED distance uses at finalize. Without this the UI defaults
-    // to wheel-reported tripDistance which freezes on BLE drop and snaps back
-    // to 0 when the wheel power-cycles mid-ride.
-    private val _liveGpsDistanceKm = MutableStateFlow(0f)
-    val liveGpsDistanceKm: StateFlow<Float> = _liveGpsDistanceKm.asStateFlow()
+    // Live GPS-accumulated trip distance, in km: the same source of truth the
+    // SAVED distance falls back to at finalize.
+    val liveGpsDistanceKm: StateFlow<Float> = recorder.liveGpsDistanceKm
 
     val allTrips: Flow<List<TripRecord>> = tripDao.observeAll()
     val tripCount: Flow<Int> = tripDao.observeCount()
@@ -137,19 +198,6 @@ class TripRepository(
     /** Every trip file this phone holds, for comparing against a backup. */
     suspend fun allTripFileNames(): List<String> =
         tripDao.observeAll().first().map { it.fileName }
-
-    private var csvWriter: CsvWriter? = null
-    private var currentTrip: TripRecord? = null
-    private var recordJob: kotlinx.coroutines.Job? = null
-
-    // Tracks whether any location fix during the active recording was from a mock provider.
-    @Volatile private var tripHadMockFix = false
-
-    // The wheel's identity for the active recording, accumulated while it is still
-    // connected, and the Extra-column pairs it streams. Snapshotting only at stop
-    // loses it whenever the rider powers the wheel off to end the ride - see
-    // [WheelIdentity] and [TripWheelLog], shared with the iPhone's recorder.
-    private val wheelLog = TripWheelLog()
 
     // Advanced: phone GPS (fused-location) update interval, mirrored from settings
     // so the non-suspend location-request builder can read it synchronously. A
@@ -174,7 +222,7 @@ class TripRepository(
     @Volatile private var gpsHudMapLinked = false
 
     private val gpsDemand: GpsDemand = object : GpsDemand {
-        override val recording get() = _recording.value
+        override val recording get() = recorder.recording.value
         override val navigating get() = gpsNavigating
         override val connected get() =
             wheelRepository.connectionState.value == ConnectionState.CONNECTED
@@ -259,17 +307,15 @@ class TripRepository(
 
     // Ultra battery saving: freshness gates so a cold GPS-off -> record start
     // never logs the stale last-known position (a fake jump at the track start).
-    // The recorded-track age gate is the gpsFixMaxAgeSec setting; these stay
-    // internal.
+    // The recorded-track gates (gpsFixMaxAgeSec, accuracy) are TripRecorder's.
     private val FRESH_SEED_MS = 15_000L    // seed _currentLocation from cache only if newer than this
-    private val MAX_PLOT_ACCURACY_M = 50f  // reject fixes worse than this for the recorded track
 
     init {
         // Re-evaluate the GPS tier whenever any input changes. A settings change
         // re-issues the request at the current tier, with the new intervals.
         gpsPower.bind(
             scope = scope,
-            triggers = listOf(_recording, AppForeground.isForeground),
+            triggers = listOf(recorder.recording, AppForeground.isForeground),
             connectionState = wheelRepository.connectionState,
             wheelData = wheelRepository.wheelData,
             chargeStatus = wheelRepository.chargeStatus,
@@ -284,11 +330,6 @@ class TripRepository(
         // above never re-enters this repository's own construction.
         scope.launch { shareSession.value.sharing.collect { gpsSharing = it; gpsPower.recompute() } }
     }
-
-    // The just-stopped trip waiting for grace-period finalization, plus the job
-    // running the timer. cancelPendingTrip() cancels the job and deletes the trip.
-    private var pendingTrip: TripRecord? = null
-    private var pendingFinalizeJob: kotlinx.coroutines.Job? = null
 
     init {
         // First finalize any recording a previous session was killed mid-flight
@@ -313,12 +354,6 @@ class TripRepository(
         // once, which is the job-due-during-start-up that reconcile avoids.
     }
 
-    // GPS-accumulated distance for the active recording. Reset at start, read at stop.
-    // Preferred over wheel tripDistance because BLE can drop mid-ride, leaving the wheel
-    // counter stale or zero while GPS keeps producing valid fixes.
-    private var gpsDistanceKm = 0.0
-    private var lastGpsPoint: Location? = null
-
     private var locationFixCount = 0
     private var locationUpdatesActive = false
 
@@ -337,9 +372,7 @@ class TripRepository(
                 )
             }
             // Track mock-location usage during the active recording.
-            if (_recording.value) {
-                tripHadMockFix = tripHadMockFix || isMockLocation(loc)
-            }
+            if (recorder.recording.value) recorder.noteFix(isMockLocation(loc))
             _currentLocation.value = loc
             _lastKnownLocation.value = loc
             onGpsFix()
@@ -537,447 +570,18 @@ class TripRepository(
      * dropped (row + file) and can't then be re-adopted. Idempotent: once an
      * end time is set the row no longer matches [TripDao.getUnfinished].
      */
-    suspend fun finalizeUnfinishedTrips() = recoverKilledRecordings(
-        tripDao.getUnfinished(),
-        // Never touch the live recording (none at cold start, but guard).
-        liveTripId = _currentTripId.value,
-        readCsv = { trip ->
-            val file = getTripFile(trip)
-            if (file.exists()) runCatching { file.readText() }.getOrNull() else null
-        },
-        keep = { finalized, rows ->
-            tripDao.update(finalized)
-            Log.i(TAG, "Finalized killed recording ${finalized.fileName} ($rows rows, ${finalized.distanceKm} km)")
-        },
-        drop = { trip ->
-            // Nothing usable was captured before the kill: drop the zombie row
-            // and its empty file so it doesn't linger as a 0 km trip.
-            tripDao.delete(trip)
-            val file = getTripFile(trip)
-            runCatching { if (file.exists()) file.delete() }
-            Log.i(TAG, "Dropped empty killed recording ${trip.fileName}")
-        },
-    )
-
-    // Wall-clock of the last failed recording start (e.g. an unwritable trips
-    // directory). Used to throttle the motion-gated auto-record path so it
-    // doesn't reattempt on every telemetry packet after a failure.
-    @Volatile private var lastStartFailureMs = 0L
-
-    /** Fold whatever the wheel currently reports into the trip's identity; blanks are ignored. */
-    private suspend fun captureWheelIdentity() {
-        wheelLog.capture(wheelRepository, settingsRepository.currentOrLoad().lastDeviceAddress)
-    }
-
-    // Multi-wheel distance: the wheel's session trip counter is only
-    // meaningful within one connection. Accumulate its deltas per segment,
-    // resetting the baseline across disconnects, so a mid-ride wheel
-    // switch can't fold two odometers into one bogus number (a P6 -> V14
-    // swap once produced a "914.5 km" trip this way).
-    private var tripWheelKmAccum = 0f
-    private var lastWheelTripKm: Float? = null
-
-    /** Queue any not-yet-written identity pairs of the current connection block. */
-    private fun queueWheelIdentityExtras() = wheelLog.queueIdentity()
-
-    /**
-     * Flush the accumulated wheel identity onto the current row the first time it
-     * becomes known (and again only if it grows). Gated on change, so a whole ride
-     * costs about one extra write, not one per tick. This is what makes the identity
-     * survive an OOM/force-kill: [finalizeUnfinishedTrips] recovers a killed row from
-     * its CSV and [finalizedTripOrNull] copies wheelMetaJson through untouched, so a
-     * row that already carries the wheel keeps it. Best-effort - a DB hiccup here must
-     * never disturb recording. Targets the row by id, and stopRecording() rewrites the
-     * same accumulator value, so the two can never disagree.
-     */
-    private suspend fun persistWheelIdentityIfChanged() {
-        val id = currentTrip?.id ?: return
-        val json = wheelLog.jsonIfChanged() ?: return
-        runCatching { tripDao.updateWheelMeta(id, json) }
-    }
+    suspend fun finalizeUnfinishedTrips() = recorder.sweepKilled()
 
     init {
-        // Lockdown can engage long after it was armed, the moment legal mode
-        // comes on, so a ride may already be in progress. Finalise and save it
-        // rather than leaving a partial trip open behind a locked screen.
-        scope.launch {
-            legalLockdown.engaged.collect { engaged ->
-                if (engaged && _recording.value) stopRecording()
-            }
-        }
+        // Lockdown engaging mid-ride finalises and saves the ride.
+        recorder.followLockdown(legalLockdown.engaged)
     }
 
-    suspend fun startRecording() {
-        // Legal Mode Lockdown stops the recorders. Auto-record reaches this same
-        // function, so gating here covers the policy too.
-        if (legalLockdown.isEngaged()) return
+    /** See [TripRecorder.startRecording]. */
+    suspend fun startRecording() = recorder.startRecording()
 
-        // Back off briefly after a failed start. evaluateAutoRecordOnTelemetry
-        // calls this on every moving packet (~10/s); without this it would spin
-        // retrying a doomed file open.
-        if (System.currentTimeMillis() - lastStartFailureMs < 10_000L) return
-
-        // Atomically claim the recording slot. If another caller already flipped
-        // _recording to true (e.g. connect + first-motion racing, or a duplicate
-        // intent), this returns false and we bail before announcing or opening files.
-        if (!_recording.compareAndSet(expect = false, update = true)) return
-
-        // Sanity-check location permission at recording start so missing permission is obvious in logs.
-        val hasFine = androidx.core.content.ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.ACCESS_FINE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val hasCoarse = androidx.core.content.ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!hasFine && !hasCoarse) {
-            Log.w(TAG, "Starting recording WITHOUT location permission, trip will have no GPS")
-        }
-
-        // Ensure location updates are running, may already be started by WheelService,
-        // but we also want GPS when recording without a wheel connected.
-        startLocationUpdates()
-
-        val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val fileName = "trip_$dateStr.csv"
-        val file = File(getTripsDir(), fileName)
-
-        // Opening the CSV can fail (read-only / bad-permission trips directory,
-        // full storage, etc.). This runs from the auto-record path the moment a
-        // wheel sends motion, so a thrown exception here would crash the whole
-        // app on connect. Fail soft: log, release the slot, and skip recording.
-        val writer = CsvWriter(file)
-        try {
-            writer.open()
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not open trip file ${file.name}; recording aborted", e)
-            appHealth.noteWriteFailed(e)
-            lastStartFailureMs = System.currentTimeMillis()
-            runCatching { file.delete() }   // no empty file per retry
-            _recording.value = false   // release the slot claimed above
-            return
-        }
-        csvWriter = writer
-
-        gpsDistanceKm = 0.0
-        _liveGpsDistanceKm.value = 0f
-        lastGpsPoint = null
-        tripHadMockFix = false
-        wheelLog.reset()               // never inherit the previous ride's wheel
-        tripWheelKmAccum = 0f
-        lastWheelTripKm = null
-        captureWheelIdentity()
-        if (wheelRepository.connectionState.value == com.eried.eucplanet.ble.ConnectionState.CONNECTED) {
-            queueWheelIdentityExtras()
-        }
-
-        val trip = TripRecord(fileName = fileName, tripUuid = java.util.UUID.randomUUID().toString())
-        // Persisting the row can fail (disk full, DB locked/corrupt). If it does,
-        // unwind everything we just claimed: otherwise _recording stays true for
-        // the rest of the session (no future auto-record can start) and the CSV
-        // is orphaned with no DB row. Mirrors the file-open failure path above.
-        val id = try {
-            tripDao.insert(trip)
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not persist trip row; recording aborted", e)
-            appHealth.noteWriteFailed(e)
-            lastStartFailureMs = System.currentTimeMillis()
-            runCatching { writer.close() }
-            runCatching { file.delete() }
-            csvWriter = null
-            _recording.value = false
-            return
-        }
-        currentTrip = trip.copy(id = id)
-        _currentTripId.value = id
-        // Clears a storage warning only if the phone has room again. A start
-        // that got this far is not proof: a full phone can still take the
-        // first few bytes.
-        appHealth.refreshStorageWarning()
-
-        Log.i(TAG, "Recording started: $fileName")
-        scope.launch {
-            val s = settingsRepository.get()
-            if (s.announceRecording) voiceService.announceEvent(context.getString(R.string.voice_recording_started))
-        }
-
-        // Periodic write loop. Cadence is the rider's Advanced "trip recording
-        // interval" (independent of the dashboard graph rate and the wheel poll),
-        // read once at start; a mid-recording change takes effect next recording.
-        recordJob = scope.launch {
-            val recordIntervalMs = settingsRepository.get().tripRecordIntervalMs.toLong()
-            val fixMaxAgeMs = settingsRepository.get().gpsFixMaxAgeSec * 1000L
-            var rowsWritten = 0
-            var rowsWithGps = 0
-            var wasConnected = wheelRepository.connectionState.value ==
-                com.eried.eucplanet.ble.ConnectionState.CONNECTED
-            // Out of storage, the CSV row or the trip's database row fails to
-            // write. That used to escape this loop and close the whole app
-            // mid-ride. Now the trip ends with what was saved, and the
-            // dashboard says why.
-            // Only for this recording: a normal stop closes the writer too, and
-            // a write racing that close must not read as a full disk.
-            val loopTripId = _currentTripId.value
-            fun stopForFullStorage(e: Exception?) {
-                if (!_recording.value || _currentTripId.value != loopTripId) return
-                Log.e(TAG, "Storage full, stopping the recording", e)
-                appHealth.noteStorageFull()
-                scope.launch { if (_currentTripId.value == loopTripId) stopRecording() }
-            }
-            try { while (_recording.value) {
-                val data = wheelRepository.wheelData.value
-                // Gate the recorded point on freshness + accuracy so a cold start
-                // (GPS just came back from OFF) logs "no GPS yet" instead of the
-                // stale last-known position. Distance already skips the first fix
-                // and anything over 25 m; this keeps the plotted track from
-                // opening with a fake jump.
-                val location = _currentLocation.value?.takeIf {
-                    System.currentTimeMillis() - it.time < fixMaxAgeMs &&
-                        it.accuracy <= MAX_PLOT_ACCURACY_M
-                }
-                // The merged GPS-speed column uses the external box's speed only
-                // when the rider prioritises external GPS and the sample is
-                // recent (a staler reading would freeze the column); otherwise
-                // the writer falls back to the phone's GPS speed.
-                val extSpeed = externalSpeedForTrip(
-                    externalGpsRepository.currentSample.value,
-                    settingsRepository.currentOrLoad().gpsPrioritizeExternal,
-                    recordIntervalMs,
-                )
-                val wheelConnected = wheelRepository.connectionState.value ==
-                    com.eried.eucplanet.ble.ConnectionState.CONNECTED
-                // Keep the wheel's identity current while it is still talking to us; the
-                // serial/model often only arrive some seconds into the connection. Flush it
-                // to the row as soon as it's known so a later kill still recovers the wheel.
-                // Identity also streams into the CSV's Extra column: the full block on
-                // every (re)connect, single pairs as late fields arrive, and a
-                // wheel.disconnected marker on drop, so a trip that switches wheels
-                // mid-ride stays reconstructable from the file alone.
-                if (wheelConnected) {
-                    if (!wasConnected) wheelLog.onReconnect() // reconnect: re-emit the block
-                    captureWheelIdentity()
-                    persistWheelIdentityIfChanged()
-                    queueWheelIdentityExtras()
-                    // Per-segment wheel distance: only forward, plausible steps
-                    // count; the baseline resets across disconnects so another
-                    // wheel's counter can't inject a jump.
-                    val wtd = data.tripDistance
-                    val lastKm = lastWheelTripKm
-                    if (lastKm != null && wtd >= lastKm && wtd - lastKm < 1f) {
-                        tripWheelKmAccum += wtd - lastKm
-                    }
-                    lastWheelTripKm = wtd
-                } else if (wasConnected) {
-                    wheelLog.onDisconnect()
-                    lastWheelTripKm = null
-                }
-                wasConnected = wheelConnected
-                if (csvWriter?.writeRow(data, location?.toPhoneLocation(), extSpeed, wheelConnected, wheelLog.nextExtra()) == false) {
-                    stopForFullStorage(null)
-                    break
-                }
-                rowsWritten++
-                if (location != null) {
-                    rowsWithGps++
-                    val prev = lastGpsPoint
-                    // Only accumulate when the fix looks credible: reasonable accuracy and a
-                    // meaningful jump. Skip the first meters after acquiring a fix (prev==null)
-                    // so cold-start jitter doesn't inflate the total.
-                    if (prev != null && location.accuracy <= 25f) {
-                        val deltaMeters = prev.distanceTo(location)
-                        if (deltaMeters in 0.5f..200f) {
-                            gpsDistanceKm += deltaMeters / 1000.0
-                            _liveGpsDistanceKm.value = gpsDistanceKm.toFloat()
-                        }
-                    }
-                    lastGpsPoint = location
-                }
-                if (rowsWritten % 30 == 0) {
-                    Log.i(TAG, "Recording: $rowsWritten rows ($rowsWithGps with GPS, ${"%.2f".format(gpsDistanceKm)} km)")
-                }
-                kotlinx.coroutines.delay(recordIntervalMs)
-            } } catch (e: android.database.sqlite.SQLiteFullException) {
-                stopForFullStorage(e)
-            }
-            Log.i(TAG, "Recorder loop ending: $rowsWritten rows, $rowsWithGps with GPS")
-        }
-    }
-
-    suspend fun stopRecording() {
-        // Atomically release the recording slot so a second stop caller cannot
-        // double-cleanup or double-announce the stop.
-        if (!_recording.compareAndSet(expect = true, update = false)) return
-        recordJob?.cancel()
-        recordJob = null
-
-        // Capture row count BEFORE closing and nulling the writer.
-        val capturedRowCount = csvWriter?.rows ?: 0
-        csvWriter?.close()
-        csvWriter = null
-
-        // If a previous stop is still in its grace window, finalize it now (the new
-        // stop pre-empts the old undo opportunity, only one trip is ever pending).
-        finalizePendingTripIfAny()
-
-        val trip = currentTrip
-        currentTrip = null
-        _currentTripId.value = null
-        if (trip == null) {
-            Log.i(TAG, "Recording stopped (no current trip to finalize)")
-            return
-        }
-
-        // Wheel distance is the per-segment accumulator: only forward,
-        // plausible per-tick steps, baseline reset across disconnects. Zero
-        // from it is an ANSWER, not a failure - a recording where the wheel
-        // never moved really is zero km.
-        //
-        // It used to fall through to data.tripDistance, the wheel's own trip
-        // meter, which is an absolute counter running since the rider last
-        // cleared it and has nothing to do with when recording started. A
-        // rider stopped a recording after eight stationary seconds and got
-        // 6 km: their earlier riding that day, borrowed. The fallback claimed
-        // to be for rides "where the loop never saw a connected tick", but it
-        // fired whenever the wheel simply had not moved, which is exactly when
-        // the honest answer is zero. GPS is the only other thing that measured
-        // THIS ride, so it is the only fallback left.
-        val distance = if (tripWheelKmAccum > 0f) tripWheelKmAccum else gpsDistanceKm.toFloat()
-        val capturedMock = tripHadMockFix
-        // A last look in case the wheel is still connected, then use what the ride
-        // accumulated - by now a powered-off wheel reads back as all-nulls, which merge
-        // ignores rather than letting it erase what we already know.
-        captureWheelIdentity()
-        val wheelMeta = wheelLog.identity.toJson()
-        val finishedTrip = trip.copy(
-            endTime = System.currentTimeMillis(),
-            distanceKm = distance,
-            uploadStatus = 0,
-            isMockLocation = capturedMock,
-            sampleCount = capturedRowCount,
-            wheelMetaJson = wheelMeta,
-        )
-        // Write endTime/distance immediately so the trip list shows it correctly.
-        // uploadStatus stays 0, we only flip it to 1 (queued for sync) after grace.
-        try {
-            tripDao.update(finishedTrip)
-        } catch (e: android.database.sqlite.SQLiteFullException) {
-            // No room to save the end time. The rows are already in the CSV,
-            // and the row keeps its start, so the trip still shows.
-            Log.e(TAG, "Storage full, could not save the trip's end", e)
-            appHealth.noteStorageFull()
-        }
-
-        // Voice announcement fires immediately so the user gets audible feedback
-        // that the recording stopped, even if they end up discarding the trip in
-        // the grace window. Only the sync upload is gated by the timer.
-        val appSettings = settingsRepository.get()
-        if (appSettings.announceRecording) {
-            scope.launch {
-                voiceService.announceEvent(context.getString(R.string.voice_recording_finished))
-            }
-        }
-
-        val willSync = appSettings.syncFolderUri != null
-        val willEucstats = eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)
-
-        // No upload destination at all: nothing to defer. Trip is already
-        // saved locally above; just exit.
-        if (!willSync && !willEucstats) {
-            Log.i(TAG, "Recording stopped (no sync, no cloud, finalized immediately)")
-            return
-        }
-
-        pendingTrip = finishedTrip
-        _pendingTripId.value = finishedTrip.id
-
-        if (willSync) {
-            // Folder sync gets the discard-grace window so the rider can
-            // undo a short / accidental trip before it lands in their cloud
-            // folder. Eucstats (if also enabled) gets enqueued at the end
-            // of the same grace, so a discarded trip never reaches the
-            // online profile either.
-            val graceMs = runCatching { settingsRepository.get().tripFinalizeGraceMs.toLong() }
-                .getOrDefault(FINALIZE_GRACE_MS)
-            Log.i(TAG, "Recording stopped, ${graceMs / 1000}s grace before sync")
-            pendingFinalizeJob = scope.launch {
-                try {
-                    kotlinx.coroutines.delay(graceMs)
-                    finalizePendingTrip()
-                } catch (_: kotlinx.coroutines.CancellationException) {
-                    // Cancelled by deleteTrip on the pending trip, user discarded it.
-                }
-            }
-        } else {
-            // Cloud-only (no folder backup configured). The discard-grace
-            // existed for the folder upload undo; without that destination,
-            // the grace would just delay the eucstats enqueue for no
-            // user-visible benefit AND, more importantly, used to skip
-            // finalize entirely, that's how the trip-231 orphan happened
-            // (status 0 / 0, no icon at all). Finalize immediately.
-            Log.i(TAG, "Recording stopped (cloud-only, finalized immediately)")
-            scope.launch { finalizePendingTrip() }
-        }
-    }
-
-    /** Run the deferred finalize step: queue the trip for sync upload. */
-    private suspend fun finalizePendingTrip() {
-        // Out of storage, the status update and the sync queue (WorkManager
-        // keeps its own database) both fail. That used to close the app a few
-        // seconds after a full disk ended the recording. The trip keeps its
-        // unfinalized status and is picked up by the next finalize sweep.
-        try {
-            finalizePendingTripOrThrow()
-        } catch (e: android.database.sqlite.SQLiteFullException) {
-            Log.e(TAG, "Storage full, trip left to the next finalize", e)
-            appHealth.noteStorageFull()
-            pendingTrip = null
-            _pendingTripId.value = null
-            pendingFinalizeJob = null
-        }
-    }
-
-    private suspend fun finalizePendingTripOrThrow() {
-        val trip = pendingTrip ?: return
-        val appSettings = settingsRepository.get()
-        val willSync = appSettings.syncFolderUri != null
-        val willEucstats = eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)
-        // One targeted update: the row read before the grace window is stale by
-        // now (a Dropbox pass may have marked it), so only the two statuses go.
-        if (willSync || willEucstats) {
-            tripDao.markFinalized(trip.id, willSync, willEucstats)
-        }
-        pendingTrip = null
-        _pendingTripId.value = null
-        pendingFinalizeJob = null
-        Log.i(TAG, "Trip finalized: ${trip.fileName} (sync=$willSync, eucstats=$willEucstats)")
-        if (willSync) syncManager.enqueueTripUpload(appSettings)
-        // Eucstats: enqueue ANY time the rider has it on, not only when this
-        // specific trip needs uploading. The worker walks every trip eligible
-        // for upload (pending=1 / failed=3 / orphaned=0), so this is also the
-        // automatic retry path: a trip that failed last ride gets one more
-        // shot the next time the rider finishes a ride.
-        if (eucStatsUploadsOn(appSettings, syncManager.riderStoreId.value)) {
-            syncManager.enqueueEucStatsUpload()
-            Log.i(TAG, "Eucstats upload enqueued (incl. retry sweep for prior failures)")
-        }
-        // Dropbox mirrors the trip too if the rider has it linked. Runs
-        // in parallel to the folder + eucstats workers under its own
-        // unique-work name so failures retry independently.
-        if (appSettings.dropboxAccessToken.isNotBlank()) {
-            syncManager.enqueueDropboxSync()
-        }
-    }
-
-    /**
-     * If a stop is already in its grace window when a new stop arrives (or the app
-     * shuts down cleanly), bring the old pending trip across the finish line instead
-     * of leaving it half-saved.
-     */
-    private suspend fun finalizePendingTripIfAny() {
-        if (pendingTrip == null) return
-        pendingFinalizeJob?.cancel()
-        pendingFinalizeJob = null
-        finalizePendingTrip()
-    }
+    /** See [TripRecorder.stopRecording]. */
+    suspend fun stopRecording() = recorder.stopRecording()
 
     /**
      * Cancel and discard the just-finished trip during the grace window. Equivalent
@@ -986,7 +590,7 @@ class TripRepository(
      * TripRecord. No-op if no trip is pending.
      */
     suspend fun cancelPendingTrip() {
-        val trip = pendingTrip ?: return
+        val trip = recorder.pending ?: return
         deleteTrip(trip)
         Log.i(TAG, "Pending trip discarded: ${trip.fileName}")
     }
@@ -995,12 +599,7 @@ class TripRepository(
         // If the user is deleting the trip currently in its discard-grace window,
         // cancel the finalize timer so the just-deleted row doesn't sneak through
         // and get queued for sync upload after the fact.
-        if (pendingTrip?.id == trip.id) {
-            pendingFinalizeJob?.cancel()
-            pendingFinalizeJob = null
-            pendingTrip = null
-            _pendingTripId.value = null
-        }
+        recorder.forgetPending(trip.id)
         tripDao.delete(trip)
         val file = File(getTripsDir(), trip.fileName)
         if (file.exists()) file.delete()
@@ -1104,24 +703,11 @@ class TripRepository(
      *
      * @return how many were archived and removed
      */
-    suspend fun archiveTrips(trips: List<TripRecord>): Int {
-        if (trips.isEmpty()) return 0
+    suspend fun archiveTrips(trips: List<TripRecord>): Int =
         // Only drop the phone's copies once the files are out of the way in
         // the backups, otherwise the next sync hands them straight back and
         // the rider is left doing this again.
-        val archived = runCatching { syncManager.archiveTripFiles(trips.map { it.fileName }) }
-            .getOrDefault(emptySet())
-        var done = 0
-        for (t in trips) {
-            if (t.fileName !in archived) {
-                Log.w(TAG, "Could not archive ${t.fileName}, leaving the trip alone")
-                continue
-            }
-            deleteTrip(t)
-            done++
-        }
-        return done
-    }
+        archiveThenDeleteTrips(trips, TAG, archive = { syncManager.archiveTripFiles(it) }, delete = { deleteTrip(it) })
 
     /** Delete every trip here, archiving the backup copies as it goes. */
     suspend fun archiveAllTrips(): Int = archiveTrips(tripDao.observeAll().first())
@@ -1133,7 +719,7 @@ class TripRepository(
     suspend fun getTripById(id: Long): TripRecord? = tripDao.getById(id)
 
     suspend fun clearAll() {
-        if (_recording.value) stopRecording()
+        if (recorder.recording.value) stopRecording()
         // Drop any pending trip so the user-initiated wipe doesn't leave a
         // ghost finalize job waiting to enqueue a sync upload.
         cancelPendingTrip()
