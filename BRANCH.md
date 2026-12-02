@@ -6,6 +6,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
+- iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
+- Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.
@@ -26,6 +28,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 ## Please test
 
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **Share a place to EUC Planet (iPhone and Android):** from Apple Maps, Google Maps or OpenStreetMap: does the route builder get the right spot and name? Say the app you shared from.
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?

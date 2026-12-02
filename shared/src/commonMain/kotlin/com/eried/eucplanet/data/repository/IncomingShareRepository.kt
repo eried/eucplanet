@@ -51,6 +51,7 @@ class IncomingShareRepository {
          * VIEW intent. Looks for, in order:
          *   * a `geo:lat,lng[?q=...]` URI
          *   * an Apple Maps link with `ll=` or `coordinate=`
+         *   * an OpenStreetMap link with a marker or `#map=`
          *   * an embedded `lat,lng` decimal pair (Google Maps URLs put
          *     these in `@lat,lng,zoom` or `q=lat,lng`)
          *   * a non-URL line of text usable as a search query (the first
@@ -95,6 +96,11 @@ class IncomingShareRepository {
             //     address parameter that comes first can hold numbers and commas.
             //     A maps.apple/p/... short link has neither and is resolved later.
             appleMaps(text)?.let { return it }
+
+            // 1c. OpenStreetMap links: the marker (mlat=, mlon=) or the map's
+            //     middle (#map=ZOOM/LAT/LNG). Read here: the generic pair below
+            //     would take the zoom for the latitude.
+            openStreetMap(text)?.let { return it }
 
             // 2a. Google Maps URLs encode coords in their internal protobuf
             //     blob as `!3d<lat>!4d<lng>` inside the `data=...` segment.
@@ -183,6 +189,22 @@ class IncomingShareRepository {
                 params[k]?.trim()?.takeIf { it.isNotEmpty() && parseCoords(it) == null }
             }
             return Pending(lat = coords.first, lng = coords.second, label = label)
+        }
+
+        private val OSM = Regex("""https?://(?:www\.)?openstreetmap\.org/\S*""", RegexOption.IGNORE_CASE)
+
+        /** The place in an OpenStreetMap link inside [text]: its marker, else the map's middle. */
+        private fun openStreetMap(text: String): Pending? {
+            for (m in OSM.findAll(text)) {
+                val url = m.value
+                val lat = Regex("""[?&]mlat=(-?\d+(?:\.\d+)?)""").find(url)?.groupValues?.get(1)?.toDoubleOrNull()
+                val lng = Regex("""[?&]mlon=(-?\d+(?:\.\d+)?)""").find(url)?.groupValues?.get(1)?.toDoubleOrNull()
+                val marker = if (lat != null && lng != null) parseCoords("$lat,$lng") else null
+                val middle = Regex("""#map=\d+(?:\.\d+)?/(-?\d+(?:\.\d+)?)/(-?\d+(?:\.\d+)?)""").find(url)
+                    ?.let { parseCoords("${it.groupValues[1]},${it.groupValues[2]}") }
+                (marker ?: middle)?.let { return Pending(lat = it.first, lng = it.second) }
+            }
+            return null
         }
 
         private fun parseCoords(s: String): Pair<Double, Double>? {

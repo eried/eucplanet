@@ -69,4 +69,17 @@ class IosPermissionTextsTest {
             assertEquals("$locale EUCIntentListen", tile, strings(locale)["EUCIntentListen"])
         }
     }
+
+    /** The share extension's two lines (iosApp/ShareExtension), in every language the app has, none left empty. */
+    @Test
+    fun shareExtensionSpeaksEveryLanguage() {
+        val keys = setOf("ShareSentTitle", "ShareSentBody")
+        for (locale in locales + "en") {
+            val texts = Regex("\"(\\w+)\"\\s*=\\s*\"((?:[^\"\\\\]|\\\\.)*)\";")
+                .findAll(repoFile("iosApp/ShareExtension/$locale.lproj/Localizable.strings").readText())
+                .associate { it.groupValues[1] to it.groupValues[2] }
+            assertEquals("iosApp/ShareExtension/$locale.lproj/Localizable.strings", keys, texts.keys)
+            texts.forEach { (key, text) -> assertTrue("$locale $key is empty", text.isNotBlank()) }
+        }
+    }
 }

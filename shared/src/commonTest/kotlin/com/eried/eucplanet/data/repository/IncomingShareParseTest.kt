@@ -72,4 +72,21 @@ class IncomingShareParseTest {
         assertNull(p.lat)
         assertEquals("https://maps.apple/p/AbCdEf.123", p.query)
     }
+
+    @Test
+    fun openStreetMapMarkerWinsOverTheZoom() {
+        // What Safari shares from openstreetmap.org: the bare site, the page and its title.
+        val p = IncomingShareRepository.parse(
+            "https://www.openstreetmap.org/\nhttps://www.openstreetmap.org/?mlat=59.9111&mlon=10.7528#map=17/59.911100/10.752800\nOpenStreetMap"
+        )!!
+        assertEquals(59.9111, p.lat!!, absoluteTolerance = 1e-9)
+        assertEquals(10.7528, p.lng!!, absoluteTolerance = 1e-9)
+    }
+
+    @Test
+    fun openStreetMapWithoutMarkerUsesTheMapsMiddle() {
+        val p = IncomingShareRepository.parse("https://www.openstreetmap.org/#map=15/-33.43720/-70.65060")!!
+        assertEquals(-33.4372, p.lat!!, absoluteTolerance = 1e-9)
+        assertEquals(-70.6506, p.lng!!, absoluteTolerance = 1e-9)
+    }
 }

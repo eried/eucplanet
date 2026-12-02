@@ -77,6 +77,9 @@ object IosAppStart {
         IosTripMeter.meter
         // Leaderboard uploads at launch and on every return to the front.
         IosEucStats.start()
+        // A place shared from the share sheet, taken each time the app comes
+        // to the front (the extension cannot open the app).
+        IosSharedPlaces.start()
         // The charge alerts, as WheelService posts them on Android.
         IosChargeAlerts.start()
         // The radar and the tyre caps, as WheelService injects them on Android:
