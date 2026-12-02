@@ -25,6 +25,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?
