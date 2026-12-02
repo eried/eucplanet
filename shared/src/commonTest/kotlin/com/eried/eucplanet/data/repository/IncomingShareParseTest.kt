@@ -38,4 +38,38 @@ class IncomingShareParseTest {
         assertNull(p.lat)
         assertEquals("Oslo Sentralstasjon", p.query)
     }
+
+    @Test
+    fun appleMapsLinkWithLlAndName() {
+        val p = IncomingShareRepository.parse(
+            "https://maps.apple.com/?address=Karl%20Johans%20gate%201,%200154%20Oslo&auid=123&ll=59.9111,10.7528&lsp=9902&q=Oslo%20S"
+        )!!
+        assertEquals(59.9111, p.lat!!, absoluteTolerance = 1e-9)
+        assertEquals(10.7528, p.lng!!, absoluteTolerance = 1e-9)
+        assertEquals("Oslo S", p.label)
+    }
+
+    @Test
+    fun appleMapsPlaceLinkWithCoordinate() {
+        val p = IncomingShareRepository.parse(
+            "Oslo S\nhttps://maps.apple.com/place?address=Jernbanetorget%201&coordinate=59.9111%2C10.7528&name=Oslo+S&place-id=I1"
+        )!!
+        assertEquals(59.9111, p.lat!!, absoluteTolerance = 1e-9)
+        assertEquals(10.7528, p.lng!!, absoluteTolerance = 1e-9)
+        assertEquals("Oslo S", p.label)
+    }
+
+    @Test
+    fun appleMapsDroppedPinHasNoLabel() {
+        val p = IncomingShareRepository.parse("https://maps.apple.com/?ll=-33.4372,-70.6506&q=-33.4372,-70.6506")!!
+        assertEquals(-33.4372, p.lat!!, absoluteTolerance = 1e-9)
+        assertNull(p.label)
+    }
+
+    @Test
+    fun appleMapsShortLinkIsResolvedLater() {
+        val p = IncomingShareRepository.parse("https://maps.apple/p/AbCdEf.123")!!
+        assertNull(p.lat)
+        assertEquals("https://maps.apple/p/AbCdEf.123", p.query)
+    }
 }

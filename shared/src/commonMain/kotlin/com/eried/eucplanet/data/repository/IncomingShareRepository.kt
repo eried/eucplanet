@@ -50,6 +50,7 @@ class IncomingShareRepository {
          * Best-effort parser for whatever Android handed us on a SEND /
          * VIEW intent. Looks for, in order:
          *   * a `geo:lat,lng[?q=...]` URI
+         *   * an Apple Maps link with `ll=` or `coordinate=`
          *   * an embedded `lat,lng` decimal pair (Google Maps URLs put
          *     these in `@lat,lng,zoom` or `q=lat,lng`)
          *   * a non-URL line of text usable as a search query (the first
@@ -87,6 +88,13 @@ class IncomingShareRepository {
                 val coords = parseCoords(afterScheme.substringBefore('?'))
                 if (coords != null) return Pending(lat = coords.first, lng = coords.second)
             }
+
+            // 1b. Apple Maps links: maps.apple.com/?ll=LAT,LNG&q=NAME (older
+            //     iPhones) and maps.apple.com/place?coordinate=LAT,LNG&name=NAME
+            //     (iOS 18 and later). Read before the generic pair below: the
+            //     address parameter that comes first can hold numbers and commas.
+            //     A maps.apple/p/... short link has neither and is resolved later.
+            appleMaps(text)?.let { return it }
 
             // 2a. Google Maps URLs encode coords in their internal protobuf
             //     blob as `!3d<lat>!4d<lng>` inside the `data=...` segment.
@@ -157,6 +165,24 @@ class IncomingShareRepository {
                 .map { it.trim() }
                 .firstOrNull { it.startsWith("http", ignoreCase = true) }
             return if (urlLine != null) Pending(query = urlLine) else null
+        }
+
+        private val APPLE_MAPS = Regex("""https?://maps\.apple\.com/\S*""", RegexOption.IGNORE_CASE)
+
+        /** The place in an Apple Maps link inside [text], or null when there is none with a position. */
+        private fun appleMaps(text: String): Pending? {
+            val url = APPLE_MAPS.find(text)?.value ?: return null
+            val params = url.substringAfter('?', "").substringBefore('#').split('&')
+                .mapNotNull { kv ->
+                    val k = kv.substringBefore('=', "")
+                    if (k.isEmpty()) null else k.lowercase() to (runCatching { FormUrl.decode(kv.substringAfter('=')) }.getOrNull() ?: return@mapNotNull null)
+                }.toMap()
+            val coords = listOf("coordinate", "ll", "sll", "center")
+                .firstNotNullOfOrNull { params[it]?.let(::parseCoords) } ?: return null
+            val label = listOf("name", "q").firstNotNullOfOrNull { k ->
+                params[k]?.trim()?.takeIf { it.isNotEmpty() && parseCoords(it) == null }
+            }
+            return Pending(lat = coords.first, lng = coords.second, label = label)
         }
 
         private fun parseCoords(s: String): Pair<Double, Double>? {
