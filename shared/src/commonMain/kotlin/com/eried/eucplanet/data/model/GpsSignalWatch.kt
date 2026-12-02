@@ -35,6 +35,9 @@ class GpsSignalWatch(
     @Volatile private var lastFixMs = 0L
     private var lossJob: Job? = null
 
+    /** Tracking now: a trip records or guidance runs with the GPS on. */
+    val isTracking: Boolean get() = tracking
+
     private val _events = MutableSharedFlow<GpsSignalEvent>(extraBufferCapacity = 4)
     /** Genuine GPS acquired / lost events; power management is never emitted here. */
     val events: SharedFlow<GpsSignalEvent> = _events.asSharedFlow()

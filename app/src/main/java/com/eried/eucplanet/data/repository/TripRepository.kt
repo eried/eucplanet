@@ -9,10 +9,13 @@ import android.util.Log
 import com.eried.eucplanet.R
 import com.eried.eucplanet.ble.ConnectionState
 import com.eried.eucplanet.data.db.TripDao
-import com.eried.eucplanet.data.model.GpsIdleOff
-import com.eried.eucplanet.data.model.GpsPowerPolicy
+import com.eried.eucplanet.data.model.GpsDemand
+import com.eried.eucplanet.data.model.GpsPowerController
+import com.eried.eucplanet.data.model.GpsPowerRules
 import com.eried.eucplanet.data.model.GpsSignalEvent
+import com.eried.eucplanet.data.model.GpsSignalWatch
 import com.eried.eucplanet.data.model.GpsTier
+import com.eried.eucplanet.data.model.LocationEngine
 import com.eried.eucplanet.data.model.TripRecord
 import com.eried.eucplanet.util.AppForeground
 import com.eried.eucplanet.data.sync.SyncManager
@@ -36,8 +39,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.eried.eucplanet.util.TripCsv
 import java.io.File
@@ -156,21 +157,13 @@ class TripRepository(
     @Volatile private var phoneGpsIntervalMs: Long = 1000L
     // Slow keep-warm interval for the idle (balanced / low-power) GPS tiers.
     @Volatile private var phoneGpsIdleIntervalMs: Long = 10000L
-    // Cached so the non-suspend recomputeGpsTier can read it. Seconds of idle
-    // before GPS is fully released; 0 = immediately. See GpsPowerPolicy / OFF.
-    @Volatile private var gpsIdleOffDelaySec: Int = 30
-    // Seconds a connected wheel stands still before it counts as parked and
-    // GPS slows down; 0 = never. See ParkedDetector / GpsTier.PARKED.
-    @Volatile private var gpsParkedDelaySec: Int = 120
-    private val parkedDetector = com.eried.eucplanet.data.model.ParkedDetector()
-    @Volatile private var gpsParked = false
 
     // Demand-driven GPS power (GpsPowerPolicy). The stream only runs after a real
     // consumer calls startLocationUpdates(); once running it self-adjusts its tier
     // from recording / navigating / sharing / a visible watch map /
     // wheel-connected / app-visible so it never burns the 1 Hz high-accuracy
-    // stream when nothing needs it.
-    @Volatile private var gpsStreamRequested = false
+    // stream when nothing needs it. The wiring is shared with the iPhone
+    // (GpsPowerController); this repository owns the fused request.
     @Volatile private var gpsNavigating = false
     // Live location share is running: friends are watching this rider's dot, so
     // GPS stays at 1 Hz even with the app backgrounded and no wheel connected.
@@ -179,19 +172,87 @@ class TripRepository(
     // A HUD is linked and its carousel has the Map screen, which is drawn from
     // this phone's position.
     @Volatile private var gpsHudMapLinked = false
-    @Volatile private var currentGpsTier: GpsTier? = null
-    // Pending fully-off after the idle grace (gpsIdleOffDelaySec); cancelled the
-    // moment any input changes, since recompute re-decides.
-    private val idleOff = GpsIdleOff(scope)
-    // GPS signal state machine (drives the "GPS acquired/lost" voice). It runs
-    // ONLY while a trip is recording or navigation is active - when GPS is both
+
+    private val gpsDemand: GpsDemand = object : GpsDemand {
+        override val recording get() = _recording.value
+        override val navigating get() = gpsNavigating
+        override val connected get() =
+            wheelRepository.connectionState.value == ConnectionState.CONNECTED
+        override val appVisible get() = AppForeground.isForeground.value
+        override val sharing get() = gpsSharing
+        override val watchMapVisible get() = gpsWatchMapVisible
+        override val hudMapLinked get() = gpsHudMapLinked
+    }
+
+    // The fused request for each tier the shared controller picks.
+    private val gpsEngine: LocationEngine = object : LocationEngine {
+        override fun canLocate() = hasLocationPermission()
+
+        override fun havePosition() = _currentLocation.value != null
+
+        @SuppressLint("MissingPermission")
+        override fun apply(tier: GpsTier): Boolean {
+            // OFF: release the GPS entirely (ultra battery saving idle state) and
+            // drop the last position so the fix indicator reads honestly. The
+            // stream re-arms on the next recompute when a higher tier is due.
+            if (tier == GpsTier.OFF) {
+                if (locationUpdatesActive) {
+                    fusedLocationClient.removeLocationUpdates(locationCallback)
+                    locationUpdatesActive = false
+                    Log.i(TAG, "GPS tier=OFF - released (background, disconnected, idle)")
+                }
+                _currentLocation.value = null
+                return true
+            }
+            val (priority, interval) = when (tier) {
+                GpsTier.HIGH -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIntervalMs
+                GpsTier.PARKED -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIdleIntervalMs
+                GpsTier.BALANCED -> Priority.PRIORITY_BALANCED_POWER_ACCURACY to phoneGpsIdleIntervalMs
+                GpsTier.LOW -> Priority.PRIORITY_LOW_POWER to phoneGpsIdleIntervalMs
+                GpsTier.OFF -> return false
+            }
+            val request = LocationRequest.Builder(priority, interval)
+                .setMinUpdateIntervalMillis(interval / 2)
+                .build()
+            return try {
+                // Re-registering the same callback replaces its prior request, so a
+                // tier change swaps power level without a gap in fixes.
+                fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
+                locationUpdatesActive = true
+                Log.i(TAG, "GPS tier=$tier priority=$priority interval=${interval}ms")
+                true
+            } catch (e: SecurityException) {
+                Log.e(TAG, "Location permission missing", e)
+                false
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to request location updates", e)
+                false
+            }
+        }
+
+        override fun stop() {
+            fusedLocationClient.removeLocationUpdates(locationCallback)
+            locationUpdatesActive = false
+            Log.i(TAG, "Location updates stopped (received $locationFixCount fixes this session)")
+        }
+    }
+
+    // The tier wiring shared with the iPhone: the idle grace (gpsIdleOffDelaySec),
+    // the parked wheel (gpsParkedDelaySec, see ParkedDetector) and the GPS signal
+    // state machine (drives the "GPS acquired/lost" voice). The voice runs ONLY
+    // while a trip is recording or navigation is active - when GPS is both
     // needed AND the app is kept awake, so a stale stream means a genuine
     // satellite loss rather than OEM doze throttling our background location. It
     // never voices the app's own power management (idle power-down, or re-engage
-    // on app open / wheel connect). Announces only a GENUINE satellite loss/regain.
-    // The shared state machine (GpsSignalWatch), fed every fix and told when
-    // tracking starts and stops.
-    private val gpsSignal = com.eried.eucplanet.data.model.GpsSignalWatch(scope)
+    // on app open / wheel connect).
+    private val gpsPower: GpsPowerController = GpsPowerController(
+        engine = gpsEngine,
+        demand = gpsDemand,
+        rules = GpsPowerRules.ANDROID,
+        clock = { android.os.SystemClock.elapsedRealtime() },
+        scope = scope,
+    )
+    private val gpsSignal: GpsSignalWatch = gpsPower.signal
     /** Genuine GPS acquired/lost events; power management is never emitted here.
      *  WheelService speaks these through the shared RideSession. */
     val gpsSignalEvents: kotlinx.coroutines.flow.SharedFlow<GpsSignalEvent> = gpsSignal.events
@@ -204,56 +265,24 @@ class TripRepository(
     private val MAX_PLOT_ACCURACY_M = 50f  // reject fixes worse than this for the recorded track
 
     init {
-        scope.launch {
-            settingsRepository.settings.collect {
+        // Re-evaluate the GPS tier whenever any input changes. A settings change
+        // re-issues the request at the current tier, with the new intervals.
+        gpsPower.bind(
+            scope = scope,
+            triggers = listOf(_recording, AppForeground.isForeground),
+            connectionState = wheelRepository.connectionState,
+            wheelData = wheelRepository.wheelData,
+            chargeStatus = wheelRepository.chargeStatus,
+            settings = settingsRepository.settings,
+            beforeSettings = {
                 phoneGpsIntervalMs = it.phoneGpsIntervalMs.toLong().coerceAtLeast(100L)
                 phoneGpsIdleIntervalMs = it.phoneGpsIdleIntervalMs.toLong().coerceAtLeast(1000L)
-                gpsIdleOffDelaySec = it.gpsIdleOffDelaySec.coerceAtLeast(0)
-                gpsParkedDelaySec = it.gpsParkedDelaySec.coerceAtLeast(0)
-                // An interval change re-issues the request at the current tier.
-                currentGpsTier = null
-                recomputeGpsTier()
-            }
-        }
-        // Re-evaluate the GPS tier whenever any input changes.
-        scope.launch { _recording.collect { recomputeGpsTier() } }
-        scope.launch {
-            wheelRepository.connectionState.collect {
-                // Parked belongs to one connection: a wheel that just
-                // connected has to stand still for the full delay again.
-                if (it != ConnectionState.CONNECTED) {
-                    parkedDetector.reset()
-                    gpsParked = false
-                }
-                recomputeGpsTier()
-            }
-        }
-        // Parked or not, from every frame, so the first one that moves brings
-        // the full rate back. The tier is only looked at again when it flips.
-        scope.launch {
-            wheelRepository.wheelData
-                .map { data ->
-                    val status = wheelRepository.chargeStatus.value
-                    parkedDetector.update(
-                        nowMs = android.os.SystemClock.elapsedRealtime(),
-                        moving = com.eried.eucplanet.service.AutoRecordPolicy.isMoving(data.speed),
-                        charging = status == com.eried.eucplanet.data.model.ChargeStatus.Charging ||
-                            status == com.eried.eucplanet.data.model.ChargeStatus.Full,
-                        stillMs = gpsParkedDelaySec * 1000L,
-                    )
-                }
-                .distinctUntilChanged()
-                .collect { parked ->
-                    gpsParked = parked &&
-                        wheelRepository.connectionState.value == ConnectionState.CONNECTED
-                    recomputeGpsTier()
-                }
-        }
-        scope.launch { AppForeground.isForeground.collect { recomputeGpsTier() } }
+            },
+        )
         // Joining or leaving a group changes the tier the same way navigation
         // does. Resolved here, off the constructor thread, so the Lazy
         // above never re-enters this repository's own construction.
-        scope.launch { shareSession.value.sharing.collect { gpsSharing = it; recomputeGpsTier() } }
+        scope.launch { shareSession.value.sharing.collect { gpsSharing = it; gpsPower.recompute() } }
     }
 
     // The just-stopped trip waiting for grace-period finalization, plus the job
@@ -321,16 +350,9 @@ class TripRepository(
 
     private fun onGpsFix() = gpsSignal.onFix()
 
-    /** Enter tracking (a recording or navigation just started). Silent: a recent fix stays FIXED,
-     *  otherwise we wait for the first fix, which is a power-on and not voiced. */
-    private fun startGpsTracking() = gpsSignal.startTracking(havePosition = _currentLocation.value != null)
-
-    /** Leave tracking (no recording or navigation, or GPS off). Silent. */
-    private fun stopGpsTracking() = gpsSignal.stopTracking()
-
     /**
      * Ensure the demand-driven GPS stream is running. Callers no longer force a
-     * power level - the tier is picked by [recomputeGpsTier] from what actually
+     * power level - the tier is picked by the shared GpsPowerController from what actually
      * needs a position (recording / navigating / sharing / connected /
      * app-visible), so a
      * bare "be ready" call from a UI screen costs a low-power keep-warm fix, not
@@ -345,11 +367,8 @@ class TripRepository(
             Log.d(TAG, "startLocationUpdates: no location permission yet, skipping")
             return
         }
-        val firstStart = !gpsStreamRequested
-        gpsStreamRequested = true
-        recomputeGpsTier()
         // Warm the UI's first fix once per stream start (not on every tier flip).
-        if (firstStart) warmUpFirstFix()
+        if (gpsPower.request()) warmUpFirstFix()
     }
 
     private fun hasLocationPermission(): Boolean =
@@ -366,91 +385,20 @@ class TripRepository(
      */
     fun setNavigating(active: Boolean) {
         gpsNavigating = active
-        recomputeGpsTier()
+        gpsPower.recompute()
     }
 
     fun setWatchMapVisible(visible: Boolean) {
         gpsWatchMapVisible = visible
         if (visible) startLocationUpdates()
-        recomputeGpsTier()
+        gpsPower.recompute()
     }
 
     fun setHudMapLinked(linked: Boolean) {
         if (gpsHudMapLinked == linked) return
         gpsHudMapLinked = linked
         if (linked) startLocationUpdates()
-        recomputeGpsTier()
-    }
-
-    /** Pick the GPS tier for the current demand and (re)issue the fused request. */
-    private fun recomputeGpsTier() {
-        if (!gpsStreamRequested || !hasLocationPermission()) return
-        val connected = wheelRepository.connectionState.value == ConnectionState.CONNECTED
-        val tier = GpsPowerPolicy.tierFor(
-            recording = _recording.value,
-            navigating = gpsNavigating,
-            connected = connected,
-            appVisible = AppForeground.isForeground.value,
-            sharing = gpsSharing,
-            watchMapVisible = gpsWatchMapVisible,
-            hudMapLinked = gpsHudMapLinked,
-            parked = gpsParked,
-        )
-        // OFF goes through the idle grace (a LOW fix, then released); any
-        // other tier cancels a pending off. Shared with the iPhone.
-        idleOff.decide(tier, currentGpsTier, gpsIdleOffDelaySec, ::applyTier)
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun applyTier(tier: GpsTier) {
-        // OFF: release the GPS entirely (ultra battery saving idle state) and
-        // drop the last position so the fix indicator reads honestly. The stream
-        // re-arms on the next recomputeGpsTier when a higher tier is due.
-        if (tier == GpsTier.OFF) {
-            if (locationUpdatesActive) {
-                fusedLocationClient.removeLocationUpdates(locationCallback)
-                locationUpdatesActive = false
-                Log.i(TAG, "GPS tier=OFF - released (background, disconnected, idle)")
-            }
-            // Power-down is silent (stop tracking); the indicator still reads
-            // "no fix" honestly from the nulled position.
-            stopGpsTracking()
-            _currentLocation.value = null
-            currentGpsTier = GpsTier.OFF
-            return
-        }
-        // The genuine-signal voice runs ONLY while a trip is recording or
-        // navigation is active - when GPS staleness truly matters AND the app is
-        // kept awake. When GPS is HIGH merely because a wheel is connected in the
-        // background, aggressive OEM doze (notably Samsung) throttles fix delivery
-        // in ~10-30 s bursts; the loss watchdog would otherwise mis-read those
-        // gaps as a stream of "signal lost / acquired". Gate on the real need so
-        // that stays silent. The GPS power tier itself is unchanged (dashboard /
-        // HUD speed stays live while connected).
-        if (_recording.value || gpsNavigating) startGpsTracking() else stopGpsTracking()
-        if (tier == currentGpsTier && locationUpdatesActive) return
-        val (priority, interval) = when (tier) {
-            GpsTier.HIGH -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIntervalMs
-            GpsTier.PARKED -> Priority.PRIORITY_HIGH_ACCURACY to phoneGpsIdleIntervalMs
-            GpsTier.BALANCED -> Priority.PRIORITY_BALANCED_POWER_ACCURACY to phoneGpsIdleIntervalMs
-            GpsTier.LOW -> Priority.PRIORITY_LOW_POWER to phoneGpsIdleIntervalMs
-            GpsTier.OFF -> return
-        }
-        val request = LocationRequest.Builder(priority, interval)
-            .setMinUpdateIntervalMillis(interval / 2)
-            .build()
-        try {
-            // Re-registering the same callback replaces its prior request, so a
-            // tier change swaps power level without a gap in fixes.
-            fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
-            locationUpdatesActive = true
-            currentGpsTier = tier
-            Log.i(TAG, "GPS tier=$tier priority=$priority interval=${interval}ms")
-        } catch (e: SecurityException) {
-            Log.e(TAG, "Location permission missing", e)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to request location updates", e)
-        }
+        gpsPower.recompute()
     }
 
     /**
@@ -510,13 +458,10 @@ class TripRepository(
 
     /** Fully stop GPS (Stop all). Ordinary teardown just lets the tier fall to idle. */
     fun stopLocationUpdates() {
-        fusedLocationClient.removeLocationUpdates(locationCallback)
-        locationUpdatesActive = false
-        gpsStreamRequested = false
+        // Android's Stop all also forgets the watch map and HUD map demand.
         gpsWatchMapVisible = false
         gpsHudMapLinked = false
-        currentGpsTier = null
-        Log.i(TAG, "Location updates stopped (received $locationFixCount fixes this session)")
+        gpsPower.release()
     }
 
     fun getTripsDir(): File {
