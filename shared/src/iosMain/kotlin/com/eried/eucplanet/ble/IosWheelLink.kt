@@ -130,7 +130,8 @@ class IosWheelLink(
     private var writeType = GattCharacteristic.WRITE_TYPE_DEFAULT
     private var pendingWriteAck: Channel<Boolean>? = null
     private var virtualWheel: VirtualWheel? = null
-    private var virtualTickJob: Job? = null
+    // The virtual wheel's handshake and 100 ms tick, shared with Android.
+    private val virtualSession = VirtualWheelSession(scope)
     private var wantScan = false
 
     private val peripherals = mutableMapOf<String, CBPeripheral>()
@@ -319,8 +320,7 @@ class IosWheelLink(
     private fun teardown() {
         rssiJob?.cancel()
         rssiJob = null
-        virtualTickJob?.cancel()
-        virtualTickJob = null
+        virtualSession.stop()
         virtualWheel = null
         writerJob?.cancel()
         writerJob = null
@@ -375,21 +375,13 @@ class IosWheelLink(
         _connectionState.value = ConnectionState.CONNECTING
         currentName?.let { n -> adapter.notifyConnectingTo(n)?.let { _decodedResults.tryEmit(it) } }
         _connectedBrand.value = adapter.brand
-        scope.launch {
-            delay(150)
-            _connectionState.value = ConnectionState.INITIALIZING
-            for (resp in wheel.onConnect()) emitNotification(resp)
-            delay(150)
-            markConnected()
-        }
-        val tickStart = System.currentTimeMillis()
-        virtualTickJob = scope.launch {
-            while (true) {
-                delay(100)
-                val w = virtualWheel ?: break
-                for (resp in w.onTick(System.currentTimeMillis() - tickStart)) emitNotification(resp)
-            }
-        }
+        virtualSession.start(
+            wheel = wheel,
+            current = { virtualWheel },
+            emit = ::emitNotification,
+            onInitializing = { _connectionState.value = ConnectionState.INITIALIZING },
+            onConnected = ::markConnected,
+        )
     }
 
     private fun markConnected() {
@@ -397,9 +389,9 @@ class IosWheelLink(
         _connectionState.value = ConnectionState.CONNECTED
         Log.i(TAG, "Connected: ${currentName ?: "(none)"} as ${adapter.familyDisplayName}")
         rxCount = 0
-        _connectedSinceMs.value = System.currentTimeMillis()
+        _connectedSinceMs.value = noData.connected()
         DiagnosticsLogger.note("Connected: name=${currentName ?: "(none)"} adapter=${adapter.familyDisplayName}")
-        writerJob = scope.launch { drainWrites() }
+        writerJob = scope.launch { WheelLinkCore.drainWrites(writePort) }
         armNoDataWatchdog()
         // The BT signal metric and proximity lock read it, as on Android. A
         // virtual wheel has no radio, so it stays unknown.
@@ -414,65 +406,82 @@ class IosWheelLink(
     /** Frames since the link came up; the first few are logged for the field log. */
     private var rxCount = 0
 
-    /** When the wheel last sent anything; the no-data watchdog reads it. */
-    private var lastDataMs = 0L
+    /** The "connected but no telemetry" watchdog, shared with Android. */
+    private val noData = NoDataWatchdog(
+        clock = { System.currentTimeMillis() },
+        after = { delayMs, block -> scope.launch { delay(delayMs); block() } },
+    )
 
     /**
      * Android's "connected but no telemetry" detector: a healthy wheel streams
      * within a second or two of connecting. If nothing at all arrives in
-     * [NO_DATA_TIMEOUT_MS], the wheel took the link but never started (a fast
-     * power cycle, a cold boot), so the rider is told once and the link is let
-     * go cleanly, freeing the wheel's one connection for a fresh try or another
-     * app. No repair storm: Android proved it never brings such a wheel back.
-     * Any frame keeps the link, so a slow wheel is never dropped.
+     * [WheelLinkCore.NO_DATA_TIMEOUT_MS], the wheel took the link but never
+     * started (a fast power cycle, a cold boot), so the rider is told once and
+     * the link is let go cleanly, freeing the wheel's one connection for a
+     * fresh try or another app. No repair storm: Android proved it never
+     * brings such a wheel back. Any frame keeps the link, so a slow wheel is
+     * never dropped.
      */
     private fun armNoDataWatchdog() {
         val connectedAt = _connectedSinceMs.value
         val linked = peripheral
         val virtual = virtualWheel
-        scope.launch {
-            delay(NO_DATA_TIMEOUT_MS)
-            if (_connectionState.value == ConnectionState.CONNECTED && peripheral === linked &&
-                virtualWheel === virtual && _connectedSinceMs.value == connectedAt && lastDataMs < connectedAt
-            ) {
-                Log.w(TAG, "No telemetry ${NO_DATA_TIMEOUT_MS}ms after connect - releasing the phantom link")
-                DiagnosticsLogger.note("No telemetry after connect - releasing the link so the rider can power-cycle")
-                notify(org.jetbrains.compose.resources.getString(Res.string.wheel_no_data_reset))
-                disconnect()
-            }
+        noData.arm(
+            stillThisLink = {
+                _connectionState.value == ConnectionState.CONNECTED && peripheral === linked &&
+                    virtualWheel === virtual && _connectedSinceMs.value == connectedAt
+            },
+        ) {
+            Log.w(TAG, "No telemetry ${WheelLinkCore.NO_DATA_TIMEOUT_MS}ms after connect - releasing the phantom link")
+            DiagnosticsLogger.note("No telemetry after connect - releasing the link so the rider can power-cycle")
+            notify(org.jetbrains.compose.resources.getString(Res.string.wheel_no_data_reset))
+            disconnect()
         }
     }
 
     private fun emitNotification(bytes: ByteArray) {
-        lastDataMs = System.currentTimeMillis()
+        noData.frameArrived()
         if (rxCount++ < 3) Log.i(TAG, "Wheel data: ${bytes.size} bytes")
         DiagnosticsLogger.rx(bytes)
         for (result in adapter.onRawNotification(bytes)) _decodedResults.tryEmit(result)
     }
 
-    /** One write at a time, retried per [BleWriteQueue] policy, like the Android writer. */
-    private suspend fun drainWrites() {
-        while (true) {
-            val entry = writeQueue.take()
-            if (entry == null) {
-                writeSignal.receive()
-                continue
-            }
-            virtualWheel?.let { w ->
-                for (resp in w.onWrite(entry.data)) emitNotification(resp)
-                continue
-            }
-            val p = peripheral ?: return
-            val c = writeChar ?: return
-            // One frame can be several writes on a profile with a write size
-            // limit (InMotion V1's 20 bytes). All of them go out here, each
-            // acked before the next, as on Android; a whole V1 frame in one
-            // write would be a GATT long write, which drops the V1's link.
-            for (piece in adapter.bleProfile().writePieces(entry.data)) {
-                // A piece that never went leaves half a frame; the rest is dropped.
-                if (!writePiece(p, c, piece)) break
-            }
+    /**
+     * This link as the shared write drain sees it (WheelLinkCore.drainWrites,
+     * the Android writer's loop). The peripheral and write characteristic are
+     * taken once per frame; without them the drain ends, as it always has
+     * here (markConnected starts a new one).
+     */
+    private val writePort = object : WheelWritePort<IosFrameLink> {
+        override fun take(): BleWriteQueue.Entry? = writeQueue.take()
+
+        override suspend fun awaitOffer() {
+            writeSignal.receive()
         }
+
+        override val virtualWheel: VirtualWheel? get() = this@IosWheelLink.virtualWheel
+
+        override fun emitVirtual(bytes: ByteArray) = emitNotification(bytes)
+
+        override fun frameLink(): IosFrameLink? {
+            val p = peripheral ?: return null
+            val c = writeChar ?: return null
+            return IosFrameLink(p, c)
+        }
+
+        override val stopWithoutLink = true
+
+        override fun profile(): BleProfile = adapter.bleProfile()
+
+        // InMotion V1's 20-byte pieces each come through here, acked before
+        // the next, as on Android; a whole V1 frame in one write would be a
+        // GATT long write, which drops the V1's link.
+        override suspend fun attempt(link: IosFrameLink, piece: ByteArray): WheelWriteOutcome =
+            if (writePiece(link.peripheral, link.characteristic, piece)) WheelWriteOutcome.ACCEPTED
+            else WheelWriteOutcome.CONNECTION_LOST
+
+        // CoreBluetooth never refuses a write on the spot, so nothing is retried or given up.
+        override fun gaveUp(attempts: Int, frameSize: Int) = Unit
     }
 
     /**
@@ -487,7 +496,7 @@ class IosWheelLink(
         if (writeType == GattCharacteristic.WRITE_TYPE_NO_RESPONSE) {
             // CoreBluetooth drops a no-response write while its buffer is full;
             // wait for room, up to the 200 ms Android gives its local callback.
-            withTimeoutOrNull(WRITE_ACK_NO_RESPONSE_MS) {
+            withTimeoutOrNull(WheelLinkCore.WRITE_ACK_NO_RESPONSE_MS) {
                 while (!p.canSendWriteWithoutResponse) delay(5)
             }
             p.writeValue(piece.toNSData(), c, CBCharacteristicWriteWithoutResponse)
@@ -498,9 +507,9 @@ class IosWheelLink(
         val ack = Channel<Boolean>(1)
         pendingWriteAck = ack
         p.writeValue(piece.toNSData(), c, CBCharacteristicWriteWithResponse)
-        val acked = withTimeoutOrNull(WRITE_ACK_TIMEOUT_MS) { ack.receive() }
+        val acked = withTimeoutOrNull(WheelLinkCore.WRITE_ACK_TIMEOUT_MS) { ack.receive() }
         pendingWriteAck = null
-        if (acked == null) DiagnosticsLogger.note("Write ACK timed out after $WRITE_ACK_TIMEOUT_MS ms (${piece.size}B)")
+        if (acked == null) DiagnosticsLogger.note("Write ACK timed out after ${WheelLinkCore.WRITE_ACK_TIMEOUT_MS} ms (${piece.size}B)")
         return true
     }
 
@@ -649,15 +658,13 @@ class IosWheelLink(
         override fun peripheral(peripheral: CBPeripheral, didDiscoverServices: NSError?) {
             val services = peripheral.services.orEmpty().map { it as CBService }
             Log.i(TAG, "Services: ${services.map { it.UUID.UUIDString }}" + (didDiscoverServices?.let { " error=${it.localizedDescription}" } ?: ""))
-            var profile = adapter.bleProfile()
-            if (services.none { it.UUID.toUuid() == profile.serviceUuid }) {
-                val discovered = services.mapTo(HashSet()) { it.UUID.toUuid() }
-                Log.w(TAG, "Service ${profile.serviceUuid} not on wheel; discovered=$discovered")
-                if (adapter.pickAdapterByDiscoveredServices(discovered, currentName)) {
-                    profile = adapter.bleProfile()
-                    _connectedBrand.value = adapter.brand
-                }
+            // The adapter may need to re-route by what is there (WheelLinkCore.routeByServices, as Android).
+            val discovered = services.mapTo(HashSet()) { it.UUID.toUuid() }
+            val route = WheelLinkCore.routeByServices(adapter, discovered, currentName) { missing ->
+                Log.w(TAG, "Service ${missing.serviceUuid} not on wheel; discovered=$discovered")
             }
+            if (route.rerouted) _connectedBrand.value = adapter.brand
+            val profile = route.profile
             val notifyService = services.firstOrNull { it.UUID.toUuid() == profile.serviceUuid }
             val writeService = services.firstOrNull { it.UUID.toUuid() == profile.effectiveWriteServiceUuid }
             if (notifyService == null || writeService == null) {
@@ -695,7 +702,7 @@ class IosWheelLink(
                     peripheral.setNotifyValue(true, c)
                     // Some stacks never confirm the subscription; go anyway, as Android does.
                     scope.launch {
-                        delay(CCCD_TIMEOUT_MS)
+                        delay(WheelLinkCore.CCCD_CONFIRM_TIMEOUT_MS)
                         if (_connectionState.value == ConnectionState.INITIALIZING && writeChar != null) {
                             DiagnosticsLogger.note("Notification subscribe never confirmed - connecting anyway")
                             markConnected()
@@ -767,9 +774,6 @@ class IosWheelLink(
 
     private companion object {
         const val TAG = "IosWheelLink"
-        const val CCCD_TIMEOUT_MS = 4_000L
-        /** No frame at all this long after connecting: the link is mute (Android's NO_DATA_TIMEOUT_MS). */
-        const val NO_DATA_TIMEOUT_MS = 15_000L
 
         /** The wheels' services: HM-10 (KingSong, Begode, Veteran, InMotion V1 notify), InMotion V1 write, Nordic UART. */
         val WHEEL_SERVICES = listOf(
@@ -780,12 +784,12 @@ class IosWheelLink(
 
         /** A wheel already linked has no scan signal; list it as strong, it is right here. */
         const val HELD_RSSI = -40
-        const val WRITE_ACK_TIMEOUT_MS = 1_500L
         const val NO_RESPONSE_GAP_MS = 20L
-        // Android's WRITE_ACK_NO_RESPONSE_MS.
-        const val WRITE_ACK_NO_RESPONSE_MS = 200L
     }
 }
+
+/** The peripheral and write characteristic one frame goes out on. */
+private class IosFrameLink(val peripheral: CBPeripheral, val characteristic: CBCharacteristic)
 
 /** CoreBluetooth shortens Bluetooth SIG UUIDs to 4 hex digits; expand them first. */
 private fun CBUUID.toUuid(): Uuid {

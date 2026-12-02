@@ -64,15 +64,9 @@ class BleConnectionManager(
          *  failed GATT client to close, short enough to still feel like one tap. */
         private const val MANUAL_RETRY_DELAY_MS = 600L
 
-        /** If we reach CONNECTED but no notification arrives within this window,
-         *  the link is a phantom: the wheel accepted the connection and acked our
-         *  writes but never started streaming (fast power-cycle, or a cold boot
-         *  before the wheel is ready). We inform the rider and release the link -
-         *  we do NOT churn the GATT to "repair" it (see the watchdog in
-         *  markReadyAndConnected for why). Generous so a slow-to-stream wheel
-         *  (KingSong nudge, V8S cold-boot whose heartbeat frames already count as
-         *  data) never trips it; any real frame resets the timer. */
-        private const val NO_DATA_TIMEOUT_MS = 15000L
+        // The "connected but no telemetry" window (15 s) is shared with the
+        // iPhone: see WheelLinkCore.NO_DATA_TIMEOUT_MS and the watchdog in
+        // markReadyAndConnected.
 
         /** How long a connect attempt may sit with NO GATT callback at all
          *  before we give up on it. Some stacks (Samsung with the screen off,
@@ -142,12 +136,13 @@ class BleConnectionManager(
 
     private var gatt: BluetoothGatt? = null
 
-    // "Connected but no telemetry" watchdog state. lastDataMs is the wall-clock of
-    // the last notification received; connectedAtMs is when the current connection
-    // went CONNECTED. If lastDataMs is still older than connectedAtMs when the
-    // watchdog fires, no data ever arrived on this connection = a phantom link.
-    @Volatile private var lastDataMs = 0L
-    @Volatile private var connectedAtMs = 0L
+    // "Connected but no telemetry" watchdog, shared with the iPhone. It keeps
+    // when the last notification arrived and when the current connection went
+    // CONNECTED; no notification since then when it fires = a phantom link.
+    private val noData = NoDataWatchdog(
+        clock = { System.currentTimeMillis() },
+        after = { delayMs, block -> scope.launch { delay(delayMs); block() } },
+    )
 
     private val _connectedSinceMs = MutableStateFlow(0L)
 
@@ -251,32 +246,72 @@ class BleConnectionManager(
      */
     @Volatile private var pendingAck: CompletableDeferred<Unit>? = null
 
-    /** What the GATT layer did with one write attempt. */
-    private enum class WriteOutcome { ACCEPTED, REJECTED, CONNECTION_LOST }
-
     /**
-     * Backstop for a write-response that never arrives, on the families that
-     * write WITH one. Generous on purpose: it is not the pacing, the callback
-     * is. A rider's log showed the stack busy for up to about 300 ms at a time
-     * while it streamed a reply, so anything near that turns the backstop back
-     * into the pacing and brings the collisions with it.
+     * This link as the shared write drain sees it (WheelLinkCore.drainWrites:
+     * commands before polls, the frame's pieces in order, a refused write
+     * retried per [BleWriteQueue.maxAttempts]). The GATT handles are read on
+     * every write, so a frame's link is just Unit. Declared before init,
+     * which starts the drain.
      */
-    private val WRITE_ACK_TIMEOUT_MS = 1_500L
+    private val writePort = object : WheelWritePort<Unit> {
+        override fun take(): BleWriteQueue.Entry? = synchronized(writeQueueLock) { writeQueue.take() }
 
-    /**
-     * The same backstop on a no-response profile, where the callback is a
-     * courtesy rather than a contract. HM-10 modules (KingSong, Begode,
-     * Veteran) are on that profile precisely because they do not ack
-     * reliably, so waiting on one is how a link that used to work stalls a
-     * second and a half per write. Short enough to be the old behaviour.
-     */
-    private val WRITE_ACK_NO_RESPONSE_MS = 200L
+        override suspend fun awaitOffer() {
+            writeSignal.receive()
+        }
+
+        // Virtual mode: the simulator takes the write and its responses go
+        // back through the adapter pipeline. No GATT, no writeReady gating.
+        override val virtualWheel: VirtualWheel? get() = this@BleConnectionManager.virtualWheel
+
+        override fun emitVirtual(bytes: ByteArray) = emitVirtualResponse(bytes)
+
+        override fun frameLink(): Unit? {
+            if (!writeReady || rxCharacteristic == null || gatt == null) {
+                Log.w(TAG, "Write skipped: ready=$writeReady rx=${rxCharacteristic != null} gatt=${gatt != null}")
+                return null
+            }
+            return Unit
+        }
+
+        // A write with no link is skipped, the drain keeps running.
+        override val stopWithoutLink = false
+
+        override fun profile(): BleProfile = wheelAdapter.bleProfile()
+
+        override suspend fun attempt(link: Unit, piece: ByteArray): WheelWriteOutcome {
+            writeReady = false
+            val outcome = attemptWrite(piece)
+            when (outcome) {
+                // The stack refused it, so nothing is in flight from us.
+                WheelWriteOutcome.REJECTED -> writeReady = true
+                WheelWriteOutcome.ACCEPTED -> {
+                    awaitWriteAck(piece)
+                    writeReady = true
+                }
+                WheelWriteOutcome.CONNECTION_LOST -> Unit
+            }
+            return outcome
+        }
+
+        // A poll giving up is routine, and saying so at the same volume as a
+        // lost command buries the one that matters under thousands that do not.
+        override fun gaveUp(attempts: Int, frameSize: Int) {
+            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
+                "Write DROPPED after $attempts attempts (${frameSize}B) - " +
+                    "the stack stayed busy"
+            )
+        }
+    }
 
     // Active virtual wheel when in demo mode (address starts with "VIRTUAL:").
     // When non-null, writes are routed to the simulator instead of GATT and the
     // simulator's response bytes are fed back through the adapter pipeline as if
     // they had arrived as real BLE notifications. GATT handles stay null.
     @Volatile private var virtualWheel: VirtualWheel? = null
+
+    // The virtual wheel's handshake and 100 ms tick, shared with the iPhone.
+    private val virtualSession = VirtualWheelSession(scope)
 
     /**
      * Track the adapter going down and coming back up. Two jobs:
@@ -659,8 +694,6 @@ class BleConnectionManager(
         }
     }
 
-    @Volatile private var virtualTickJob: kotlinx.coroutines.Job? = null
-
     /**
      * Skip GATT entirely and run a simulated wheel. The fake produces the same
      * raw-byte responses a real wheel would emit, so the parser/adapter/repository
@@ -698,37 +731,25 @@ class BleConnectionManager(
         }
         _connectedBrand.value = wheelAdapter.brand
 
-        scope.launch {
-            // Brief delays so the UI's connection-state animations actually animate.
-            delay(150)
-            _connectionState.value = ConnectionState.INITIALIZING
-            for (resp in wheel.onConnect()) emitVirtualResponse(resp)
-            delay(150)
-            // Mark CONNECTED last so writeReady gates open AFTER on-connect responses
-            // have already filtered through the adapter: same ordering a real wheel
-            // gets, where notifications start landing once the GATT subscription is up.
-            writeReady = true
-            _connectionState.value = ConnectionState.CONNECTED
-            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
-                "Connected (virtual): name=${currentName ?: "(none)"} adapter=${wheelAdapter.familyDisplayName}"
-            )
-        }
-
-        // Push-only wheels (Begode, Veteran, push KingSong frames) stream
-        // telemetry without being polled. Drive that with a coroutine that
-        // calls onTick every 100 ms and emits whatever the simulator hands
-        // back. onTick defaults to emptyList() so request/response sims like
-        // V14 / P6 stay silent here.
-        virtualTickJob?.cancel()
-        val tickStart = System.currentTimeMillis()
-        virtualTickJob = scope.launch {
-            while (true) {
-                delay(100)
-                val w = virtualWheel ?: break
-                val elapsed = System.currentTimeMillis() - tickStart
-                for (resp in w.onTick(elapsed)) emitVirtualResponse(resp)
-            }
-        }
+        // Brief delays so the UI's connection-state animations actually
+        // animate. CONNECTED last so writeReady gates open AFTER on-connect
+        // responses have already filtered through the adapter: same ordering
+        // a real wheel gets. Push-only wheels (Begode, Veteran, push KingSong
+        // frames) stream on the 100 ms tick; onTick defaults to emptyList()
+        // so request/response sims like V14 / P6 stay silent there.
+        virtualSession.start(
+            wheel = wheel,
+            current = { virtualWheel },
+            emit = ::emitVirtualResponse,
+            onInitializing = { _connectionState.value = ConnectionState.INITIALIZING },
+            onConnected = {
+                writeReady = true
+                _connectionState.value = ConnectionState.CONNECTED
+                com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
+                    "Connected (virtual): name=${currentName ?: "(none)"} adapter=${wheelAdapter.familyDisplayName}"
+                )
+            },
+        )
     }
 
     private fun emitVirtualResponse(rawBytes: ByteArray) {
@@ -751,8 +772,7 @@ class BleConnectionManager(
 
         // Virtual wheel: just drop the reference; no GATT to tear down.
         if (virtualWheel != null) {
-            virtualTickJob?.cancel()
-            virtualTickJob = null
+            virtualSession.stop()
             wheelAdapter.onDisconnect()
             virtualWheel = null
             _connectionState.value = ConnectionState.DISCONNECTED
@@ -819,96 +839,40 @@ class BleConnectionManager(
         writeSignal.trySend(Unit)
     }
 
-    @SuppressLint("MissingPermission")
-    private suspend fun processWriteQueue() {
-        while (true) {
-            val entry = synchronized(writeQueueLock) { writeQueue.take() }
-            if (entry == null) {
-                writeSignal.receive()
-                continue
-            }
-            val data = entry.data
-
-            // Virtual mode: hand the write to the simulator and feed any responses
-            // back through the adapter pipeline. No GATT, no writeReady gating.
-            val virtual = virtualWheel
-            if (virtual != null) {
-                for (resp in virtual.onWrite(data)) emitVirtualResponse(resp)
-                continue
-            }
-            if (!writeReady || rxCharacteristic == null || gatt == null) {
-                Log.w(TAG, "Write skipped: ready=$writeReady rx=${rxCharacteristic != null} gatt=${gatt != null}")
-                continue
-            }
-
-            // One frame can be several writes on a profile with a write size
-            // limit (InMotion V1). All of them go out here, each acked before
-            // the next, before the worker takes another entry, so the pieces
-            // of one frame can never interleave with another frame's.
-            for (piece in wheelAdapter.bleProfile().writePieces(data)) {
-                // A piece that never went leaves the wheel holding half a
-                // frame. Sending the rest would only add a broken tail, so
-                // drop it; the wheel resyncs on the next frame's header.
-                if (!writePiece(piece, entry.kind, data.size)) break
-            }
-        }
-    }
+    /** The write drain, shared with the iPhone; see [writePort]. */
+    private suspend fun processWriteQueue() = WheelLinkCore.drainWrites(writePort)
 
     /**
-     * Hand one write to the stack, retrying a rejection, then wait for its
-     * ack. Returns false when it never went out, so the caller can abandon the
-     * rest of the frame. [frameSize] is the whole frame, for the log.
+     * Wait for the stack to say the write actually went, rather than assuming
+     * it after a fixed pause and starting the next one on top of it. The
+     * timeout is the backstop for a callback that never arrives, not the
+     * normal path.
+     *
+     * On the families that write WITH a response the backstop is
+     * WheelLinkCore.WRITE_ACK_TIMEOUT_MS (1.5 s). Generous on purpose: a
+     * rider's log showed the stack busy for up to about 300 ms at a time while
+     * it streamed a reply, so anything near that turns the backstop back into
+     * the pacing and brings the collisions with it.
+     *
+     * On a no-response profile the callback is a courtesy rather than a
+     * contract (WheelLinkCore.WRITE_ACK_NO_RESPONSE_MS, 200 ms). HM-10 modules
+     * (KingSong, Begode, Veteran) are on that profile precisely because they
+     * do not ack reliably, so waiting longer is how a link that used to work
+     * stalls a second and a half per write.
      */
-    private suspend fun writePiece(piece: ByteArray, kind: BleWriteQueue.Kind, frameSize: Int): Boolean {
-        var connectionLost = false
-        var accepted = false
-        val maxAttempts = BleWriteQueue.maxAttempts(kind)
-        for (attempt in 1..maxAttempts) {
-            writeReady = false
-            when (attemptWrite(piece)) {
-                WriteOutcome.ACCEPTED -> { accepted = true; break }
-                WriteOutcome.CONNECTION_LOST -> { connectionLost = true; break }
-                WriteOutcome.REJECTED -> {
-                    // The stack refused it, so nothing is in flight from us.
-                    writeReady = true
-                    if (attempt == maxAttempts) {
-                        // A poll giving up is routine, and saying so at the
-                        // same volume as a lost command buries the one that
-                        // matters under thousands that do not.
-                        if (kind == BleWriteQueue.Kind.COMMAND) {
-                            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
-                                "Write DROPPED after $maxAttempts attempts (${frameSize}B) - " +
-                                    "the stack stayed busy"
-                            )
-                        }
-                    } else {
-                        delay(BleWriteQueue.retryDelayMs(attempt))
-                    }
-                }
-            }
+    private suspend fun awaitWriteAck(piece: ByteArray) {
+        val ack = pendingAck ?: return
+        val budget =
+            if (effectiveWriteType() ==
+                BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+            ) WheelLinkCore.WRITE_ACK_NO_RESPONSE_MS else WheelLinkCore.WRITE_ACK_TIMEOUT_MS
+        if (withTimeoutOrNull(budget) { ack.await() } == null &&
+            budget == WheelLinkCore.WRITE_ACK_TIMEOUT_MS
+        ) {
+            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
+                "Write ACK timed out after $budget ms (${piece.size}B)"
+            )
         }
-        if (connectionLost || !accepted) return false
-
-        // Wait for the stack to say the write actually went, rather than
-        // assuming it after a fixed pause and starting the next one on top
-        // of it. The timeout is the backstop for a callback that never
-        // arrives, not the normal path.
-        val ack = pendingAck
-        if (ack != null) {
-            val budget =
-                if (effectiveWriteType() ==
-                    BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                ) WRITE_ACK_NO_RESPONSE_MS else WRITE_ACK_TIMEOUT_MS
-            if (withTimeoutOrNull(budget) { ack.await() } == null &&
-                budget == WRITE_ACK_TIMEOUT_MS
-            ) {
-                com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
-                    "Write ACK timed out after $budget ms (${piece.size}B)"
-                )
-            }
-        }
-        writeReady = true
-        return true
     }
 
     /** The profile's write type, unless this wheel's characteristic forced another. */
@@ -920,9 +884,9 @@ class BleConnectionManager(
      * a rejection can simply be retried; see [BleWriteQueue.maxAttempts].
      */
     @SuppressLint("MissingPermission")
-    private fun attemptWrite(data: ByteArray): WriteOutcome {
-        val characteristic = rxCharacteristic ?: return WriteOutcome.CONNECTION_LOST
-        val g = gatt ?: return WriteOutcome.CONNECTION_LOST
+    private fun attemptWrite(data: ByteArray): WheelWriteOutcome {
+        val characteristic = rxCharacteristic ?: return WheelWriteOutcome.CONNECTION_LOST
+        val g = gatt ?: return WheelWriteOutcome.CONNECTION_LOST
 
         // Pick the write type from the active adapter's profile. HM-10
         // (KingSong / Begode / Veteran) uses WRITE_TYPE_NO_RESPONSE
@@ -962,8 +926,8 @@ class BleConnectionManager(
             if (accepted) {
                 // Arm the ack the worker waits on before it sends anything else.
                 pendingAck = CompletableDeferred()
-                WriteOutcome.ACCEPTED
-            } else WriteOutcome.REJECTED
+                WheelWriteOutcome.ACCEPTED
+            } else WheelWriteOutcome.REJECTED
         } catch (e: Exception) {
             // The GATT binder can die mid-write - Bluetooth toggled off, or
             // the wheel dropping out of range - and writeCharacteristic
@@ -983,7 +947,7 @@ class BleConnectionManager(
         _connectedSinceMs.value = 0L
             }
             writeReady = true
-            WriteOutcome.CONNECTION_LOST
+            WheelWriteOutcome.CONNECTION_LOST
         }
     }
 
@@ -1105,30 +1069,25 @@ class BleConnectionManager(
                 return
             }
 
-            var profile = wheelAdapter.bleProfile()
-            var service = gatt.getService(profile.serviceUuid.toJavaUuid())
-            if (service == null) {
-                // Name-based routing picked the wrong adapter (most often: an
-                // unrecognised name fell through to the InMotion V2 default,
-                // but the wheel is a KingSong-class HM-10 module advertising
-                // as `RW` or similar). Ask the dispatcher to re-route based
-                // on the GATT-discovered service set, then retry.
-                val discoveredUuids = gatt.services.map { it.uuid }.toSet()
-                Log.w(TAG, "Adapter ${wheelAdapter.familyDisplayName} service ${profile.serviceUuid} not on wheel; " +
+            // When name-based routing picked the wrong adapter (most often: an
+            // unrecognised name fell through to the InMotion V2 default, but
+            // the wheel is a KingSong-class HM-10 module advertising as `RW`
+            // or similar), the dispatcher re-routes by the GATT-discovered
+            // service set. Shared with the iPhone: WheelLinkCore.routeByServices.
+            val discoveredUuids = gatt.services.mapTo(LinkedHashSet()) { it.uuid.toKotlinUuid() }
+            val route = WheelLinkCore.routeByServices(wheelAdapter, discoveredUuids, currentName) { missing ->
+                Log.w(TAG, "Adapter ${wheelAdapter.familyDisplayName} service ${missing.serviceUuid} not on wheel; " +
                         "discovered services=$discoveredUuids - attempting fallback")
-                val rerouted = wheelAdapter.pickAdapterByDiscoveredServices(discoveredUuids.mapTo(HashSet()) { it.toKotlinUuid() }, currentName)
-                if (rerouted) {
-                    profile = wheelAdapter.bleProfile()
-                    service = gatt.getService(profile.serviceUuid.toJavaUuid())
-                    if (service != null) {
-                        Log.i(TAG, "Adapter rerouted by service-UUID to ${wheelAdapter.familyDisplayName}")
-                        _connectedBrand.value = wheelAdapter.brand
-                    }
-                }
-                if (service == null) {
-                    failConnectAndTeardown(gatt, "No known wheel service on this device")
-                    return
-                }
+            }
+            val profile = route.profile
+            val service = if (route.found) gatt.getService(profile.serviceUuid.toJavaUuid()) else null
+            if (service == null) {
+                failConnectAndTeardown(gatt, "No known wheel service on this device")
+                return
+            }
+            if (route.rerouted) {
+                Log.i(TAG, "Adapter rerouted by service-UUID to ${wheelAdapter.familyDisplayName}")
+                _connectedBrand.value = wheelAdapter.brand
             }
 
             // The write characteristic may live under a different service than
@@ -1194,7 +1153,7 @@ class BleConnectionManager(
                 // Safety net: if the stack never delivers onDescriptorWrite,
                 // force the connection through so we can't hang in INITIALIZING.
                 scope.launch {
-                    kotlinx.coroutines.delay(4000L)
+                    kotlinx.coroutines.delay(WheelLinkCore.CCCD_CONFIRM_TIMEOUT_MS)
                     if (_connectionState.value == ConnectionState.INITIALIZING) {
                         Log.w(TAG, "CCCD onDescriptorWrite not seen, forcing connect")
                         // Connecting anyway is right (some stacks never call
@@ -1351,7 +1310,7 @@ class BleConnectionManager(
         }
 
         // "Connected but no telemetry" detector. A healthy wheel streams within a
-        // second or two of CONNECTED. If NOTHING arrives within NO_DATA_TIMEOUT_MS,
+        // second or two of CONNECTED. If NOTHING arrives within WheelLinkCore.NO_DATA_TIMEOUT_MS,
         // the wheel accepted the connection and acked our writes but never started
         // streaming (fast power-cycle, or a cold boot before the wheel is ready).
         //
@@ -1368,22 +1327,20 @@ class BleConnectionManager(
         // mute session) and frees the slot for a fresh connect or another app. The
         // rider power-cycles the wheel and reconnects. Any real frame resets the
         // timer, so a slow-streaming wheel is never dropped.
-        connectedAtMs = System.currentTimeMillis()
-        _connectedSinceMs.value = connectedAtMs
+        _connectedSinceMs.value = noData.connected()
         val watchdogGatt = gatt
-        scope.launch {
-            delay(NO_DATA_TIMEOUT_MS)
-            if (this@BleConnectionManager.gatt === watchdogGatt &&
-                _connectionState.value == ConnectionState.CONNECTED &&
-                lastDataMs < connectedAtMs
-            ) {
-                Log.w(TAG, "No telemetry ${NO_DATA_TIMEOUT_MS}ms after connect - releasing the phantom link")
-                com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
-                    "No telemetry after connect - releasing the link so the rider can power-cycle (no GATT churn)"
-                )
-                appNotifier.post(context.getString(com.eried.eucplanet.R.string.wheel_no_data_reset))
-                disconnect()
-            }
+        noData.arm(
+            stillThisLink = {
+                this@BleConnectionManager.gatt === watchdogGatt &&
+                    _connectionState.value == ConnectionState.CONNECTED
+            },
+        ) {
+            Log.w(TAG, "No telemetry ${WheelLinkCore.NO_DATA_TIMEOUT_MS}ms after connect - releasing the phantom link")
+            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(
+                "No telemetry after connect - releasing the link so the rider can power-cycle (no GATT churn)"
+            )
+            appNotifier.post(context.getString(com.eried.eucplanet.R.string.wheel_no_data_reset))
+            disconnect()
         }
     }
 
@@ -1395,7 +1352,7 @@ class BleConnectionManager(
     private fun processIncomingData(data: ByteArray) {
         // Any notification means the link is live: stamp it so the no-data detector
         // (armed in markReadyAndConnected) sees data arrived and never fires.
-        lastDataMs = System.currentTimeMillis()
+        noData.frameArrived()
         com.eried.eucplanet.diagnostics.DiagnosticsLogger.rx(data)
         for (result in wheelAdapter.onRawNotification(data)) {
             _decodedResults.tryEmit(result)

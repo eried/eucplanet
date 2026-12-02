@@ -41,7 +41,7 @@ Seams that need both sides on every change:
 
 | Seam | Common | Android | iOS |
 |---|---|---|---|
-| Wheel link (BLE) | `ble/WheelLink.kt` | `app/.../ble/BleConnectionManager.kt` | `iosMain/.../ble/IosWheelLink.kt` |
+| Wheel link (BLE) | `ble/WheelLink.kt`, `ble/WheelLinkCore.kt` (service reroute, write drain, virtual wheel session, no-data watchdog), `ble/WheelReconnectHunt.kt` (the iPhone's hunt; Android runs the same `WheelReconnect` rules by hand) | `app/.../ble/BleConnectionManager.kt` | `iosMain/.../ble/IosWheelLink.kt` |
 | Log, clock, charsets, CRC, format, local time and time zone, the phone's short time and 12/24-hour axis labels, JSON, HTTP, SHA-256, gzip, raw and zlib deflate and inflate, dates, strings, parallel loops | `platform/*.kt` | `platform/*.android.kt` | `platform/*.ios.kt` |
 | Settings file | `data/store/SettingsStore.kt` | `app/.../data/store/SettingsStoreAndroid.kt` (DataStore, imperial check) | `iosMain/.../app/IosAppGraph.kt` |
 | Dropbox link | `DropboxRepository.beginLink` / `handleAuthCode` | `app/.../data/repository/DropboxLinkAndroid.kt` (Custom Tab, verifier in SharedPreferences) | `iosMain/.../app/IosDropboxLink.kt` (ASWebAuthenticationSession) |
