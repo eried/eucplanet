@@ -10,6 +10,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - iPhone: picture-in-picture: with PIP mode on (Settings, General), leaving the app floats the same Simple or Dashboard window as Android.
+- Both phones: the picture-in-picture window shows the Trip meter and Odometer tiles (they read "--" under a raw name before).
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.

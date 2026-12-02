@@ -138,13 +138,19 @@ private fun PipMetric(
             overflow = TextOverflow.Clip,
         )
         Text(
-            text = if (unit.isBlank()) key.lowercase() else "${key.lowercase()} $unit",
+            text = pipMetricLabel(key, unit),
             color = colors.textSecondary,
             fontSize = 8.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** The small caption under a reading: the key in lower case, words apart ("trip meter km"). */
+internal fun pipMetricLabel(key: String, unit: String): String {
+    val name = key.lowercase().replace('_', ' ')
+    return if (unit.isBlank()) name else "$name $unit"
 }
 
 /**
@@ -154,7 +160,7 @@ private fun PipMetric(
  * renderer: that one returns decorated chips, and everything past the number is
  * dropped here anyway.
  */
-private fun pipMetricValue(
+internal fun pipMetricValue(
     key: String,
     d: WheelData,
     distanceUnit: String,
@@ -172,7 +178,11 @@ private fun pipMetricValue(
     "LOAD", "PWM" -> (if (d.pwm.isNaN()) "--" else "%.0f".format(abs(d.pwm))) to "%"
     "TRIP" -> "%.1f".format(Units.distance(d.tripDistance, distanceUnit)) to
         Units.distanceUnit(distanceUnit)
-    "ODO", "TOTAL" -> "%.0f".format(Units.distance(d.totalDistance, distanceUnit)) to
+    // The app's own trip meter, negative until it has a reading.
+    "TRIP_METER" ->
+        (if (d.tripMeterKm < 0f) "--" else "%.1f".format(Units.distance(d.tripMeterKm, distanceUnit))) to
+            Units.distanceUnit(distanceUnit)
+    "ODO", "ODOMETER", "TOTAL" -> "%.0f".format(Units.distance(d.totalDistance, distanceUnit)) to
         Units.distanceUnit(distanceUnit)
     "POWER" -> "%.0f".format(abs(d.voltage * d.current)) to "W"
     else -> "--" to ""
