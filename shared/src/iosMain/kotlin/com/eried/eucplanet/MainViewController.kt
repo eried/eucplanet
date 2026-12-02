@@ -14,6 +14,8 @@ import com.eried.eucplanet.app.IosDisplayPrefs
 import com.eried.eucplanet.app.IosThemeEditor
 import com.eried.eucplanet.app.StatusBarHost
 import com.eried.eucplanet.app.IosAppHealth
+import com.eried.eucplanet.app.IosForeground
+import com.eried.eucplanet.app.IosStorageStart
 import com.eried.eucplanet.app.IosLockdown
 import com.eried.eucplanet.ui.lockdown.LegalLockdownScreen
 import androidx.compose.runtime.DisposableEffect
@@ -142,6 +144,21 @@ fun MainViewController(): UIViewController {
             // The status bar's text follows the theme: dark on a light theme.
             LaunchedEffect(colors.isLight) { statusBar.lightContent = !colors.isLight }
             EucPlanetTheme(colors = colors) {
+              // Opened with no storage left and the database would not open:
+              // say so and nothing else until there is room, as MainActivity does.
+              // Looked at again whenever the rider comes back (from Settings).
+              val noData by IosStorageStart.dataUnavailable.collectAsState()
+              if (noData) {
+                  val stillFull by IosStorageStart.stillFull.collectAsState()
+                  val visible by IosForeground.visible.collectAsState()
+                  LaunchedEffect(visible) { if (visible) IosStorageStart.retry(sayIfNot = false) }
+                  com.eried.eucplanet.ui.common.StorageFullStartScreen(
+                      stillFull = stillFull,
+                      onFreeSpace = { IosAppHealth.openSettings() },
+                      onRetry = { IosStorageStart.retry(sayIfNot = true) },
+                  )
+                  return@EucPlanetTheme
+              }
               // The floating theme editor over every screen, as MainActivity mounts it.
               IosThemeEditor.Root {
                 // The left-edge swipe as back for dialogs too (see IosBack.kt).

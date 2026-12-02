@@ -6,6 +6,7 @@ import com.eried.eucplanet.service.LaunchKind
 import com.eried.eucplanet.service.StartOnce
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import platform.Foundation.NSProcessInfo
 
@@ -50,12 +51,16 @@ object IosAppStart {
         // gives it time. iOS takes the handlers only before the launch finishes,
         // and a request with no handler ends the app, so this comes first.
         IosBackgroundSync.start()
+        // A phone with no room left cannot open the database: the screen says
+        // so in place of empty lists, and the database steps below wait for room.
+        IosStorageStart.check()
         val link = IosAppGraph.link
         val wheel = IosAppGraph.wheel
         // For scripted runs on the simulator, which cannot tap:
         // SIMCTL_CHILD_EUC_CONNECT=VIRTUAL:<id> xcrun simctl launch ...
         (NSProcessInfo.processInfo.environment["EUC_CONNECT"] as? String)?.let { wheel.connect(it) }
         MainScope().launch {
+            IosStorageStart.dataUnavailable.first { !it }
             IosAppGraph.seed()
             // A recording the app was killed in, finalized or dropped, as on Android.
             // On a Bluetooth relaunch the newest one, killed moments ago, carries on

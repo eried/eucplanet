@@ -154,7 +154,10 @@ internal object IosCrashLog {
     fun install() {
         val previous = kotlin.native.setUnhandledExceptionHook { t ->
             runCatching { write(t) }
-            // The runtime ends the app after the hook, as Android's default handler does.
+            // A failure unwinding a thread ends the app after the hook, as Android's
+            // default handler does. One a coroutine hands over does not: with a hook
+            // set, Kotlin/Native's processUnhandledException returns, so that task is
+            // over and the app carries on (a full phone's failed save, IosStorageStart).
         }
         if (previous != null) Log.w("CrashLog", "replaced an earlier unhandled exception hook")
     }

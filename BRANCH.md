@@ -8,6 +8,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
+- iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.

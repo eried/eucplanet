@@ -96,7 +96,7 @@ internal fun iosWarnings(s: IosHealthState): List<IosWarning> = buildList {
  */
 /** Free space in Documents, where the trips and settings live. */
 @OptIn(ExperimentalForeignApi::class)
-private fun documentsFreeBytes(): Long {
+internal fun documentsFreeBytes(): Long {
     val attrs = NSFileManager.defaultManager.attributesOfFileSystemForPath(IosAppGraph.documents, null)
     return (attrs?.get(NSFileSystemFreeSize) as? NSNumber)?.longLongValue ?: 0L
 }

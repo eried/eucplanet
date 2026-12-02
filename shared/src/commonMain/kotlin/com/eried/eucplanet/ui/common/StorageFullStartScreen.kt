@@ -17,12 +17,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.eried.eucplanet.R
+import com.eried.eucplanet.platform.stringResource
+import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.ui.theme.appColors
 
 /**
@@ -38,6 +38,9 @@ import com.eried.eucplanet.ui.theme.appColors
  * the caller also looks again by itself when the rider comes back.
  * [stillFull] is the answer to a retry that found no room: the app's notices
  * are drawn by the main screen, which is not there yet.
+ *
+ * Both phones: MainActivity on Android, MainViewController on the iPhone
+ * (IosStorageStart).
  */
 @Composable
 fun StorageFullStartScreen(stillFull: Boolean, onFreeSpace: () -> Unit, onRetry: () -> Unit) {
@@ -56,7 +59,7 @@ fun StorageFullStartScreen(stillFull: Boolean, onFreeSpace: () -> Unit, onRetry:
             )
             Spacer(Modifier.height(20.dp))
             Text(
-                stringResource(R.string.warnings_storage_full_title),
+                stringResource(Res.string.warnings_storage_full_title),
                 color = c.textPrimary,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -64,7 +67,7 @@ fun StorageFullStartScreen(stillFull: Boolean, onFreeSpace: () -> Unit, onRetry:
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                stringResource(R.string.warnings_storage_full_body),
+                stringResource(Res.string.warnings_storage_full_body),
                 color = c.textSecondary,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
@@ -73,12 +76,12 @@ fun StorageFullStartScreen(stillFull: Boolean, onFreeSpace: () -> Unit, onRetry:
             FixButton(onClick = onFreeSpace)
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = onRetry) {
-                Text(stringResource(R.string.crews_tryagain), color = c.link)
+                Text(stringResource(Res.string.crews_tryagain), color = c.link)
             }
             if (stillFull) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.warnings_storage_full_title),
+                    stringResource(Res.string.warnings_storage_full_title),
                     color = c.statusDanger,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
