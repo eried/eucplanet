@@ -10,6 +10,7 @@ import com.eried.eucplanet.platform.Log
 import com.eried.eucplanet.platform.format
 import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.service.SpokenStrings
+import com.eried.eucplanet.service.VoiceAnnouncer
 import com.eried.eucplanet.service.VoiceReports
 import com.eried.eucplanet.ui.dashboard.DashboardVoice
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +56,6 @@ internal class IosVoice(
 ) : DashboardVoice, RideVoice, com.eried.eucplanet.nav.NavVoice {
     private val speech = AVSpeechSynthesizer()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private var welcomed = false
 
     // The session hold, touched on the main thread only. [pending] counts the
     // lines queued and not yet finished or cancelled; [held] is what the hold
@@ -64,7 +64,7 @@ internal class IosVoice(
     private var held: IosAudioSession.Others? = null
     private var releaseJob: Job? = null
     private var watchdog: Job? = null
-    /** The on-demand report being said, as Android's triggerInFlight: one at a time, never queued. Main thread. */
+    /** The on-demand report being said, so its end frees the announcer's trigger slot. Main thread. */
     private var trigger: AVSpeechUtterance? = null
 
     /**
@@ -146,29 +146,31 @@ internal class IosVoice(
      * with [focus] (voiceAudioFocus; the saved one when null).
      */
     private fun utter(utterance: AVSpeechUtterance, focus: String?) {
-        scope.launch {
-            val want = IosAudioSession.Others.ofVoiceFocus(focus ?: settings.currentOrLoad().voiceAudioFocus)
-            releaseJob?.cancel()
-            releaseJob = null
-            val had = held
-            if (had != want && (had == null || pending == 0)) {
-                // Take the new hold before dropping the old one, so the
-                // session is not let go and taken again in between.
-                IosAudioSession.acquire(want)
-                had?.let { IosAudioSession.release(it) }
-                held = want
-            }
-            pending++
-            _isSpeaking.value = true
-            // A voice line is a sound too: the ride's warm route starts its rest over.
-            IosTonePlayer.noteSound()
-            speech.speakUtterance(utterance)
-            watch()
+        scope.launch { utterOnMain(utterance, focus) }
+    }
+
+    private suspend fun utterOnMain(utterance: AVSpeechUtterance, focus: String?) {
+        val want = IosAudioSession.Others.ofVoiceFocus(focus ?: settings.currentOrLoad().voiceAudioFocus)
+        releaseJob?.cancel()
+        releaseJob = null
+        val had = held
+        if (had != want && (had == null || pending == 0)) {
+            // Take the new hold before dropping the old one, so the
+            // session is not let go and taken again in between.
+            IosAudioSession.acquire(want)
+            had?.let { IosAudioSession.release(it) }
+            held = want
         }
+        pending++
+        _isSpeaking.value = true
+        // A voice line is a sound too: the ride's warm route starts its rest over.
+        IosTonePlayer.noteSound()
+        speech.speakUtterance(utterance)
+        watch()
     }
 
     private fun lineEnded(utterance: AVSpeechUtterance? = null) {
-        if (utterance != null && utterance === trigger) trigger = null
+        if (utterance != null && utterance === trigger) endTrigger()
         pending = (pending - 1).coerceAtLeast(0)
         if (pending == 0) _isSpeaking.value = false
         if (pending == 0) scheduleRelease()
@@ -200,13 +202,75 @@ internal class IosVoice(
                 if (pending > 0 && !speech.speaking) {
                     Log.w("Voice", "speech ended without a callback; releasing the session")
                     pending = 0
-                    trigger = null
+                    endTrigger()
                     _isSpeaking.value = false
                     scheduleRelease()
                 }
             }
         }
     }
+
+    /** Frees the trigger slot once the trigger line is gone. Main thread. */
+    private fun endTrigger() {
+        if (trigger == null) return
+        trigger = null
+        announcer.triggerEnded()
+    }
+
+    /** The rules around the reports, shared with Android's VoiceService; this side speaks. */
+    private val announcer = VoiceAnnouncer(reports, object : VoiceAnnouncer.Port {
+        override fun spokenStrings(settings: AppSettings): SpokenStrings = Strings
+
+        override fun speakReport(text: String, settings: AppSettings, isTrigger: Boolean): Boolean {
+            if (!isTrigger) {
+                speak(text, settings)
+                return true
+            }
+            val utterance = utteranceFor(text, settings)
+            scope.launch {
+                trigger = utterance
+                utterOnMain(utterance, settings.voiceAudioFocus)
+            }
+            return true
+        }
+
+        override fun speakEvent(text: String) {
+            Log.i("Voice", "event: \"$text\"")
+            speakLine(text)
+        }
+
+        override fun speakLine(text: String) {
+            scope.launch { speak(text, settings.currentOrLoad()) }
+        }
+
+        override fun speakWelcome() {
+            scope.launch {
+                val s = settings.currentOrLoad()
+                if (s.announceWelcome) speak(Strings.text(Res.string.voice_welcome), s)
+            }
+        }
+
+        override fun lockdownEngaged(): Boolean = IosLockdown.controller.isEngaged()
+
+        override fun resetMetrics() {
+            scope.launch { IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll() }
+        }
+
+        /** Android's stream volume: the phone's output volume. */
+        override fun outputVolume(settings: AppSettings): Float? =
+            platform.AVFAudio.AVAudioSession.sharedInstance().outputVolume
+
+        override fun warnLowVolume() {
+            IosAppGraph.notices.post(IosPhoneDevice.text(Res.string.voice_volume_low_toast))
+        }
+
+        override fun log(line: String) {
+            Log.i("Voice", line)
+        }
+
+        // The iPhone has not put announcements in the diagnostics panel.
+        override fun note(line: String) = Unit
+    }, previewAsTrigger = false)
 
     /**
      * The live turn the status report reads for its "Navigation" row, kept up
@@ -216,19 +280,15 @@ internal class IosVoice(
         get() = reports.currentNavCue
         set(value) { reports.currentNavCue = value }
 
-    override fun announceEvent(text: String) {
-        // Legal Mode Lockdown silences app chatter, including anything that
-        // would say "legal mode" or "recording". Alarms speak through
-        // [speakAlarm] instead, so the rider's own alarms still fire.
-        if (IosLockdown.controller.isEngaged()) return
-        Log.i("Voice", "event: \"$text\"")
-        scope.launch { speak(text, settings.currentOrLoad()) }
-    }
+    /**
+     * Legal Mode Lockdown silences app chatter, including anything that would
+     * say "legal mode" or "recording". Alarms speak through [speakAlarm]
+     * instead, so the rider's own alarms still fire.
+     */
+    override fun announceEvent(text: String) = announcer.announceEvent(text)
 
     /** An alarm's voice text, which lockdown leaves alone (Android's VoiceService.speak). */
-    fun speakAlarm(text: String) {
-        scope.launch { speak(text, settings.currentOrLoad()) }
-    }
+    fun speakAlarm(text: String) = announcer.speak(text)
 
     // AVSpeechSynthesizer needs no warm-up, and the periodic loop is the
     // RideSession's, started with the app.
@@ -242,77 +302,31 @@ internal class IosVoice(
 
     override fun clearTelemetryHistory() = reports.clearTelemetryHistory()
 
+    // The iPhone reads its own recorder rather than the caller's flag.
     override fun announceStatus(data: WheelData, settings: AppSettings, isRecording: Boolean) =
-        announce(data, settings, periodic = true)
+        announcer.announceStatus(data, settings, isRecording = IosTrips.recording.value)
 
     /** Headphones, Bluetooth or CarPlay audio, not the phone's own speaker. */
     override fun externalOutputActive(): Boolean = IosAudioSession.externalOutputActive()
 
-    private fun announce(data: WheelData, s: AppSettings, periodic: Boolean) {
-        // Lockdown silences the periodic and on-demand reports, as on Android.
-        if (IosLockdown.controller.isEngaged()) return
-        val parts = reports.buildReportParts(data, s, isRecording = IosTrips.recording.value, periodic = periodic, vctx = Strings)
-        if (parts.isEmpty()) return
-        Log.i("Voice", "announced (${if (periodic) "periodic" else "trigger"}): \"${parts.joinToString(", ")}\"")
-        speak(parts.joinToString(", "), s)
-    }
-
     /** The settings preview: the configured announcement over the live values. */
-    fun previewReport(data: WheelData, s: AppSettings, isRecording: Boolean, periodic: Boolean) {
-        val parts = reports.buildReportParts(data, s, isRecording, periodic = periodic, vctx = Strings, preview = true)
-        if (parts.isEmpty()) return
-        Log.i("Voice", "preview (${if (periodic) "periodic" else "trigger"}): \"${parts.joinToString(", ")}\"")
-        speak(parts.joinToString(", "), s)
-    }
+    fun previewReport(data: WheelData, s: AppSettings, isRecording: Boolean, periodic: Boolean) =
+        announcer.previewReport(data, s, isRecording, periodic)
 
     /** A sentence already set up with its own voice and pace (the settings test). */
     fun speakNow(utterance: AVSpeechUtterance) = utter(utterance, focus = null)
 
     /** No welcome this run: the app was relaunched in the background mid-ride. */
-    fun skipWelcome() {
-        welcomed = true
-    }
+    fun skipWelcome() = announcer.skipWelcome()
 
-    override fun welcomeOnce() {
-        if (welcomed) return
-        welcomed = true
-        scope.launch {
-            val s = settings.currentOrLoad()
-            if (s.announceWelcome) speak(Strings.text(Res.string.voice_welcome), s)
-        }
-    }
+    override fun welcomeOnce() = announcer.welcomeOnce()
 
     override fun speakWelcomeNow() {
         scope.launch { speak(Strings.text(Res.string.voice_welcome), settings.currentOrLoad()) }
     }
 
-    override fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean) {
-        // Lockdown silences app chatter, as on Android; alarms speak through speak().
-        if (IosLockdown.controller.isEngaged()) return
-        warnIfLowVolume()
-        scope.launch {
-            // Dropped while one is said, never queued, as VoiceService does.
-            if (trigger != null) return@launch
-            val parts = reports.buildReportParts(data, settings, isRecording = IosTrips.recording.value, periodic = false, vctx = Strings)
-            if (parts.isEmpty()) return@launch
-            Log.i("Voice", "announced (trigger): \"${parts.joinToString(", ")}\"")
-            val utterance = utteranceFor(parts.joinToString(", "), settings)
-            trigger = utterance
-            utter(utterance, settings.voiceAudioFocus)
-            // The sentence already holds the numbers, so clearing now loses
-            // nothing the rider is about to hear, as on Android: the tile, a
-            // Flic and a spoken command all agree.
-            if (settings.voiceReports.triggerResetAfter) {
-                IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll()
-            }
-        }
-    }
-
-    /** Android's warnIfLowVolume: a note when the phone's volume is at a fifth or less. */
-    private fun warnIfLowVolume() {
-        val volume = platform.AVFAudio.AVAudioSession.sharedInstance().outputVolume
-        if (volume <= 0.20f) IosAppGraph.notices.post(IosPhoneDevice.text(Res.string.voice_volume_low_toast))
-    }
+    override fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean) =
+        announcer.announceTrigger(data, settings, isRecording = IosTrips.recording.value)
 
     /** Stops the line being said and drops the queued ones, as for a spoken question. */
     fun stopSpeaking() {
@@ -324,11 +338,8 @@ internal class IosVoice(
      * null, for a spoken question to say; null when there is nothing to say or
      * Legal Mode Lockdown is on, as Android's VoiceService.reportText.
      */
-    fun reportText(report: String?, data: WheelData, s: AppSettings, isRecording: Boolean): String? {
-        if (IosLockdown.controller.isEngaged()) return null
-        val parts = reports.buildReportParts(data, s, isRecording, periodic = false, vctx = Strings, only = report)
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
-    }
+    fun reportText(report: String?, data: WheelData, s: AppSettings, isRecording: Boolean): String? =
+        announcer.reportText(report, data, s, isRecording)
 
     override fun shutdown() = Unit
 

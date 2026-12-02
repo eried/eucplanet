@@ -103,12 +103,7 @@ class VoiceService(
     private val _availableVoiceChoices = MutableStateFlow<List<VoiceChoice>>(emptyList())
     val availableVoiceChoices: StateFlow<List<VoiceChoice>> = _availableVoiceChoices.asStateFlow()
 
-    @Volatile private var welcomedThisProcess = false
     @Volatile private var welcomePending = false
-
-    // At most one "trigger" message may be queued/playing at a time. Presses that arrive while
-    // one is already in flight are dropped silently. Alerts ignore this flag and queue normally.
-    @Volatile private var triggerInFlight = false
 
     // Buffer for speak calls that arrive before TTS async init completes.
     private data class DeferredUtterance(
@@ -173,8 +168,7 @@ class VoiceService(
             pendingBeforeReady.clear()
             copy
         }
-        // Flag was set when trigger was deferred; clear so speakInternal re-sets it for real.
-        if (items.any { it.isTrigger }) triggerInFlight = false
+        // A deferred trigger keeps the slot the announcer gave it.
         items.forEach { speakInternal(it.text, it.isTrigger, it.rate, it.localeTag, it.voiceName) }
     }
 
@@ -191,7 +185,7 @@ class VoiceService(
     private fun onUtteranceFinished(utteranceId: String?) {
         pendingUtterances = (pendingUtterances - 1).coerceAtLeast(0)
         if (utteranceId != null && utteranceId.startsWith("trig_")) {
-            triggerInFlight = false
+            announcer.triggerEnded()
         }
         if (pendingUtterances == 0) {
             abandonAudioFocus()
@@ -232,11 +226,7 @@ class VoiceService(
      * Called once per app launch. Fires the welcome message if enabled and TTS is ready;
      * otherwise schedules it to fire as soon as TTS becomes ready.
      */
-    fun welcomeOnce() {
-        if (welcomedThisProcess) return
-        welcomedThisProcess = true
-        if (isReady) speakWelcomeIfEnabled() else welcomePending = true
-    }
+    fun welcomeOnce() = announcer.welcomeOnce()
 
     /**
      * Speak the welcome message right now, ignoring the once-per-process gate.
@@ -467,7 +457,7 @@ class VoiceService(
         synchronized(pendingBeforeReady) { pendingBeforeReady.clear() }
         synchronized(this) {
             pendingUtterances = 0
-            triggerInFlight = false
+            announcer.triggerEnded()
         }
         abandonAudioFocus()
     }
@@ -481,7 +471,7 @@ class VoiceService(
         languages = emptyList()
         abandonAudioFocus()
         pendingUtterances = 0
-        triggerInFlight = false
+        announcer.triggerEnded()
         synchronized(pendingBeforeReady) { pendingBeforeReady.clear() }
     }
 
@@ -505,50 +495,58 @@ class VoiceService(
     /** Clears the rolling window, e.g. when the wheel disconnects. */
     fun clearTelemetryHistory() = reports.clearTelemetryHistory()
 
-    private fun buildReportParts(
-        data: WheelData, settings: AppSettings, isRecording: Boolean, periodic: Boolean,
-        only: String? = null,
-        preview: Boolean = false,
-    ): List<String> = reports.buildReportParts(
-        data, settings, isRecording, periodic, AndroidSpokenStrings(spokenContext(settings)), only, preview,
-    )
+    /** The rules around the reports, shared with the iOS voice; this side speaks. */
+    private val announcer = VoiceAnnouncer(reports, object : VoiceAnnouncer.Port {
+        override fun spokenStrings(settings: AppSettings): SpokenStrings =
+            AndroidSpokenStrings(spokenContext(settings))
 
-    fun announceStatus(data: WheelData, settings: AppSettings, isRecording: Boolean = false) {
-        // Legal Mode Lockdown silences app chatter, including anything that
-        // would say "legal mode" or "recording". AlarmEngine speaks through
-        // speak() instead, so the rider's own alarms still fire.
-        if (legalLockdown.isEngaged()) return
-        val parts = buildReportParts(data, settings, isRecording, periodic = true)
-        if (parts.isEmpty()) return
+        override fun speakReport(text: String, settings: AppSettings, isTrigger: Boolean): Boolean =
+            speakInternal(text, isTrigger = isTrigger,
+                rate = settings.voiceSpeechRate, localeTag = settings.voiceLocale, voiceName = settings.voiceName)
+
+        override fun speakEvent(text: String) = speakCurrent(text)
+
+        override fun speakLine(text: String) = speakCurrent(text)
+
+        override fun speakWelcome() {
+            if (isReady) speakWelcomeIfEnabled() else welcomePending = true
+        }
+
+        override fun lockdownEngaged(): Boolean = legalLockdown.isEngaged()
+
+        override fun resetMetrics() {
+            scope.launch { metricsResetLazy.value.resetAll() }
+        }
+
+        override fun outputVolume(settings: AppSettings): Float? = streamVolume(settings.voiceOutputChannel)
+
+        override fun warnLowVolume() {
+            try {
+                appNotifier.post(context.getString(R.string.voice_volume_low_toast))
+            } catch (_: Exception) {
+            }
+        }
+
         // What the announcement actually said. The spoken-question path has
         // logged this all along and this one never did, so "it announced the
         // wrong thing" left us guessing between a report being off, a value
         // being wrong and a sentence being built wrong.
-        announced(parts, periodic = true)
-        speakInternal(parts.joinToString(", "), isTrigger = false,
-            rate = settings.voiceSpeechRate, localeTag = settings.voiceLocale, voiceName = settings.voiceName)
-    }
-
-    fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean = false) {
-        // Legal Mode Lockdown silences app chatter, including anything that
-        // would say "legal mode" or "recording". AlarmEngine speaks through
-        // speak() instead, so the rider's own alarms still fire.
-        if (legalLockdown.isEngaged()) return
-        warnIfLowVolume(settings.voiceOutputChannel)
-        // Drop immediately if a trigger is already in flight/queued; never queue more than one.
-        if (triggerInFlight) return
-        val parts = buildReportParts(data, settings, isRecording, periodic = false)
-        if (parts.isEmpty()) return
-        announced(parts, periodic = false)
-        speakInternal(parts.joinToString(", "), isTrigger = true,
-            rate = settings.voiceSpeechRate, localeTag = settings.voiceLocale, voiceName = settings.voiceName)
-        // The sentence already holds the numbers, so clearing now loses
-        // nothing the rider is about to hear. Here rather than in each caller
-        // so the tile, a Flic, a headset and the volume keys all agree.
-        if (settings.voiceReports.triggerResetAfter) {
-            scope.launch { metricsResetLazy.value.resetAll() }
+        override fun log(line: String) {
+            Log.i(TAG, line)
         }
-    }
+
+        override fun note(line: String) {
+            com.eried.eucplanet.diagnostics.DiagnosticsLogger.note(line)
+        }
+    }, previewAsTrigger = true)
+
+    /** Quiet under Legal Mode Lockdown; AlarmEngine speaks through speak() instead. */
+    fun announceStatus(data: WheelData, settings: AppSettings, isRecording: Boolean = false) =
+        announcer.announceStatus(data, settings, isRecording)
+
+    /** Quiet under lockdown, dropped while one is in flight, never queued. */
+    fun announceTrigger(data: WheelData, settings: AppSettings, isRecording: Boolean = false) =
+        announcer.announceTrigger(data, settings, isRecording)
 
     /**
      * Strings in the language the voice speaks, whatever the app is set to.
@@ -566,47 +564,31 @@ class VoiceService(
         return context.createConfigurationContext(cfg)
     }
 
-    /** One line per announcement, for the log and the diagnostics panel. */
-    private fun announced(parts: List<String>, periodic: Boolean) {
-        val what = parts.joinToString(", ")
-        val kind = if (periodic) "periodic" else "trigger"
-        Log.i(TAG, "announced ($kind): \"$what\"")
-        com.eried.eucplanet.diagnostics.DiagnosticsLogger.note("Voice: announced ($kind) \"$what\"")
-    }
-
     private fun streamTypeFor(channel: String): Int = when (channel) {
         "NOTIFICATION" -> AudioManager.STREAM_NOTIFICATION
         "ALARM" -> AudioManager.STREAM_ALARM
         else -> AudioManager.STREAM_MUSIC
     }
 
-    fun warnIfLowVolume(channel: String) {
-        try {
-            val stream = streamTypeFor(channel)
-            val max = audioManager.getStreamMaxVolume(stream)
-            if (max <= 0) return
-            val cur = audioManager.getStreamVolume(stream)
-            val pct = cur.toFloat() / max.toFloat()
-            if (pct <= 0.20f) {
-                appNotifier.post(context.getString(R.string.voice_volume_low_toast))
-            }
-        } catch (_: Exception) {
-        }
+    /** The stream's volume as a fraction of its maximum, null when it cannot be read. */
+    private fun streamVolume(channel: String): Float? = try {
+        val stream = streamTypeFor(channel)
+        val max = audioManager.getStreamMaxVolume(stream)
+        if (max <= 0) null else audioManager.getStreamVolume(stream).toFloat() / max.toFloat()
+    } catch (_: Exception) {
+        null
     }
+
+    fun warnIfLowVolume(channel: String) = announcer.warnIfLowVolume(streamVolume(channel))
 
     /**
      * The announcement as the rider configured it, spoken now, for the
      * settings Play button. Rule 10: the real pills over the real values.
      * Where a statistic has no history yet it says so instead of going
-     * silent, which a real announcement would do.
+     * silent, which a real announcement would do. It takes the trigger slot.
      */
-    fun previewReport(data: WheelData, settings: AppSettings, isRecording: Boolean, periodic: Boolean) {
-        val parts = buildReportParts(data, settings, isRecording, periodic = periodic, preview = true)
-        if (parts.isEmpty()) return
-        Log.i(TAG, "preview (${if (periodic) "periodic" else "trigger"}): \"${parts.joinToString(", ")}\"")
-        speakInternal(parts.joinToString(", "), isTrigger = true,
-            rate = settings.voiceSpeechRate, localeTag = settings.voiceLocale, voiceName = settings.voiceName)
-    }
+    fun previewReport(data: WheelData, settings: AppSettings, isRecording: Boolean, periodic: Boolean) =
+        announcer.previewReport(data, settings, isRecording, periodic)
 
     /**
      * What a report would say right now, or null when it has nothing to say,
@@ -629,12 +611,7 @@ class VoiceService(
         data: WheelData,
         settings: AppSettings,
         isRecording: Boolean,
-    ): String? {
-        if (legalLockdown.isEngaged()) return null
-        val parts = buildReportParts(data, settings, isRecording, periodic = false, only = report)
-        if (parts.isEmpty()) return null
-        return parts.joinToString(", ")
-    }
+    ): String? = announcer.reportText(report, data, settings, isRecording)
 
     /**
      * The whole on-demand report as one sentence, for a rider who asked.
@@ -652,12 +629,7 @@ class VoiceService(
         data: WheelData,
         settings: AppSettings,
         isRecording: Boolean,
-    ): String? {
-        if (legalLockdown.isEngaged()) return null
-        val parts = buildReportParts(data, settings, isRecording, periodic = false)
-        if (parts.isEmpty()) return null
-        return parts.joinToString(", ")
-    }
+    ): String? = announcer.reportText(null, data, settings, isRecording)
 
     /** The phone's own battery level (0-100) for the "phone" voice report item. */
     private fun readPhoneBatteryPercent(): Int {
@@ -674,43 +646,38 @@ class VoiceService(
         return if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else 0
     }
 
-    override fun announceEvent(text: String) {
-        // Legal Mode Lockdown silences app chatter, including anything that
-        // would say "legal mode" or "recording". AlarmEngine speaks through
-        // speak() instead, so the rider's own alarms still fire.
-        if (legalLockdown.isEngaged()) return
-        speak(text)
-    }
+    /**
+     * Legal Mode Lockdown silences app chatter, including anything that would
+     * say "legal mode" or "recording". AlarmEngine speaks through speak()
+     * instead, so the rider's own alarms still fire.
+     */
+    override fun announceEvent(text: String) = announcer.announceEvent(text)
 
-    override fun speak(text: String) {
+    override fun speak(text: String) = announcer.speak(text)
+
+    private fun speakCurrent(text: String) {
         speakInternal(text, isTrigger = false, rate = currentRate,
             localeTag = currentLocaleTag, voiceName = currentVoiceName)
     }
 
+    /**
+     * Queues [text]; false only when the session silence swallowed it. A
+     * trigger line arrives with the announcer's slot already taken and gives
+     * it back through [onUtteranceFinished].
+     */
     private fun speakInternal(
         text: String, isTrigger: Boolean, rate: Float, localeTag: String, voiceName: String,
         flush: Boolean = false,
-    ) {
+    ): Boolean {
         // Session "silence" toggle: swallow every spoken utterance without
         // touching audio focus or TTS state.
-        if (cheatState.silence.value) return
+        if (cheatState.silence.value) return false
         // Buffer calls that arrive before TTS async init completes.
         if (!isReady) {
             synchronized(pendingBeforeReady) {
-                if (isTrigger) {
-                    if (triggerInFlight) return
-                    triggerInFlight = true
-                }
                 pendingBeforeReady.add(DeferredUtterance(text, isTrigger, rate, localeTag, voiceName))
             }
-            return
-        }
-        if (isTrigger) {
-            // Double-check after ready; this guards concurrent presses.
-            synchronized(this) {
-                if (triggerInFlight) return
-                triggerInFlight = true
-            }
+            return true
         }
         tts?.setSpeechRate(rate)
         applyLocale(localeTag, voiceName)
@@ -730,6 +697,7 @@ class VoiceService(
             Log.w(TAG, "TTS speak returned ERROR; releasing focus")
             onUtteranceFinished(utteranceId)
         }
+        return true
     }
 
     fun testSpeak(text: String, speechRate: Float, localeTag: String, voiceName: String = "") {
