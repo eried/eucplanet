@@ -85,6 +85,8 @@ object IosAppStart {
         // A place shared from the share sheet, taken each time the app comes
         // to the front (the extension cannot open the app).
         IosSharedPlaces.start()
+        // The rider's PIP mode floats the PIP face when they leave the app.
+        IosPip.start()
         // The charge alerts, as WheelService posts them on Android.
         IosChargeAlerts.start()
         // The radar and the tyre caps, as WheelService injects them on Android:

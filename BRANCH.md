@@ -9,11 +9,12 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
+- iPhone: picture-in-picture: with PIP mode on (Settings, General), leaving the app floats the same Simple or Dashboard window as Android.
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.
 - iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.
-- iPhone: left out because iOS does not allow it: volume keys, starting or skipping music, a window over other apps, sending the HUD its app, the watches. It never had Android Auto.
+- iPhone: left out because iOS does not allow it: volume keys, starting or skipping music, the Phone HUD window over other apps, sending the HUD its app, the watches. It never had Android Auto.
 - iPhone: reconnects, records, speaks and beeps with the phone locked, and uploads when iOS gives it time. ENGO glasses are not tried with real glasses on an iPhone yet.
 - iPhone: built with Xcode 27 (iOS 27 SDK), which needs the scene start-up: the app no longer closes at launch with it.
 - iPhone: the same crash fixes as Android (storage, settings, resets, ENGO on a slow link), and the same crew pass screen.
@@ -29,6 +30,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 ## Please test
 
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **iPhone picture-in-picture:** set Settings, General, Picture-in-picture to Dashboard, connect, swipe home: does the window float and keep updating? (On Android, does it still look the same?)
 - **Share a place to EUC Planet (iPhone and Android):** from Apple Maps, Google Maps or OpenStreetMap: does the route builder get the right spot and name? Say the app you shared from.
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.

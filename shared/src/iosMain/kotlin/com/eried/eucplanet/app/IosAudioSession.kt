@@ -102,6 +102,20 @@ internal object IosAudioSession {
         if (idle()) deactivate() else apply()
     }
 
+    /**
+     * Picture-in-picture floats video only for an app whose session is in the
+     * playback category (IosPip). Set while nobody holds the session, the
+     * category alone, nothing activated; a holder sets its own as before.
+     */
+    fun playbackCategoryWhileIdle() = locked {
+        if (!idle()) return@locked
+        call("category") { err ->
+            AVAudioSession.sharedInstance().setCategory(
+                AVAudioSessionCategoryPlayback, AVAudioSessionCategoryOptionMixWithOthers, err,
+            )
+        }
+    }
+
     /** Headphones, Bluetooth or CarPlay audio, not the phone's own speaker. */
     fun externalOutputActive(): Boolean =
         AVAudioSession.sharedInstance().currentRoute.outputs.any {

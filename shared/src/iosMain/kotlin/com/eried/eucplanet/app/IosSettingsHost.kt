@@ -78,8 +78,8 @@ internal object IosSettingsHost : SettingsHost {
     override val drivesMusicPlayer = false
 
     // What the iPhone has no counterpart for: no back on the dashboard, no
-    // keep-alive service, no picture-in-picture or showing over the lock
-    // screen, rotation is the system's, and the headset button opens Siri, not
+    // keep-alive service, no showing over the lock screen (picture-in-picture
+    // floats through IosPip), rotation is the system's, and the headset button opens Siri, not
     // an app. The home screen widget is WidgetKit's (IosWidgets). The notification's quick actions are the Live Activity's
     // buttons here. iOS lets no app set the media volume or fully drive
     // another app's player, so the volume and music automations and the
@@ -91,7 +91,6 @@ internal object IosSettingsHost : SettingsHost {
     override val hiddenRows = setOf(
         SettingsRow.BACK_ACTION,
         SettingsRow.KEEP_ALIVE,
-        SettingsRow.PICTURE_IN_PICTURE,
         SettingsRow.SHOW_OVER_LOCK_SCREEN,
         SettingsRow.ROTATION_LOCK,
         SettingsRow.VOICE_HEADSET_BUTTON,

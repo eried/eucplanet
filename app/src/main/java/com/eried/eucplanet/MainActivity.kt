@@ -239,42 +239,16 @@ class MainActivity : AppCompatActivity() {
         return hasBt || hasLoc
     }
 
-    /**
-     * What the PIP window shows. Two faces, picked by the rider: four large
-     * readings, or the gauge beside their own dashboard metrics.
-     */
+    /** What the PIP window shows: the shared face (PipFace), from the wheel's live data. */
     @androidx.compose.runtime.Composable
     private fun PipContent(settings: com.eried.eucplanet.data.model.AppSettings) {
         val wheel by wheelRepository.wheelData.collectAsState()
         val conn by wheelRepository.connectionState.collectAsState()
-        val connected = conn == com.eried.eucplanet.ble.ConnectionState.CONNECTED
-        val sUnit = com.eried.eucplanet.util.Units.effectiveSpeedUnit(settings)
-        val dUnit = com.eried.eucplanet.util.Units.effectiveDistanceUnit(settings)
-        if (settings.pipMode == "SIMPLE") {
-            com.eried.eucplanet.ui.pip.PipSimple(
-                data = wheel,
-                connected = connected,
-                speedUnit = sUnit,
-                distanceUnit = dUnit,
-            )
-        } else {
-            com.eried.eucplanet.ui.pip.PipDashboard(
-                data = wheel,
-                connected = connected,
-                metricOrder = settings.dashboardMetricOrder,
-                // Same rounding the dashboard uses for its dial: next 10 above
-                // the tiltback, never below 30, so the needle sits where the
-                // rider is used to seeing it.
-                maxSpeed = com.eried.eucplanet.util.Units.speed(
-                    (((settings.tiltbackSpeedKmh / 10f).toInt() + 1) * 10f)
-                        .coerceAtLeast(30f),
-                    sUnit,
-                ),
-                speedUnit = sUnit,
-                distanceUnit = dUnit,
-                tempUnit = com.eried.eucplanet.util.Units.effectiveTempUnit(settings),
-            )
-        }
+        com.eried.eucplanet.ui.pip.PipFace(
+            settings = settings,
+            data = wheel,
+            connected = conn == com.eried.eucplanet.ble.ConnectionState.CONNECTED,
+        )
     }
 
     /**

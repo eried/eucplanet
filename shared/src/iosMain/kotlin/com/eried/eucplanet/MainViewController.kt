@@ -238,6 +238,8 @@ fun MainViewController(): UIViewController {
                 // settings, as MainActivity sets requestedOrientation per route.
                 // Lockdown and the Studio stay portrait, as there.
                 val rotation by IosAppGraph.settings.settings.collectAsState(initial = null)
+                // The Overlay Studio holds picture-in-picture off, as PipHost.suppressPip does.
+                LaunchedEffect(screen) { com.eried.eucplanet.app.IosPip.suppressed.value = screen == "studio" }
                 LaunchedEffect(screen, rotation, lockedDown) {
                     val s = rotation
                     statusBar.allowLandscape = !lockedDown && s != null && when (screen) {

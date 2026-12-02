@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ED0000000000000000000700 /* PipBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000701 /* PipBridge.swift */; };
 		ED000000000000000000060F /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000601 /* ShareViewController.swift */; };
 		ED0000000000000000000610 /* EucPlanetShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000600 /* EucPlanetShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED0000000000000000000612 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000611 /* Localizable.strings */; };
@@ -64,6 +65,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		ED0000000000000000000701 /* PipBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipBridge.swift; sourceTree = "<group>"; };
 		ED0000000000000000000600 /* EucPlanetShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EucPlanetShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED0000000000000000000601 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		ED0000000000000000000602 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -186,6 +188,7 @@
 				ED0000000000000000000050 /* FlicBridge.swift */,
 				ED0000000000000000000055 /* LocationBridge.swift */,
 				ED0000000000000000000091 /* QrScannerBridge.swift */,
+				ED0000000000000000000701 /* PipBridge.swift */,
 				ED0000000000000000000030 /* RideActivityAttributes.swift */,
 				ED0000000000000000000031 /* RideLiveActivity.swift */,
 				ED00000000000000000000C0 /* RideActionIntent.swift */,
@@ -491,6 +494,7 @@
 				ED0000000000000000000051 /* FlicBridge.swift in Sources */,
 				ED0000000000000000000056 /* LocationBridge.swift in Sources */,
 				ED0000000000000000000090 /* QrScannerBridge.swift in Sources */,
+				ED0000000000000000000700 /* PipBridge.swift in Sources */,
 				ED0000000000000000000035 /* RideActivityAttributes.swift in Sources */,
 				ED0000000000000000000036 /* RideLiveActivity.swift in Sources */,
 				ED00000000000000000000C1 /* RideActionIntent.swift in Sources */,

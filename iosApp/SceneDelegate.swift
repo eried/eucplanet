@@ -90,6 +90,9 @@ final class FullScreenHost: UIViewController {
         inner.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(inner.view)
         inner.didMove(toParent: self)
+        // Picture-in-picture floats a layer that must sit in the window: under
+        // the shared UI, out of sight (PipBridge, IosPip).
+        if #available(iOS 15.0, *) { IosPip.shared.bridge = PipBridge(host: view) }
     }
 
     override var childForStatusBarStyle: UIViewController? { inner }

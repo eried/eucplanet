@@ -24,7 +24,7 @@ class SettingsSearchHiddenRowsTest {
     /** What the iPhone leaves out (IosSettingsHost), with its host switches. */
     private val iphone = setOf(
         SettingsRow.BACK_ACTION, SettingsRow.KEEP_ALIVE,
-        SettingsRow.PICTURE_IN_PICTURE, SettingsRow.SHOW_OVER_LOCK_SCREEN,
+        SettingsRow.SHOW_OVER_LOCK_SCREEN,
         SettingsRow.ROTATION_LOCK, SettingsRow.VOICE_COMMANDS, SettingsRow.VOLUME_KEYS,
         SettingsRow.VOICE_OUTPUT_CHANNEL,
         SettingsRow.HUD_APP_SEND, SettingsRow.PHONE_HUD_WINDOW,
@@ -55,6 +55,8 @@ class SettingsSearchHiddenRowsTest {
         assertFalse(found("general", "section_application", iphone))
         assertFalse(found("integration", "section_volume_keys", iphone))
         assertFalse(found("integration", "volume_keys_enable", iphone))
+        // Picture-in-picture floats on the iPhone too (IosPip), so it is found.
+        assertTrue(found("general", "pip_desc", iphone))
         // The backup folder is on the iPhone too (a Files folder), so its rows are found.
         assertTrue(found("cloud", "cloud_choose_folder", iphone))
         assertFalse(found("voice", "voice_music_listening", iphone))

@@ -236,7 +236,9 @@ internal class IosSplitTimes(private val splits: AccelSplitRepository) : SplitTi
 }
 
 internal object IosSettingsPlatform : SettingsPlatform {
-    override fun pipAllowed() = false
+    // Every iPhone on iOS 15 can float it. Whether iOS starts it by itself is
+    // the rider's switch in Settings, General, Picture in Picture, which no app can read.
+    override fun pipAllowed() = true
     override fun openPipSettings() = Unit
 
     // The app's own language, as the iPhone's per-app language setting stores

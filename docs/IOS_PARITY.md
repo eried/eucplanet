@@ -88,9 +88,10 @@ Nothing is in the iOS set today (the home-screen widgets were the last).
 
 Never on iOS (left out entirely, `SettingsHost.hiddenSections` / `hiddenRows`):
 volume keys, Android Auto, the watches (Wear OS, Garmin, Amazfit), sending the
-HUD its app and the phone HUD window, media volume by speed, music pause / resume, the voice
+HUD its app and the phone HUD window, media volume by speed, the voice
 output channel, and the Android-only rows (back action, keep
-alive, picture-in-picture, show over lock screen, rotation lock). The weather
+alive, show over lock screen, rotation lock). Picture-in-picture is on both
+now (`IosPip`, below). The weather
 works on iOS, and so does the navigator: the Navigation and weather section
 opens with the shared navigation settings, the offline routing rows and the
 weather block.
@@ -238,7 +239,8 @@ edits the shared code directly and porting drops to near zero.
 - Done: per-screen rotation from the rider's rotate settings (dashboard, navigator, settings, trip detail, trip list, other screens; the Studio and Lockdown stay portrait), `StatusBarHost.allowLandscape` and `FullScreenHost` in `SceneDelegate.swift`. The system rotation-lock switches stay hidden: iOS has no way round its lock.
 - Done: Studio replay export renders off screen on the iPhone too (`IosStudioOffscreen`, an `ImageComposeScene` with the same replay layers as Android's StudioOffscreenSession, at the screen's density). Checked: a 900-frame MP4 in about 26 s on the simulator, frames moving, graphs filling.
 - Alarm vibration length through Core Haptics; dark and tinted app icons.
-- Later or outside our hands: PiP through `AVPictureInPictureController`, App Attest (server first), the HUD beacon (Apple's multicast entitlement).
+- Done: picture-in-picture. The two faces (`PipSimple`, `PipDashboard`) and the pick between them (`PipFace`) are shared; Android shows them in its PIP window as before. iOS floats only video, so `IosPip` draws the face offscreen (`ImageComposeScene`, 640x360 at density 2, 16:9 as Android's window) and `iosApp/PipBridge.swift` hands the frames to an `AVSampleBufferDisplayLayer` under the app's view, with `canStartPictureInPictureAutomaticallyFromInline` on while the rider's PIP mode is: leaving the app floats it, as Android's onUserLeaveHint. One frame a second in front (so there is a picture to float), five while floating, none otherwise; the Overlay Studio holds it off, as `PipHost.suppressPip`. The playback category PiP needs is set through `IosAudioSession.playbackCategoryWhileIdle`, only while nobody holds the session. The simulator has no PiP (`isPictureInPictureSupported` is false there): `EUC_PIP_PREVIEW=1` (debug) shows the layer over the app, which showed the dashboard face with a virtual V6's live readings. The float itself is not tried on an iPhone yet.
+- Later or outside our hands: App Attest (server first), the HUD beacon (Apple's multicast entitlement).
 
 ### Keeping it level
 

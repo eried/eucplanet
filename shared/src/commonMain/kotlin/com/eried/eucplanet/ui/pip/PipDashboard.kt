@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.eried.eucplanet.data.model.WheelData
 import com.eried.eucplanet.ui.dashboard.SpeedGauge
 import com.eried.eucplanet.ui.theme.appColors
+import com.eried.eucplanet.platform.format
 import com.eried.eucplanet.util.Units
 import kotlin.math.abs
 
