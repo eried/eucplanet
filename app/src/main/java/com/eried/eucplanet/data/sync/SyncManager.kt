@@ -20,7 +20,6 @@ import com.eried.eucplanet.data.model.AlarmRule
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.repository.DropboxRepository
 import com.eried.eucplanet.data.repository.SettingsRepository
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -186,24 +185,24 @@ class SyncManager(
         }
     }
 
-    private val _syncRunning = MutableStateFlow(false)
-    val syncRunning: StateFlow<Boolean> = _syncRunning.asStateFlow()
+    /**
+     * The rider-started Sync all, folder or Dropbox: one at a time, with its
+     * progress, conflict question, cancel and result. The same state the
+     * iPhone's syncs keep (SyncRunState). A failed pass still goes on to the
+     * app's handler, which turns a full phone into the storage warning.
+     */
+    private val run = SyncRunState(scope, TAG, swallowErrors = false)
+
+    val syncRunning: StateFlow<Boolean> = run.running
 
     /** True while a running sync is winding down after the rider tapped Cancel:
      *  the current file finishes, then the loop stops. Drives the "Stopping..."
      *  label and disables the Cancel button so it can't be tapped twice. */
-    private val _syncCancelling = MutableStateFlow(false)
-    val syncCancelling: StateFlow<Boolean> = _syncCancelling.asStateFlow()
+    val syncCancelling: StateFlow<Boolean> = run.cancelling
 
-    /** The in-flight foreground sync (folder or Dropbox). Retained so Cancel can
-     *  reach it; both share _syncRunning, so at most one runs at a time. */
-    private var activeSyncJob: kotlinx.coroutines.Job? = null
+    val syncProgress: StateFlow<Pair<Int, Int>?> = run.progress
 
-    private val _syncProgress = MutableStateFlow<Pair<Int, Int>?>(null)
-    val syncProgress: StateFlow<Pair<Int, Int>?> = _syncProgress.asStateFlow()
-
-    private val _syncConflictPrompt = MutableStateFlow<Int?>(null)
-    val syncConflictPrompt: StateFlow<Int?> = _syncConflictPrompt.asStateFlow()
+    val syncConflictPrompt: StateFlow<Int?> = run.conflictCount
 
     /** Which sync the conflict dialog is for. The same dialog handles both
      *  the SAF folder sync and Dropbox sync; the only difference is the
@@ -214,8 +213,7 @@ class SyncManager(
     /** The Dropbox prompt includes settings this phone has never synced: the
      *  rider changed nothing, so the dialog asks which settings to use instead
      *  of saying they changed on both sides. */
-    private val _syncConflictFirstSettings = MutableStateFlow(false)
-    val syncConflictFirstSettings: StateFlow<Boolean> = _syncConflictFirstSettings.asStateFlow()
+    val syncConflictFirstSettings: StateFlow<Boolean> = run.firstSettings
 
     /** Which sync is currently running, or null if idle. Lets the UI show
      *  the progress bar under the SAF section vs the Dropbox section
@@ -223,14 +221,22 @@ class SyncManager(
     private val _activeSyncKind = MutableStateFlow<SyncConflictKind?>(null)
     val activeSyncKind: StateFlow<SyncConflictKind?> = _activeSyncKind.asStateFlow()
 
-    private val _syncResult = MutableStateFlow<SyncResult?>(null)
-    val syncResult: StateFlow<SyncResult?> = _syncResult.asStateFlow()
-    fun consumeSyncResult() { _syncResult.value = null }
+    val syncResult: StateFlow<SyncResult?> = run.result
+    fun consumeSyncResult() = run.consumeResult()
 
-    private var conflictChoice: CompletableDeferred<SyncChoice>? = null
+    fun resolveSyncConflict(choice: SyncChoice) = run.resolve(choice)
+    fun cancelSyncConflict() = run.resolve(SyncChoice.CANCEL)
 
-    fun resolveSyncConflict(choice: SyncChoice) { conflictChoice?.complete(choice) }
-    fun cancelSyncConflict() { conflictChoice?.complete(SyncChoice.CANCEL) }
+    /** Marks which Sync all runs, for the progress bar and the dialog's labels. */
+    private fun startRun(kind: SyncConflictKind, pass: suspend (DropboxSyncUi) -> Unit): Boolean =
+        run.start(
+            onStart = {
+                _activeSyncKind.value = kind
+                _syncConflictKind.value = kind
+            },
+            onEnd = { _activeSyncKind.value = null },
+            block = pass,
+        )
 
     /**
      * Cancel the in-flight foreground sync (folder or Dropbox). Cooperative:
@@ -240,10 +246,7 @@ class SyncManager(
      * not yet processed simply stay pending and re-sync next time. No-op if idle.
      */
     fun cancelActiveSync() {
-        if (!_syncRunning.value) return
-        _syncCancelling.value = true
-        conflictChoice?.complete(SyncChoice.CANCEL)
-        activeSyncJob?.cancel()
+        if (!run.cancel()) return
         // The Dropbox pass queues a watchdog run behind itself in case Android
         // takes the app away mid-sync. A rider who cancels wants it stopped,
         // not resumed five minutes later, so the queued run goes too.
@@ -254,21 +257,8 @@ class SyncManager(
     }
 
     fun startSync() {
-        if (!_syncRunning.compareAndSet(false, true)) return
-        _activeSyncKind.value = SyncConflictKind.FOLDER
-        activeSyncJob = scope.launch {
-            try {
-                // The shared pass, under the same lock as the upload worker.
-                folderSync.runSync(folderUi)
-            } finally {
-                _syncProgress.value = null
-                _syncConflictPrompt.value = null
-                conflictChoice = null
-                _activeSyncKind.value = null
-                _syncCancelling.value = false
-                _syncRunning.value = false
-            }
-        }
+        // The shared pass, under the same lock as the upload worker.
+        startRun(SyncConflictKind.FOLDER) { ui -> folderSync.runSync(ui) }
     }
 
     /** See [BackupFolderSync.refreshFolderConflictCount]. */
@@ -279,23 +269,6 @@ class SyncManager(
 
     /** See [BackupFolderSync.recountFolderConflictsIfWarned]. */
     suspend fun recountFolderConflictsIfWarned() = folderSync.recountFolderConflictsIfWarned()
-
-    /** The folder Sync all's question, progress bar and result, on this manager's flows. */
-    private val folderUi = object : DropboxSyncUi {
-        override suspend fun askConflict(count: Int, firstSettings: Boolean): SyncChoice {
-            val deferred = CompletableDeferred<SyncChoice>()
-            conflictChoice = deferred
-            _syncConflictKind.value = SyncConflictKind.FOLDER
-            _syncConflictFirstSettings.value = false
-            _syncConflictPrompt.value = count
-            val choice = deferred.await()
-            _syncConflictPrompt.value = null
-            conflictChoice = null
-            return choice
-        }
-        override fun progress(done: Int, total: Int) { _syncProgress.value = done to total }
-        override fun result(result: SyncResult) { _syncResult.value = result }
-    }
 
     private fun getTripsDir(): File {
         val dir = File(context.getExternalFilesDir(null), "trips")
@@ -693,8 +666,7 @@ class SyncManager(
      * so leaving Settings does NOT cancel a half-finished reconcile.
      */
     fun startDropboxSync() {
-        if (!_syncRunning.compareAndSet(false, true)) return
-        _activeSyncKind.value = SyncConflictKind.DROPBOX
+        if (run.running.value) return
         // A safety net for the pass about to start. Pulling a big library takes
         // the better part of an hour, and the rider will put the phone in a
         // pocket long before that: Android reclaims the app, the coroutine dies
@@ -703,19 +675,8 @@ class SyncManager(
         // foreground pass finishes, the worker wakes to nothing left to do.
         scope.launch { settingsRepository.update { it.copy(dropboxPullRequested = true) } }
         scheduleDropboxSyncAttempt(WATCHDOG_ATTEMPT)
-        activeSyncJob = scope.launch {
-            try {
-                // Marks the trips pending, takes the pass lock, runs the pass.
-                dropboxTrips.syncAll(dropboxUi)
-            } finally {
-                _syncProgress.value = null
-                _syncConflictPrompt.value = null
-                conflictChoice = null
-                _activeSyncKind.value = null
-                _syncCancelling.value = false
-                _syncRunning.value = false
-            }
-        }
+        // Marks the trips pending, takes the pass lock, runs the pass.
+        startRun(SyncConflictKind.DROPBOX) { ui -> dropboxTrips.syncAll(ui) }
     }
 
     /** Remember [bytes] as the version of [fileName] both sides now hold. */
@@ -727,23 +688,6 @@ class SyncManager(
 
     /** See [DropboxSettingsSync.pushIfOnlyPhoneChanged]. */
     suspend fun pushDropboxSettingsIfOnlyPhoneChanged(): Boolean = dropboxSettings.pushIfOnlyPhoneChanged()
-
-    /** The foreground Dropbox pass's question, progress bar and result, on this manager's flows. */
-    private val dropboxUi = object : DropboxSyncUi {
-        override suspend fun askConflict(count: Int, firstSettings: Boolean): SyncChoice {
-            val deferred = CompletableDeferred<SyncChoice>()
-            conflictChoice = deferred
-            _syncConflictKind.value = SyncConflictKind.DROPBOX
-            _syncConflictFirstSettings.value = firstSettings
-            _syncConflictPrompt.value = count
-            val choice = deferred.await()
-            _syncConflictPrompt.value = null
-            conflictChoice = null
-            return choice
-        }
-        override fun progress(done: Int, total: Int) { _syncProgress.value = done to total }
-        override fun result(result: SyncResult) { _syncResult.value = result }
-    }
 
     /**
      * Move a trip's file out of the way on every destination that has it:

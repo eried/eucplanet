@@ -1,6 +1,9 @@
 package com.eried.eucplanet.data.sync
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -10,7 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** One rider-started Sync all, as both iPhone syncs keep it. */
+/** One rider-started Sync all, as both iPhone syncs and Android's SyncManager keep it. */
 class SyncRunStateTest {
 
     @Test
@@ -51,5 +54,33 @@ class SyncRunStateTest {
         run.running.first { !it }
         assertFalse(run.cancelling.value)
         assertFalse(run.cancel())
+    }
+
+    @Test
+    fun theHooksRunOnlyForAStartAndEndBeforeItReadsIdle() = runBlocking {
+        val run = SyncRunState(this, "test")
+        val seen = mutableListOf<String>()
+        val gate = CompletableDeferred<Unit>()
+        assertTrue(run.start(onStart = { seen += "start" }, onEnd = { seen += "end:${run.running.value}" }) { gate.await() })
+        assertFalse(run.start(onStart = { seen += "second" }) { })
+        gate.complete(Unit)
+        run.running.first { !it }
+        assertEquals(listOf("start", "end:true"), seen)
+    }
+
+    @Test
+    fun aFailureIsLoggedOrHandedOn() = runBlocking {
+        val swallowed = SyncRunState(this, "test")
+        swallowed.start { error("boom") }
+        swallowed.running.first { !it }
+
+        val handed = CompletableDeferred<Throwable>()
+        val scope = CoroutineScope(SupervisorJob() + CoroutineExceptionHandler { _, e -> handed.complete(e) })
+        val run = SyncRunState(scope, "test", swallowErrors = false)
+        var ended = false
+        run.start(onEnd = { ended = true }) { error("full") }
+        assertEquals("full", handed.await().message)
+        assertTrue(ended)
+        assertFalse(run.running.value)
     }
 }

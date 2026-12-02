@@ -15,9 +15,18 @@ import kotlinx.coroutines.launch
  * whether a cancel is on its way, the progress, the result, and the conflict
  * question while the rider decides. The backup folder's and Dropbox's Sync
  * all both keep one (IosFolderSync, IosDropboxSync); only one of them runs
- * at a time, which the callers check.
+ * at a time, which the callers check. Android's SyncManager keeps one for
+ * both, so its folder and Dropbox passes never run together.
+ *
+ * [swallowErrors]: a pass that fails is logged and ends (the iPhone, where an
+ * uncaught failure ends the app). Android passes false: the failure goes on to
+ * the app's handler, which turns a full phone into the storage warning.
  */
-class SyncRunState(private val scope: CoroutineScope, private val tag: String) {
+class SyncRunState(
+    private val scope: CoroutineScope,
+    private val tag: String,
+    private val swallowErrors: Boolean = true,
+) {
     private var job: Job? = null
     private var choice: CompletableDeferred<SyncChoice>? = null
 
@@ -64,14 +73,23 @@ class SyncRunState(private val scope: CoroutineScope, private val tag: String) {
         override fun result(result: SyncResult) { _result.value = result }
     }
 
-    /** Runs [block] as the Sync all; false, doing nothing, when one already runs. */
-    fun start(block: suspend (DropboxSyncUi) -> Unit): Boolean {
+    /**
+     * Runs [block] as the Sync all; false, doing nothing, when one already runs.
+     * [onStart] runs at once when it does start, before the pass; [onEnd] after
+     * it, however it ended, once the state is reset.
+     */
+    fun start(
+        onStart: () -> Unit = {},
+        onEnd: () -> Unit = {},
+        block: suspend (DropboxSyncUi) -> Unit,
+    ): Boolean {
         if (!_running.compareAndSet(expect = false, update = true)) return false
+        onStart()
         job = scope.launch {
             try {
                 block(ui)
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
+                if (e is CancellationException || !swallowErrors) throw e
                 Log.w(tag, "sync failed: ${e.message}")
             } finally {
                 _progress.value = null
@@ -79,6 +97,7 @@ class SyncRunState(private val scope: CoroutineScope, private val tag: String) {
                 _conflictCount.value = null
                 choice = null
                 _cancelling.value = false
+                onEnd()
                 _running.value = false
             }
         }
