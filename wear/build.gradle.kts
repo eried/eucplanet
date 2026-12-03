@@ -129,6 +129,9 @@ dependencies {
     implementation(libs.coroutines.android)
 
     implementation(libs.play.services.wearable)
+    // Same pin as the phone app: Play Services pull fragment 1.1.0, which
+    // Play's SDK index flags as outdated. See gradle/libs.versions.toml.
+    implementation(libs.androidx.fragment)
     testImplementation(libs.junit)
 }
 
