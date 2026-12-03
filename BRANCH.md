@@ -29,6 +29,7 @@ ride, this is the branch.
 - The newest strings (storage full, crew pass, offline updates) reread in every language.
 - Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
 - A little smaller to download (phone, watch and HUD apps). The full-screen trip map follows the Android 15 rules for the camera notch.
+- Trip summary: a trip started before the wheel connected no longer shows empty battery, PWM and current tiles, and Begode trips show their real max current.
 
 ## Please test
 
@@ -38,6 +39,7 @@ ride, this is the branch.
 - **Reset metrics, trip meter Reset:** do the numbers go to zero and stay there?
 - **Backups and leaderboards:** does a trip still upload by itself after a ride, with the app closed?
 - **Dashboard:** does the speed dial still feel smooth? Any tile that lags behind?
+- **Trip summary:** start a trip, then connect the wheel: do battery, PWM, max current and max power look right? Begode riders: is max current positive?
 - **After a long stop or a charge:** does the trip record your position from the first metres?
 - **Voice:** swipe the app away mid-ride: do alarms and announcements still speak?
 - **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
