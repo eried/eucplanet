@@ -142,6 +142,9 @@ class TripRecorder(
         /** How long auto-record waits after a failed start before trying again. */
         const val START_BACKOFF_MS = 10_000L
 
+        /** What a row carries before any wheel has connected in the trip. */
+        private val NO_WHEEL_DATA = WheelData()
+
         /** Fixes worse than this are left off the recorded track. */
         const val MAX_PLOT_ACCURACY_M = 50f
 
@@ -371,9 +374,16 @@ class TripRecorder(
                 // Its own coroutine: stopRecording cancels this loop.
                 scope.launch { if (_currentTripId.value == loopTripId) stopRecording() }
             }
+            // The last wheel's numbers outlive its connection, so a trip started
+            // with no wheel connected would open on another session's frozen
+            // battery and voltage. Until a wheel connects in this trip, rows
+            // carry no wheel telemetry (GPS columns still do). A later drop
+            // mid-ride keeps this wheel's last values.
+            var wheelSeenThisTrip = wasConnected
             try {
                 while (_recording.value) {
-                    val data = host.wheelData()
+                    if (host.wheelConnected()) wheelSeenThisTrip = true
+                    val data = if (wheelSeenThisTrip) host.wheelData() else NO_WHEEL_DATA
                     // Fresh and accurate fixes only, so a cold GPS logs "no
                     // GPS yet" instead of a stale position (a fake jump at the
                     // start of the track).

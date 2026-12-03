@@ -312,6 +312,27 @@ class TripRecorderTest {
         recorder.stopRecording()
     }
 
+    @Test fun beforeAnyWheelConnectsTheRowsCarryNoOldWheelNumbers() = rig {
+        // The last session's wheel left its numbers behind after disconnecting.
+        val stale = WheelData(voltage = 84f, batteryPercent = 51, current = 3f, totalDistance = 900f)
+        host.data = stale
+        host.connected = false
+        start()
+        assertEquals(csvRow(WheelData(), null, false, null), lines()[1].substringAfter(','))
+
+        // The new wheel connects: its numbers from then on.
+        host.wheelName = "GotWay_1"
+        host.connected = true
+        val live = WheelData(voltage = 116f, batteryPercent = 36, current = -40f, totalDistance = 1234f)
+        host.data = live
+        assertEquals(csvRow(live, null, true, "wheel.name=GotWay_1"), row().substringAfter(','))
+
+        // A drop mid-ride keeps this wheel's last values, as before.
+        host.connected = false
+        assertEquals(csvRow(live, null, false, TripWheelLog.DISCONNECTED), row().substringAfter(','))
+        recorder.stopRecording()
+    }
+
     @Test fun wheelKmCountsOnlyForwardPlausibleStepsPerSegment() = rig {
         host.connected = true
         host.wheelName = "GotWay_1"
