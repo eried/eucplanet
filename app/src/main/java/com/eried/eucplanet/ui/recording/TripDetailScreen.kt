@@ -3485,9 +3485,12 @@ data class TripBatteryStats(
     val voltageMin: Float,
     /** Peak PWM / motor load (%) over valid non-NaN points. NaN when the trip has no PWM data. */
     val maxPwm: Float,
-    /** Peak signed current (A) over valid non-NaN points. NaN when the trip has no current data. */
+    /** Peak current (A) drawn while riding, over valid non-NaN points, as a
+     *  positive number whatever sign the wheel family puts on it. NaN when the
+     *  trip has no current data. */
     val maxCurrent: Float,
-    /** Peak instantaneous power (W = voltage * current) over valid points with non-NaN current. NaN when no current data. */
+    /** Peak power drawn (W = voltage * current) over valid points with non-NaN
+     *  current, oriented like [maxCurrent]. NaN when no current data. */
     val maxPower: Float,
     /** Peak torque (Nm) over valid samples; NaN when the trip has none. */
     val maxTorque: Float,
@@ -3519,15 +3522,25 @@ data class TripBatteryStats(
  *     jumps always accepted; `lastValidBattery` only advances on valid
  *     points.
  *
+ *     The mask trusts its first sample, so a trip that opens on a stale
+ *     reading (another wheel's frozen numbers logged before this wheel
+ *     connected) would reject the whole real ride. When more samples are
+ *     rejected than accepted, the anchor was the outlier: the walk starts
+ *     again at the first rejected sample. A short sag under load stays a
+ *     minority and is still ignored.
+ *
  * Battery max/min, voltage max/min, and peak PWM/current/power are reduced
  * over the kept-and-valid points. NaN PWM/current samples are skipped for
  * their respective peak; when a trip has no data at all for a column the
  * corresponding peak stays NaN and the screen renders a "--" placeholder.
+ * Current and power peaks are taken in the direction the ride drew power:
+ * some families report motoring current as negative, and a signed max there
+ * returned the small regen peak.
  *
  * Degenerate fallback: when no point survives both filters, the raw min/max
  * over all points is used so the card still shows something instead of crashing.
  */
-private fun computeBatteryStats(points: List<TripDataPoint>): TripBatteryStats {
+internal fun computeBatteryStats(points: List<TripDataPoint>): TripBatteryStats {
     if (points.isEmpty()) {
         return TripBatteryStats(0, 0, 0, 0, 0, 0, 0f, 0f, Float.NaN, Float.NaN, Float.NaN, Float.NaN, Float.NaN)
     }
@@ -3535,50 +3548,28 @@ private fun computeBatteryStats(points: List<TripDataPoint>): TripBatteryStats {
     val endIdx = trimEndIndex(points)
     val ridePoints = if (endIdx in 1 until points.size) points.subList(0, endIdx) else points
 
-    val validBatteries = mutableListOf<Int>()
-    val validVoltages = mutableListOf<Float>()
-    var lastValidBattery: Int? = null
-    // Session start/end and total drained, walked in time order alongside the
-    // extremes. start = first valid sample, end = last valid sample (before the
-    // cliff), drained = sum of downward steps so a mid-charge counts honestly.
-    var firstValidBattery: Int? = null
-    var drained = 0
-    // Peak PWM / current / power over the same validity mask. Tracked as a
-    // running max so a single walk feeds every maximum; NaN samples are skipped.
-    var maxPwm = Float.NaN
-    var maxCurrent = Float.NaN
-    var maxPower = Float.NaN
-    var maxTorque = Float.NaN
-    var maxPhaseCurrent = Float.NaN
-
-    for (p in ridePoints) {
-        val valid = p.battery > 0 &&
-            p.voltage > 0f &&
-            (lastValidBattery == null || p.battery >= lastValidBattery!! - 10)
-        if (valid) {
-            if (firstValidBattery == null) firstValidBattery = p.battery
-            lastValidBattery?.let { prev -> if (p.battery < prev) drained += prev - p.battery }
-            validBatteries.add(p.battery)
-            validVoltages.add(p.voltage)
-            lastValidBattery = p.battery
-            if (!p.pwm.isNaN()) {
-                maxPwm = if (maxPwm.isNaN()) p.pwm else maxOf(maxPwm, p.pwm)
-            }
-            if (!p.current.isNaN()) {
-                maxCurrent = if (maxCurrent.isNaN()) p.current else maxOf(maxCurrent, p.current)
-                val power = p.voltage * p.current
-                maxPower = if (maxPower.isNaN()) power else maxOf(maxPower, power)
-            }
-            // != 0f: families that never report these write zero columns,
-            // and "max 0.0 Nm" would read as data where there is none.
-            if (!p.torque.isNaN() && p.torque != 0f) {
-                maxTorque = if (maxTorque.isNaN()) p.torque else maxOf(maxTorque, p.torque)
-            }
-            if (!p.phaseCurrent.isNaN() && p.phaseCurrent != 0f) {
-                maxPhaseCurrent = if (maxPhaseCurrent.isNaN()) p.phaseCurrent else maxOf(maxPhaseCurrent, p.phaseCurrent)
-            }
+    var walk = BatteryWalk.run(ridePoints, 0)
+    // A stale opening anchor rejects most of the ride; restart past it. Each
+    // retry starts strictly later, and a couple cover any realistic file.
+    repeat(3) {
+        val restartAt = walk.firstRejectedIndex
+        if (walk.rejected > walk.accepted && restartAt > walk.startIndex) {
+            walk = BatteryWalk.run(ridePoints, restartAt)
         }
     }
+    val validBatteries = walk.validBatteries
+    val validVoltages = walk.validVoltages
+    val lastValidBattery = walk.lastValidBattery
+    val firstValidBattery = walk.firstValidBattery
+    val drained = walk.drained
+    val maxPwm = walk.maxPwm
+    val maxTorque = walk.maxTorque
+    val maxPhaseCurrent = walk.maxPhaseCurrent
+    // A ride draws more than it regenerates, so the sign the current sums to
+    // is the family's motoring direction (same inference as ChargeEnergy).
+    val motoringNegative = walk.currentSum < 0.0
+    val maxCurrent = if (motoringNegative) -walk.minCurrent else walk.maxCurrent
+    val maxPower = if (motoringNegative) -walk.minPower else walk.maxPower
 
     if (validBatteries.isEmpty()) {
         // Degenerate trip: fall back to raw extremes, don't crash.
@@ -3620,6 +3611,73 @@ private fun computeBatteryStats(points: List<TripDataPoint>): TripBatteryStats {
         maxTorque = maxTorque,
         maxPhaseCurrent = maxPhaseCurrent
     )
+}
+
+/** One time-ordered pass of the glitch mask from [startIndex], with every
+ *  running extreme [computeBatteryStats] needs. Current and power keep both
+ *  ends so the caller can orient them once the motoring direction is known. */
+private class BatteryWalk private constructor(val startIndex: Int) {
+    val validBatteries = mutableListOf<Int>()
+    val validVoltages = mutableListOf<Float>()
+    var lastValidBattery: Int? = null
+    // start = first valid sample, end = last valid sample (before the cliff),
+    // drained = sum of downward steps so a mid-charge counts honestly.
+    var firstValidBattery: Int? = null
+    var drained = 0
+    var maxPwm = Float.NaN
+    var maxCurrent = Float.NaN
+    var minCurrent = Float.NaN
+    var maxPower = Float.NaN
+    var minPower = Float.NaN
+    var currentSum = 0.0
+    var maxTorque = Float.NaN
+    var maxPhaseCurrent = Float.NaN
+    /** Samples with a real battery and voltage that the mask kept / dropped. */
+    var accepted = 0
+    var rejected = 0
+    var firstRejectedIndex = -1
+
+    companion object {
+        fun run(points: List<TripDataPoint>, startIndex: Int): BatteryWalk {
+            val w = BatteryWalk(startIndex)
+            for (i in startIndex until points.size) w.take(points[i], i)
+            return w
+        }
+
+        private fun maxNaN(a: Float, b: Float) = if (a.isNaN()) b else maxOf(a, b)
+        private fun minNaN(a: Float, b: Float) = if (a.isNaN()) b else minOf(a, b)
+    }
+
+    private fun take(p: TripDataPoint, index: Int) {
+        if (p.battery <= 0 || p.voltage <= 0f) return
+        val anchor = lastValidBattery
+        if (anchor != null && p.battery < anchor - 10) {
+            rejected++
+            if (firstRejectedIndex < 0) firstRejectedIndex = index
+            return
+        }
+        accepted++
+        if (firstValidBattery == null) firstValidBattery = p.battery
+        if (anchor != null && p.battery < anchor) drained += anchor - p.battery
+        validBatteries.add(p.battery)
+        validVoltages.add(p.voltage)
+        lastValidBattery = p.battery
+        if (!p.pwm.isNaN()) maxPwm = maxNaN(maxPwm, p.pwm)
+        if (!p.current.isNaN()) {
+            maxCurrent = maxNaN(maxCurrent, p.current)
+            minCurrent = minNaN(minCurrent, p.current)
+            currentSum += p.current
+            val power = p.voltage * p.current
+            maxPower = maxNaN(maxPower, power)
+            minPower = minNaN(minPower, power)
+        }
+        // != 0f: families that never report these write zero columns,
+        // and "max 0.0 Nm" would read as data where there is none.
+        if (!p.torque.isNaN() && p.torque != 0f) maxTorque = maxNaN(maxTorque, p.torque)
+        if (!p.phaseCurrent.isNaN() && p.phaseCurrent != 0f) {
+            maxPhaseCurrent = maxNaN(maxPhaseCurrent, p.phaseCurrent)
+        }
+    }
 }
 
 /** Returns the index where a trip-end voltage cliff begins, or `points.size`

@@ -69,6 +69,8 @@ class TripRepository(
         // Without a sync folder there's nothing to defer, the trip just stays in
         // the local DB regardless, so the grace window is skipped entirely.
         private const val FINALIZE_GRACE_MS = 15_000L
+        /** What a row carries before any wheel has connected in the trip. */
+        private val NO_WHEEL_DATA = com.eried.eucplanet.data.model.WheelData()
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -803,8 +805,17 @@ class TripRepository(
             var rowsWithGps = 0
             var wasConnected = wheelRepository.connectionState.value ==
                 com.eried.eucplanet.ble.ConnectionState.CONNECTED
+            // wheelData keeps the last wheel's numbers after it disconnects, so a
+            // trip started with no wheel connected would open on another
+            // session's frozen battery and voltage. Until a wheel connects in
+            // this trip, rows carry no wheel telemetry (GPS columns still do).
+            // A later mid-ride drop keeps this wheel's last values, as before.
+            var wheelSeenThisTrip = wasConnected
             while (_recording.value) {
-                val data = wheelRepository.wheelData.value
+                if (wheelRepository.connectionState.value ==
+                    com.eried.eucplanet.ble.ConnectionState.CONNECTED
+                ) wheelSeenThisTrip = true
+                val data = if (wheelSeenThisTrip) wheelRepository.wheelData.value else NO_WHEEL_DATA
                 // Gate the recorded point on freshness + accuracy so a cold start
                 // (GPS just came back from OFF) logs "no GPS yet" instead of the
                 // stale last-known position. Distance already skips the first fix
