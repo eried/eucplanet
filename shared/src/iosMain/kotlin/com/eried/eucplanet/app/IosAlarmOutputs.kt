@@ -2,8 +2,6 @@ package com.eried.eucplanet.app
 
 import com.eried.eucplanet.service.ToneSynth
 import com.eried.eucplanet.service.AlarmOutputs
-import platform.AudioToolbox.AudioServicesPlaySystemSound
-import platform.AudioToolbox.kSystemSoundID_Vibrate
 
 /**
  * What an alarm does on iOS: the shared tones through IosTonePlayer, the
@@ -33,6 +31,7 @@ internal object IosAlarmOutputs : AlarmOutputs {
     // The alarm's own text, at the voice settings' rate and language.
     override fun speak(text: String) = IosAppGraph.voice.speakAlarm(text)
 
-    override fun vibrate(durationMs: Long) = AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+    // The rule's length, as Android's one-shot vibration.
+    override fun vibrate(durationMs: Long) = IosHaptics.buzz(durationMs)
     override fun vibrateWatch(durationMs: Int) = Unit
 }
