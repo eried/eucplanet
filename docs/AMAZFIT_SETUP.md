@@ -11,6 +11,18 @@ T-Rex 3 Pro, T-Rex Ultra 2, Cheetah 2 Pro and Ultra, Active 2 (round),
 Active 3 Premium and Active Max. The dial sizes itself from the screen width,
 so the 466 px models get the same layout, a little smaller.
 
+## Install
+
+1. On your phone, install [EUC Planet](https://play.google.com/store/apps/details?id=com.eried.eucplanet)
+   (0.19.0 or newer) and the Zepp app, with the watch paired in Zepp.
+2. In the Zepp app, open the store, search for **EUC Planet** and install it
+   on the watch.
+3. Open EUC Planet on the phone, then EUC Planet on the watch.
+
+The store lists the Amazfit Balance and T-Rex 3. On another round Zepp OS 4
+or 5 watch, or to try a build that is not in the store yet, install it
+through developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
+
 ## Architecture in 30 seconds
 
 ```
@@ -123,8 +135,9 @@ Simulator 2.1.2 quirks met on Windows, in case the device never starts:
 
 ### 5. Put it on a real watch
 
-Zepp OS installs unsigned mini programs only through the Zepp app's
-Developer mode:
+Riders install the store version (see [Install](#install)). For a watch
+the store does not list, or a build from a checkout, Zepp OS installs
+unsigned mini programs through the Zepp app's Developer mode:
 
 1. On the phone, open the Zepp app, Profile, tap the Zepp logo seven times
    until "Developer mode" is confirmed.
@@ -134,8 +147,8 @@ Developer mode:
    The watch installs the app.
 
 The `.zab` from CI is the store-submission format; it cannot be sideloaded
-directly, so testers either run `zeus preview` from a checkout or wait for
-the Zepp app store listing.
+directly, so testers either run `zeus preview` from a checkout or install
+the store version.
 
 ### 6. Use it
 
@@ -175,8 +188,8 @@ The server binds `127.0.0.1` only. Nothing off the phone can reach it.
 
 That screen means the watch app is fine but no data has arrived. In order:
 
-1. **Use the branch phone APK.** A normal Play Store EUC Planet has no Amazfit
-   support and nothing listens on the phone. Install `phone-amazfit-watch-*.apk`.
+1. **Update EUC Planet on the phone.** Versions before 0.19.0 have no Amazfit
+   support, so nothing listens on the phone.
 2. **The Zepp app must be running and un-optimised.** The side service that
    feeds the watch lives inside the Zepp app, so if Android sleeps or kills
    Zepp, the watch goes quiet. Set Zepp to unrestricted battery, open it once.

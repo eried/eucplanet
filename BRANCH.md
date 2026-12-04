@@ -4,6 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
@@ -30,6 +31,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
 - **iPhone picture-in-picture:** set Settings, General, Picture-in-picture to Dashboard, connect, swipe home: does the window float and keep updating? (On Android, does it still look the same?)
 - **Share a place to EUC Planet (iPhone and Android):** from Apple Maps, Google Maps or OpenStreetMap: does the route builder get the right spot and name? Say the app you shared from.
