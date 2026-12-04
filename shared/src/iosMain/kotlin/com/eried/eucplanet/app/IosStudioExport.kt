@@ -376,7 +376,12 @@ private fun retime(src: String, frames: Int, targetUs: Long): String? = memScope
         CMSampleBufferCreateCopyWithNewTiming(null, sample, 1, timing.ptr, copy.ptr)
         CFRelease(sample)
         val retimed = copy.value ?: continue
-        while (!video.readyForMoreMediaData) usleep(1_000u)
+        // A writer that failed (no room, interrupted) is never ready again: stop, not spin.
+        while (!video.readyForMoreMediaData && w.status == AVAssetWriterStatusWriting) usleep(1_000u)
+        if (w.status != AVAssetWriterStatusWriting) {
+            CFRelease(retimed)
+            break
+        }
         video.appendSampleBuffer(retimed)
         CFRelease(retimed)
         index++
@@ -560,6 +565,9 @@ internal class IosStudioMic private constructor(
 ) {
     private var start: kotlinx.cinterop.CValue<platform.CoreMedia.CMTime>? = null
     private var finished = false
+    // A buffer still queued on the capture queue when the take ends must not
+    // append after markAsFinished: AVAssetWriterInput raises and the app ends.
+    private val lock = kotlinx.atomicfu.locks.SynchronizedObject()
 
     fun begin(at: kotlinx.cinterop.CValue<platform.CoreMedia.CMTime>) {
         start = at
@@ -568,16 +576,18 @@ internal class IosStudioMic private constructor(
     /** One captured buffer, on the capture queue. */
     private fun onBuffer(sample: CMSampleBufferRef) {
         val from = start ?: return
-        if (finished) return
         if (CMTimeCompare(CMSampleBufferGetPresentationTimeStamp(sample), from) < 0) return
-        if (input.readyForMoreMediaData) input.appendSampleBuffer(sample)
+        kotlinx.atomicfu.locks.synchronized(lock) {
+            if (!finished && input.readyForMoreMediaData) input.appendSampleBuffer(sample)
+        }
     }
 
     fun stop() {
         capture.stop()
     }
 
-    fun finish() {
+    fun finish() = kotlinx.atomicfu.locks.synchronized(lock) {
+        if (finished) return@synchronized
         finished = true
         input.markAsFinished()
     }

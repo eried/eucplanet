@@ -78,8 +78,10 @@ internal class IosRouteBuilderPorts : RouteBuilderPorts {
         check(GpxText.write(route).encodeToByteArray().toNSData().writeToURL(url, atomically = true)) {
             "GPX not written"
         }
-        IosGpxFiles.written(file)
     }
+
+    // The export picker moves the written route to the folder the rider picks.
+    override suspend fun commitGpx(file: String): Boolean = IosGpxFiles.export(file)
 
     private fun fileUrl(file: String): NSURL? =
         if (file.startsWith("file:")) NSURL.URLWithString(file) else NSURL.fileURLWithPath(file)

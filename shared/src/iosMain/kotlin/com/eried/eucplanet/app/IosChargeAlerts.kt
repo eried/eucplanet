@@ -53,6 +53,8 @@ internal object IosChargeAlerts {
     private fun askPermission() {
         center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
             Log.i(TAG, "notifications allowed: $granted")
+            // The health check read the setting while the prompt was still up; read the answer.
+            IosAppHealth.notificationsAnswered()
         }
     }
 

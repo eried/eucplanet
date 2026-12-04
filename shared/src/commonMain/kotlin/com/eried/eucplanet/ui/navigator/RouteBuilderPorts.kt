@@ -46,6 +46,14 @@ interface RouteBuilderPorts {
     fun writeGpx(file: String, route: NavRoute)
 
     /**
+     * After [writeGpx]: true once the route is where the rider wanted it. On
+     * Android the file was picked before writing, so it is there already. The
+     * iPhone writes first and then asks where the copy goes; false when the
+     * rider cancels that picker, so the route is not called saved.
+     */
+    suspend fun commitGpx(file: String): Boolean = true
+
+    /**
      * Follows the redirects of a shortened map link (up to five hops) and
      * returns where it lands, or null on any network error. Blocking.
      */

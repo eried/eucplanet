@@ -28,6 +28,7 @@ import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -235,20 +236,26 @@ internal fun contentScaleOf(fit: String): ContentScale = when (fit) {
 internal class IosStudioVideoHub : StudioVideoHub {
     private val durations = mutableStateMapOf<String, Long>()
     private val invalid = mutableStateMapOf<String, Boolean>()
+    // Written on IO by open(), read on the export thread, cleared on main by close().
     private val generators = HashMap<String, AVAssetImageGenerator>()
+    private val genLock = kotlinx.atomicfu.locks.SynchronizedObject()
+    private var closed = false
+    private fun generator(uri: String) = kotlinx.atomicfu.locks.synchronized(genLock) { generators[uri] }
 
     override fun isInvalid(uri: String): Boolean = invalid[uri] == true
     override fun durationMs(uri: String): Long = durations[uri] ?: 0L
 
     override fun frameAt(uri: String, timeUs: Long): ImageBitmap? {
-        val gen = generators[uri] ?: return null
+        val gen = generator(uri) ?: return null
         val cg = gen.copyCGImageAtTime(CMTimeMake(timeUs, 1_000_000), null, null) ?: return null
         return try { cg.toImageBitmap() } finally { CGImageRelease(cg) }
     }
 
     suspend fun open(uris: Set<String>) = withContext(Dispatchers.IO) {
+        kotlinx.atomicfu.locks.synchronized(genLock) { closed = false }
         for (uri in uris) {
-            if (generators.containsKey(uri) || invalid[uri] == true) continue
+            ensureActive()
+            if (generator(uri) != null || invalid[uri] == true) continue
             val url = NSURL.URLWithString(uri)
             val asset = url?.let { AVURLAsset.URLAssetWithURL(it, null) }
             val tracks = asset?.tracksWithMediaType(AVMediaTypeVideo).orEmpty()
@@ -262,12 +269,16 @@ internal class IosStudioVideoHub : StudioVideoHub {
             gen.requestedTimeToleranceBefore = kCMTimeZero.readValue()
             gen.requestedTimeToleranceAfter = kCMTimeZero.readValue()
             gen.maximumSize = CGSizeMake(1920.0, 1920.0)
-            generators[uri] = gen
+            // The studio closed meanwhile: no generator comes back after close().
+            if (!kotlinx.atomicfu.locks.synchronized(genLock) { if (!closed) generators[uri] = gen; !closed }) break
             durations[uri] = (CMTimeGetSeconds(asset.duration) * 1000.0).toLong().coerceAtLeast(0L)
         }
     }
 
-    fun close() = generators.clear()
+    fun close() = kotlinx.atomicfu.locks.synchronized(genLock) {
+        closed = true
+        generators.clear()
+    }
 }
 
 @Composable

@@ -28,39 +28,56 @@ object ZipFiles {
     /** Deflated entries, stamped with [dosTime]/[dosDate] (MS-DOS format, local time). */
     fun write(entries: List<Entry>, dosTime: Int = 0, dosDate: Int = (1 shl 5) or 1): ByteArray {
         val out = ByteArrayOutputStream()
+        stream(entries.map { e -> e.name to { e.bytes } }, { out.write(it) }, dosTime, dosDate)
+        return out.toByteArray()
+    }
+
+    /**
+     * As [write], but hands the archive to [sink] piece by piece and reads
+     * each entry's bytes only when it is its turn, so a large export holds
+     * one file at a time, not every file and the whole archive.
+     */
+    fun stream(
+        entries: List<Pair<String, () -> ByteArray>>,
+        sink: (ByteArray) -> Unit,
+        dosTime: Int = 0,
+        dosDate: Int = (1 shl 5) or 1,
+    ) {
         val central = ByteArrayOutputStream()
         var offset = 0L
-        for (e in entries) {
-            val name = e.name.encodeToByteArray()
-            val crc = crc32(e.bytes)
+        for ((entryName, read) in entries) {
+            val bytes = read()
+            val name = entryName.encodeToByteArray()
+            val crc = crc32(bytes)
             // gzip is a 10-byte header, raw DEFLATE, then an 8-byte trailer.
-            val gz = gzip(e.bytes)
+            val gz = gzip(bytes)
             val deflated = gz.copyOfRange(10, gz.size - 8)
             val flags = 0x0800 // names are UTF-8
             val local = ByteArrayOutputStream()
             local.le32(0x04034b50); local.le16(20); local.le16(flags); local.le16(8)
             local.le16(dosTime); local.le16(dosDate)
-            local.le32(crc); local.le32(deflated.size.toLong()); local.le32(e.bytes.size.toLong())
+            local.le32(crc); local.le32(deflated.size.toLong()); local.le32(bytes.size.toLong())
             local.le16(name.size); local.le16(0)
             local.write(name)
             val header = local.toByteArray()
-            out.write(header)
-            out.write(deflated)
+            sink(header)
+            sink(deflated)
 
             central.le32(0x02014b50); central.le16(20); central.le16(20); central.le16(flags); central.le16(8)
             central.le16(dosTime); central.le16(dosDate)
-            central.le32(crc); central.le32(deflated.size.toLong()); central.le32(e.bytes.size.toLong())
+            central.le32(crc); central.le32(deflated.size.toLong()); central.le32(bytes.size.toLong())
             central.le16(name.size); central.le16(0); central.le16(0); central.le16(0); central.le16(0)
             central.le32(0); central.le32(offset)
             central.write(name)
             offset += header.size + deflated.size
         }
         val dir = central.toByteArray()
-        out.write(dir)
-        out.le32(0x06054b50); out.le16(0); out.le16(0)
-        out.le16(entries.size); out.le16(entries.size)
-        out.le32(dir.size.toLong()); out.le32(offset); out.le16(0)
-        return out.toByteArray()
+        val end = ByteArrayOutputStream()
+        end.write(dir)
+        end.le32(0x06054b50); end.le16(0); end.le16(0)
+        end.le16(entries.size); end.le16(entries.size)
+        end.le32(dir.size.toLong()); end.le32(offset); end.le16(0)
+        sink(end.toByteArray())
     }
 
     /**

@@ -50,8 +50,9 @@ internal object IosThemeEditor {
 
     /** The app's screens, with the editor floating over them when it is on. */
     @Composable
-    fun Root(content: @Composable () -> Unit) {
-        val on by enabled.collectAsState()
+    fun Root(allowed: () -> Boolean = { true }, content: @Composable () -> Unit) {
+        // Off under Legal Mode Lockdown, as Android mounts it only outside the locked graph.
+        val on = enabled.collectAsState().value && allowed()
         val layer = rememberGraphicsLayer()
         val surface = remember(layer) { LayerSurface(layer) }
         Box(Modifier.fillMaxSize()) {

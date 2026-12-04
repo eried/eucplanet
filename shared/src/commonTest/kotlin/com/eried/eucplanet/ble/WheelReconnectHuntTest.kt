@@ -26,7 +26,7 @@ class WheelReconnectHuntTest {
             scans += address to lowPower
             return true
         }
-        override fun stopHuntScan() { scanStops++ }
+        override fun stopHuntScan(windowEnded: Boolean) { scanStops++ }
         override fun connect(address: String, name: String?) {
             connects += address
             hunt.connectRequested(address, name, isAuto = true, virtual = false)

@@ -575,6 +575,9 @@ internal class IosHudTiles(
     private val lock = SynchronizedObject()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var listening: Job? = null
+    /** The listening socket, closed by whichever of stop() and the accept loop ends first. */
+    private class Socket(val fd: Int) { var open = true }
+    private var socket: Socket? = null
     /** As many tiles at a time as Android's workers: a HUD asks for a screenful at once. */
     private val drawing = Semaphore(WORKERS)
 
@@ -585,13 +588,26 @@ internal class IosHudTiles(
             Log.w(TAG, "tile server bind $port failed: ${strerror(errno)?.toKString()}")
             return false
         }
-        listening = scope.launch { accept(fd) }
+        val s = Socket(fd)
+        socket = s
+        listening = scope.launch { accept(s) }
         true
     }
 
+    // The port is free when this returns, so a quick off and on binds again
+    // instead of finding the old socket still listening for up to half a second.
     override fun stop(): Unit = synchronized(lock) {
         listening?.cancel()
         listening = null
+        socket?.let(::closeSocket)
+        socket = null
+    }
+
+    private fun closeSocket(s: Socket) = synchronized(lock) {
+        if (s.open) {
+            s.open = false
+            close(s.fd)
+        }
     }
 
     private fun listen(): Int = memScoped {
@@ -609,7 +625,8 @@ internal class IosHudTiles(
     }
 
     /** Waits for the HUD in half-second looks, so a stop is seen without a connection to wake it. */
-    private suspend fun accept(fd: Int) {
+    private suspend fun accept(s: Socket) {
+        val fd = s.fd
         try {
             while (scope.isActive && listening?.isActive != false) {
                 val ready = memScoped {
@@ -620,13 +637,13 @@ internal class IosHudTiles(
                     poll(wait.ptr, 1u, 500)
                 }
                 kotlinx.coroutines.yield()
-                if (ready <= 0) continue
+                if (ready <= 0 || !s.open) continue
                 val c = accept(fd, null, null)
                 if (c < 0) continue
                 scope.launch { serve(c) }
             }
         } finally {
-            close(fd)
+            closeSocket(s)
         }
     }
 

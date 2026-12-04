@@ -159,8 +159,11 @@ fun MainViewController(): UIViewController {
                   )
                   return@EucPlanetTheme
               }
-              // The floating theme editor over every screen, as MainActivity mounts it.
-              IosThemeEditor.Root {
+              // Legal Mode Lockdown replaces every screen, as MainActivity swaps
+              // its whole graph: only the locked screen and the scan screen exist.
+              val lockedDown by IosLockdown.controller.engaged.collectAsState()
+              // The floating theme editor over every screen but the locked one, as MainActivity mounts it.
+              IosThemeEditor.Root(allowed = { !lockedDown }) {
                 // The left-edge swipe as back for dialogs too (see IosBack.kt).
                 IosBackSwipeBridge()
                 // A small screen stack until the shared navigation graph lands.
@@ -194,6 +197,9 @@ fun MainViewController(): UIViewController {
                 var metricBack by remember { mutableStateOf("dashboard") }
                 // Settings goes back to where it was opened from (the dashboard, the charging monitor or the route builder).
                 var settingsBack by remember { mutableStateOf("dashboard") }
+                // Where the charging monitor goes back to: the dashboard, or the
+                // screen a charge alert's tap opened it over.
+                var chargingBack by remember { mutableStateOf("dashboard") }
                 // The route builder's view model lives while the builder or the
                 // Navigation settings it opens show, as its back stack entry does
                 // on Android, and goes when the rider leaves it for the dashboard.
@@ -212,6 +218,8 @@ fun MainViewController(): UIViewController {
                 LaunchedEffect(chargingRequested) {
                     if (ChargingMonitorLaunch.consume()) {
                         chargingDetails = false
+                        // Back returns to where the rider was, as Android's back stack does.
+                        if (screen != "charging") chargingBack = backTargetFrom(screen, "charging")
                         screen = "charging"
                     }
                 }
@@ -221,6 +229,7 @@ fun MainViewController(): UIViewController {
                 LaunchedEffect(toLeaderboard) {
                     if (toLeaderboard > 0) {
                         leaderboardTab = SETTINGS_TAB_CLOUD
+                        if (screen != "settings") settingsBack = backTargetFrom(screen, "settings")
                         screen = "settings"
                     }
                 }
@@ -231,9 +240,6 @@ fun MainViewController(): UIViewController {
                 LaunchedEffect(linkedPlace, linkedJoin) {
                     if (linkedPlace != null || linkedJoin != null) screen = "route"
                 }
-                // Legal Mode Lockdown replaces every screen, as MainActivity swaps
-                // its whole graph: only the locked screen and the scan screen exist.
-                val lockedDown by IosLockdown.controller.engaged.collectAsState()
                 // Which screens may turn to landscape, from the rider's rotate
                 // settings, as MainActivity sets requestedOrientation per route.
                 // Lockdown and the Studio stay portrait, as there.
@@ -399,10 +405,10 @@ fun MainViewController(): UIViewController {
                     }
                     "charging" -> {
                         val chargingVm = rememberViewModel { IosAppGraph.chargingViewModel() }
-                        IosBackHandler { screen = "dashboard" }
+                        IosBackHandler { screen = chargingBack }
                         key(chargingDetails) {
                             ChargingMonitorScreen(
-                                onBack = { screen = "dashboard" },
+                                onBack = { screen = chargingBack },
                                 onOpenHistory = {
                                     metricArg = "BATTERY"
                                     metricBack = "charging"
@@ -516,10 +522,12 @@ fun MainViewController(): UIViewController {
                             },
                             onNavigateToCharging = {
                                 chargingDetails = false
+                                chargingBack = "dashboard"
                                 screen = "charging"
                             },
                             onNavigateToChargingDetails = {
                                 chargingDetails = true
+                                chargingBack = "dashboard"
                                 screen = "charging"
                             },
                             onNavigateToRecording = { screen = "trips" },
@@ -589,11 +597,12 @@ fun MainViewController(): UIViewController {
                 )
                 } }
                 // Service mode's debug overlay over every screen, opened with a shake
-                // (StatusBarHost.onShake), as volume-up opens it on Android.
+                // (StatusBarHost.onShake), as volume-up opens it on Android. Never
+                // over Legal Mode Lockdown: its actions would get round the lock.
                 val serviceOpen by com.eried.eucplanet.diagnostics.ServiceOverlayState.open.collectAsState()
                 val serviceSnapshot by com.eried.eucplanet.diagnostics.ServiceOverlayState.snapshot.collectAsState()
                 val overlayScope = androidx.compose.runtime.rememberCoroutineScope()
-                serviceSnapshot?.takeIf { serviceOpen }?.let { snap ->
+                serviceSnapshot?.takeIf { serviceOpen && !lockedDown }?.let { snap ->
                     val state = com.eried.eucplanet.diagnostics.ServiceOverlayState
                     fun go(to: String) {
                         screen = to
@@ -621,6 +630,7 @@ fun MainViewController(): UIViewController {
                                     override fun openWeather() = dashboardDialog("weather")
                                     override fun openCharging() {
                                         chargingDetails = false
+                                        chargingBack = "dashboard"
                                         go("charging")
                                     }
                                     override fun toggleUnits() {
@@ -674,6 +684,19 @@ fun MainViewController(): UIViewController {
     statusBar.child = compose
     statusBar.onShake = { com.eried.eucplanet.diagnostics.ServiceOverlayState.show(serviceOverlaySnapshot()) }
     return statusBar
+}
+
+/**
+ * Where a screen opened from outside the normal flow (a charge alert's tap,
+ * the crew pass) goes back to: the screen the rider was on, unless that
+ * screen's own back leads to [opened], which would make a loop, or it is
+ * one of the screens whose back is fixed to Settings.
+ */
+private fun backTargetFrom(current: String, opened: String): String = when {
+    current == opened -> "dashboard"
+    current == "flic" -> "dashboard" // its back goes to Settings
+    opened == "charging" && current in setOf("settings", "metric") -> "dashboard"
+    else -> current
 }
 
 /** What Service mode's overlay shows, read now, as MainActivity.buildServiceOverlaySnapshot. */

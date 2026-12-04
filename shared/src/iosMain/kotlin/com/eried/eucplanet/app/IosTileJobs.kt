@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -214,16 +215,19 @@ internal class IosTileJobs(
 
     private fun publish(name: String, p: Float) {
         synchronized(lock) { if (name !in entries) return }
-        _progress.value = _progress.value + (name to p)
+        // Two downloads run at once: update atomically so one's drop is not
+        // lost under the other's publish (a square stuck at a percent).
+        _progress.update { it + (name to p) }
     }
 
     private fun drop(name: String) {
-        _progress.value = _progress.value - name
+        _progress.update { it - name }
     }
 
     private fun save() {
-        val arr = JSONArray()
+        // Built and written under the lock, so an older snapshot cannot land after a newer one.
         synchronized(lock) {
+            val arr = JSONArray()
             for (e in entries.values) {
                 arr.put(JSONObject().apply {
                     put("name", e.job.name)
@@ -235,9 +239,9 @@ internal class IosTileJobs(
                     put("attempts", e.attempts)
                 })
             }
+            runCatching { store.files.writeText(queueFile, arr.toString()) }
+                .onFailure { Log.w(TAG, "queue not saved: ${it.message}") }
         }
-        runCatching { store.files.writeText(queueFile, arr.toString()) }
-            .onFailure { Log.w(TAG, "queue not saved: ${it.message}") }
     }
 
     private companion object {

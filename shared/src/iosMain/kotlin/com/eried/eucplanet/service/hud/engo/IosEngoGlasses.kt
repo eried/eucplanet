@@ -162,7 +162,13 @@ class IosEngoGlasses : EngoGlasses {
     private fun drop() {
         if (lookingFor != null && !_scanning.value) central.stopScan()
         lookingFor = null
-        peripheral?.let { central.cancelPeripheralConnection(it) }
+        peripheral?.let {
+            // Its "disconnected" report is not news, as IosWheelLink's cancelled links:
+            // after a quick stop and start it would drop the new link to the same glasses.
+            val id = it.identifier.UUIDString
+            cancelledLinks[id] = (cancelledLinks[id] ?: 0) + 1
+            central.cancelPeripheralConnection(it)
+        }
         peripheral = null
         rx = null
         setup.clear()
@@ -172,6 +178,18 @@ class IosEngoGlasses : EngoGlasses {
         flowPaused = false
         _colorCapable.value = false
         _state.value = EngoGlasses.State.DISCONNECTED
+    }
+
+    /** Links this side cancelled itself, by id, with how many reports are still due. */
+    private val cancelledLinks = mutableMapOf<String, Int>()
+
+    private fun consumeCancelled(p: CBPeripheral, error: NSError?): Boolean {
+        // A cancel reports no error; one with an error is real news.
+        if (error != null) return false
+        val id = p.identifier.UUIDString
+        val n = cancelledLinks[id] ?: return false
+        if (n <= 1) cancelledLinks.remove(id) else cancelledLinks[id] = n - 1
+        return true
     }
 
     private fun isOurs(p: CBPeripheral) = peripheral?.identifier?.UUIDString == p.identifier.UUIDString
@@ -245,6 +263,7 @@ class IosEngoGlasses : EngoGlasses {
 
         @ObjCSignatureOverride
         override fun centralManager(central: CBCentralManager, didFailToConnectPeripheral: CBPeripheral, error: NSError?) {
+            if (consumeCancelled(didFailToConnectPeripheral, error)) return
             if (!isOurs(didFailToConnectPeripheral)) return
             Log.w(TAG, "link failed: ${error?.localizedDescription}")
             peripheral = null
@@ -253,6 +272,7 @@ class IosEngoGlasses : EngoGlasses {
 
         @ObjCSignatureOverride
         override fun centralManager(central: CBCentralManager, didDisconnectPeripheral: CBPeripheral, error: NSError?) {
+            if (consumeCancelled(didDisconnectPeripheral, error)) return
             if (!isOurs(didDisconnectPeripheral)) return
             Log.i(TAG, "disconnected: ${error?.localizedDescription ?: "by request"}")
             peripheral = null

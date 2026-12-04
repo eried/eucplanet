@@ -112,6 +112,8 @@ internal class IosSettingsVoice(private val voice: IosVoice) : SettingsVoice {
     override fun testSpeak(text: String, speechRate: Float, localeTag: String, voiceName: String) {
         val utterance = AVSpeechUtterance.speechUtteranceWithString(IosVoice.spoken(text))
         utterance.rate = (AVSpeechUtteranceDefaultSpeechRate * speechRate).coerceIn(0.1f, 1f)
+        // At the rider's voice volume, as the real announcements and Android's preview play.
+        utterance.volume = IosAppGraph.settings.current.value.voiceVolumePercent / 100f
         voice.voiceFor(localeTag, voiceName)?.let { utterance.voice = it }
         voice.speakNow(utterance)
     }

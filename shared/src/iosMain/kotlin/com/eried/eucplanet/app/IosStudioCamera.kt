@@ -57,6 +57,7 @@ import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_queue_create
+import platform.darwin.dispatch_sync
 
 // The Overlay Studio's camera feeds on the iPhone, Android's StudioCameraHub
 // over AVFoundation: the cameras the phone has, and the newest frame of each
@@ -201,6 +202,8 @@ internal class IosCameraBinding(private val hub: StudioCameraHub) : AutoCloseabl
 
     /** Opens [wanted] and returns the keys that ended up streaming. */
     fun start(wanted: List<StudioCameraInfo>): Set<String> {
+        // A previous binding may still be stopping on the camera queue; let it finish first.
+        dispatch_sync(cameraStopQueue) {}
         val pairs = wanted.mapNotNull { info -> IosCameras.device(info)?.let { info to it } }
         if (pairs.isEmpty()) return emptySet()
         val multi = pairs.size > 1 && AVCaptureMultiCamSession.isMultiCamSupported()
@@ -322,9 +325,15 @@ internal class IosCameraBinding(private val hub: StudioCameraHub) : AutoCloseabl
         return output
     }
 
+    // stopRunning blocks until the session has stopped, and close() is called
+    // from the main thread (the studio's effects), so it stops on a queue of its own.
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
-        session?.stopRunning()
+        val s = session ?: return
         session = null
+        dispatch_async(cameraStopQueue) { s.stopRunning() }
     }
 }
+
+/** Where camera sessions stop, in order, off the main thread (IosCameraBinding.close). */
+private val cameraStopQueue = dispatch_queue_create("eucplanet.studio.camera.stop", null)

@@ -10,6 +10,9 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
+- iPhone: an alarm's vibration lasts the length you set (100 ms to 2 s), as on Android, instead of one fixed buzz.
+- iPhone: dark and tinted home screen icons, and a clean redraw of the icon (it had green specks).
+- iPhone: a review round: Service mode and the theme editor stay off under Legal Mode Lockdown; saving a GPX says "Route saved" only once you pick a folder; the voice preview plays at your voice volume; a new alarm's default voice text is in the voice's language; the lock screen ride card comes back when you open the app if iOS refused it in the background, and a stale one from a force quit goes away; the wheel reconnects in the background between scan windows; Export all no longer runs out of memory with many trips; fixes for the Studio camera, export and offline downloads.
 - iPhone: picture-in-picture: with PIP mode on (Settings, General), leaving the app floats the same Simple or Dashboard window as Android.
 - Both phones: the picture-in-picture window shows the Trip meter and Odometer tiles (they read "--" under a raw name before).
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
@@ -33,6 +36,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **iPhone alarm vibration:** set an alarm's vibration to 2000 ms and trigger it with the app open, then locked: a long buzz, or several short ones locked?
+- **iPhone reconnect, phone in the pocket:** ride, switch the wheel off for two minutes with the phone locked, switch it back on: does it reconnect without opening the app?
 - **iPhone picture-in-picture:** set Settings, General, Picture-in-picture to Dashboard, connect, swipe home: does the window float and keep updating? (On Android, does it still look the same?)
 - **Share a place to EUC Planet (iPhone and Android):** from Apple Maps, Google Maps or OpenStreetMap: does the route builder get the right spot and name? Say the app you shared from.
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?

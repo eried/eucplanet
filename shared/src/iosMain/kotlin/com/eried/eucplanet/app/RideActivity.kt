@@ -25,9 +25,12 @@ import kotlinx.coroutines.launch
  */
 interface RideActivityBridge {
     /** [actionKeys] are NotificationActionType keys, [actionLabels] their labels, in slot order. */
-    fun start(title: String, text: String, actionKeys: List<String>, actionLabels: List<String>)
+    /** False when iOS refused it (it starts them only with the app in front). */
+    fun start(title: String, text: String, actionKeys: List<String>, actionLabels: List<String>): Boolean
     fun update(title: String, text: String, actionKeys: List<String>, actionLabels: List<String>)
     fun end()
+    /** Ends any left from an earlier run (a force quit or a crash mid ride). */
+    fun endLeftovers()
 }
 
 /**
@@ -41,11 +44,21 @@ interface RideActivityBridge {
  */
 object RideActivity {
     var bridge: RideActivityBridge? = null
+        set(value) {
+            field = value
+            // Opened by the rider with nothing shown yet: one still on the lock
+            // screen is from a run that ended without taking it down (a force
+            // quit), and is stale. A background relaunch keeps it to carry on.
+            if (!shown && platform.UIKit.UIApplication.sharedApplication.applicationState !=
+                platform.UIKit.UIApplicationState.UIApplicationStateBackground
+            ) value?.endLeftovers()
+        }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var shown = false
     private var lastText: String? = null
     private var lastAt = 0L
+    private var lastStartTry = 0L
 
     /** What the buttons read besides the telemetry. */
     private data class ButtonState(
@@ -150,7 +163,11 @@ object RideActivity {
         val line = "$title\n$text\n${labels.joinToString("|")}"
         val now = System.currentTimeMillis()
         if (!shown) {
-            b.start(title, text, keys, labels)
+            // Refused in the background: try again now and then, so it comes up
+            // once the rider opens the app instead of never this ride.
+            if (now - lastStartTry < START_RETRY_MS) return
+            lastStartTry = now
+            if (!b.start(title, text, keys, labels)) return
             shown = true
         } else if (line != lastText && now - lastAt >= 1000) {
             b.update(title, text, keys, labels)
@@ -158,4 +175,6 @@ object RideActivity {
         lastText = line
         lastAt = now
     }
+
+    private const val START_RETRY_MS = 5_000L
 }

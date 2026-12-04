@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -195,6 +194,9 @@ internal object IosAppHealth : AppWarnings(
     )
 
     /** UNUserNotificationCenter answers off the main thread; the state is set on it. */
+    /** The rider just answered the notifications prompt (IosChargeAlerts). */
+    fun notificationsAnswered() = readNotifications()
+
     private fun readNotifications() {
         UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
             val denied = settings?.authorizationStatus == UNAuthorizationStatusDenied

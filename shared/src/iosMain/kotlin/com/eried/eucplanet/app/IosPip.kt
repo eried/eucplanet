@@ -116,9 +116,10 @@ object IosPip {
         val settings = mutableStateOf(IosAppGraph.settings.currentOrLoad())
         val data = mutableStateOf(IosAppGraph.wheel.wheelData.value)
         val connected = mutableStateOf(false)
-        val colors = IosAppGraph.theme.activeColors.value
+        // Read every frame, so a theme change reaches the window too.
+        val colors = mutableStateOf(IosAppGraph.theme.activeColors.value)
         val scene = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(DENSITY)) {
-            EucPlanetTheme(colors = colors) {
+            EucPlanetTheme(colors = colors.value) {
                 PipFace(settings = settings.value, data = data.value, connected = connected.value)
             }
         }
@@ -131,6 +132,7 @@ object IosPip {
                 settings.value = IosAppGraph.settings.currentOrLoad()
                 data.value = IosAppGraph.wheel.wheelData.value
                 connected.value = IosAppGraph.link.connectionState.value == ConnectionState.CONNECTED
+                colors.value = IosAppGraph.theme.activeColors.value
                 val image = scene.render(frame++ * everyMs * 1_000_000L)
                 if (image.readPixels(bitmap, 0, 0)) {
                     val bytes = bitmap.readPixels() ?: ByteArray(0)

@@ -63,16 +63,29 @@ internal object IosGpxFiles {
         return "$dir/$name"
     }
 
-    /** The route is at [path]: let the rider pick where the copy goes. */
-    fun written(path: String) = onMain {
-        val top = topViewController() ?: return@onMain
-        val picker = UIDocumentPickerViewController(
-            forExportingURLs = listOf(NSURL.fileURLWithPath(path)), asCopy = true,
-        )
-        val d = PickerDelegate({}) { delegate = null }
-        delegate = d
-        picker.delegate = d
-        top.presentViewController(picker, animated = true, completion = null)
+    /**
+     * The route is at [path]: let the rider pick where the copy goes. True
+     * once it is there, false when the picker was cancelled or could not open.
+     */
+    suspend fun export(path: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            val top = topViewController()
+            if (top == null) {
+                cont.resumeWith(Result.success(false))
+                return@suspendCancellableCoroutine
+            }
+            val picker = UIDocumentPickerViewController(
+                forExportingURLs = listOf(NSURL.fileURLWithPath(path)), asCopy = true,
+            )
+            var picked = false
+            val d = PickerDelegate({ picked = true }) {
+                delegate = null
+                if (cont.isActive) cont.resumeWith(Result.success(picked))
+            }
+            delegate = d
+            picker.delegate = d
+            top.presentViewController(picker, animated = true, completion = null)
+        }
     }
 
     /** The Files picker for one GPX file; [onPicked] gets the app's copy. */
@@ -92,10 +105,12 @@ internal object IosGpxFiles {
         private val onDone: () -> Unit,
     ) : NSObject(), UIDocumentPickerDelegateProtocol {
         override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
+            val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL
+            if (url != null) {
+                Log.i(TAG, "picked ${url.lastPathComponent}")
+                url.path?.let(onPicked)
+            }
             onDone()
-            val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL ?: return
-            Log.i(TAG, "picked ${url.lastPathComponent}")
-            url.path?.let(onPicked)
         }
 
         override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) = onDone()

@@ -52,6 +52,8 @@ import platform.CoreLocation.CLPlacemark
 import platform.Foundation.NSUserDefaults
 import platform.darwin.DISPATCH_TIME_NOW
 import platform.darwin.NSEC_PER_SEC
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_semaphore_create
 import platform.darwin.dispatch_semaphore_signal
 import platform.darwin.dispatch_semaphore_wait
@@ -173,8 +175,12 @@ internal class IosDashboardPlatform(
      */
     override fun stopAllAndExit() {
         runBlocking { tripMeter.resetAndPersist() }
-        // As WheelService.onDestroy: the automations forget this session.
-        IosRideSession.session.resetAutomations()
-        wheel.disconnect()
+        // The dashboard calls this on an IO thread; the wheel link and the
+        // automations live on the main thread, so the rest runs there.
+        dispatch_async(dispatch_get_main_queue()) {
+            // As WheelService.onDestroy: the automations forget this session.
+            IosRideSession.session.resetAutomations()
+            wheel.disconnect()
+        }
     }
 }

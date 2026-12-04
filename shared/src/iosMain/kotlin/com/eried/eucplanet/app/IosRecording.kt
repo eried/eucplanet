@@ -17,6 +17,10 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSFileHandle
+import platform.Foundation.fileHandleForWritingAtPath
+import platform.Foundation.writeData
+import platform.Foundation.closeFile
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.dataWithBytes
 import platform.Foundation.writeToFile
@@ -66,11 +70,34 @@ internal object IosRecordingPlatform : RecordingPlatform {
                 ?.filterIsInstance<String>()?.filter { it.endsWith(".csv") }.orEmpty()
             if (names.isEmpty()) return@withContext null
             val files = IosTripFiles { dir }
-            val zip = ZipFiles.write(names.sorted().map { ZipFiles.Entry(it, files.file(it).readBytes()) })
             val path = NSTemporaryDirectory() + "trips_export.zip"
-            val data = zip.usePinned { NSData.dataWithBytes(it.addressOf(0), zip.size.toULong()) }
-            if (data.writeToFile(path, atomically = true)) path else {
+            val fm = NSFileManager.defaultManager
+            fm.removeItemAtPath(path, null)
+            fm.createFileAtPath(path, null, null)
+            val out = NSFileHandle.fileHandleForWritingAtPath(path)
+            if (out == null) {
                 Log.w(TAG, "Export: could not write $path")
+                return@withContext null
+            }
+            // Streamed, one trip at a time, as Android's ZipOutputStream: a rider
+            // with hundreds of trips must not hold them all, and the archive, at once.
+            var ok = true
+            try {
+                ZipFiles.stream(
+                    names.sorted().map { name -> name to { files.file(name).readBytes() } },
+                    sink = { chunk ->
+                        if (ok && chunk.isNotEmpty()) {
+                            val data = chunk.usePinned { NSData.dataWithBytes(it.addressOf(0), chunk.size.toULong()) }
+                            ok = out.writeData(data, null)
+                        }
+                    },
+                )
+            } finally {
+                out.closeFile()
+            }
+            if (ok) path else {
+                Log.w(TAG, "Export: could not write $path")
+                fm.removeItemAtPath(path, null)
                 null
             }
         } ?: return

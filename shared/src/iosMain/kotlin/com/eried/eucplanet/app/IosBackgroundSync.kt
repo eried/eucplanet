@@ -108,6 +108,11 @@ object IosBackgroundSync {
                 run("task ${task.identifier}")
             } catch (e: CancellationException) {
                 false
+            } catch (e: Throwable) {
+                // Any failure still reports the task done, or iOS ends the app
+                // when the time runs out and gives it less time after.
+                Log.w(TAG, "Background sync failed: ${e.message}")
+                false
             }
             task.setTaskCompletedWithSuccess(done)
         }

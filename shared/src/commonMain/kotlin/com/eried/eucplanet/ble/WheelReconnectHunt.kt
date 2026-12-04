@@ -16,7 +16,12 @@ interface HuntRadio {
     /** Starts scanning for [address]; false when the phone cannot scan, so the hunt connects straight away. */
     fun startHuntScan(address: String, lowPower: Boolean): Boolean
 
-    fun stopHuntScan()
+    /**
+     * Stops the scan. [windowEnded] is true at the end of a scan window, when
+     * the hunt will look again after a pause; false when it stops looking
+     * (the rider disconnected, the wheel came back, Bluetooth went off).
+     */
+    fun stopHuntScan(windowEnded: Boolean)
 
     /** An automatic connect to [address], the wheel the hunt found. */
     fun connect(address: String, name: String?)
@@ -193,7 +198,7 @@ class WheelReconnectHunt(
         }
         timer.after(WheelReconnect.SCAN_WINDOW_MS) {
             if (window !== token) return@after
-            stopScan()
+            stopScan(windowEnded = true)
             if (radio.state == ConnectionState.SCANNING) radio.state = ConnectionState.DISCONNECTED
             val pause = WheelReconnect.pauseAfterWindow(cycle)
             cycle++
@@ -203,9 +208,9 @@ class WheelReconnectHunt(
         }
     }
 
-    private fun stopScan() {
+    private fun stopScan(windowEnded: Boolean = false) {
         if (window == null) return
         window = null
-        radio.stopHuntScan()
+        radio.stopHuntScan(windowEnded)
     }
 }

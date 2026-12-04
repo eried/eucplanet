@@ -82,6 +82,18 @@ internal class StatusBarHost : UIViewController(nibName = null, bundle = null) {
         becomeFirstResponder()
     }
 
+    // A text field takes first responder and leaves none when it lets go, so
+    // shakes stopped arriving after any typing: take it back when the keyboard
+    // goes and when the app comes forward. Held so the observers live with the host.
+    private val responderObservers = listOf(
+        platform.UIKit.UIKeyboardDidHideNotification,
+        platform.UIKit.UIApplicationDidBecomeActiveNotification,
+    ).map { name ->
+        platform.Foundation.NSNotificationCenter.defaultCenter.addObserverForName(
+            name, null, platform.Foundation.NSOperationQueue.mainQueue,
+        ) { _ -> if (isViewLoaded() && view.window != null) becomeFirstResponder() }
+    }
+
     override fun motionEnded(motion: UIEventSubtype, withEvent: UIEvent?) {
         if (motion == UIEventSubtypeMotionShake && com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.value) onShake()
         else super.motionEnded(motion, withEvent)

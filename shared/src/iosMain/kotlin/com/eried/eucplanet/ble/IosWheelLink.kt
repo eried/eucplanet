@@ -39,6 +39,7 @@ import platform.CoreBluetooth.CBCharacteristicPropertyWriteWithoutResponse
 import platform.CoreBluetooth.CBCharacteristicWriteWithResponse
 import platform.CoreBluetooth.CBCharacteristicWriteWithoutResponse
 import platform.CoreBluetooth.CBManagerStatePoweredOff
+import platform.CoreBluetooth.CBManagerStateResetting
 import platform.CoreBluetooth.CBManagerStatePoweredOn
 import platform.CoreBluetooth.CBManagerStateUnauthorized
 import platform.CoreBluetooth.CBManagerStateUnsupported
@@ -168,10 +169,14 @@ class IosWheelLink(
                 return true
             }
 
-            override fun stopHuntScan() {
+            override fun stopHuntScan(windowEnded: Boolean) {
                 huntTarget = null
                 if (!wantScan) central.stopScan()
-                // The waiting connect goes with the window, as Android's scan does.
+                // Between windows the waiting connect stays: it costs nothing on
+                // iOS, and the pause's timer does not run while the app is
+                // suspended, so dropping it left nothing to bring the wheel back
+                // in the background. It goes when the hunt stops for good.
+                if (windowEnded) return
                 val state = _connectionState.value
                 if (state == ConnectionState.SCANNING || state == ConnectionState.DISCONNECTED) {
                     peripheral?.let { cancelLink(it) }
@@ -562,6 +567,9 @@ class IosWheelLink(
                 pickUpRestored()
                 hunt.bluetoothOn()
             } else {
+                // A Bluetooth reset makes every CBPeripheral the central handed
+                // out invalid: look them up again afterwards, as radio and GPS do.
+                if (central.state == CBManagerStateResetting) peripherals.clear()
                 hunt.bluetoothOff()
                 // As Android: the link is gone with the radio; keep the wheel to come back to.
                 if (virtualWheel == null && _connectionState.value != ConnectionState.DISCONNECTED) {
@@ -656,6 +664,9 @@ class IosWheelLink(
 
     private inner class PeripheralDelegate : NSObject(), CBPeripheralDelegateProtocol {
         override fun peripheral(peripheral: CBPeripheral, didDiscoverServices: NSError?) {
+            // One delegate serves every peripheral this link touched: a late
+            // callback from a wheel it let go must not reach the current one.
+            if (!isOurs(peripheral)) return
             val services = peripheral.services.orEmpty().map { it as CBService }
             Log.i(TAG, "Services: ${services.map { it.UUID.UUIDString }}" + (didDiscoverServices?.let { " error=${it.localizedDescription}" } ?: ""))
             // The adapter may need to re-route by what is there (WheelLinkCore.routeByServices, as Android).
@@ -689,6 +700,7 @@ class IosWheelLink(
             didDiscoverCharacteristicsForService: CBService,
             error: NSError?,
         ) {
+            if (!isOurs(peripheral)) return
             val profile = adapter.bleProfile()
             if (error != null) {
                 failConnect("Characteristic discovery failed (${error.localizedDescription})")
@@ -734,6 +746,7 @@ class IosWheelLink(
             didUpdateNotificationStateForCharacteristic: CBCharacteristic,
             error: NSError?,
         ) {
+            if (!isOurs(peripheral)) return
             if (didUpdateNotificationStateForCharacteristic.UUID != notifyChar?.UUID) return
             // Whether we are subscribed decides how to read a silent wheel, as on Android.
             DiagnosticsLogger.note(
@@ -750,6 +763,7 @@ class IosWheelLink(
             didUpdateValueForCharacteristic: CBCharacteristic,
             error: NSError?,
         ) {
+            if (!isOurs(peripheral)) return
             val data = didUpdateValueForCharacteristic.value ?: return
             emitNotification(data.toByteArray())
         }
@@ -760,6 +774,7 @@ class IosWheelLink(
             didWriteValueForCharacteristic: CBCharacteristic,
             error: NSError?,
         ) {
+            if (!isOurs(peripheral)) return
             // A refused write never reached the firmware; without this line it
             // looks the same as a delivered one in the log, as on Android.
             if (error != null) DiagnosticsLogger.note("Write REFUSED by the wheel (${error.localizedDescription})")
@@ -767,6 +782,7 @@ class IosWheelLink(
         }
 
         override fun peripheral(peripheral: CBPeripheral, didReadRSSI: NSNumber, error: NSError?) {
+            if (!isOurs(peripheral)) return
             // A read that lands after the link dropped would leave a stale value up.
             if (error == null && _connectionState.value == ConnectionState.CONNECTED) _rssiDbm.value = didReadRSSI.intValue
         }

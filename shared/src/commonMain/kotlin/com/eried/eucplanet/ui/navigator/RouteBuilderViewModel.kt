@@ -1782,6 +1782,8 @@ class RouteBuilderViewModel(
                 // The port keeps the .gpx extension even if the rider cleared
                 // it in the system save dialog.
                 ports.writeGpx(file, route)
+                // Not saved until the rider has put it somewhere (the iPhone's export picker).
+                if (!ports.commitGpx(file)) return@launch
                 _routeClean.value = true
                 // Confirm the save: a long file-picker round-trip without any
                 // visible feedback feels like nothing happened. Failure is

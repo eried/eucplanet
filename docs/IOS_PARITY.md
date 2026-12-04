@@ -238,7 +238,8 @@ edits the shared code directly and porting drops to near zero.
 - Done: offline areas carry on in the background. When the 30 s of background time end, `IosTileJobs` asks for a background processing task (`IosBackgroundSync.TILES_ID`) and resumes when iOS grants it or the app is in front. A background `URLSession` would need the shared `TileDownload` to work on whole files; not done.
 - Done: per-screen rotation from the rider's rotate settings (dashboard, navigator, settings, trip detail, trip list, other screens; the Studio and Lockdown stay portrait), `StatusBarHost.allowLandscape` and `FullScreenHost` in `SceneDelegate.swift`. The system rotation-lock switches stay hidden: iOS has no way round its lock.
 - Done: Studio replay export renders off screen on the iPhone too (`IosStudioOffscreen`, an `ImageComposeScene` with the same replay layers as Android's StudioOffscreenSession, at the screen's density). Checked: a 900-frame MP4 in about 26 s on the simulator, frames moving, graphs filling.
-- Alarm vibration length through Core Haptics; dark and tinted app icons.
+- Done: alarm vibration length. `IosHaptics` plays one continuous Core Haptics event of the rule's length (100 to 2000 ms) with the app in front, as Android's one-shot vibration; iOS plays no Core Haptics in the background, so there the length is made of system buzzes 500 ms apart (the default 500 ms stays one).
+- Done: dark and tinted app icons (`AppIcon.appiconset`), rendered with the light one from Android's launcher vector (`ic_launcher_foreground.xml`, the full 108-unit viewport at 1024 px), which also clears the green specks the old render had. Dark is the ring on transparency, tinted its luminance on black.
 - Done: picture-in-picture. The two faces (`PipSimple`, `PipDashboard`) and the pick between them (`PipFace`) are shared; Android shows them in its PIP window as before. iOS floats only video, so `IosPip` draws the face offscreen (`ImageComposeScene`, 640x360 at density 2, 16:9 as Android's window) and `iosApp/PipBridge.swift` hands the frames to an `AVSampleBufferDisplayLayer` under the app's view, with `canStartPictureInPictureAutomaticallyFromInline` on while the rider's PIP mode is: leaving the app floats it, as Android's onUserLeaveHint. One frame a second in front (so there is a picture to float), five while floating, none otherwise; the Overlay Studio holds it off, as `PipHost.suppressPip`. The playback category PiP needs is set through `IosAudioSession.playbackCategoryWhileIdle`, only while nobody holds the session. The simulator has no PiP (`isPictureInPictureSupported` is false there): `EUC_PIP_PREVIEW=1` (debug) shows the layer over the app, which showed the dashboard face with a virtual V6's live readings. The float itself is not tried on an iPhone yet.
 - Later or outside our hands: App Attest (server first), the HUD beacon (Apple's multicast entitlement).
 
@@ -248,6 +249,20 @@ edits the shared code directly and porting drops to near zero.
 - `AdvancedSpec` entries say which phones they apply to, so a row never shows where it does nothing.
 - Track the two numbers above (Android-only and iPhone-only lines) on every merge; both should go down.
 - Still only checked on a real iPhone by riders: Bluetooth wheels, ENGO, Flic, the camera and QR, voice commands, the iCloud folder, background scheduling.
+
+## Review round (2026-12-04)
+
+Read across every iosMain file and the Swift side. Fixed:
+
+- Lockdown: Service mode's overlay and the floating theme editor no longer draw over the locked screen (Android mounts both outside the locked graph).
+- Shell: a charge alert's tap and the crew pass's leaderboard jump go back to the screen the rider was on (`chargingBack`, `backTargetFrom`), as Android's back stack.
+- Threads: Stop all reaches the wheel link on the main thread; the app health notices load strings off the main thread (a named import had shadowed `IosStrings.getString`); the Studio camera stops off the main thread; the Studio microphone cannot append after its input finished; the Studio clip generators are locked; the offline download progress updates atomically and its queue file is written under the lock.
+- Lifecycles: a background task is always reported done; the HUD tile server frees its port on stop; the notifications warning reads the rider's answer to the prompt; a shake reaches Service mode again after typing.
+- Live Activity: a start refused in the background is retried, a background relaunch carries on with the one still up, and one left by a force quit ends when the rider opens the app.
+- Bluetooth: the hunt keeps its waiting connect between scan windows (`stopHuntScan(windowEnded)`), as the pause timer does not run while suspended; late callbacks from a wheel the link let go are ignored; cached peripherals are dropped on a Bluetooth reset; ENGO ignores the disconnect of a link it cancelled itself.
+- Behaviour: GPX save waits for the export picker (`RouteBuilderPorts.commitGpx`) before calling the route saved; the voice preview plays at the voice volume; `stringResourceInLanguage` reads the voice's language; Export all streams the zip (`ZipFiles.stream`); the PIP face follows a theme change; the retime step of a replay export stops when the writer fails.
+
+Left for later: view models live in the shell's `when` branches, so leaving a screen for Settings rebuilds it (Phase 3.2, the shared navigation graph); a replay export stops when the app leaves the front (iOS has no hardware video encoder in the background).
 
 ## Parity pass (2026-11-08)
 
