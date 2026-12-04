@@ -626,6 +626,16 @@ class MainActivity : AppCompatActivity() {
             val liveColors = themeController.live.collectAsState().value
             val pulseColors = themeController.pulse.collectAsState().value
             val themeColors = pulseColors ?: liveColors ?: resolvedColors
+            // The system bars' icons follow the app's theme, not the phone's
+            // dark mode: a dark theme on a phone in light mode drew black icons
+            // on the black bar, and a light theme in dark mode white on white.
+            val barsView = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.LaunchedEffect(themeColors.isLight) {
+                androidx.core.view.WindowCompat.getInsetsController(window, barsView).apply {
+                    isAppearanceLightStatusBars = themeColors.isLight
+                    isAppearanceLightNavigationBars = themeColors.isLight
+                }
+            }
             EucPlanetTheme(colors = themeColors) {
                 // In PIP the navigation tree is replaced rather than overlaid:
                 // the window is a fraction of the screen and a scaled-down app
