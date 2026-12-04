@@ -5,6 +5,7 @@ val appModules = listOf(
     appModule,
     dataModule,
     serviceModule,
+    wheelAdapterModule,
     bleModule,
     externalGpsModule,
     radarModule,

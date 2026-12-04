@@ -323,6 +323,7 @@
     <string name="voice_commands_title">Гласови команди</string>
     <string name="voice_commands_enable_desc">Управлявайте приложението с глас. Задръжте бутона Глас на таблото и изберете Слушай за гласова команда.</string>
     <string name="voice_commands_bind_desc">Задайте слушането на Flic, бутоните за сила на звука, часовника или HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Задайте слушането на Flic или HUD.</string>
     <string name="voice_prompt_cue">Сигнал при слушане</string>
     <string name="voice_music_listening">Музика при слушане</string>
     <string name="voice_music_pause">Пауза</string>
@@ -519,6 +520,7 @@
     <string name="hud_server_port">Порт</string>
     <string name="hud_hotspot_unknown_hint">Уверете се, че HUD и телефонът са в една и съща WiFi мрежа. Ако използвате точката за достъп на телефона, първо я включете.</string>
     <string name="hud_hotspot_on_hint">Точката за достъп на телефона е активна. Свържете HUD към WiFi мрежата на този телефон, за да активирате връзката.</string>
+    <string name="hud_setup_hint_iphone">Свържете HUD и iPhone към една и съща Wi-Fi мрежа или свържете HUD към личната точка за достъп на този iPhone. Когато iOS попита, разрешете на EUC Planet да намира устройства в локалната мрежа.</string>
     <string name="hud_overlay_subsection">Персонално наслагване</string>
     <string name="hud_overlay_subsection_desc">Импортира шаблон от Overlay Studio в екраните с наслагване на HUD, без фонове. Шаблонът се копира тук, така че по-късните промени в студиото няма да променят HUD, докато не импортирате отново.</string>
     <string name="hud_overlay_select_preset">Импортирай шаблон</string>
@@ -1086,6 +1088,7 @@
     <string name="welcome_tut_outro_buttons">Много бутони имат допълнителни действия, опитайте да ги задържите</string>
     <string name="welcome_tut_outro_alarms">Разгледайте мощния редактор на персонални аларми в Настройки → %1$s</string>
     <string name="welcome_tut_outro_integrations">Разгледайте интеграциите: HUD за каска, часовници с Wear OS, бутони Flic, Garmin Connect IQ и радар за задно виждане</string>
+    <string name="welcome_tut_outro_integrations_iphone">Разгледайте интеграциите: HUD за каска, бутони Flic и радар за задно виждане. Часовниците още не са за iPhone</string>
     <string name="welcome_tut_outro_end">Гледайте пътя, а не това приложение, докато карате моноколелото!</string>
     <string name="welcome_tut_share">Архивирайте пътуванията си в Настройки → %1$s. Разгледайте ги в %2$s или анализирайте архивите на eucviewer.ried.no.\n\nВ същия раздел можете да се включите в публичните класации на eucstats.ried.no</string>
     <string name="welcome_tut_speed">Скоростта ви на живо. Сменете мерните единици в Настройки → %1$s</string>
@@ -1375,6 +1378,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth е изключен</string>
     <string name="scan_bluetooth_off_body">Включете Bluetooth, за да търсите моноколела.</string>
     <string name="scan_enable_bluetooth">Включи Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Включете Bluetooth от Контролния център</string>
+    <string name="platform_feature_not_yet">Още не е за iPhone</string>
     <string name="scan_show_all_title">Покажи всички устройства</string>
     <string name="scan_show_all_subtitle">Включете, ако моноколелото ви не се появява.</string>
 
@@ -1595,6 +1600,7 @@
     <string name="trip_tools_combine_failed">Тези пътувания не можаха да се обединят</string>
     <string name="widget_customize">Персонализиране</string>
     <string name="widget_how_to_add">Задръжте началния екран, докоснете Джаджи и изберете EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Задръжте началния екран, докоснете Редактиране, после Добавяне на изпълним модул и изберете EUC Planet.</string>
     <string name="trip_customize">Персонализиране</string>
     <string name="trip_trim">Изрежи изгледа</string>
     <string name="trip_trim_title">Изрязване на изгледа</string>
@@ -1755,6 +1761,7 @@
     <string name="alarm_predict_help_lead">Сигнализира около %1$s с преди %2$s, според скорошната тенденция.</string>
     <string name="alarm_predict_label">Предсказващо задействане</string>
     <string name="alarm_predict_realtime">Сега</string>
+    <string name="about_share_crash">Сподели журнала за срив</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Благодарности</string>
@@ -2600,6 +2607,13 @@
     <string name="warnings_hud_blocked_body">Разрешението за показване върху други приложения е отнето, затова наслагването няма да се показва върху карти или музика.</string>
     <string name="warnings_no_backup_title">Пътуванията не са архивирани</string>
     <string name="warnings_no_backup_body">Има ги само на този телефон. Изберете папка за архиви, за да не изчезнат заедно с телефона, ако го изгубите или изтриете.</string>
+    <string name="warnings_location_always_title">Местоположението не е „Винаги“</string>
+    <string name="warnings_location_always_body">Автоматичният запис на пътувания не може да запази маршрута, докато приложението е във фонов режим. Разрешете местоположение „Винаги“.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth не е разрешен</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet не може да се свърже с моноколелото ви, докато няма разрешение за Bluetooth. Докоснете, за да разрешите.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet не може да се свърже с моноколелото ви, докато Bluetooth е изключен.</string>
+    <string name="warnings_perm_notifications_alerts_body">Сигналите за зареждане няма да стигат до вас, докато EUC Planet няма право да изпраща известия. Докоснете, за да разрешите.</string>
+    <string name="warnings_no_backup_dropbox_body">Има ги само на този телефон. Свържете Dropbox, за да не изчезнат заедно с телефона, ако го изгубите или изтриете.</string>
     <string name="warnings_pip_blocked_title">Картина в картината е блокирана</string>
     <string name="warnings_pip_blocked_body">Android е настроен да я отказва за EUC Planet, така че плаващият прозорец няма да се появява, когато излезете от приложението.</string>
     <string name="online_rejoin_confirm">Включи се отново</string>

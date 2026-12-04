@@ -20,7 +20,9 @@ class DropdownSingleLineTest {
 
     @Test
     fun `every read-only dropdown field is single line`() {
-        val offenders = File("src/main/java").walkTopDown()
+        // The phone app's own sources and the screens shared with the iPhone.
+        val offenders = sequenceOf(File("src/main/java"), File("../shared/src"))
+            .flatMap { it.walkTopDown() }
             .filter { it.isFile && it.extension == "kt" }
             .flatMap { file ->
                 val text = file.readText()

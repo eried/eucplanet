@@ -339,6 +339,7 @@
     <string name="voice_commands_title">Voice commands</string>
     <string name="voice_commands_enable_desc">Use your voice with the app. Hold the Voice button on the dashboard and pick Listen for a voice command.</string>
     <string name="voice_commands_bind_desc">Bind listening to a Flic, the volume keys, your watch or the HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Bind listening to a Flic or the HUD.</string>
     <string name="voice_prompt_cue">Cue when listening</string>
     <string name="voice_music_listening">Music while listening</string>
     <string name="voice_music_pause">Pause</string>
@@ -535,6 +536,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Make sure the HUD and the phone are on the same Wi-Fi network. If you use the phone hotspot, turn it on first.</string>
     <string name="hud_hotspot_on_hint">Phone hotspot is broadcasting. Connect the HUD to this phone\'s Wi-Fi to enable the link.</string>
+    <string name="hud_setup_hint_iphone">Put the HUD and the iPhone on the same Wi-Fi, or join the HUD to this iPhone\'s Personal Hotspot. When iOS asks, allow EUC Planet to find devices on the local network.</string>
     <string name="hud_overlay_subsection">Custom overlay</string>
     <string name="hud_overlay_subsection_desc">Import an Overlay Studio preset onto the HUD\'s Custom overlay screens, without backgrounds. The preset is copied here, so later edits in the studio won\'t change the HUD until you import again.</string>
     <string name="hud_overlay_select_preset">Import preset</string>
@@ -1124,6 +1126,7 @@
     <string name="welcome_tut_outro_buttons">Many buttons have extra actions, try long-pressing them</string>
     <string name="welcome_tut_outro_alarms">Explore the powerful custom alarm editor in Settings → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explore the integrations: helmet HUDs, Wear OS watches, Flic buttons, Garmin Connect IQ, and the rear-view radar</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explore the integrations: helmet HUDs, Flic buttons and the rear-view radar. Watches are not on iPhone yet</string>
     <string name="welcome_tut_outro_end">Keep the eyes on the road and away from this app while unicycling!</string>
     <string name="welcome_tut_share">Back up your trips in Settings → %1$s. Check them in %2$s, or analyze the backups at eucviewer.ried.no.\n\nIn the same section you can join the public leaderboards at eucstats.ried.no</string>
     <string name="welcome_tut_speed">Your live speed. Change units in Settings → %1$s</string>
@@ -1418,6 +1421,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth is off</string>
     <string name="scan_bluetooth_off_body">Turn on Bluetooth to scan for wheels.</string>
     <string name="scan_enable_bluetooth">Enable Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Turn on Bluetooth in Control Center</string>
+    <string name="platform_feature_not_yet">Not on iPhone yet</string>
     <string name="scan_show_all_title">Show all devices</string>
     <string name="scan_show_all_subtitle">Turn on if your wheel does not appear.</string>
 
@@ -1643,6 +1648,7 @@
     <string name="trip_tools_combine_failed">Could not combine those trips</string>
         <string name="widget_customize">Customize</string>
     <string name="widget_how_to_add">Long press your home screen, tap Widgets, then pick EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Touch and hold your Home Screen, tap Edit, then Add Widget, and pick EUC Planet.</string>
 <string name="trip_customize">Customize</string>
     <string name="trip_trim">Trim the view</string>
     <string name="trip_trim_title">Trim trip view</string>
@@ -1811,6 +1817,7 @@
     <string name="alarm_predict_help_lead">Alerts about %1$s s before %2$s, from the recent trend.</string>
     <string name="alarm_predict_label">Predictive trigger</string>
     <string name="alarm_predict_realtime">Now</string>
+    <string name="about_share_crash">Share crash log</string>
 
     <!-- About -->
     <string name="about_thanks">Credits</string>
@@ -2662,6 +2669,13 @@
     <string name="warnings_hud_blocked_body">Permission to draw over other apps was withdrawn, so the overlay will not appear on top of maps or music.</string>
     <string name="warnings_no_backup_title">Trips are not backed up</string>
     <string name="warnings_no_backup_body">They exist only on this phone. Choose a backup folder so a lost or wiped phone does not take your trips with it.</string>
+    <string name="warnings_location_always_title">Location not set to Always</string>
+    <string name="warnings_location_always_body">Auto-record cannot log a route while the app is in the background. Allow location Always.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth not allowed</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet cannot reach your wheel until it may use Bluetooth. Tap to allow.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet cannot reach your wheel until Bluetooth is on.</string>
+    <string name="warnings_perm_notifications_alerts_body">Charge alerts cannot reach you until EUC Planet may send notifications. Tap to allow.</string>
+    <string name="warnings_no_backup_dropbox_body">They exist only on this phone. Link Dropbox so a lost or wiped phone does not take your trips with it.</string>
     <string name="warnings_pip_blocked_title">Picture-in-picture is blocked</string>
     <string name="warnings_pip_blocked_body">Android is set to refuse it for EUC Planet, so the floating window will not appear when you leave the app.</string>
     <string name="online_rejoin_confirm">Rejoin</string>

@@ -36,7 +36,7 @@ class RatingPromptWiringTest {
     }
 
     @Test fun `long rides are counted by the database`() {
-        val dao = File("src/main/java/com/eried/eucplanet/data/db/TripDao.kt").readText()
+        val dao = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/db/TripDao.kt").readText()
         assertTrue(dao.contains("fun countFinishedRides(minKm: Float): Int"))
     }
 }

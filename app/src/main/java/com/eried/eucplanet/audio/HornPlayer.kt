@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.eried.eucplanet.data.repository.PhoneHorn
 import java.io.File
 
 /**
@@ -24,7 +25,7 @@ import java.io.File
  */
 class HornPlayer(
     private val context: Context,
-) {
+) : PhoneHorn {
     companion object {
         private const val TAG = "HornPlayer"
         /** Longer than this is a song, not a horn. */
@@ -33,8 +34,6 @@ class HornPlayer(
         const val MAX_FILE_BYTES = 2L * 1024 * 1024
         private const val FILE_NAME = "horn_sound"
     }
-
-    enum class ImportResult { OK, TOO_LONG, TOO_BIG, UNREADABLE }
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder()
@@ -59,28 +58,28 @@ class HornPlayer(
     private fun file() = File(File(context.filesDir, "horn"), FILE_NAME)
 
     /** True once a sound is decoded and can play at once. */
-    val isReady: Boolean get() = ready
+    override val isReady: Boolean get() = ready
 
     /** Copy [uri] in as the horn sound after checking it is a short, readable clip. */
-    fun import(uri: Uri): ImportResult {
+    fun import(uri: Uri): HornImportResult {
         val tmp = File(context.cacheDir, "horn_import")
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 tmp.outputStream().use { out ->
                     val copied = input.copyTo(out)
-                    if (copied > MAX_FILE_BYTES) return ImportResult.TOO_BIG
+                    if (copied > MAX_FILE_BYTES) return HornImportResult.TOO_BIG
                 }
-            } ?: return ImportResult.UNREADABLE
-            val duration = durationOf(tmp) ?: return ImportResult.UNREADABLE
-            if (duration > MAX_DURATION_MS) return ImportResult.TOO_LONG
+            } ?: return HornImportResult.UNREADABLE
+            val duration = durationOf(tmp) ?: return HornImportResult.UNREADABLE
+            if (duration > MAX_DURATION_MS) return HornImportResult.TOO_LONG
             val dest = file()
             dest.parentFile?.mkdirs()
             tmp.copyTo(dest, overwrite = true)
             load()
-            return ImportResult.OK
+            return HornImportResult.OK
         } catch (e: Exception) {
             Log.w(TAG, "import failed", e)
-            return ImportResult.UNREADABLE
+            return HornImportResult.UNREADABLE
         } finally {
             tmp.delete()
         }
@@ -110,7 +109,7 @@ class HornPlayer(
      * Play the horn sound once. Returns false when nothing is ready to play,
      * so the caller can fall back to the wheel's own horn.
      */
-    fun play(): Boolean {
+    override fun play(): Boolean {
         if (!ready || soundId == 0) return false
         requestFocus()
         val stream = pool.play(soundId, 1f, 1f, 1, 0, 1f)
@@ -136,5 +135,5 @@ class HornPlayer(
     }
 
     /** Headphones, a Bluetooth speaker or USB audio is the current output. */
-    fun externalOutputActive(): Boolean = AudioOutput.isExternalActive(audioManager)
+    override fun externalOutputActive(): Boolean = AudioOutput.isExternalActive(audioManager)
 }

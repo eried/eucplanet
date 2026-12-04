@@ -8,6 +8,7 @@ instead of riding inside the phone app.
 
 - Build tools: AGP 9 and Gradle 9.6. Phone, watch and HUD apps are the same size and behave the same.
 - Watch app on Play: its own download on the Wear OS track, version 0.26.0 (100289).
+- Up to date with next-experimental (iPhone shared code included): the shared code builds with AGP 9's own multiplatform plugin. Phone, watch and HUD show a virtual wheel the same as before.
 
 ## Please test
 

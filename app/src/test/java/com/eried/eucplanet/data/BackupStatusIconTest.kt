@@ -18,9 +18,16 @@ import java.io.File
  */
 class BackupStatusIconTest {
 
-    private val screen = File("src/main/java/com/eried/eucplanet/ui/recording/RecordingScreen.kt").readText()
-    private val vm = File("src/main/java/com/eried/eucplanet/ui/recording/RecordingViewModel.kt").readText()
-    private val worker = File("src/main/java/com/eried/eucplanet/data/sync/DropboxSyncWorker.kt").readText()
+    // The trip list lives in :shared; read it where it is.
+    private fun src(path: String) = listOf(
+        File("src/main/java/com/eried/eucplanet/$path"),
+        File("../shared/src/commonMain/kotlin/com/eried/eucplanet/$path"),
+    ).first { it.exists() }.readText()
+
+    private val screen = src("ui/recording/RecordingScreen.kt")
+    private val vm = src("ui/recording/RecordingViewModel.kt")
+    // The worker runs the shared background pass (DropboxTripSync.backgroundPass).
+    private val worker = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/DropboxTripSync.kt").readText()
     private val repo = File("src/main/java/com/eried/eucplanet/data/repository/TripRepository.kt").readText()
     private val sync = File("src/main/java/com/eried/eucplanet/data/sync/SyncManager.kt").readText()
 
@@ -44,12 +51,19 @@ class BackupStatusIconTest {
         assertTrue("edits are handed back to WorkManager alone",
             resync.contains("pushEditedTripNow"))
         val push = sync.substringAfter("fun pushEditedTripNow").take(2400)
+        // The Dropbox half is the shared DropboxTripSync.pushEditedTrip, which the iPhone runs too.
+        assertTrue("the direct push no longer reaches Dropbox", push.contains("dropboxTrips.pushEditedTrip("))
+        val sharedPush = worker.substringAfter("suspend fun pushEditedTrip(").take(1200)
         assertTrue("a failed direct Dropbox push is not handed to the retry worker",
-            push.contains("scheduleDropboxSyncAttempt(1)"))
+            sharedPush.contains("host.scheduleRetry(1)"))
+        // The folder half is the shared BackupFolderSync.pushEditedTrip, which the iPhone runs too.
+        assertTrue("the direct push no longer reaches the folder", push.contains("folderSync.pushEditedTrip("))
+        val folderPush = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/BackupFolderSync.kt")
+            .readText().substringAfter("suspend fun pushEditedTrip(").take(1200)
         assertTrue("a failed direct folder push is not handed to the retry worker",
-            push.contains("scheduleTripUploadAttempt(1)"))
+            folderPush.contains("host.scheduleUpload(1)"))
         assertTrue("the direct push skips the folder pass lock",
-            push.contains("withUploadPass"))
+            folderPush.contains("withUploadPass"))
     }
 
     @Test fun `the worker records how each upload went`() {

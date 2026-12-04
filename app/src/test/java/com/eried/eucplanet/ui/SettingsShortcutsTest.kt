@@ -16,11 +16,14 @@ import java.io.File
  */
 class SettingsShortcutsTest {
 
-    private val settings = File("src/main/java/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
-    private val dash = File("src/main/java/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
-    private val worker = File("src/main/java/com/eried/eucplanet/data/sync/TripUploadWorker.kt").readText()
-    private val sync = File("src/main/java/com/eried/eucplanet/data/sync/SyncManager.kt").readText()
-    private val vm = File("src/main/java/com/eried/eucplanet/ui/dashboard/DashboardViewModel.kt").readText()
+    private val settings = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
+    private val dash = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
+    // The folder logic is the shared BackupFolderSync, the iPhone's too;
+    // SyncManager keeps the permission and the WorkManager jobs around it.
+    private val sync = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/BackupFolderSync.kt").readText()
+    private val manager = File("src/main/java/com/eried/eucplanet/data/sync/SyncManager.kt").readText()
+    private val worker = sync.substringAfter("suspend fun uploadPass(): Boolean")
+    private val vm = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/dashboard/DashboardViewModel.kt").readText()
 
     // --- deep-link scroll --------------------------------------------------
 
@@ -62,7 +65,7 @@ class SettingsShortcutsTest {
         // One function does the counting, for the worker and the manual sync.
         assertTrue("the worker no longer counts on every pass",
             worker.substringBefore("if (pending.isEmpty()")
-                .contains("syncManager.refreshFolderConflictCount(settings, folderSizes)"))
+                .contains("refreshFolderConflictCount(settings, folderSizes)"))
         val block = sync.substringAfter("suspend fun refreshFolderConflictCount").take(1300)
         assertTrue(block.contains("countFolderConflicts(localSizes, folderSizes)"))
         assertTrue("unfinished recordings counted as conflicts",
@@ -73,10 +76,14 @@ class SettingsShortcutsTest {
 
     @Test fun `the warning follows the folder and the library, not only the syncs`() {
         // Each of these left the warning up with nothing behind it.
-        val unlink = sync.substringAfter("suspend fun clearSyncFolder").take(900)
+        val unlink = sync.substringAfter("suspend fun forgetFolder").take(900)
         assertTrue("unlinking the folder leaves the warning up", unlink.contains("folderConflictCount = 0"))
-        val link = sync.substringAfter("suspend fun setSyncFolder").take(700)
+        assertTrue("SyncManager's unlink skips the shared step",
+            manager.substringAfter("suspend fun clearSyncFolder").take(900).contains("folderSync.forgetFolder("))
+        val link = sync.substringAfter("suspend fun useFolder").take(700)
         assertTrue("a new folder keeps the old folder's count", link.contains("refreshFolderConflictCount("))
+        assertTrue("SyncManager's pick skips the shared step",
+            manager.substringAfter("suspend fun setSyncFolder").take(700).contains("folderSync.useFolder("))
         val repo = File("src/main/java/com/eried/eucplanet/data/repository/TripRepository.kt").readText()
         assertTrue("deleting a trip leaves its conflict counted",
             repo.substringAfter("suspend fun deleteTrip(").take(900).contains("recountFolderConflictsIfWarned()"))
@@ -87,7 +94,7 @@ class SettingsShortcutsTest {
     @Test fun `a manual sync counts again when it ends, however it ends`() {
         // The warning stayed up after the rider picked a side, until the
         // worker's next pass, 15 minutes or a ride later. It read as a bug.
-        val body = sync.substringAfter("fun runSync() = withUploadPass {").take(700)
+        val body = sync.substringAfter("fun runSync(ui: DropboxSyncUi) = withUploadPass {").take(700)
         assertTrue("the manual sync leaves the old count standing",
             body.contains("finally") && body.contains("refreshFolderConflictCount(settings)"))
         assertTrue("a cancelled sync skips the count",
@@ -102,7 +109,7 @@ class SettingsShortcutsTest {
         val reg = vm.substringAfter("it.folderConflictCount").take(1500)
         // The text says where to go, by the labels as they read on screen.
         assertTrue("the warning no longer names where the Sync button is",
-            reg.contains("R.string.section_cloud_trips") && reg.contains("R.string.cloud_retry_now"))
+            reg.contains("Res.string.section_cloud_trips") && reg.contains("Res.string.cloud_retry_now"))
         assertTrue(reg.contains("appHealthRepository.upsert"))
         // Tab 13 is Backups at its Trips backup block, where the Sync button
         // is. Tab 4 opened the section top, with the button off screen below.
@@ -127,7 +134,7 @@ class SettingsShortcutsTest {
     }
 
     @Test fun `the HUD app card and its resend question show both versions`() {
-        val screen = File("src/main/java/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
+        val screen = File("src/main/java/com/eried/eucplanet/ui/settings/HudSettingsSections.kt").readText()
         val card = screen.substringAfter("private fun HudAppCard(").substringBefore("if (confirmRemove)")
         assertTrue("the phone's own version only shows for an older HUD",
             !card.contains("if (older) {"))
@@ -137,34 +144,42 @@ class SettingsShortcutsTest {
         // One column of names, one of versions, so the versions line up.
         val rows = screen.substringAfter("private fun HudAppVersions(").substringBefore("private fun HudAppCard(")
         assertTrue("the two versions are not in a column of their own",
-            rows.contains("R.string.hud_app_installed") && rows.contains("R.string.hud_app_available") &&
+            rows.contains("Res.string.hud_app_installed") && rows.contains("Res.string.hud_app_available") &&
                 Regex("Column").findAll(rows).count() == 2)
     }
 
     @Test fun `with a HUD linked its app card slides in and the find-the-HUD setup folds away`() {
-        val screen = File("src/main/java/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
-        val section = screen.substringAfter("private fun HudIntegrationSection(").substringBefore("R.string.hud_server_enabled")
+        // The section is shared; the app card is the Android phone's, through SettingsHost.
+        val screen = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/settings/HudSettingsSection.kt").readText()
+        val section = screen.substringAfter("internal fun HudIntegrationSection(", "").substringBefore("Res.string.hud_server_enabled")
+        assertTrue("the section no longer asks the phone for its HUD app card",
+            section.contains("host.HudAppSettings(viewModel, linked = pairedHudVersion != null)"))
+        val android = File("src/main/java/com/eried/eucplanet/ui/settings/HudSettingsSections.kt").readText()
+        val card = android.substringAfter("internal fun HudAppSection(").substringBefore("private fun HudAppCard(")
         assertTrue("the HUD app card pops in instead of sliding",
-            Regex("""AnimatedVisibility\(visible = pairedHudVersion != null && hudTakesApp\) \{\s*HudAppCard\(viewModel\)""")
-                .containsMatchIn(section))
+            Regex("""visible = linked && hudTakesApp,\s*enter = fadeIn\(\) \+ expandVertically\(\),\s*exit = fadeOut\(\) \+ shrinkVertically\(\),\s*\) \{\s*HudAppCard\(viewModel\)""")
+                .containsMatchIn(card))
+        assertTrue("the Android host does not draw the HUD app card",
+            File("src/main/java/com/eried/eucplanet/ui/settings/AndroidSettingsHost.kt").readText()
+                .contains("HudAppSection(viewModel = viewModel, linked = linked)"))
         val setup = section.substringAfter("AnimatedVisibility(visible = pairedHudVersion == null)", "")
         assertTrue("discovery mode and the address stay on screen while a HUD is linked",
-            setup.contains("R.string.hud_discovery_mode") && setup.contains("R.string.hud_ip_label"))
+            setup.contains("Res.string.hud_discovery_mode") && setup.contains("Res.string.hud_ip_label"))
         // The switch that drops the link must never fold away with them.
         assertTrue("the link switch went into the folded part",
             screen.substringAfter("// end AnimatedVisibility for the find-the-HUD setup").take(900)
-                .contains("R.string.hud_server_enabled"))
+                .contains("Res.string.hud_server_enabled"))
     }
 
     @Test fun `the HUD app card says where the HUD was reached and how`() {
-        val screen = File("src/main/java/com/eried/eucplanet/ui/settings/SettingsScreen.kt").readText()
+        val screen = File("src/main/java/com/eried/eucplanet/ui/settings/HudSettingsSections.kt").readText()
         val card = screen.substringAfter("private fun HudAppCard(").substringBefore("if (confirmResend)")
         assertTrue("the card no longer shows the HUD address",
-            card.contains("viewModel.hudPeer") && card.contains("connected = connected"))
+            card.contains("hudServer.peer") && card.contains("connected = connected"))
         // Every way of finding it by itself reads Auto, the typed address Fixed.
         assertTrue("how the HUD was found is not told in the Discovery mode words",
-            card.contains("R.string.hud_discovery_auto") && card.contains("R.string.hud_discovery_fixed"))
-        val server = File("src/main/java/com/eried/eucplanet/service/hud/HudServer.kt").readText()
+            card.contains("Res.string.hud_discovery_auto") && card.contains("Res.string.hud_discovery_fixed"))
+        val server = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/service/hud/HudServer.kt").readText()
         assertTrue("the address shown is not the one the link uses",
             server.contains("set(value) { _peer.value = value }"))
     }

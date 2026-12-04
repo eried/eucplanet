@@ -66,14 +66,6 @@ class ChargingEstimatorTest {
     }
 
     @Test
-    fun `the sample cap leaves room for every window in the Advanced range`() {
-        // 30 s to 20 min, at up to 50 readings a second.
-        for (windowMs in listOf(30_000L, 300_000L, 1_200_000L)) {
-            assertTrue(chargingSampleCap(windowMs) >= windowMs / 20L)
-        }
-    }
-
-    @Test
     fun `not warmed up with too little data`() {
         val est = ChargingEstimator()
         est.addSample(0, 50f)

@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class EngoAdapter(
     private val context: Context,
-) {
+) : EngoGlasses {
     companion object {
         private const val TAG = "EngoAdapter"
         private const val DEFAULT_NAME_PREFIX = "ENGO" // confirm on device
@@ -54,22 +54,20 @@ class EngoAdapter(
         private val CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }
 
-    enum class State { DISCONNECTED, CONNECTING, CONNECTED }
-
-    private val _state = MutableStateFlow(State.DISCONNECTED)
-    val state: StateFlow<State> = _state.asStateFlow()
+    private val _state = MutableStateFlow(EngoGlasses.State.DISCONNECTED)
+    override val state: StateFlow<EngoGlasses.State> = _state.asStateFlow()
 
     /** Whether a pairing scan is running, and the glasses it has found. */
     private val _scanning = MutableStateFlow(false)
-    val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
+    override val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
     private val _found = MutableStateFlow<List<EngoFound>>(emptyList())
-    val found: StateFlow<List<EngoFound>> = _found.asStateFlow()
+    override val found: StateFlow<List<EngoFound>> = _found.asStateFlow()
 
     /** True once the connected glasses say their display is colour: their
      *  hardware version string is read right after connecting. False until
      *  then and for a grey pair, so those only ever get grey commands. */
     private val _colorCapable = MutableStateFlow(false)
-    val colorCapable: StateFlow<Boolean> = _colorCapable.asStateFlow()
+    override val colorCapable: StateFlow<Boolean> = _colorCapable.asStateFlow()
 
     private val bluetooth by lazy {
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
@@ -89,7 +87,7 @@ class EngoAdapter(
 
     /** Look for glasses to pair. Results arrive in [found]. */
     @SuppressLint("MissingPermission")
-    fun startScan() {
+    override fun startScan() {
         if (_scanning.value) return
         val adapter = bluetooth ?: run { Log.w(TAG, "no BluetoothAdapter"); return }
         if (!adapter.isEnabled) { Log.w(TAG, "bluetooth off"); return }
@@ -101,7 +99,7 @@ class EngoAdapter(
     }
 
     @SuppressLint("MissingPermission")
-    fun stopScan() {
+    override fun stopScan() {
         runCatching { bluetooth?.bluetoothLeScanner?.stopScan(scanCallback) }
         _scanning.value = false
     }
@@ -110,14 +108,14 @@ class EngoAdapter(
      *  that pair directly, which also works with the screen off. An attempt
      *  the phone gives up on ends as DISCONNECTED and is made again. */
     @SuppressLint("MissingPermission")
-    fun connect(address: String) {
-        if (_state.value != State.DISCONNECTED) return
+    override fun connect(address: String) {
+        if (_state.value != EngoGlasses.State.DISCONNECTED) return
         val adapter = bluetooth ?: run { Log.w(TAG, "no BluetoothAdapter"); return }
         if (!adapter.isEnabled) { Log.w(TAG, "bluetooth off"); return }
         // Nearby devices taken away: stay disconnected instead of crashing.
         if (!context.canConnectBluetooth()) { Log.w(TAG, "Nearby devices permission missing"); return }
         val device = runCatching { adapter.getRemoteDevice(address) }.getOrNull() ?: return
-        _state.value = State.CONNECTING
+        _state.value = EngoGlasses.State.CONNECTING
         DiagnosticsLogger.note("Engo: connecting to $address")
         gatt = device.connectGatt(
             context, /* autoConnect = */ false, callback, android.bluetooth.BluetoothDevice.TRANSPORT_LE,
@@ -125,7 +123,7 @@ class EngoAdapter(
     }
 
     @SuppressLint("MissingPermission")
-    fun disconnect() {
+    override fun disconnect() {
         gatt?.let { runCatching { it.disconnect(); it.close() } }
         gatt = null
         rx = null
@@ -136,7 +134,7 @@ class EngoAdapter(
         flowPaused = false
         refusedWrites = 0
         _colorCapable.value = false
-        _state.value = State.DISCONNECTED
+        _state.value = EngoGlasses.State.DISCONNECTED
     }
 
     /**
@@ -144,14 +142,14 @@ class EngoAdapter(
      * control. An empty list queues nothing and only gives a write the phone
      * refused another go.
      */
-    fun send(frames: List<ByteArray>) {
-        if (_state.value != State.CONNECTED) return
+    override fun send(frames: List<ByteArray>) {
+        if (_state.value != EngoGlasses.State.CONNECTED) return
         synchronized(queueLock) { frames.forEach(queue::add) }
         pump()
     }
 
     /** Frames still waiting to be written, see [EngoLink.roomFor]. */
-    fun backlog(): Int = synchronized(queueLock) { queue.size }
+    override fun backlog(): Int = synchronized(queueLock) { queue.size }
 
     // --- scanning ---
     private val scanCallback = object : ScanCallback() {
@@ -263,8 +261,8 @@ class EngoAdapter(
         while (true) {
             val step = synchronized(setup) { if (setup.isEmpty()) null else setup.poll() }
             if (step == null) {
-                if (_state.value == State.CONNECTING) {
-                    _state.value = State.CONNECTED
+                if (_state.value == EngoGlasses.State.CONNECTING) {
+                    _state.value = EngoGlasses.State.CONNECTED
                     DiagnosticsLogger.note("Engo: connected, colour=${_colorCapable.value}")
                 }
                 return

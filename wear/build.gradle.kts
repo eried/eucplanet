@@ -39,10 +39,19 @@ android {
         applicationId = "com.eried.eucplanet"
         minSdk = 30
         targetSdk = 36
-        // Shares the phone's applicationId, so Play needs this code unique in
-        // the package and above the last watch upload (100268, embedded).
-        versionCode = 100000 + phoneVersionCode
-        versionName = phoneVersionName
+        // The wear app shares the phone's applicationId, and Play only updates
+        // a watch when this number goes up. So it follows the phone's: 100000
+        // + the phone's versionCode, with the phone's name (0.26.0 went to the
+        // Wear OS track as 100289 by hand). A hand-kept number sat at 100268
+        // from 0.22.0-beta1 to 0.26.0 and watches kept the old app.
+        val phoneGradle = rootProject.file("app/build.gradle.kts").readText()
+        val phoneCode = Regex("versionCode\\s*=\\s*(\\d+)").find(phoneGradle)?.groupValues?.get(1)?.toInt()
+            ?: error("wear: no versionCode in app/build.gradle.kts")
+        val phoneName = Regex("versionName\\s*=\\s*\"([^\"]+)\"").find(phoneGradle)?.groupValues?.get(1)
+            ?: error("wear: no versionName in app/build.gradle.kts")
+        check(100_000 + phoneCode > 100268) { "wear: versionCode ${100_000 + phoneCode} is not above 100268, the last one Play has" }
+        versionCode = 100_000 + phoneCode
+        versionName = phoneName
     }
 
     signingConfigs {
@@ -85,7 +94,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
 
     buildFeatures {
         compose = true

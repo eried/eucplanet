@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Голосовые команды</string>
     <string name="voice_commands_enable_desc">Управляйте приложением голосом. Удерживайте кнопку Голос на дашборде и выберите Слушать голосовую команду.</string>
     <string name="voice_commands_bind_desc">Назначьте прослушивание на Flic, кнопки громкости, часы или HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Назначьте прослушивание на Flic или HUD.</string>
     <string name="voice_prompt_cue">Сигнал при прослушивании</string>
     <string name="voice_music_listening">Музыка при прослушивании</string>
     <string name="voice_music_pause">Пауза</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Порт</string>
     <string name="hud_hotspot_unknown_hint">Убедитесь, что HUD и телефон в одной сети Wi-Fi. Если используете точку доступа телефона, сначала включите её.</string>
     <string name="hud_hotspot_on_hint">Точка доступа телефона включена. Подключите HUD к Wi-Fi этого телефона, чтобы включить связь.</string>
+    <string name="hud_setup_hint_iphone">Подключите HUD и iPhone к одной сети Wi-Fi или подключите HUD к этому iPhone через режим модема. Когда iOS спросит, разрешите EUC Planet искать устройства в локальной сети.</string>
     <string name="hud_overlay_subsection">Свой оверлей</string>
     <string name="hud_overlay_subsection_desc">Импортируйте пресет Overlay Studio на экраны «Свой оверлей» в HUD, без фона. Пресет копируется сюда, поэтому дальнейшие правки в студии не изменят HUD, пока вы не импортируете его снова.</string>
     <string name="hud_overlay_select_preset">Импортировать пресет</string>
@@ -796,6 +798,7 @@
     <string name="welcome_tut_outro_alarms">Попробуйте мощный редактор сигналов: Настройки → %1$s</string>
     <string name="welcome_tut_outro_integrations">Изучите интеграции: HUD для шлема, часы Wear OS, кнопки Flic, Garmin Connect IQ и радар заднего вида</string>
     <string name="welcome_tut_share">Делайте резервные копии поездок в разделе Настройки → %1$s. Смотрите их в %2$s или анализируйте копии на eucviewer.ried.no.\n\nВ том же разделе можно присоединиться к публичным таблицам лидеров на eucstats.ried.no</string>
+    <string name="welcome_tut_outro_integrations_iphone">Изучите интеграции: HUD для шлема, кнопки Flic и радар заднего вида. Часов пока нет на iPhone</string>
     <string name="welcome_tut_outro_end">Следите за дорогой, а не за приложением, пока едете на моноколесе!</string>
     <string name="welcome_tut_speed">Ваша текущая скорость. Единицы меняются в разделе Настройки → %1$s</string>
     <string name="welcome_tut_metrics">Заряд, температура, напряжение и другое в реальном времени. Порядок меняется в разделе Настройки → %1$s</string>
@@ -1275,6 +1278,7 @@
     <string name="alarm_repeat_help_many_instant">Повторный сигнал при каждом показании, пока %1$s.</string>
     <string name="alarm_predict_help_now">Сигнал, как только %1$s.</string>
     <string name="alarm_predict_help_lead">Сигнал примерно за %1$s с до того, как %2$s, по недавней динамике.</string>
+    <string name="about_share_crash">Поделиться журналом сбоя</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Благодарности</string>
@@ -2010,6 +2014,13 @@
     <string name="warnings_hud_blocked_body">Разрешение на показ поверх других приложений отозвано, поэтому оверлей не появится поверх карт или музыки.</string>
     <string name="warnings_no_backup_title">Нет резервной копии поездок</string>
     <string name="warnings_no_backup_body">Они хранятся только на этом телефоне. Выберите папку для резервных копий, чтобы поездки не пропали, если телефон потеряется или будет сброшен.</string>
+    <string name="warnings_location_always_title">Геолокация не в режиме «Всегда»</string>
+    <string name="warnings_location_always_body">Автозапись поездок не сохранит маршрут, пока приложение в фоне. Разрешите доступ к геолокации «Всегда».</string>
+    <string name="warnings_bluetooth_denied_title">Нет доступа к Bluetooth</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet не подключится к моноколесу, пока ему не разрешён доступ к Bluetooth. Нажмите, чтобы разрешить.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet не подключится к моноколесу, пока Bluetooth выключен.</string>
+    <string name="warnings_perm_notifications_alerts_body">Оповещения о зарядке не дойдут, пока EUC Planet не разрешено отправлять уведомления. Нажмите, чтобы разрешить.</string>
+    <string name="warnings_no_backup_dropbox_body">Они хранятся только на этом телефоне. Привяжите Dropbox, чтобы поездки не пропали, если телефон потеряется или будет сброшен.</string>
     <string name="warnings_pip_blocked_title">Картинка в картинке заблокирована</string>
     <string name="warnings_pip_blocked_body">Android запрещает её для EUC Planet, поэтому плавающее окно не появится, когда вы выйдете из приложения.</string>
     <string name="online_rejoin_confirm">Вернуться</string>
@@ -2061,6 +2072,8 @@
     <string name="scan_bluetooth_off_body">Включите Bluetooth, чтобы искать моноколёса.</string>
     <string name="scan_bluetooth_off_title">Bluetooth выключен</string>
     <string name="scan_enable_bluetooth">Включить Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Включите Bluetooth в Пункте управления</string>
+    <string name="platform_feature_not_yet">Пока нет на iPhone</string>
     <string name="studio_cfg_radar_distance_labels">Метки расстояния</string>
     <string name="studio_radar_none">Нет радара</string>
     <string name="studio_radar_clear">Чисто</string>
@@ -2561,6 +2574,7 @@
     <string name="widget_standalone_slot">Отдельная кнопка %1$d</string>
         <string name="widget_customize">Настроить</string>
     <string name="widget_how_to_add">Нажмите и удерживайте главный экран, выберите «Виджеты», затем EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Нажмите и удерживайте экран «Домой», коснитесь «Изменить», затем «Добавить виджет» и выберите EUC Planet.</string>
 <string name="trip_customize">Настроить</string>
     <string name="trip_trim">Обрезать вид</string>
     <string name="trip_trim_title">Обрезать вид поездки</string>

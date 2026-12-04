@@ -15,32 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** When a rider may be asked for a Play rating. Pure, so every rule is tested. */
-object RatingRules {
-    /** Finished rides of at least [MIN_RIDE_KM]; short test recordings don't count. */
-    const val RIDES_NEEDED = 10
-    const val MIN_RIDE_KM = 1f
-    /** A crash this recent means the experience was not a good one. */
-    const val CRASH_QUIET_MS = 30L * 24 * 60 * 60 * 1000
-
-    fun mayAsk(
-        fromPlay: Boolean,
-        alreadyAsked: Boolean,
-        longRides: Int,
-        lastCrashAtMs: Long?,
-        crashedOnThisVersion: Boolean,
-        nowMs: Long,
-    ): Boolean = fromPlay &&
-        !alreadyAsked &&
-        longRides >= RIDES_NEEDED &&
-        !crashedOnThisVersion &&
-        (lastCrashAtMs == null || nowMs - lastCrashAtMs >= CRASH_QUIET_MS)
-
-    /** The app version in a crash log's header ("App: <package> <version>"). */
-    fun crashVersion(report: String): String? =
-        Regex("^App: \\S+ (.+)$", RegexOption.MULTILINE).find(report)?.groupValues?.get(1)?.trim()
-}
-
 /**
  * Asks once for a Play rating, as quietly as possible: after a ride ends, only
  * on a Play install, after ten real rides, with no recent crash. Google's own

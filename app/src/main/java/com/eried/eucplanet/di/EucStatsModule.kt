@@ -15,15 +15,13 @@ import com.eried.eucplanet.data.model.TripRecord
 import com.eried.eucplanet.data.repository.SettingsRepository
 import com.eried.eucplanet.data.repository.TripRepository
 import com.eried.eucplanet.data.sync.SyncManager
-import okhttp3.OkHttpClient
+import com.eried.eucplanet.platform.HttpClient
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val eucStatsModule = module {
 
-    single<OkHttpClient> { OkHttpClient.Builder().build() }
-
-    single<EucStatsApiContract> { EucStatsApi(get()) { BuildConfig.EUCSTATS_API_BASE_URL } }
+    single<EucStatsApiContract> { EucStatsApi(HttpClient()) { BuildConfig.EUCSTATS_API_BASE_URL } }
 
     /**
      * Attestation provider. Uses [PlayIntegrityAttestation] when a non-zero

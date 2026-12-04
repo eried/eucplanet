@@ -5,7 +5,7 @@
 [![Google Play](https://img.shields.io/badge/Google_Play-EUC_Planet-3DDC84?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.eried.eucplanet)
 [![iPhone beta](https://img.shields.io/badge/TestFlight-iPhone_beta-0D96F6?logo=apple&logoColor=white)](https://testflight.apple.com/join/8VrhGCrm)
 [![Garmin Connect IQ](https://img.shields.io/badge/Connect_IQ-EUC_Planet-007CC3?logo=garmin&logoColor=white)](https://apps.garmin.com/apps/14c2d086-fcb5-4042-bd5b-034519d18a71)
-[![Amazfit Zepp OS](https://img.shields.io/badge/Zepp_OS-EUC_Planet-FF6D00?logo=amazfit&logoColor=white)](docs/AMAZFIT_SETUP.md)
+[![Amazfit Zepp store](https://img.shields.io/badge/Zepp_store-EUC_Planet-FF6D00?logo=amazfit&logoColor=white)](docs/AMAZFIT_SETUP.md#install)
 [![Telegram](https://img.shields.io/badge/Telegram-EUCPlanetApp-26A5E4?logo=telegram&logoColor=white)](https://t.me/EUCPlanetApp)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-eucstats.ried.no-FF8F00)](https://eucstats.ried.no/)
 [![Trip Viewer](https://img.shields.io/badge/Trip_Viewer-eucviewer.ried.no-2b6fd6)](https://eucviewer.ried.no/)
@@ -129,7 +129,7 @@ and Amazfit, and a [MotoEye or any Android helmet HUD](https://eucplanet.ried.no
 - **Amazfit (Zepp OS)**: speed gauge, PWM, your batteries, horn and light
   remotes, the next turn and the physical buttons. Tested on the T-Rex 3, built
   for the other round Zepp OS 4 and 5 watches too (Balance, T-Rex 3 Pro, Active 2
-  and more). Setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
+  and more). In the Zepp app's store; setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
 - **Helmet HUD**: the dashboard mirrors to a MotoEye E6 or any Android HUD over
   local WiFi, with a Map + Nav screen that puts the route arrow over a moving map.
   The phone updates the HUD app for you after the first install.
@@ -229,7 +229,9 @@ the few things marked <sub>Android only</sub> above are not on the iPhone yet.
 
 On a Garmin watch or Edge, install the EUC Planet app straight from the
 [Connect IQ Store](https://apps.garmin.com/apps/14c2d086-fcb5-4042-bd5b-034519d18a71).
-On an Amazfit watch, follow [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
+On an Amazfit watch, open the store in the Zepp app on your phone and search for
+EUC Planet. The store lists the Balance and T-Rex 3; any other round Zepp OS 4 or 5
+watch installs it through developer mode, see [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md#install).
 
 Build from source:
 

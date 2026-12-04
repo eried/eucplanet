@@ -1,0 +1,11 @@
+/* The permission prompts. Info.plist holds the English. */
+"NSCameraUsageDescription" = "Az EUC Planet a kamerát az Overlay Studióhoz és az eucstats-on megjelenő crew-belépő QR-kódjának beolvasásához használja.";
+"NSBluetoothAlwaysUsageDescription" = "Az EUC Planet Bluetooth-on csatlakozik az egykerekűdhöz, hogy élő menetadatokat mutasson.";
+"NSLocationWhenInUseUsageDescription" = "Az EUC Planet a helyzetedet GPS-sebességhez, menetrögzítéshez és automatikus világításhoz használja.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Az EUC Planet kikapcsolt képernyőnél is rögzíti a menetet.";
+"NSMicrophoneUsageDescription" = "Az EUC Planet figyel a hangparancsaidra, amikor kéred. Az EUC Planet hangot rögzít az Overlay Studio videóihoz, amíg a mikrofon be van kapcsolva.";
+"NSPhotoLibraryAddUsageDescription" = "Az EUC Planet az Overlay Studio fotóit, klipjeit és videóit a fotókönyvtáradba menti.";
+"NSLocalNetworkUsageDescription" = "Az EUC Planet megkeresi a HUD-ot a Wi-Fi-hálózatodon, és élő menetadatokat küld neki.";
+"NSSpeechRecognitionUsageDescription" = "Az EUC Planet szöveggé alakítja a hangparancsaidat, hogy válaszolni tudjon rájuk.";
+/* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
+"EUCIntentListen" = "Figyelés";

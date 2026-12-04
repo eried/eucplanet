@@ -15,7 +15,7 @@ internal class MapTileHttpCache(
 ) : Closeable {
     private companion object {
         const val TIMEOUT_SECONDS = 8L
-        const val USER_AGENT = "EUCPlanet-Maps/1.0 (github.com/eried/eucplanet)"
+        const val USER_AGENT = TileRules.USER_AGENT
     }
 
     private val lifecycle = ReentrantReadWriteLock(true)

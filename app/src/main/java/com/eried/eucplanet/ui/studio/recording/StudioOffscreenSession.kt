@@ -19,10 +19,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.eried.eucplanet.hud.protocol.OverlayElement
-import com.eried.eucplanet.hud.protocol.OverlayPreset
+import com.eried.eucplanet.ui.studio.LocalStudioRender
 import com.eried.eucplanet.ui.studio.LocalStudioRotation
-import com.eried.eucplanet.ui.studio.StudioElementData
+import com.eried.eucplanet.ui.studio.StudioRender
 import com.eried.eucplanet.ui.studio.StudioElementLayer
 import com.eried.eucplanet.ui.studio.StudioViewportLayer
 import com.eried.eucplanet.ui.studio.camera.StudioCameraHub
@@ -37,31 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import kotlin.coroutines.coroutineContext
-
-/**
- * The elements + telemetry for one replay frame, plus what the viewport
- * (pane) layer needs to draw underneath: the layout/dividers/pane configs
- * (via [preset]) and, for any pane whose replay face is VIDEO, the frame
- * already decoded for this export frame's cursor position. [videoFrames] is
- * keyed by pane index; a missing key or a `null` value both read as "no clip
- * frame for this pane" (out of the clip's covered span, no clip bound, or not
- * a video face), and [videoFills] then says whether that pane is left empty,
- * filled black or given the No-media placeholder -- resolved on the producing side so the
- * offscreen frame clock never calls into a [com.eried.eucplanet.ui.studio.camera.StudioVideoHub]
- * retriever itself.
- */
-data class OverlayFrameSpec(
-    val elements: List<OverlayElement>,
-    val data: StudioElementData,
-    val preset: OverlayPreset,
-    val videoFrames: Map<Int, ImageBitmap?> = emptyMap(),
-    /**
-     * For each pane with a VIDEO face, what it shows on this frame: the clip
-     * frame, black (outside the clip with the Black edge) or the No-media
-     * placeholder (no usable clip). Keyed by pane index.
-     */
-    val videoFills: Map<Int, com.eried.eucplanet.ui.studio.ReplayVideoFill> = emptyMap(),
-)
 
 /**
  * Renders the replay overlay off the display's vsync clock.
@@ -145,6 +119,7 @@ class StudioOffscreenSession private constructor(
             heightPx: Int,
             rotation: Int,
             themeColors: AppThemeColors,
+            render: StudioRender,
             produce: (Int) -> OverlayFrameSpec,
         ): StudioOffscreenSession? = withContext(Dispatchers.Main.immediate) {
             val container = activity.findViewById<ViewGroup>(android.R.id.content)
@@ -173,7 +148,10 @@ class StudioOffscreenSession private constructor(
                 setParentCompositionContext(recomposer)
                 setContent {
                     EucPlanetTheme(colors = themeColors) {
-                        CompositionLocalProvider(LocalStudioRotation provides rotation) {
+                        CompositionLocalProvider(
+                            LocalStudioRotation provides rotation,
+                            LocalStudioRender provides render,
+                        ) {
                             val spec = state.value
                             BoxWithConstraints(Modifier.fillMaxSize()) {
                                 // Replay faces (video/image/solid/gradient/
