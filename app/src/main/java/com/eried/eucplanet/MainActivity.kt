@@ -673,8 +673,9 @@ class MainActivity : AppCompatActivity() {
             val pulseColors = themeController.pulse.collectAsState().value
             val themeColors = pulseColors ?: liveColors ?: resolvedColors
             // The system bars' icons follow the app's theme, not the phone's
-            // dark mode: a light theme on a phone in dark mode drew white
-            // icons on the white bar. The iPhone does the same (StatusBarHost).
+            // dark mode: a dark theme on a phone in light mode drew black icons
+            // on the black bar, and a light theme in dark mode white on white.
+            // The iPhone does the same (StatusBarHost).
             val barsView = androidx.compose.ui.platform.LocalView.current
             androidx.compose.runtime.LaunchedEffect(themeColors.isLight) {
                 androidx.core.view.WindowCompat.getInsetsController(window, barsView).apply {

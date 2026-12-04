@@ -14,6 +14,34 @@ Internal app sharing is the cheapest route to a build that counts as
 "installed from Play". A GitHub APK never does, so use it to test anything that
 only works on a Play install.
 
+## The watch app
+
+Two ways exist, and which one a build uses depends on the Android build tools
+of its branch.
+
+**Inside the phone bundle (this branch, AGP 8).** `:app:bundleRelease` embeds
+the Wear OS app in the phone bundle (`embedWear`, on by default, in
+`app/build.gradle.kts`). One upload to `beta` or `production` ships both: Play
+hands the watch app to a paired Wear OS watch from the phone bundle. Nothing
+goes to the Wear OS track. Check a bundle with
+`unzip -l app-release.aab | grep android_wear_micro_apk`: one line means the
+watch app is inside.
+
+**Its own bundle (AGP 9, the `agp-9` branch).** AGP 9 cannot embed the watch
+app any more. Each build then makes two bundles, the phone one and
+`wear-release.aab`, under the same applicationId and store listing. The
+workflow uploads both in one run: the phone to `beta` or `production`, the
+watch to the Wear OS form-factor track (`wear:beta` or `wear:production`), with
+the phone's release notes and a version code of 100000 plus the phone's. Play
+reviews the watch release on its own, under **Wear OS only** in the track's
+form-factor selector. The Wear OS track has to exist first (Play Console,
+**Test and release**, **Advanced settings**, **Form factors**, add **Wear OS**).
+0.26.0 (100289) went there by hand to prove a watch receives it before the
+switch.
+
+The watch and the phone talk only when both are signed with the same key, so
+test a release watch build against a release phone build (debug with debug).
+
 ## Running it
 
 Actions tab, **Play publish**, **Run workflow**, pick a destination.
