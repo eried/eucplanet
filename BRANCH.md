@@ -30,6 +30,7 @@ ride, this is the branch.
 - Amazfit 0.1.1: more round watches (Balance 2 and 3, T-Rex 3 Pro, Active 2 round, Cheetah 2 and more), and the Scandinavian mil shows the right distance.
 - A little smaller to download (phone, watch and HUD apps). The full-screen trip map follows the Android 15 rules for the camera notch.
 - Trip summary: a trip started before the wheel connected no longer shows empty battery, PWM and current tiles, and Begode trips show their real max current.
+- Status bar: with a dark theme on a phone in light mode (or the other way round), the clock and icons show again (after 0.26.1).
 
 ## Please test
 
@@ -47,6 +48,7 @@ ride, this is the branch.
 - **Amazfit, not a T-Rex 3:** ask for the install QR, then: does the dial fit your screen? Say the watch.
 - **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
 - **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?
+- **Dark theme, phone in light mode:** are the clock and battery at the top visible?
 - **Any wheel:** anything acting differently from 0.25.1 is a bug.
 
 ## Reporting back
