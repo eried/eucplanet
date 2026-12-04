@@ -1,5 +1,6 @@
-- Crash fixes: a full phone no longer wipes alarms or closes the app, and a damaged settings file starts from defaults.
+- Crash fixes: a full phone no longer wipes alarms or closes the app; damaged settings start from defaults.
 - Lighter on the battery: half the dashboard drawing, slower GPS when parked or charging.
+- Trip summary: right battery, PWM and current when the wheel connects mid-trip; Begode current reads positive.
 - Engine sound: one clean pop when you let off sharply.
 - Crew pass: a plain approval screen.
 - Voice keeps speaking when the app is swiped away.
