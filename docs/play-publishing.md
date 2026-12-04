@@ -21,6 +21,15 @@ Wear OS form-factor track (`wear:beta` or `wear:production`), with the phone's
 release notes. Its version code is 100000 plus the phone's, so it rises with
 every release. Internal app sharing sends the phone bundle only.
 
+Before AGP 9 (0.26.x and earlier, built from branches still on AGP 8), the
+watch app rode inside the phone bundle (`embedWear`) and one phone upload
+shipped both; nothing went to the Wear OS track. A hotfix built from such a
+branch still works that way. Once this branch is merged up, every build uses
+the two bundles above. Review shows the watch release under **Wear OS only** in
+the track's form-factor selector. The watch and the phone talk only when both
+are signed with the same key, so test a release watch build against a release
+phone build.
+
 ## Running it
 
 Actions tab, **Play publish**, **Run workflow**, pick a destination.
