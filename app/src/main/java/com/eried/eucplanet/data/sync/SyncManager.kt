@@ -60,6 +60,17 @@ class SyncManager(
     private val alarmDao: AlarmDao,
     private val dropboxRepository: DropboxRepository
 ) {
+    /**
+     * Trip files no upload may take yet, in lower case: the one still being
+     * recorded and the one in its discard grace. Every sync pass (folder,
+     * Dropbox, leaderboard) skips them, so a trip the rider discards in the
+     * grace never reaches a backup or the leaderboard, and a half-written
+     * recording is never mirrored. [TripRepository] keeps it current.
+     */
+    @Volatile var heldTripFiles: Set<String> = emptySet()
+
+    fun isHeldFromSync(fileName: String): Boolean = fileName.lowercase() in heldTripFiles
+
     companion object {
         private const val TAG = "SyncManager"
         const val SETTINGS_BACKUP_NAME = "eucplanet_settings.json"
@@ -757,17 +768,38 @@ class SyncManager(
         // The file says when it was written; the app keeps no copy of that.
         val json = BackupStamp.stamp(payload.toString(2), System.currentTimeMillis())
         return try {
-            existing?.delete()
-            val file = folder.createFile("application/json", fileName)
-                ?: return BackupOutcome.Failed
-            context.contentResolver.openOutputStream(file.uri)?.use { out ->
-                out.write(json.toByteArray(Charsets.UTF_8))
-            } ?: return BackupOutcome.Failed
+            if (!writeReplacing(folder, existing, "application/json", fileName, json.toByteArray(Charsets.UTF_8))) {
+                return BackupOutcome.Failed
+            }
             BackupOutcome.Saved
         } catch (e: Exception) {
             Log.e(TAG, "Settings backup failed", e)
             BackupOutcome.Failed
         }
+    }
+
+    /**
+     * Writes [bytes] over [existing] in place, or into a new [fileName] when
+     * there is none. It used to delete the old file first and create a new
+     * one: a write that then failed (provider error, full cloud drive,
+     * permission dropped) left the rider with no settings backup, or no rider
+     * id, which is their whole leaderboard identity. Some providers also
+     * renamed the recreated file to "name (1)", which the restore list never
+     * shows. Throws on an I/O error, like the writes it replaces.
+     */
+    private fun writeReplacing(
+        folder: androidx.documentfile.provider.DocumentFile,
+        existing: androidx.documentfile.provider.DocumentFile?,
+        mime: String,
+        fileName: String,
+        bytes: ByteArray,
+    ): Boolean {
+        val target = existing ?: folder.createFile(mime, fileName) ?: return false
+        // "wt" truncates: a shorter payload must not keep the old tail.
+        return context.contentResolver.openOutputStream(target.uri, "wt")?.use { out ->
+            out.write(bytes)
+            true
+        } ?: false
     }
 
     /**
@@ -781,13 +813,10 @@ class SyncManager(
     suspend fun writeRiderId(storeId: String): Boolean {
         val folder = getSyncFolder(settingsRepository.get()) ?: return false
         val ok = try {
-            folder.findFile(RIDER_BACKUP_NAME)?.delete()
-            val file = folder.createFile("text/plain", RIDER_BACKUP_NAME)
-                ?: return false
-            context.contentResolver.openOutputStream(file.uri)?.use { out ->
-                out.write(storeId.toByteArray(Charsets.UTF_8))
-            } ?: return false
-            true
+            writeReplacing(
+                folder, folder.findFile(RIDER_BACKUP_NAME), "text/plain",
+                RIDER_BACKUP_NAME, storeId.toByteArray(Charsets.UTF_8),
+            )
         } catch (e: Exception) {
             Log.e(TAG, "Rider id write failed", e)
             false
@@ -1437,6 +1466,7 @@ class SyncManager(
         val tripsDir = getTripsDir()
         val localFiles = tripsDir.listFiles { f -> f.isFile && f.name.endsWith(".csv", ignoreCase = true) }
             ?.toList().orEmpty()
+            .filter { !isHeldFromSync(it.name) }
         val localByLower = localFiles.associateBy { it.name.lowercase() }
         val remoteByLower = remote.keys.associateBy { it.lowercase() }
         val remoteMetaByLower = remote.entries.associate { it.key.lowercase() to it.value }

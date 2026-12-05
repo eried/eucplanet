@@ -96,6 +96,8 @@ class DropboxSyncWorker(
         val allLocal = tripRepository.getTripsDir()
             .listFiles { f -> f.isFile && f.name.endsWith(".csv", ignoreCase = true) }
             ?.toList().orEmpty()
+            // Not the trip still recording or the one in its discard grace.
+            .filter { !syncManager.isHeldFromSync(it.name) }
         val archivedElsewhere = syncManager.followDropboxArchive(
             settings, allLocal.filter { it.name.lowercase() !in remoteLower })
         val localFiles = allLocal.filter { it.name.lowercase() !in archivedElsewhere }

@@ -31,7 +31,8 @@ class TripUploadWorker(
             return@withUploadPass Result.success()
         }
 
-        val pending = tripDao.getPendingUploads()
+        // Not the trip in its discard grace: it goes up when the grace ends.
+        val pending = tripDao.getPendingUploads().filter { !syncManager.isHeldFromSync(it.fileName) }
 
         syncManager.removeRenamedTripCopies(settings)
 
@@ -53,7 +54,7 @@ class TripUploadWorker(
             val queued = pending.map { it.fileName.lowercase() }.toHashSet()
             tripRepository.allTrips.first().filter { t ->
                 t.endTime != null && t.fileName.lowercase() !in queued &&
-                    t.fileName.lowercase() !in knownNames
+                    t.fileName.lowercase() !in knownNames && !syncManager.isHeldFromSync(t.fileName)
             }
         }
         // Conflicts: both sides have the file, with different bytes. The

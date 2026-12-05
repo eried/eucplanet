@@ -55,6 +55,27 @@ class TripCsvTest {
     }
 
     @Test
+    fun aBluetoothDropAddsTheGpsDistanceRiddenWithoutTheWheel() {
+        // 0.3 km on the wheel's counter, then the wheel drops (no mileage) while
+        // the rider covers about 0.5 km more on GPS alone. Steps of 0.0015 deg
+        // latitude are about 167 m each, under the 200 m jump guard.
+        val rows = mutableListOf<TripCsv.Quad>()
+        var lat = 59.9
+        var km = 1000f
+        for (i in 0..3) {
+            rows += TripCsv.Quad("25.06.2026 15:30:%02d.000".format(i), lat, 10.7, km)
+            km += 0.1f
+        }
+        for (i in 4..6) {
+            lat += 0.0015
+            rows += TripCsv.Quad("25.06.2026 15:30:%02d.000".format(i), lat, 10.7, 0f)
+        }
+        val m = TripCsv.metricsFrom(rows)
+        // 0.3 wheel km plus about 0.5 GPS km while disconnected (was 0.3 before).
+        assertEquals(0.80f, m.distanceKm, 0.02f)
+    }
+
+    @Test
     fun durationIgnoresRowOrderAndUsesMinMax() {
         // Out-of-order rows still yield first..last span.
         val rows = listOf(

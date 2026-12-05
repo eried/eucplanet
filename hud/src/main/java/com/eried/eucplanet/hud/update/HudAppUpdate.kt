@@ -32,6 +32,10 @@ object HudAppUpdate {
 
     /** Marks the install result coming back to the activity. */
     const val ACTION_INSTALL_STATUS = "com.eried.eucplanet.hud.INSTALL_STATUS"
+    private const val EXTRA_TOKEN = "com.eried.eucplanet.hud.INSTALL_TOKEN"
+
+    /** Random per process, known only to this app; see [onInstallStatus]. */
+    private val installToken: String = java.util.UUID.randomUUID().toString()
 
     /** A file that arrived and passed the checks. */
     data class Pending(val file: File, val versionName: String)
@@ -100,6 +104,7 @@ object HudAppUpdate {
                         session.fsync(out)
                     }
                     val back = Intent(activity, activity.javaClass).setAction(ACTION_INSTALL_STATUS)
+                        .putExtra(EXTRA_TOKEN, installToken)
                     val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                         (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
                     session.commit(PendingIntent.getActivity(activity, id, back, flags).intentSender)
@@ -120,6 +125,14 @@ object HudAppUpdate {
      * prompt to show.
      */
     fun onInstallStatus(activity: Activity, intent: Intent) {
+        // The activity is exported, so any app on the glasses can send it this
+        // action. Only the installer's answer to our own session carries the
+        // token; anything else would make us launch an intent of its choosing
+        // with this app's identity and its right to install packages.
+        if (intent.getStringExtra(EXTRA_TOKEN) != installToken) {
+            HudDiag.log("update", "install status without our token, ignored")
+            return
+        }
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")

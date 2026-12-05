@@ -42,7 +42,9 @@ class EucStatsUploadWorker(
             return Result.success()
         }
 
-        val pending = tripDao.getPendingEucstatsUploads()
+        // A trip in its discard grace already has an end time and status 0,
+        // so the query returns it; it waits for the grace like the folder does.
+        val pending = tripDao.getPendingEucstatsUploads().filter { !syncManager.isHeldFromSync(it.fileName) }
         // Re-read the verdict of any trip the server is still holding. This runs before the
         // "nothing pending" bail on purpose: a held trip has already uploaded, so it is
         // never in `pending`, and its verdict can still change afterwards when a human

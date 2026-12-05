@@ -130,8 +130,16 @@ class CompositeWheelAdapter(
     /** The advertised name of the wheel being connected, kept for a later family swap. */
     @Volatile private var connectingName: String? = null
 
+    /**
+     * True once the active adapter has decoded real telemetry on this link.
+     * The family rescues below only run before that: a wheel already reading
+     * correctly is never second-guessed by bytes inside its own frames.
+     */
+    @Volatile private var familySettled = false
+
     override fun notifyConnectingTo(deviceName: String?): DecodeResult.ModelName? {
         connectingName = deviceName
+        familySettled = false
         active = pickAdapter(deviceName)
         return active.notifyConnectingTo(deviceName)
     }
@@ -227,7 +235,17 @@ class CompositeWheelAdapter(
         // `55 AA`. We only swap *away from* non-Veteran adapters so we
         // never bounce back and forth on stray bytes that happen to look
         // like the magic.
-        if (active !is VeteranAdapter && containsVeteranMagic(rawBytes)) {
+        //
+        // Only from the other two HM-10 families, and only until telemetry has
+        // decoded. A P6 sends its voltage first, and near full charge that
+        // reads `DC 5A`; with the next byte `5C` (1 frame in 256) the magic
+        // matched inside an InMotion frame and switched a working P6 to the
+        // Veteran decoder for good: frozen readings on a link that still
+        // looked connected. Encrypted Ninebot Z frames could match the same way.
+        if (!familySettled &&
+            (active is KingsongAdapter || active is BegodeAdapter) &&
+            containsVeteranMagic(rawBytes)
+        ) {
             active = veteran
             active.notifyConnectingTo(null)
         }
@@ -242,7 +260,9 @@ class CompositeWheelAdapter(
             active = begode
             active.notifyConnectingTo(connectingName)
         }
-        return active.onRawNotification(rawBytes)
+        val results = active.onRawNotification(rawBytes)
+        if (!familySettled && results.any { it is DecodeResult.Telemetry }) familySettled = true
+        return results
     }
 
     private fun startsWithBegodeHeader(bytes: ByteArray): Boolean =
@@ -264,6 +284,7 @@ class CompositeWheelAdapter(
 
     override fun onDisconnect() {
         active.onDisconnect()
+        familySettled = false
         // Reset the dispatch back to the verified default so the next
         // connect attempt starts from a clean state if the user picks a
         // different wheel.

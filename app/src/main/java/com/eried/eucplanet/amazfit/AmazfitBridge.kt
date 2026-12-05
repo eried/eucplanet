@@ -228,6 +228,18 @@ class AmazfitBridge(
     private fun handleControl(cmd: String) {
         // Input reports are chatty while Service Mode records; keep logcat quiet.
         if (!cmd.startsWith(AmazfitControl.DEBUG_PREFIX)) Log.i(TAG, "control from Amazfit: $cmd")
+        // The server is on loopback without a key, so any app on the phone
+        // can post here. Wheel commands are only taken when they are what the
+        // rider put on one of the watch's buttons: another app can no longer
+        // switch the safety limit off, lock the wheel or send custom frames
+        // the rider never gave the watch. Reports (input, info) stay open.
+        val wheelCommand = cmd == AmazfitControl.HORN ||
+            cmd == AmazfitControl.LIGHT_ON || cmd == AmazfitControl.LIGHT_OFF ||
+            cmd.startsWith(AmazfitControl.ACTION_PREFIX)
+        if (wheelCommand && !AmazfitControl.allowed(cmd, watchButtonActions())) {
+            Log.w(TAG, "Amazfit control refused, not on a watch button: $cmd")
+            return
+        }
         when {
             cmd == AmazfitControl.HORN -> wheelRepository.sendHorn()
             cmd == AmazfitControl.LIGHT_ON || cmd == AmazfitControl.LIGHT_OFF ->
@@ -252,6 +264,12 @@ class AmazfitBridge(
             }
             else -> Log.w(TAG, "unknown Amazfit control: $cmd")
         }
+    }
+
+    /** The four actions the rider assigned to the watch's screen buttons. */
+    private fun watchButtonActions(): Set<String> {
+        val s = runBlocking { settingsRepository.get() }
+        return setOf(s.watchScreen1Click, s.watchScreen1Hold, s.watchScreen2Click, s.watchScreen2Hold)
     }
 
     /** Mirror of `WearBridge.computeGpsExtraSpeed` / `GarminBridge`; keep the

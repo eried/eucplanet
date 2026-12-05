@@ -125,6 +125,14 @@ internal fun AppSettings.sanitized(): AppSettings = copy(
     dashboardMetricOrder = withoutRetiredMetrics(dashboardMetricOrder),
     dashboardCompositeMetrics = withoutRetiredCells(dashboardCompositeMetrics),
     voiceVolumePercent = voiceVolumePercent.coerceIn(10, 100),
+    // The UI's range. An imported 0 or less made the voice loop's delay
+    // return at once: a spinning thread repeating the report without end.
+    voiceIntervalSeconds = voiceIntervalSeconds.coerceIn(10, 300),
+    // The longest preset bounds the history the dashboard keeps.
+    dashboardRollingWindowSeconds = dashboardRollingWindowSeconds.coerceIn(
+        com.eried.eucplanet.ui.settings.ROLLING_WINDOW_PRESETS_SECONDS.min(),
+        com.eried.eucplanet.ui.settings.ROLLING_WINDOW_PRESETS_SECONDS.max(),
+    ),
     autoRecordStopIdleSeconds = autoRecordStopIdleSeconds.coerceAtLeast(30),
     // What the dialog lets a rider save: a synced file cannot ask for 300%, or 80.
     chargingNotifyCustomPct = com.eried.eucplanet.service.ChargeAlertPolicy

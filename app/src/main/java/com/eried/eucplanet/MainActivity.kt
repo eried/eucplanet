@@ -637,15 +637,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             EucPlanetTheme(colors = themeColors) {
-                // In PIP the navigation tree is replaced rather than overlaid:
-                // the window is a fraction of the screen and a scaled-down app
-                // is unreadable. The rest stays in composition, so leaving PIP
-                // returns to exactly the screen the rider left.
+                // In PIP the PIP view is drawn over the app: the window is a
+                // fraction of the screen and a scaled-down app is unreadable.
+                // The navigation tree stays in composition underneath. It used
+                // to be swapped out, which dropped the back stack and every
+                // screen's saved state: leaving PIP always landed on Dashboard.
                 val inPip by com.eried.eucplanet.util.PipHost.inPip.collectAsState()
-                if (inPip) {
-                    s?.let { PipContent(settings = it) }
-                    return@EucPlanetTheme
-                }
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -949,6 +947,8 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
                     }
+                }
+                if (inPip) s?.let { PipContent(settings = it) }
                 }
             }
         }
