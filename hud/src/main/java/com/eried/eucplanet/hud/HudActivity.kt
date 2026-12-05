@@ -130,9 +130,9 @@ class HudActivity : ComponentActivity() {
                 .apply()
         }
         server = HudServer(applicationContext)
-        // OK / Nav buttons enqueue commands back to the phone over the
-        // WebSocket. Queued in HudServer so a tap during a momentary
-        // disconnect isn't lost -- it ships on the next reconnect.
+        // OK / Nav buttons send commands back to the phone over the
+        // WebSocket while it is linked. A press with no phone does nothing:
+        // queued, it fired late on the next reconnect.
         controller.onCommand = { server.sendCommand(it) }
         server.start()
 

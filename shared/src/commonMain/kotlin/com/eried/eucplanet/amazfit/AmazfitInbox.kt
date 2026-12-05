@@ -38,6 +38,27 @@ class AmazfitInbox {
         synchronized(lock) { events.addLast(event) }
     }
 
+    /**
+     * Queues a vibrate hint only while a watch is polling, and never more than
+     * [MAX_PENDING_VIBRATES] at once. Every alarm used to queue one whether a
+     * watch was there or not: a rider without an Amazfit, or with the watch
+     * app closed, built a backlog for the whole process, and the next time the
+     * watch app opened it buzzed once per stale alarm.
+     */
+    fun offerVibrate(event: Map<String, Any>, nowMs: Long): Boolean {
+        if (!hasPolledWithin(WATCH_PRESENT_MS, nowMs)) return false
+        val waiting = events.count { it[AmazfitKeys.KIND] == AmazfitKeys.KIND_VIBRATE }
+        if (waiting >= MAX_PENDING_VIBRATES) return false
+        events.add(event)
+        return true
+    }
+
+    private companion object {
+        /** A watch that polled this recently is there (it polls about every second). */
+        const val WATCH_PRESENT_MS = 15_000L
+        const val MAX_PENDING_VIBRATES = 2
+    }
+
     /** Removes and returns every queued event, oldest first. */
     fun drainEvents(): List<Map<String, Any>> = synchronized(lock) {
         val out = events.toList()

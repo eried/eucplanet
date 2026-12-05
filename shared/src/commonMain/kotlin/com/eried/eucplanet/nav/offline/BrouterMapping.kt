@@ -63,7 +63,10 @@ object BrouterMapping {
         val maneuvers = ArrayList<Maneuver>()
         if (points.isNotEmpty()) maneuvers += Maneuver(points.first(), TurnType.DEPART, "", "", 0.0)
         hints.filter { it.index in 1 until points.size - 1 }.sortedBy { it.index }.forEach { h ->
-            maneuvers += Maneuver(points[h.index], turnType(h.cmd), "", "", along[h.index])
+            maneuvers += Maneuver(
+                points[h.index], turnType(h.cmd), "", "", along[h.index],
+                roundaboutExit = if (turnType(h.cmd) == TurnType.ROUNDABOUT) h.exit else 0,
+            )
         }
         if (points.size >= 2) maneuvers += Maneuver(points.last(), TurnType.ARRIVE, "", "", along.last())
         val total = if (distanceM > 0) distanceM else along.lastOrNull() ?: 0.0

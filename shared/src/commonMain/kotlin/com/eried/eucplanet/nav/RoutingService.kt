@@ -340,7 +340,9 @@ class RoutingService(
             14 -> TurnType.SHARP_LEFT
             15, 19, 21, 24, 38 -> TurnType.LEFT              // left / ramp-left / exit-left / stay-left / merge-left
             16 -> TurnType.SLIGHT_LEFT
-            26, 27 -> TurnType.ROUNDABOUT                    // roundabout enter / exit
+            26 -> TurnType.ROUNDABOUT                        // roundabout enter (carries the exit count)
+            // 27 (roundabout exit) falls to CONTINUE: the enter cue already
+            // said which exit, a second cue at the exit only repeats it.
             else -> TurnType.CONTINUE                        // continue / becomes / ramp-straight / stay-straight / merge / ferry / transit
         }
     }
@@ -652,7 +654,9 @@ class RoutingService(
                             type = type,
                             instruction = step.optString("instruction"),
                             streetName = street,
-                            distanceFromStartM = cumulativeM
+                            distanceFromStartM = cumulativeM,
+                            roundaboutExit = if (type == TurnType.ROUNDABOUT)
+                                step.optInt("roundabout_exit_count", 0) else 0,
                         )
                     )
                 }
@@ -711,6 +715,11 @@ class RoutingService(
                                 type = type,
                                 instruction = "",
                                 streetName = step.optString("name"),
+                                // A roundabout step names its exit and, in the
+                                // modifier, the direction it leads.
+                                roundaboutExit = if (type == TurnType.ROUNDABOUT) m.optInt("exit", 0) else 0,
+                                exitTurn = if (type == TurnType.ROUNDABOUT)
+                                    mapOsrmModifier(m.optString("modifier")) else null,
                                 distanceFromStartM = cumulativeM
                             )
                         )
@@ -727,18 +736,22 @@ class RoutingService(
     private fun mapOsrmManeuver(type: String, modifier: String): TurnType = when (type) {
         "depart" -> TurnType.DEPART
         "arrive" -> TurnType.ARRIVE
-        "roundabout", "rotary", "roundabout turn",
-        "exit roundabout", "exit rotary" -> TurnType.ROUNDABOUT
-        else -> when (modifier) {
-            "left" -> TurnType.LEFT
-            "right" -> TurnType.RIGHT
-            "slight left" -> TurnType.SLIGHT_LEFT
-            "slight right" -> TurnType.SLIGHT_RIGHT
-            "sharp left" -> TurnType.SHARP_LEFT
-            "sharp right" -> TurnType.SHARP_RIGHT
-            "uturn" -> TurnType.UTURN
-            else -> TurnType.CONTINUE // "straight" or unspecified
-        }
+        "roundabout", "rotary", "roundabout turn" -> TurnType.ROUNDABOUT
+        // The entry step already said which exit; its exit step only repeats it.
+        "exit roundabout", "exit rotary" -> TurnType.CONTINUE
+        else -> mapOsrmModifier(modifier) ?: TurnType.CONTINUE // "straight" or unspecified
+    }
+
+    private fun mapOsrmModifier(modifier: String): TurnType? = when (modifier) {
+        "left" -> TurnType.LEFT
+        "right" -> TurnType.RIGHT
+        "slight left" -> TurnType.SLIGHT_LEFT
+        "slight right" -> TurnType.SLIGHT_RIGHT
+        "sharp left" -> TurnType.SHARP_LEFT
+        "sharp right" -> TurnType.SHARP_RIGHT
+        "uturn" -> TurnType.UTURN
+        "straight" -> TurnType.CONTINUE
+        else -> null
     }
 
     /** Decodes a Google-style encoded polyline at precision 6 (OSRM `polyline6`). */

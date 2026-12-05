@@ -153,19 +153,19 @@ class ChargingMonitorViewModel(
     /** Charge alert at 80 % (persisted). */
     fun setNotify80(value: Boolean) {
         viewModelScope.launch {
-            settingsRepository.update(settingsRepository.get().copy(chargingNotify80 = value))
+            settingsRepository.update { it.copy(chargingNotify80 = value) }
         }
     }
 
     fun setNotifyFull(value: Boolean) {
         viewModelScope.launch {
-            settingsRepository.update(settingsRepository.get().copy(chargingNotifyFull = value))
+            settingsRepository.update { it.copy(chargingNotifyFull = value) }
         }
     }
 
     fun setNotifyCustom(value: Boolean) {
         viewModelScope.launch {
-            settingsRepository.update(settingsRepository.get().copy(chargingNotifyCustom = value))
+            settingsRepository.update { it.copy(chargingNotifyCustom = value) }
         }
     }
 
@@ -181,7 +181,7 @@ class ChargingMonitorViewModel(
     /** Toggle whether the prediction targets 100 % instead of 80 % (persisted). */
     fun setEstimateToFull(value: Boolean) {
         viewModelScope.launch {
-            settingsRepository.update(settingsRepository.get().copy(chargingEstimateToFull = value))
+            settingsRepository.update { it.copy(chargingEstimateToFull = value) }
         }
     }
 

@@ -135,6 +135,10 @@ class RouteBuilderViewModel(
          * usability limit (a manageable list), not a router limit.
          */
         const val MAX_WAYPOINTS = 50
+        /** Larger than any ride's GPX (a long day at 1 Hz is a few MB). */
+        const val MAX_GPX_BYTES = 25L * 1024 * 1024
+        /** A locked track's points kept for drawing and guidance. */
+        const val MAX_TRACK_POINTS = 20_000
 
         /** How far the rider moves before the route preview is recomputed. */
         private const val ORIGIN_REROUTE_M = 25.0
@@ -1549,7 +1553,10 @@ class RouteBuilderViewModel(
     fun loadGpx(file: String) {
         viewModelScope.launch {
             try {
-                val gpx = ports.readGpx(file)
+                // Read and parsed off the main thread: a 20-50 MB recorded track
+                // froze the app. The platform's reader refuses files past a size
+                // no ride produces.
+                val gpx = kotlinx.coroutines.withContext(Dispatchers.Default) { ports.readGpx(file) }
                 if (gpx == null) {
                     _messages.tryEmit(Res.string.nav_load_failed)
                     return@launch
@@ -1564,7 +1571,7 @@ class RouteBuilderViewModel(
                         scheduleRecompute(fit = true)
                     }
                     is com.eried.eucplanet.util.GpxData.Contents.Track -> {
-                        applyTrack(gpx.name, c.track, c.places)
+                        applyTrack(gpx.name, thinTrack(c.track), c.places)
                         _messages.tryEmit(Res.string.nav_track_loaded_locked)
                     }
                     com.eried.eucplanet.util.GpxData.Contents.Nothing -> {
@@ -1577,6 +1584,19 @@ class RouteBuilderViewModel(
                 Log.w("RouteBuilder", "loadGpx failed", e)
                 _messages.tryEmit(Res.string.nav_load_failed)
             }
+        }
+    }
+
+    /**
+     * Every point is drawn and routed along, and a whole day's recording at one
+     * point a second slowed every redraw. Past [MAX_TRACK_POINTS] keep evenly
+     * spaced points, always the first and the last.
+     */
+    private fun thinTrack(track: List<GeoPoint>): List<GeoPoint> {
+        if (track.size <= MAX_TRACK_POINTS) return track
+        val step = track.size.toDouble() / (MAX_TRACK_POINTS - 1)
+        return List(MAX_TRACK_POINTS) { i ->
+            track[if (i == MAX_TRACK_POINTS - 1) track.lastIndex else (i * step).toInt()]
         }
     }
 

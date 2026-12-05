@@ -69,6 +69,43 @@ class KoinGraphTest {
     }
 
     /**
+     * No definition needs itself through its constructors. [verify] checks
+     * that every parameter has a definition, not that the chain ends: a cycle
+     * passes it and then overflows the stack at the first start-up (the watch
+     * vibrator once took the Garmin bridge, which needs Flic, which needs the
+     * alarm engine, which needs the vibrator). A Lazy or provider parameter
+     * breaks a cycle, as it does in Koin.
+     */
+    @OptIn(KoinInternalApi::class)
+    @Test fun `no definition depends on itself`() {
+        val koin = koinApplication { modules(appModules) }.koin
+        val defined = koin.instanceRegistry.instances.values
+            .map { it.beanDefinition }
+            .flatMap { d -> listOf(d.primaryType.java) + d.secondaryTypes.map { it.java } }
+            .toSet()
+        val byType = HashMap<Class<*>, Class<*>>()
+        for (d in koin.instanceRegistry.instances.values.map { it.beanDefinition }) {
+            byType[d.primaryType.java] = d.primaryType.java
+            for (t in d.secondaryTypes) byType[t.java] = d.primaryType.java
+        }
+        fun deps(c: Class<*>): List<Class<*>> =
+            c.declaredConstructors.maxByOrNull { it.parameterCount }
+                ?.parameterTypes.orEmpty()
+                .filter { it in defined }
+                .mapNotNull { byType[it] }
+        val done = HashSet<Class<*>>()
+        fun walk(c: Class<*>, path: List<Class<*>>) {
+            if (c in path) {
+                val loop = path.dropWhile { it != c } + c
+                throw AssertionError("dependency cycle: " + loop.joinToString(" -> ") { it.simpleName })
+            }
+            if (!done.add(c)) return
+            for (d in deps(c)) walk(d, path + c)
+        }
+        for (c in byType.values.toSet()) walk(c, emptyList())
+    }
+
+    /**
      * [verify] accepts any Set, String or lambda, so the named ones are
      * checked here: each qualifier has a definition, and the adapter sets hold
      * every adapter in the order the multibindings listed them.

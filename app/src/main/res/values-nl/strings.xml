@@ -1878,6 +1878,8 @@
     <string name="nav_turn_sharp_left">Scherp linksaf</string>
     <string name="nav_turn_sharp_right">Scherp rechtsaf</string>
     <string name="nav_continue">Ga rechtdoor</string>
+    <string name="nav_roundabout">Ga de rotonde op</string>
+    <string name="nav_roundabout_exit">Neem op de rotonde afslag %1$d</string>
     <string name="nav_uturn">Keer om</string>
     <string name="nav_depart">Vertrek</string>
     <!-- Treasure Hunt directions -->

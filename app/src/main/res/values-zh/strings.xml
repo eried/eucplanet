@@ -766,6 +766,8 @@
     <string name="nav_clear_work">清除公司</string>
     <string name="nav_close">结束导航</string>
     <string name="nav_continue">继续直行</string>
+    <string name="nav_roundabout">驶入环岛</string>
+    <string name="nav_roundabout_exit">在环岛从第%1$d个出口驶出</string>
     <string name="nav_default_route_name">我的路线</string>
     <string name="nav_depart">出发</string>
     <string name="nav_dir_ahead">在前方</string>

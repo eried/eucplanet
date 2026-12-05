@@ -35,7 +35,8 @@ class EnginePreviewWiringTest {
     @Test
     fun `a preview starts clean over a riding engine`() {
         // The shared engine runs the preview on a coroutine where Android had a Thread.
-        val body = preview.substringAfter("previewScope.launch {").substringBefore("} finally {")
+        // Started lazily now, so the job is known before it runs (one preview at a time).
+        val body = preview.substringAfter("previewScope.launch").substringAfter("{").substringBefore("} finally {")
         assertTrue("the gate is not closed first", body.trimStart().startsWith("previewing = true"))
         assertTrue("a running engine is not stopped before the preview starts", body.contains("if (running) stop()"))
     }

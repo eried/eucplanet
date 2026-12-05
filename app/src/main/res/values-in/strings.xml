@@ -2158,6 +2158,8 @@
     <string name="nav_turn_sharp_left">Belok tajam ke kiri</string>
     <string name="nav_turn_sharp_right">Belok tajam ke kanan</string>
     <string name="nav_continue">Lurus terus</string>
+    <string name="nav_roundabout">Masuk bundaran</string>
+    <string name="nav_roundabout_exit">Di bundaran, ambil jalan keluar ke-%1$d</string>
     <string name="nav_uturn">Putar balik</string>
     <string name="nav_depart">Berangkat</string>
     <string name="nav_dir_ahead">di depan</string>

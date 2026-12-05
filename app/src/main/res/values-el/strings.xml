@@ -2236,6 +2236,8 @@
     <string name="nav_turn_sharp_left">Απότομα αριστερά</string>
     <string name="nav_turn_sharp_right">Απότομα δεξιά</string>
     <string name="nav_continue">Συνεχίστε ευθεία</string>
+    <string name="nav_roundabout">Μπείτε στον κυκλικό κόμβο</string>
+    <string name="nav_roundabout_exit">Στον κυκλικό κόμβο, πάρτε την έξοδο %1$d</string>
     <string name="nav_uturn">Κάντε αναστροφή</string>
     <string name="nav_depart">Ξεκινήστε</string>
     <string name="nav_dir_ahead">μπροστά</string>

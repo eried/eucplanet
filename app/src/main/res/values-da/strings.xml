@@ -1832,6 +1832,8 @@
     <string name="nav_turn_sharp_left">Skarpt til venstre</string>
     <string name="nav_turn_sharp_right">Skarpt til højre</string>
     <string name="nav_continue">Fortsæt ligeud</string>
+    <string name="nav_roundabout">Kør ind i rundkørslen</string>
+    <string name="nav_roundabout_exit">Tag afkørsel %1$d i rundkørslen</string>
     <string name="nav_uturn">Vend om</string>
     <string name="nav_depart">Kør af sted</string>
     <!-- Treasure Hunt directions -->

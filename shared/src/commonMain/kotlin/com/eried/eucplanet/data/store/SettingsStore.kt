@@ -79,18 +79,24 @@ class SettingsStore(
      * whole app on a tap of any setting. DataStore writes a new file and swaps
      * it in, so a failed save leaves the settings that were there intact.
      */
-    private suspend fun write(transform: suspend (MutablePreferences) -> Unit) {
+    private suspend fun write(transform: suspend (MutablePreferences) -> Unit): Boolean =
         try {
             dataStore.edit(transform)
+            true
         } catch (e: IOException) {
             Log.e("SettingsStore", "Settings not saved", e)
             onWriteFailed(e)
+            false
         }
-    }
 
     suspend fun update(settings: AppSettings) {
+        saveReporting(settings)
+    }
+
+    /** [update] that says whether the settings were saved (false when full). */
+    suspend fun saveReporting(settings: AppSettings): Boolean {
         val json = SettingsJson.toJson(settings).toString()
-        write { prefs -> prefs[KEY_JSON] = json }
+        return write { prefs -> prefs[KEY_JSON] = json }
     }
 
     /**

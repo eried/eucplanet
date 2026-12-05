@@ -317,10 +317,9 @@ object IosAppGraph {
         val dao = database.alarmDao()
         object : AlarmRuleStore {
             override suspend fun getAll(): List<AlarmRule> = dao.getAll()
-            override suspend fun replaceAll(rules: List<AlarmRule>) {
-                dao.deleteAll()
-                rules.forEach { dao.insert(it.copy(id = 0)) }
-            }
+            // One transaction, as on Android (AlarmDao.replaceAll).
+            override suspend fun replaceAll(rules: List<AlarmRule>) =
+                dao.replaceAll(rules.map { it.copy(id = 0) })
         }
     }
 

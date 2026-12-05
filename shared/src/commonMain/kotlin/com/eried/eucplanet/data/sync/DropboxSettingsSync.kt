@@ -172,7 +172,10 @@ class DropboxSettingsSync(
         return try {
             val json = JSONObject(String(bytes, Charsets.UTF_8))
             val restored = SettingsJson.applyPortable(json, current)
-            settingsRepository.update(restored)
+            // A save that failed (phone full) is not an applied restore: the
+            // Dropbox pass moved its baseline anyway, then uploaded this
+            // phone's stale settings over the other phone's edit.
+            if (!settingsRepository.saveReporting(restored)) return false
             applyLanguage(restored.language)
             // Replace alarm rules wholesale only if the backup contains an
             // "alarms" array. Older backups (pre-v0.4.3) keep the user's

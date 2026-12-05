@@ -37,4 +37,5 @@ class GarminBridge(
     fun pingWatchToWake() = Unit
     fun publishFarewell() = Unit
     fun sendCloseToWatchBlocking() = Unit
+    fun vibrate(durationMs: Int) = Unit
 }

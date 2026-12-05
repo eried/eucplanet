@@ -114,6 +114,10 @@ class SettingsRepository(
         store.update(settings)
     }
 
+    /** [update] that says whether the settings were saved (false when the
+     *  phone is full). For callers that must not report success otherwise. */
+    suspend fun saveReporting(settings: AppSettings): Boolean = store.saveReporting(settings)
+
     /** Read-modify-write for callers that only want to change a field or two.
      *  The read happens inside the store's transaction, so two changes made in
      *  the same breath (a text field writing per keystroke, two toggles tapped

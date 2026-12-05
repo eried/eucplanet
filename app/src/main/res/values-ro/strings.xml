@@ -2131,6 +2131,8 @@
     <string name="nav_turn_sharp_left">Strâns la stânga</string>
     <string name="nav_turn_sharp_right">Strâns la dreapta</string>
     <string name="nav_continue">Continuă drept înainte</string>
+    <string name="nav_roundabout">Intră în sensul giratoriu</string>
+    <string name="nav_roundabout_exit">În sensul giratoriu, ia ieșirea %1$d</string>
     <string name="nav_uturn">Întoarce-te</string>
     <string name="nav_depart">Pornește</string>
     <string name="nav_dir_ahead">în față</string>

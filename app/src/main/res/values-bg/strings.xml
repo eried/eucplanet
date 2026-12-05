@@ -2309,6 +2309,8 @@
     <string name="nav_turn_sharp_left">Рязко наляво</string>
     <string name="nav_turn_sharp_right">Рязко надясно</string>
     <string name="nav_continue">Продължете направо</string>
+    <string name="nav_roundabout">Влезте в кръговото кръстовище</string>
+    <string name="nav_roundabout_exit">На кръговото кръстовище излезте на изход %1$d</string>
     <string name="nav_uturn">Обратен завой</string>
     <string name="nav_depart">Тръгнете</string>
     <!-- Treasure Hunt directions -->

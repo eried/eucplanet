@@ -2158,6 +2158,8 @@
     <string name="nav_turn_sharp_left">Rẽ gắt trái</string>
     <string name="nav_turn_sharp_right">Rẽ gắt phải</string>
     <string name="nav_continue">Đi thẳng</string>
+    <string name="nav_roundabout">Vào vòng xuyến</string>
+    <string name="nav_roundabout_exit">Tại vòng xuyến, đi theo lối ra thứ %1$d</string>
     <string name="nav_uturn">Quay đầu</string>
     <string name="nav_depart">Xuất phát</string>
     <string name="nav_dir_ahead">phía trước</string>

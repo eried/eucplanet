@@ -83,8 +83,18 @@ data class Maneuver(
     val type: TurnType,
     val instruction: String,
     val streetName: String,
-    val distanceFromStartM: Double
+    val distanceFromStartM: Double,
+    /** For a [TurnType.ROUNDABOUT]: which exit to take, counted from where the
+     *  rider enters; 0 when the router did not say. */
+    val roundaboutExit: Int = 0,
+    /** For a [TurnType.ROUNDABOUT]: where that exit leads, when the router
+     *  said (OSRM does), so the arrow points that way. */
+    val exitTurn: TurnType? = null,
 )
+
+/** The arrow for a maneuver: a roundabout points where its exit leads. */
+fun Maneuver.arrow(): ArrowDir =
+    if (type == TurnType.ROUNDABOUT && exitTurn != null) exitTurn.toArrow() else type.toArrow()
 
 /**
  * A complete navigable route: the ordered waypoints the user placed, the
@@ -134,6 +144,8 @@ data class NavRoute(
                     put("instruction", m.instruction)
                     put("street", m.streetName)
                     put("dist", m.distanceFromStartM)
+                    if (m.roundaboutExit > 0) put("exit", m.roundaboutExit)
+                    m.exitTurn?.let { put("exitTurn", it.name) }
                 })
             }
         })
@@ -173,7 +185,10 @@ data class NavRoute(
                             .getOrDefault(TurnType.CONTINUE),
                         instruction = o.optString("instruction"),
                         streetName = o.optString("street"),
-                        distanceFromStartM = o.optDouble("dist", 0.0)
+                        distanceFromStartM = o.optDouble("dist", 0.0),
+                        roundaboutExit = o.optInt("exit", 0),
+                        exitTurn = o.optString("exitTurn").takeIf { it.isNotEmpty() }
+                            ?.let { runCatching { TurnType.valueOf(it) }.getOrNull() },
                     )
                 }
             } ?: emptyList()

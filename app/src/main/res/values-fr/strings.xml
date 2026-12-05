@@ -1883,6 +1883,8 @@
     <string name="nav_turn_sharp_left">Tournez fortement à gauche</string>
     <string name="nav_turn_sharp_right">Tournez fortement à droite</string>
     <string name="nav_continue">Continuez tout droit</string>
+    <string name="nav_roundabout">Entrez dans le rond-point</string>
+    <string name="nav_roundabout_exit">Au rond-point, prenez la sortie %1$d</string>
     <string name="nav_uturn">Faites demi-tour</string>
     <string name="nav_depart">En route</string>
     <!-- Treasure Hunt directions -->

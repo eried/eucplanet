@@ -1813,6 +1813,8 @@
     <string name="nav_turn_sharp_left">Curva fechada à esquerda</string>
     <string name="nav_turn_sharp_right">Curva fechada à direita</string>
     <string name="nav_continue">Siga em frente</string>
+    <string name="nav_roundabout">Entre na rotatória</string>
+    <string name="nav_roundabout_exit">Na rotatória, pegue a %1$dª saída</string>
     <string name="nav_uturn">Faça o retorno</string>
     <string name="nav_depart">Vá em frente</string>
     <!-- Treasure Hunt directions -->

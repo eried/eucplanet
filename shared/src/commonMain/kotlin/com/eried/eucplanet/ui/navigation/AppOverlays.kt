@@ -118,19 +118,17 @@ fun BoxScope.AppOverlays(
                         override fun openWeather() = dashboardDialog("weather")
                         override fun openCharging() = open(Screen.ChargingMonitor.createRoute())
                         override fun toggleUnits() {
-                            scope.launch { settings.update(settings.get().withUnitsToggled()) }
+                            scope.launch { settings.update { it.withUnitsToggled() } }
                         }
                         override fun toggleAlarmsMuted() {
-                            scope.launch {
-                                val c = settings.get()
-                                settings.update(c.copy(alarmsMuted = !c.alarmsMuted))
-                            }
+                            scope.launch { settings.update { it.copy(alarmsMuted = !it.alarmsMuted) } }
                         }
                         override fun cycleSpeedSplits() {
                             scope.launch {
-                                val c = settings.get()
-                                val next = AccelSplitMode.of(c.accelSplit).next()
-                                settings.update(c.copy(accelSplit = next.applyTo(c.accelSplit)))
+                                settings.update {
+                                    val next = AccelSplitMode.of(it.accelSplit).next()
+                                    it.copy(accelSplit = next.applyTo(it.accelSplit))
+                                }
                             }
                         }
                         override fun resetMetrics() {

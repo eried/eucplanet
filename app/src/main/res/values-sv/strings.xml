@@ -1808,6 +1808,8 @@
     <string name="nav_turn_sharp_left">Skarp vänster</string>
     <string name="nav_turn_sharp_right">Skarp höger</string>
     <string name="nav_continue">Fortsätt rakt fram</string>
+    <string name="nav_roundabout">Kör in i rondellen</string>
+    <string name="nav_roundabout_exit">Ta avfart %1$d i rondellen</string>
     <string name="nav_uturn">Gör en U-sväng</string>
     <string name="nav_depart">Åk iväg</string>
     <!-- Treasure Hunt directions -->

@@ -53,7 +53,9 @@ class PhoneWearListenerService : WearableListenerService() {
         val known = com.eried.eucplanet.watch.WatchCommands.handle(
             command,
             horn = { wheelRepository.sendHorn() },
-            toggleLight = { wheelRepository.toggleLight() },
+            // The same path as the dashboard and Flic light buttons: auto-lights
+            // steps aside for the session instead of switching it straight back.
+            toggleLight = { flicManager.dispatchActionByName("LIGHT_TOGGLE") },
             runAction = { flicManager.dispatchActionByName(it) },
             // The Service Mode Filter tab surfaces these via this note.
             note = { com.eried.eucplanet.diagnostics.DiagnosticsLogger.note("wearos input: $it") },

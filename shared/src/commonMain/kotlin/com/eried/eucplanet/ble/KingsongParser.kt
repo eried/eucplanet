@@ -86,12 +86,14 @@ object KingsongParser {
         if (frame[16] != 0xB9.toByte()) return null
 
         val tripMeters = readWordSwappedLE32(frame, 2)
-        val topSpeed = ByteUtils.getUint16LE(frame, 8) / 100f
+        // Bytes 8-9 are the trip's top speed, not a limit. They used to fill
+        // dynamicSpeedLimit, the field the 0xF6 frame fills with the wheel's
+        // real speed limit, so the limit tile flipped between the two (and on
+        // firmware without 0xF6 always showed the top speed as the limit).
         val temperature2 = ByteUtils.getInt16LE(frame, 14) / 100f
 
         return WheelData(
             tripDistance = tripMeters / 1000f,
-            dynamicSpeedLimit = topSpeed,
             temperatures = listOf(temperature2),
             maxTemperature = temperature2,
             timestamp = System.currentTimeMillis()

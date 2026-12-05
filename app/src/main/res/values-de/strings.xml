@@ -1853,6 +1853,8 @@
     <string name="nav_turn_sharp_left">Scharf links</string>
     <string name="nav_turn_sharp_right">Scharf rechts</string>
     <string name="nav_continue">Geradeaus weiter</string>
+    <string name="nav_roundabout">In den Kreisverkehr einfahren</string>
+    <string name="nav_roundabout_exit">Im Kreisverkehr Ausfahrt %1$d nehmen</string>
     <string name="nav_uturn">Wenden</string>
     <string name="nav_depart">Los geht\'s</string>
     <!-- Treasure Hunt directions -->

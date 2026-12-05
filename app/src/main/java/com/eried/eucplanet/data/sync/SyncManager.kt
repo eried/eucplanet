@@ -84,10 +84,10 @@ class SyncManager(
 
     private val alarmStore = object : AlarmRuleStore {
         override suspend fun getAll(): List<AlarmRule> = alarmDao.getAll()
-        override suspend fun replaceAll(rules: List<AlarmRule>) {
-            alarmDao.deleteAll()
-            rules.forEach { alarmDao.insert(it.copy(id = 0)) }
-        }
+        // One transaction: a failure part way no longer leaves the safety
+        // alarms wiped or half restored (see AlarmDao.replaceAll).
+        override suspend fun replaceAll(rules: List<AlarmRule>) =
+            alarmDao.replaceAll(rules.map { it.copy(id = 0) })
     }
 
     /** settings.json on Dropbox, shared with the iOS app. */

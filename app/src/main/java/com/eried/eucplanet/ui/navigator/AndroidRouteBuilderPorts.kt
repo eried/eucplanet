@@ -53,8 +53,25 @@ class AndroidRouteBuilderPorts(
 
     override fun servedTiles(): Set<String>? = offlineTiles.served()
 
-    override fun readGpx(file: String): GpxData? =
-        context.contentResolver.openInputStream(Uri.parse(file))?.use { GpxText.parse(it.readBytes()) }
+    override fun readGpx(file: String): GpxData? {
+        val uri = Uri.parse(file)
+        // Refused past a size no ride produces: a 20-50 MB recorded track froze
+        // the app and could run it out of memory, which no Exception catch sees.
+        val size = runCatching {
+            context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                ?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L }
+        }.getOrNull() ?: -1L
+        if (size > com.eried.eucplanet.ui.navigator.RouteBuilderViewModel.MAX_GPX_BYTES) {
+            android.util.Log.w("RouteBuilder", "GPX of $size bytes refused")
+            return null
+        }
+        return try {
+            context.contentResolver.openInputStream(uri)?.use { GpxText.parse(it.readBytes()) }
+        } catch (oom: OutOfMemoryError) {
+            android.util.Log.w("RouteBuilder", "GPX too large to read", oom)
+            null
+        }
+    }
 
     override fun writeGpx(file: String, route: NavRoute) {
         // Keep the .gpx extension even if the rider cleared it in the
