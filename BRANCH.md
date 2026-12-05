@@ -12,6 +12,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - Both phones: one navigation for both apps, and one layer over every screen (the turn cue, Service mode's overlay, notices and the voice line) and one Legal Mode Lockdown. On the iPhone a screen you leave for Settings is still there when you come back (the Studio keeps its replay, the trip list its selection), and Back after a charge alert or the crew pass returns where you were.
 - iPhone: an Apple Watch app with the speed dial, battery, PWM, horn and light, and the alarms' buzz on the wrist, as the Wear OS app. Not in TestFlight yet.
+- iPhone: the Amazfit watch app works with the iPhone too (through the Zepp app), as on Android. Not tried with a real watch on an iPhone yet.
 - Both phones: the watch apps get their data from one shared piece of code (Wear OS on Android, Apple Watch on the iPhone).
 - iPhone: an alarm's vibration lasts the length you set (100 ms to 2 s), as on Android, instead of one fixed buzz.
 - iPhone: dark and tinted home screen icons, and a clean redraw of the icon (it had green specks).
@@ -39,6 +40,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **Amazfit with an iPhone:** with EUC Planet open and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.
+- **Amazfit with Android:** does the dial still show your wheel as before?
 - **Wear OS watch:** connect a wheel: does the dial show speed, battery and PWM as before? Do horn, light and your stem buttons still work?
 - **Moving between screens (both phones):** dashboard, trips, a trip, Settings and back, the Studio, the charging monitor, the navigator: does Back always land where you came from? Any screen that opens twice or blank? On the iPhone, swipe from the left edge as Back.
 - **iPhone alarm vibration:** set an alarm's vibration to 2000 ms and trigger it with the app open, then locked: a long buzz, or several short ones locked?

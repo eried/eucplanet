@@ -168,7 +168,8 @@ internal class IosDashboardPlatform(
     override fun mayAutoConnect() = true
     override fun connect(address: String, name: String?) = wheel.connect(address, name, isAuto = true)
     override fun disconnect() = wheel.disconnect()
-    override fun closeWatchesBlocking() = Unit
+    // The Amazfit watch fetches its quit with its next poll, as on Android.
+    override fun closeWatchesBlocking() = IosAmazfit.bridge.sendCloseToWatchBlocking()
     /**
      * iOS apps do not quit themselves; stopping everything is dropping the
      * wheel and, as Stop All on Android, clearing the trip meter.

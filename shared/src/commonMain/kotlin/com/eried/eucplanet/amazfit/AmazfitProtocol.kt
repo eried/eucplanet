@@ -22,7 +22,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * JSON object carrying these keys. One-shot phone-to-watch messages ride in
  * the [EVENTS] list of the next response.
  */
-internal object AmazfitKeys {
+object AmazfitKeys {
     const val CONNECTED = "c"
     const val SPEED = "s"
     const val BATTERY = "b"
@@ -111,7 +111,7 @@ internal object AmazfitKeys {
  * `{"cmd": <intent>}`. Same vocabulary as `GarminControl` minus the heartbeat:
  * on this transport the poll itself is the heartbeat.
  */
-internal object AmazfitControl {
+object AmazfitControl {
     const val HORN = "horn"
     const val LIGHT_ON = "light_on"
     const val LIGHT_OFF = "light_off"
@@ -127,9 +127,9 @@ internal object AmazfitControl {
 
 /** Loopback port the phone listens on. The watch app carries the same number
  *  in `amazfit-watch-app/utils/protocol.js`; change both or neither. */
-internal const val AMAZFIT_PORT = 28193
-internal const val AMAZFIT_PATH_STATE = "/state"
-internal const val AMAZFIT_PATH_CONTROL = "/control"
+const val AMAZFIT_PORT = 28193
+const val AMAZFIT_PATH_STATE = "/state"
+const val AMAZFIT_PATH_CONTROL = "/control"
 
 /**
  * Interval between frames the phone hands the Side Service, per
@@ -138,7 +138,7 @@ internal const val AMAZFIT_PATH_CONTROL = "/control"
  * keeps a comfortable margin. Unlike Garmin (capped near 1 Hz by Connect IQ)
  * this link is not rate-limited; the tiers match Wear OS more closely now.
  */
-internal fun amazfitPollIntervalMsFor(rate: String): Int = when (rate) {
+fun amazfitPollIntervalMsFor(rate: String): Int = when (rate) {
     "CONSERVATIVE" -> 1000
     "FAST" -> 250
     else -> 500
@@ -146,7 +146,7 @@ internal fun amazfitPollIntervalMsFor(rate: String): Int = when (rate) {
 
 /** Tiny JSON glue: the snapshot is built as a plain `Map<String, Any>` (the
  *  shape `GarminBridge.encodeSnapshot` uses) and serialised here. */
-internal object AmazfitJson {
+object AmazfitJson {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun encode(map: Map<String, Any?>): String = toElement(map).toString()

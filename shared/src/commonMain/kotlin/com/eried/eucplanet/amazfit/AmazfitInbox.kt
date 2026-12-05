@@ -1,23 +1,31 @@
 package com.eried.eucplanet.amazfit
 
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicInteger
+import com.eried.eucplanet.platform.System
+import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 
 /**
  * The bit of Amazfit bridge state that other parts of the app touch without
  * needing the bridge itself: the queue of one-shot events waiting for the
  * watch's next poll, and the record of when that watch last polled.
  *
- * Has no dependencies on purpose. [com.eried.eucplanet.wear.WatchVibrator]
- * (which `AlarmEngine` owns) queues vibrate hints here; routing it through the
- * full [AmazfitBridge] would pull `FlicManager` and friends into the alarm
- * graph and risk a dependency cycle.
+ * Has no dependencies on purpose. The watch vibrator (which `AlarmEngine`
+ * owns) queues vibrate hints here; routing it through the full bridge would
+ * pull the action dispatch and friends into the alarm graph and risk a
+ * dependency cycle.
  *
- * Thread-safe: the HTTP worker threads drain while app threads enqueue.
+ * Thread-safe: the HTTP workers drain while app threads enqueue. The same on
+ * both phones (the iPhone answers the Zepp app's polls too).
  */
 class AmazfitInbox {
-    private val events = ConcurrentLinkedQueue<Map<String, Any>>()
-    private val pollCount = AtomicInteger(0)
+    private val lock = SynchronizedObject()
+    private val events = ArrayDeque<Map<String, Any>>()
+    private val pollCount = atomic(0)
 
     /** Epoch millis of the most recent `/state` poll, 0 before the first. */
     @Volatile var lastPollAtMs: Long = 0L
@@ -27,17 +35,14 @@ class AmazfitInbox {
     @Volatile var watchName: String = ""
 
     fun enqueue(event: Map<String, Any>) {
-        events.add(event)
+        synchronized(lock) { events.addLast(event) }
     }
 
     /** Removes and returns every queued event, oldest first. */
-    fun drainEvents(): List<Map<String, Any>> {
-        val out = ArrayList<Map<String, Any>>()
-        while (true) {
-            val e = events.poll() ?: break
-            out.add(e)
-        }
-        return out
+    fun drainEvents(): List<Map<String, Any>> = synchronized(lock) {
+        val out = events.toList()
+        events.clear()
+        out
     }
 
     fun notePoll(nowMs: Long) {
@@ -57,19 +62,12 @@ class AmazfitInbox {
      * elapses. Used by the QUIT path, which runs right before the process is
      * torn down and wants the watch to have actually fetched the event.
      */
-    fun awaitDrained(timeoutMs: Long): Boolean {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (events.isNotEmpty()) {
-            if (System.currentTimeMillis() >= deadline) return false
-            try {
-                Thread.sleep(50)
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
-                return false
-            }
-        }
-        return true
+    fun awaitDrained(timeoutMs: Long): Boolean = runBlocking {
+        withTimeoutOrNull(timeoutMs) {
+            while (pendingCount > 0) delay(50)
+            true
+        } ?: false
     }
 
-    val pendingCount: Int get() = events.size
+    val pendingCount: Int get() = synchronized(lock) { events.size }
 }

@@ -34,5 +34,8 @@ internal object IosAlarmOutputs : AlarmOutputs {
     // The rule's length, as Android's one-shot vibration.
     override fun vibrate(durationMs: Long) = IosHaptics.buzz(durationMs)
     // The Apple Watch's buzz, as Android's WatchVibrator.
-    override fun vibrateWatch(durationMs: Int) = IosWatchBridge.vibrate(durationMs)
+    override fun vibrateWatch(durationMs: Int) {
+        IosWatchBridge.vibrate(durationMs)
+        IosAmazfit.vibrate(durationMs)
+    }
 }

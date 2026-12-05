@@ -15,7 +15,7 @@ import com.eried.eucplanet.util.Units
  * navigation state, GPS) arrives pre-resolved from [AmazfitBridge], which
  * keeps this testable on the JVM.
  */
-internal object AmazfitSnapshot {
+object AmazfitSnapshot {
 
     /** Navigation mirror, already folded with the rider's watch opt-in and the
      *  phone popup's visibility, so the watch just shows or hides on [show]. */
