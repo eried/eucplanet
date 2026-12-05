@@ -785,6 +785,8 @@
     <string name="nav_clear_work">Glem Jobb</string>
     <string name="nav_close">Avslutt navigasjon</string>
     <string name="nav_continue">Fortsett rett fram</string>
+    <string name="nav_roundabout">Kjør inn i rundkjøringen</string>
+    <string name="nav_roundabout_exit">Ta avkjørsel %1$d i rundkjøringen</string>
     <string name="nav_default_route_name">Min rute</string>
     <string name="nav_depart">Sett i gang</string>
     <string name="nav_dir_ahead">rett fram</string>

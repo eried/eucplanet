@@ -1814,6 +1814,8 @@
     <string name="nav_turn_sharp_left">Резко налево</string>
     <string name="nav_turn_sharp_right">Резко направо</string>
     <string name="nav_continue">Двигайтесь прямо</string>
+    <string name="nav_roundabout">Въезжайте на круговое движение</string>
+    <string name="nav_roundabout_exit">На круговом движении сверните на %1$d-й съезд</string>
     <string name="nav_uturn">Развернитесь</string>
     <string name="nav_depart">В путь</string>
     <!-- Treasure Hunt directions -->

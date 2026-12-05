@@ -1845,6 +1845,8 @@
     <string name="nav_turn_sharp_left">Giro cerrado a la izquierda</string>
     <string name="nav_turn_sharp_right">Giro cerrado a la derecha</string>
     <string name="nav_continue">Sigue derecho</string>
+    <string name="nav_roundabout">Entra en la rotonda</string>
+    <string name="nav_roundabout_exit">En la rotonda, toma la salida %1$d</string>
     <string name="nav_uturn">Haz un giro en U</string>
     <string name="nav_depart">En marcha</string>
     <!-- Treasure Hunt directions -->

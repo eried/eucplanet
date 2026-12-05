@@ -2125,6 +2125,8 @@
     <string name="nav_turn_sharp_left">Jyrkästi vasemmalle</string>
     <string name="nav_turn_sharp_right">Jyrkästi oikealle</string>
     <string name="nav_continue">Jatka suoraan</string>
+    <string name="nav_roundabout">Aja liikenneympyrään</string>
+    <string name="nav_roundabout_exit">Liikenneympyrästä liittymä %1$d</string>
     <string name="nav_uturn">Käänny ympäri</string>
     <string name="nav_depart">Lähde liikkeelle</string>
     <string name="nav_dir_ahead">edessä</string>

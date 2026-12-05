@@ -2307,6 +2307,8 @@
     <string name="nav_turn_sharp_left">Ostro doľava</string>
     <string name="nav_turn_sharp_right">Ostro doprava</string>
     <string name="nav_continue">Pokračujte rovno</string>
+    <string name="nav_roundabout">Vojdite do kruhového objazdu</string>
+    <string name="nav_roundabout_exit">Na kruhovom objazde vyjdite %1$d. výjazdom</string>
     <string name="nav_uturn">Otočte sa</string>
     <string name="nav_depart">Vyrazte</string>
     <!-- Treasure Hunt directions -->

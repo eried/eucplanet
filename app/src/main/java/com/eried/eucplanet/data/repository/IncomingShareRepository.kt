@@ -74,7 +74,10 @@ class IncomingShareRepository {
                     .find(afterScheme)?.groupValues?.get(1)
                 if (q != null) {
                     val decoded = java.net.URLDecoder.decode(q, "UTF-8")
-                    val coords = parseCoords(decoded)
+                    // Only a query that IS a position: "lat,lng", maybe with a
+                    // name in brackets. "Karl Johans gate 22, 0026 Oslo" read
+                    // as a pin at 22N 26E before; it is an address to search.
+                    val coords = parseCoords(decoded.replace(Regex("""\s*\([^)]*\)\s*$"""), ""), whole = true)
                     if (coords != null) {
                         // geo:0,0?q=lat,lng(Name): the name in brackets labels the stop.
                         val label = Regex("""\(([^)]*)\)\s*$""").find(decoded)
@@ -83,7 +86,7 @@ class IncomingShareRepository {
                     }
                     return Pending(query = decoded)
                 }
-                val coords = parseCoords(afterScheme.substringBefore('?'))
+                val coords = parseCoords(afterScheme.substringBefore('?').substringBefore(';'), whole = true)
                 if (coords != null) return Pending(lat = coords.first, lng = coords.second)
             }
 
@@ -113,9 +116,12 @@ class IncomingShareRepository {
                 }
             }
             // 2b. Any URL or text containing lat,lng. The pattern matches
-            //    "@lat,lng", "q=lat,lng", or just "lat,lng" anywhere.
+            //    "@lat,lng", "q=lat,lng", or just "lat,lng" anywhere. Both
+            //    numbers need decimals and a comma between them, and neither
+            //    may be part of a longer number: "opens 9/17" in a message
+            //    dropped a pin before.
             val coordRegex = Regex(
-                """(-?\d+(?:\.\d+)?)\s*[,/]\s*(-?\d+(?:\.\d+)?)"""
+                """(?<![\d.])(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)(?![\d.])"""
             )
             for (m in coordRegex.findAll(text)) {
                 val a = m.groupValues[1].toDoubleOrNull()
@@ -158,8 +164,11 @@ class IncomingShareRepository {
             return if (urlLine != null) Pending(query = urlLine) else null
         }
 
-        private fun parseCoords(s: String): Pair<Double, Double>? {
-            val m = Regex("""(-?\d+(?:\.\d+)?)\s*[,/]\s*(-?\d+(?:\.\d+)?)""").find(s) ?: return null
+        /** A geo: position, "lat,lng" (an altitude after a second comma is
+         *  allowed). With [whole] the text must be nothing else. */
+        private fun parseCoords(s: String, whole: Boolean = false): Pair<Double, Double>? {
+            val pair = """(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*-?\d+(?:\.\d+)?)?"""
+            val m = (if (whole) Regex("""^\s*$pair\s*$""") else Regex(pair)).find(s) ?: return null
             val a = m.groupValues[1].toDoubleOrNull() ?: return null
             val b = m.groupValues[2].toDoubleOrNull() ?: return null
             if (a !in -90.0..90.0 || b !in -180.0..180.0) return null

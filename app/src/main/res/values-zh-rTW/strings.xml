@@ -1808,6 +1808,8 @@
     <string name="nav_turn_sharp_left">急左轉</string>
     <string name="nav_turn_sharp_right">急右轉</string>
     <string name="nav_continue">直行</string>
+    <string name="nav_roundabout">駛入圓環</string>
+    <string name="nav_roundabout_exit">在圓環從第%1$d個出口駛出</string>
     <string name="nav_uturn">迴轉</string>
     <string name="nav_depart">出發</string>
     <!-- Treasure Hunt directions -->

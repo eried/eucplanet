@@ -1808,6 +1808,8 @@
     <string name="nav_turn_sharp_left">鋭角に左折</string>
     <string name="nav_turn_sharp_right">鋭角に右折</string>
     <string name="nav_continue">直進</string>
+    <string name="nav_roundabout">ロータリーに進入</string>
+    <string name="nav_roundabout_exit">ロータリーを%1$d番目の出口で出る</string>
     <string name="nav_uturn">Uターン</string>
     <string name="nav_depart">出発</string>
     <!-- Treasure Hunt directions -->

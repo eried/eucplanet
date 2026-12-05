@@ -1809,6 +1809,8 @@
     <string name="nav_turn_sharp_left">Keskin sola dönün</string>
     <string name="nav_turn_sharp_right">Keskin sağa dönün</string>
     <string name="nav_continue">Düz devam edin</string>
+    <string name="nav_roundabout">Göbekli kavşağa girin</string>
+    <string name="nav_roundabout_exit">Göbekli kavşakta %1$d. çıkıştan çıkın</string>
     <string name="nav_uturn">U dönüşü yapın</string>
     <string name="nav_depart">Yola çıkın</string>
     <!-- Treasure Hunt directions -->

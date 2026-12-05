@@ -2153,6 +2153,8 @@
     <string name="nav_turn_sharp_left">หักซ้าย</string>
     <string name="nav_turn_sharp_right">หักขวา</string>
     <string name="nav_continue">ตรงไป</string>
+    <string name="nav_roundabout">เข้าวงเวียน</string>
+    <string name="nav_roundabout_exit">ที่วงเวียน ออกทางออกที่ %1$d</string>
     <string name="nav_uturn">กลับรถ</string>
     <string name="nav_depart">ออกเดินทาง</string>
     <string name="nav_dir_ahead">ข้างหน้า</string>

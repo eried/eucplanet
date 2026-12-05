@@ -1827,6 +1827,8 @@
     <string name="nav_turn_sharp_left">Ostro w lewo</string>
     <string name="nav_turn_sharp_right">Ostro w prawo</string>
     <string name="nav_continue">Jedź prosto</string>
+    <string name="nav_roundabout">Wjedź na rondo</string>
+    <string name="nav_roundabout_exit">Na rondzie zjedź %1$d. zjazdem</string>
     <string name="nav_uturn">Zawróć</string>
     <string name="nav_depart">Ruszaj</string>
     <!-- Treasure Hunt directions -->
