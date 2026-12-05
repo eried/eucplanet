@@ -17,8 +17,8 @@ private const val TEMP = "TEMPERATURE"
  * when, across a sequence of telemetry ticks. This is the safety-critical part,
  * so it's covered directly rather than only through the pure helpers.
  *
- * Timestamps use a realistic epoch base (a never-fired rule's lastFire is 0, and
- * production `now` is always >> any cooldown, so the first match always fires).
+ * Timestamps use an epoch base for readability; production passes the
+ * monotonic clock (time since boot), which can be smaller than a cooldown.
  */
 class AlarmEvaluatorTest {
 
@@ -37,6 +37,27 @@ class AlarmEvaluatorTest {
     /** Fire a single-metric tick; return the ids that fired. */
     private fun AlarmEvaluator.tick(rules: List<AlarmEvaluator.Rule>, now: Long, value: Float): List<Long> =
         evaluate(rules, now) { value }.map { it.ruleId }
+
+    // --- clock edge cases ---
+
+    @Test
+    fun firstMatchFiresEvenRightAfterBoot() {
+        // The monotonic clock starts at boot: 2 s in, a 300 s cooldown must not
+        // hold back a rule that has never fired.
+        val e = AlarmEvaluator()
+        val r = listOf(rule(1, 30f, cd = 300))
+        assertEquals(listOf(1L), e.tick(r, 2_000L, 32f))
+    }
+
+    @Test
+    fun aClockThatStepsBackDoesNotSilenceAlarms() {
+        val e = AlarmEvaluator()
+        val r = listOf(rule(1, 30f, cd = 5))
+        assertEquals(listOf(1L), e.tick(r, t0, 32f))
+        assertEquals(emptyList<Long>(), e.tick(r, t0 + 1000, 20f))
+        // The time jumps back an hour, then the rider crosses again.
+        assertEquals(listOf(1L), e.tick(r, t0 - 3_600_000L, 33f))
+    }
 
     // --- single rule, Once ---
 

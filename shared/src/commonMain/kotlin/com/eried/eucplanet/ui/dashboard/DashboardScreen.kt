@@ -467,14 +467,6 @@ fun DashboardScreen(
         host.exitApp()
     }
 
-    host.BackHandler {
-        when (backAction) {
-            "BACKGROUND" -> host.moveToBackground()
-            "STOP_ALL" -> performStopAllAndExit()
-            else -> showQuitDialog = true   // "ASK" (default) or anything we don't recognise
-        }
-    }
-
     if (showNoTripsDialog) {
         AlertDialog(
             onDismissRequest = { showNoTripsDialog = false },
@@ -695,6 +687,22 @@ fun DashboardScreen(
     // Finish / Skip (tourDismissed) closes it.
     val tourOpenAtStart = remember { !welcomeTutorialSeen }
     val showWelcomeTour = tourOpenAtStart && !tourDismissed
+
+    // Back closes what is open over the dashboard before the dashboard's own
+    // Back action runs. Without that, Back on the weather panel asked to quit,
+    // or with "Stop all" ended the ride, just to close a panel. Here, below
+    // the tour's state, so one handler can see all of it.
+    host.BackHandler {
+        when {
+            showWeatherFlyout -> showWeatherFlyout = false
+            showWelcomeTour && coachmark.stepIndex > 0 -> coachmark.stepIndex--
+            else -> when (backAction) {
+                "BACKGROUND" -> host.moveToBackground()
+                "STOP_ALL" -> performStopAllAndExit()
+                else -> showQuitDialog = true   // "ASK" (default) or anything we don't recognise
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.runtime.CompositionLocalProvider(

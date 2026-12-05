@@ -210,13 +210,46 @@ object TrackRoute {
                 ?.let { atM = it.alongM; return it }
             val lo = indexAt(atM - BACK_M)
             val hi = maxOf(indexAt(atM + AHEAD_M) + 1, lo + 1).coerceAtMost(line.lastIndex)
-            val near = GeoMath.nearestOnPolyline(p, line.subList(lo, hi + 1))
-                ?.let { GeoMath.PolylineHit(it.segmentIndex + lo, it.distanceM, it.alongM + cum[lo]) }
+            val near = nearestInOrder(p, lo, hi)
             val hit = if (near == null || near.distanceM > LOST_M) {
                 GeoMath.nearestOnPolyline(p, line)?.takeIf { near == null || it.distanceM < near.distanceM } ?: near
             } else near
             if (hit != null) atM = hit.alongM
             return hit
+        }
+
+        /**
+         * The nearest point between line indices [lo] and [hi], except that a
+         * pass about as near (within [TIE_M]) and closer to where the rider
+         * was wins. A short loop fits inside the look-ahead whole, and its end
+         * is often a few metres nearer the rider at the start than its first
+         * metres are (a router snaps the same stop to slightly different
+         * spots): the plain nearest point put the rider at the end, arrived.
+         */
+        private fun nearestInOrder(p: GeoPoint, lo: Int, hi: Int): GeoMath.PolylineHit? {
+            var best: GeoMath.PolylineHit? = null
+            val hits = ArrayList<GeoMath.PolylineHit>()
+            for (i in lo until hi) {
+                val h = GeoMath.nearestOnPolyline(p, line.subList(i, i + 2)) ?: continue
+                val hit = GeoMath.PolylineHit(i, h.distanceM, h.alongM + cum[i])
+                hits += hit
+                if (best == null || hit.distanceM < best.distanceM) best = hit
+            }
+            val nearestD = best?.distanceM ?: return null
+            // A pass is a run of consecutive segments that are all about as
+            // near; each is represented by its own nearest point, so the
+            // next segment of the same pass never counts as another pass.
+            val passes = ArrayList<GeoMath.PolylineHit>()
+            var run: GeoMath.PolylineHit? = null
+            var lastIndex = -2
+            for (h in hits) {
+                if (h.distanceM > nearestD + TIE_M) continue
+                if (h.segmentIndex != lastIndex + 1) { run?.let { passes += it }; run = null }
+                if (run == null || h.distanceM < run.distanceM) run = h
+                lastIndex = h.segmentIndex
+            }
+            run?.let { passes += it }
+            return passes.minByOrNull { kotlin.math.abs(it.alongM - atM) }
         }
 
         private fun nearest(p: GeoPoint, fromM: Double, toM: Double): GeoMath.PolylineHit? {
@@ -240,6 +273,8 @@ object TrackRoute {
             const val BACK_M = 100.0
             const val AHEAD_M = 1500.0
             const val LOST_M = 300.0
+            /** Passes this close in distance count as a tie, see [nearestInOrder]. */
+            const val TIE_M = 15.0
         }
     }
 

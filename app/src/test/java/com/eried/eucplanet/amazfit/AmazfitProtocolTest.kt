@@ -62,3 +62,28 @@ class AmazfitProtocolTest {
         assertNull(AmazfitJson.cmdOf(""))
     }
 }
+
+/**
+ * The loopback server has no key, so any app on the phone can post to it.
+ * Only what the rider put on a watch button may reach the wheel.
+ */
+class AmazfitControlAllowTest {
+    private val buttons = setOf("HORN", "LIGHT_TOGGLE", "RECORD_TOGGLE", "NONE")
+
+    @org.junit.Test fun `button actions pass`() {
+        org.junit.Assert.assertTrue(AmazfitControl.allowed(AmazfitControl.HORN, buttons))
+        org.junit.Assert.assertTrue(AmazfitControl.allowed(AmazfitControl.LIGHT_ON, buttons))
+        org.junit.Assert.assertTrue(AmazfitControl.allowed(AmazfitControl.LIGHT_OFF, buttons))
+        org.junit.Assert.assertTrue(AmazfitControl.allowed("action:RECORD_TOGGLE", buttons))
+    }
+
+    @org.junit.Test fun `anything not on a button is refused`() {
+        org.junit.Assert.assertFalse(AmazfitControl.allowed("action:SAFETY_OFF", buttons))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed("action:LOCK_TOGGLE", buttons))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed("action:B:0f1e2d3c", buttons))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed("action:NONE", buttons))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed("action:", buttons))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed(AmazfitControl.HORN, setOf("NONE")))
+        org.junit.Assert.assertFalse(AmazfitControl.allowed(AmazfitControl.LIGHT_ON, setOf("HORN")))
+    }
+}

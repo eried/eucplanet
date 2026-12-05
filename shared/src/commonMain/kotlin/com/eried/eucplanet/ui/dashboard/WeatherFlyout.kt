@@ -493,6 +493,9 @@ private fun DetailSection(
     /** Fades to zero once the read has been sitting there unattended. */
     scrubAlpha: Float,
 ) {
+    // The section keeps composing while it animates closed, and the hours can
+    // empty under it (switching to a destination not fetched yet).
+    if (hours.isEmpty()) return
     val idx = ((hours.size - 1) * (scrub ?: 0f)).roundToInt().coerceIn(0, hours.size - 1)
     val h = hours[idx].h
     fun t(c: Float) = if (tempF) c * 9f / 5f + 32f else c

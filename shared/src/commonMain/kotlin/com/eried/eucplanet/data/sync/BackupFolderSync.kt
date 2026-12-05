@@ -191,7 +191,10 @@ class BackupFolderSync(
         // The file says when it was written; the app keeps no copy of that.
         val json = BackupStamp.stamp(payload.toString(2), System.currentTimeMillis())
         try {
-            if (existing != null) folder.delete(fileName)
+            // Written over the old file in place ([BackupFolder.write]). Deleting
+            // it first meant a write that then failed (provider error, full cloud
+            // drive) left no settings backup at all, and some providers named the
+            // recreated file "(1)", which the restore list never shows.
             if (folder.write(fileName, json.encodeToByteArray())) BackupOutcome.Saved else BackupOutcome.Failed
         } catch (e: Exception) {
             Log.e(TAG, "Settings backup failed", e)
@@ -299,7 +302,8 @@ class BackupFolderSync(
     suspend fun writeRiderIdFile(storeId: String): Boolean = withContext(Dispatchers.IO) {
         val folder = folder(settingsRepository.get()) ?: return@withContext false
         try {
-            if (folder.find("", RIDER_BACKUP_NAME) != null) folder.delete(RIDER_BACKUP_NAME)
+            // In place, like the settings backup: deleting first and then failing
+            // the write lost the rider's whole leaderboard identity.
             folder.write(RIDER_BACKUP_NAME, storeId.encodeToByteArray())
         } catch (e: Exception) {
             Log.e(TAG, "Rider id write failed", e)
@@ -466,7 +470,8 @@ class BackupFolderSync(
         }
         val folderOnlyKeys = folderByLower.keys - dbByLower.keys
         val dbOnly = dbTrips.filter {
-            it.endTime != null && it.fileName.lowercase() !in folderByLower.keys
+            it.endTime != null && it.fileName.lowercase() !in folderByLower.keys &&
+                !TripSyncHold.isHeld(it.fileName)
         }
 
         var choice = SyncChoice.IGNORE
@@ -581,7 +586,8 @@ class BackupFolderSync(
                 return@withContext true
             }
 
-            val pending = tripDao.getPendingUploads()
+            // Not the trip in its discard grace: it goes up when the grace ends.
+            val pending = tripDao.getPendingUploads().filter { !TripSyncHold.isHeld(it.fileName) }
 
             removeRenamedTripCopies(settings)
 
@@ -603,7 +609,7 @@ class BackupFolderSync(
                 val queued = pending.map { it.fileName.lowercase() }.toHashSet()
                 tripDao.observeAll().first().filter { t ->
                     t.endTime != null && t.fileName.lowercase() !in queued &&
-                        t.fileName.lowercase() !in knownNames
+                        t.fileName.lowercase() !in knownNames && !TripSyncHold.isHeld(t.fileName)
                 }
             }
             // Conflicts: both sides have the file, with different bytes. The

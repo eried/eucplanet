@@ -81,7 +81,11 @@ class RideSession(
     private val phone: PhoneDevice,
     private val scope: CoroutineScope,
     private val postChargeAlert: (title: String, text: String) -> Unit,
-    private val clock: () -> Long = { System.currentTimeMillis() },
+    // The idle auto-stop's clock, one that never jumps: on the wall clock a
+    // time fix that stepped back made the idle time negative and the trip
+    // never stopped. Android passes elapsedRealtime. Never 0, which marks
+    // "no motion yet" below.
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000L + 1L },
 ) {
     companion object {
         private const val TAG = "RideSession"

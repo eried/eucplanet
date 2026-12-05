@@ -40,6 +40,7 @@ val serviceModule = module {
         AlarmEngine(
             get(), get(), get(), get(), get(), get(),
             tripRepositoryProvider = inject(),
+            monotonicMs = { android.os.SystemClock.elapsedRealtime() },
         )
     } bind WheelAlarms::class
     single<com.eried.eucplanet.service.AlarmOutputs> {

@@ -245,7 +245,8 @@ class DropboxTripSync(
             ui.result(SyncResult.NoFolder)
             return
         }
-        val localFiles = files.csvFiles()
+        // Not the trip still recording or the one in its discard grace.
+        val localFiles = files.csvFiles().filter { !TripSyncHold.isHeld(it.name) }
         val localByLower = localFiles.associateBy { it.name.lowercase() }
         val remoteByLower = remote.keys.associateBy { it.lowercase() }
         val remoteMetaByLower = remote.entries.associate { it.key.lowercase() to it.value }
@@ -549,7 +550,8 @@ class DropboxTripSync(
         // "trips_export.zip/.dbb" leaked into the rider's Dropbox alongside the
         // real trips.
         val remoteLower = remoteTrips.keys.mapTo(HashSet()) { it.lowercase() }
-        val allLocal = files.csvFiles()
+        // Not the trip still recording or the one in its discard grace.
+        val allLocal = files.csvFiles().filter { !TripSyncHold.isHeld(it.name) }
         val archivedElsewhere = followDropboxArchive(
             settings, allLocal.filter { it.name.lowercase() !in remoteLower })
         val localFiles = allLocal.filter { it.name.lowercase() !in archivedElsewhere }

@@ -44,7 +44,10 @@ class AlarmEngine(
     private val bleConnectionManager: WheelLink,
     // Lazy so the Trip <-> ExternalGps <-> Alarm provider chain can't form a
     // DI cycle. Supplies the phone location stream for the GPS_SPEED metric.
-    private val tripRepositoryProvider: Lazy<DashboardTrips>
+    private val tripRepositoryProvider: Lazy<DashboardTrips>,
+    // A clock that never jumps, for cooldowns and trends. Android passes
+    // elapsedRealtime (it keeps counting in deep sleep).
+    private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) : WheelAlarms {
     companion object {
         private const val TAG = "AlarmEngine"
@@ -163,7 +166,10 @@ class AlarmEngine(
                 currentEnabledRules(),
                 data,
                 bleConnectionManager.connectedAddressOrNull(),
-                System.currentTimeMillis(),
+                // Cooldowns and trends are durations, so they run on the clock
+                // that never jumps. On the wall clock a network time fix that
+                // stepped back silenced every alarm that had fired before.
+                monotonicMs(),
             )
             val rules = pass.rules
             val fired = pass.fired
@@ -277,7 +283,7 @@ class AlarmEngine(
                         it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = monotonicMs()
 
                 // RESET: an empty frame (lane clear) disarms the radar rules and
                 // drops their trend, so the next car counts as a fresh crossing.
@@ -322,7 +328,7 @@ class AlarmEngine(
                         it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = monotonicMs()
                 val fired = evaluator.evaluate(
                     rules.map { it.toEvaluatorRule() },
                     now,
@@ -369,7 +375,7 @@ class AlarmEngine(
                     it.metric in locationMetrics && it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = monotonicMs()
                 val kmh = if (location.hasSpeed()) location.speed * 3.6f else null
                 val altitudeM = if (location.hasAltitude()) location.altitude.toFloat() else null
                 val fired = evaluator.evaluate(

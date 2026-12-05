@@ -123,6 +123,22 @@ object AmazfitControl {
      *  Only sent while [AmazfitKeys.DIAG] is true in the frames. */
     const val DEBUG_PREFIX = "debug:"
     const val PAYLOAD_KEY = "cmd"
+
+    /**
+     * Whether a wheel command may run: only what one of the watch's buttons
+     * is set to send. The watch turns `HORN` into [HORN], `LIGHT_TOGGLE` into
+     * [LIGHT_ON] / [LIGHT_OFF], and any other action into [ACTION_PREFIX] plus
+     * its name (page/index.js `dispatch`).
+     */
+    fun allowed(cmd: String, buttonActions: Set<String>): Boolean = when {
+        cmd == HORN -> "HORN" in buttonActions
+        cmd == LIGHT_ON || cmd == LIGHT_OFF -> "LIGHT_TOGGLE" in buttonActions
+        cmd.startsWith(ACTION_PREFIX) -> {
+            val name = cmd.removePrefix(ACTION_PREFIX)
+            name.isNotEmpty() && name != "NONE" && name in buttonActions
+        }
+        else -> false
+    }
 }
 
 /** Loopback port the phone listens on. The watch app carries the same number

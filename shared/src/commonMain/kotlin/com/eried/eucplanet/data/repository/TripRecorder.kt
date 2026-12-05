@@ -202,6 +202,9 @@ class TripRecorder(
     // GPS distance for this recording. Preferred over nothing when the wheel
     // never moved its meter, because Bluetooth can drop mid-ride.
     private var gpsDistanceKm = 0.0
+    // The part of it covered while no wheel was connected. The wheel's count
+    // knows nothing of those stretches, so they are added to it at stop.
+    private var gpsKmWithoutWheel = 0.0
 
     // Per-segment wheel distance: the wheel's trip meter only means something
     // within one connection, so its steps add up per segment, with the
@@ -262,6 +265,7 @@ class TripRecorder(
         csvWriter = writer
 
         gpsDistanceKm = 0.0
+        gpsKmWithoutWheel = 0.0
         _liveGpsDistanceKm.value = 0f
         tripHadMockFix = false
         priorKm = 0f
@@ -288,6 +292,7 @@ class TripRecorder(
         }
         currentTrip = trip.copy(id = id)
         _currentTripId.value = id
+        refreshSyncHold()
         // Clears a storage warning only if the phone has room again. A start
         // that got this far is not proof: a full phone can still take the
         // first few bytes.
@@ -323,8 +328,10 @@ class TripRecorder(
         csvWriter = writer
         currentTrip = t
         _currentTripId.value = t.id
+        refreshSyncHold()
         priorKm = TripCsv.metricsFrom(parseTripQuads(whole)).distanceKm
         gpsDistanceKm = 0.0
+        gpsKmWithoutWheel = 0.0
         _liveGpsDistanceKm.value = priorKm
         tripHadMockFix = t.isMockLocation
         tripWheelKmAccum = 0f
@@ -437,6 +444,7 @@ class TripRecorder(
                             val deltaMeters = host.distanceMeters(prev, location)
                             if (deltaMeters in MIN_GPS_STEP_M..MAX_GPS_STEP_M) {
                                 gpsDistanceKm += deltaMeters / 1000.0
+                                if (!wheelConnected) gpsKmWithoutWheel += deltaMeters / 1000.0
                                 _liveGpsDistanceKm.value = priorKm + gpsDistanceKm.toFloat()
                             }
                         }
@@ -476,6 +484,7 @@ class TripRecorder(
         val trip = currentTrip
         currentTrip = null
         _currentTripId.value = null
+        // Still held: it stays out of every sync until its grace starts below.
         if (trip == null) {
             Log.i(tag, "Recording stopped (no current trip to finalize)")
             return
@@ -486,7 +495,11 @@ class TripRecorder(
         // wheel's own trip meter is never used, it counts from whenever the
         // rider last cleared it (8 stationary seconds once saved 6 km). A
         // trip carried on after a relaunch adds what it had covered before.
-        val distance = priorKm + if (tripWheelKmAccum > 0f) tripWheelKmAccum else gpsDistanceKm.toFloat()
+        // With a wheel count, the stretches it missed (Bluetooth dropped, wheel
+        // off) come from GPS: 2 km connected and 10 km after a drop used to
+        // save as 2 km.
+        val distance = priorKm + if (tripWheelKmAccum > 0f) tripWheelKmAccum + gpsKmWithoutWheel.toFloat()
+            else gpsDistanceKm.toFloat()
         priorKm = 0f
         val capturedMock = tripHadMockFix
         // A last look in case the wheel is still connected, then what the ride
@@ -530,11 +543,13 @@ class TripRecorder(
                 host.enqueueDropboxSync()
             }
             Log.i(tag, "Recording stopped (no sync, no cloud, finalized immediately)")
+            refreshSyncHold()
             return
         }
 
         pendingTrip = finishedTrip
         _pendingTripId.value = finishedTrip.id
+        refreshSyncHold()
 
         if (willSync) {
             // The folder upload gets the discard grace, so a short or
@@ -575,6 +590,7 @@ class TripRecorder(
             pendingTrip = null
             _pendingTripId.value = null
             pendingFinalizeJob = null
+            refreshSyncHold()
         }
     }
 
@@ -589,6 +605,7 @@ class TripRecorder(
         pendingTrip = null
         _pendingTripId.value = null
         pendingFinalizeJob = null
+        refreshSyncHold()
         Log.i(tag, "Trip finalized: ${trip.fileName} (sync=$willSync, eucstats=$willEucstats)")
         if (willSync) host.enqueueFolderUpload(appSettings)
         // The leaderboard pass walks every trip still due, so this is also the
@@ -596,6 +613,17 @@ class TripRecorder(
         if (willEucstats) host.enqueueEucStatsUpload()
         // Dropbox mirrors the trip too when it is linked.
         if (appSettings.dropboxAccessToken.isNotBlank()) host.enqueueDropboxSync()
+    }
+
+    /**
+     * Tells every sync pass which trips to leave alone, see [TripSyncHold].
+     * [forgetPending] does not release its trip: the caller deletes it next,
+     * and the hold is recomputed at the next start or stop.
+     */
+    private fun refreshSyncHold() {
+        com.eried.eucplanet.data.sync.TripSyncHold.set(
+            listOfNotNull(currentTrip?.fileName, pendingTrip?.fileName)
+        )
     }
 
     /** Brings a trip still in its grace window across the line (a new stop pre-empts its undo). */

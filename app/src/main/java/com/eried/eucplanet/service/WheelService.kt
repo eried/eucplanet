@@ -272,6 +272,7 @@ class WheelService : LifecycleService() {
             phone = get(),
             scope = lifecycleScope,
             postChargeAlert = ::postChargeAlert,
+            clock = { android.os.SystemClock.elapsedRealtime() },
         )
     }
     // RaceBox-style acceleration splits. The session lives in a repository so
@@ -880,7 +881,25 @@ class WheelService : LifecycleService() {
         voiceService.release("service")
         wearMapBridge.onServiceStopped()
         tripRepository.stopLocationUpdates()
-        lifecycleScope.launch { tripRepository.stopRecording() }
+        // Finish the trip before anything below can end it. It was launched on
+        // lifecycleScope, which super.onDestroy() cancels at the first
+        // suspension, and on Stop All the process dies right after: the trip
+        // kept no end time or distance until the next cold start rebuilt it.
+        if (tripRepository.recording.value) {
+            if (killProcessOnDestroy) {
+                // The kill below waits for it, capped well under any ANR limit.
+                kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeoutOrNull(3_000L) { tripRepository.stopRecording() }
+                }
+            } else {
+                // The process lives on: finish it on a scope this service
+                // does not own.
+                @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+                kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    tripRepository.stopRecording()
+                }
+            }
+        }
         wheelRepository.disconnect()
         // On a Stop All (process kill), also close the external GPS (Dragy)
         // GATT first. Without this the Bluetooth stack keeps the connection

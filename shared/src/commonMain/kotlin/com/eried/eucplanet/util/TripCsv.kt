@@ -134,6 +134,9 @@ object TripCsv {
         var startMs = Long.MAX_VALUE
         var endMs = Long.MIN_VALUE
         var gpsMeters = 0.0
+        // GPS distance on rows without a wheel reading: added to the wheel's
+        // count, which knows nothing of those stretches (a Bluetooth drop).
+        var gpsMetersWithoutWheel = 0.0
         var lastLat = Double.NaN
         var lastLon = Double.NaN
         var wheelKm = 0f
@@ -155,7 +158,10 @@ object TripCsv {
             if (lat != 0.0 && lon != 0.0 && !lat.isNaN() && !lon.isNaN()) {
                 if (!lastLat.isNaN() && !lastLon.isNaN()) {
                     val d = haversineMeters(lastLat, lastLon, lat, lon)
-                    if (d in 0.5..200.0) gpsMeters += d
+                    if (d in 0.5..200.0) {
+                        gpsMeters += d
+                        if (row.mileage <= 0f) gpsMetersWithoutWheel += d
+                    }
                 }
                 lastLat = lat
                 lastLon = lon
@@ -177,7 +183,7 @@ object TripCsv {
 
         val hasTime = startMs != Long.MAX_VALUE && endMs != Long.MIN_VALUE
         val distanceKm = when {
-            wheelKm > 0f -> wheelKm
+            wheelKm > 0f -> wheelKm + (gpsMetersWithoutWheel / 1000.0).toFloat()
             gpsMeters > 0.0 -> (gpsMeters / 1000.0).toFloat()
             else -> 0f
         }
