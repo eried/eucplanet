@@ -80,11 +80,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eried.eucplanet.platform.Log
 import com.eried.eucplanet.ui.navigation.AppNavGraph
+import com.eried.eucplanet.ui.navigation.AppOverlays
 import com.eried.eucplanet.ui.navigation.Screen
 import com.eried.eucplanet.ui.navigation.SETTINGS_TAB_CLOUD
 import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.onEach
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
 
@@ -231,31 +233,8 @@ fun MainViewController(): UIViewController {
                     }
                 }
                 if (lockedDown) {
-                    var lockScreen by remember { mutableStateOf("lockdown") }
-                    if (lockScreen == "scan") {
-                        val store = remember { ViewModelStore() }
-                        val scanVm = remember {
-                            ViewModelProvider.create(
-                                store,
-                                viewModelFactory { initializer { IosAppGraph.scanViewModel() } },
-                            )[ScanViewModel::class]
-                        }
-                        DisposableEffect(store) { onDispose { store.clear() } }
-                        IosBackHandler { lockScreen = "lockdown" }
-                        ScanScreen(
-                            onDeviceSelected = { lockScreen = "lockdown" },
-                            onBack = { lockScreen = "lockdown" },
-                            viewModel = scanVm,
-                            host = IosScanHost,
-                        )
-                    } else {
-                        val lockVm = rememberViewModel { IosLockdown.viewModel() }
-                        LegalLockdownScreen(
-                            onNavigateToScan = { lockScreen = "scan" },
-                            viewModel = lockVm,
-                            host = IosLockdown.Host,
-                        )
-                    }
+                    // Only the locked screen and the scan screen, the graph shared with Android.
+                    com.eried.eucplanet.ui.navigation.LockdownGraph(IosLockdownNavHost)
                 } else androidx.compose.material3.Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = androidx.compose.material3.MaterialTheme.colorScheme.background,
@@ -264,23 +243,11 @@ fun MainViewController(): UIViewController {
                 // (IosBackSwipeBridge replays it to it); a screen's own handler (a
                 // recording Studio, a trip import) is newer and still wins.
                 AppNavGraph(navController, navHost)
-                // The turn cue popup over every screen, as MainActivity mounts it;
-                // the route builder shows the cue on its own map instead.
-                val overlayVm = rememberViewModel { IosAppGraph.navigationOverlayViewModel() }
-                com.eried.eucplanet.ui.navigator.NavigationOverlay(
-                    onOpenMap = { go(Screen.RouteBuilder.route) },
-                    suppressOnPhone = route == Screen.RouteBuilder.route,
-                    viewModel = overlayVm,
-                )
-                // Notices from code with no screen (AppNotifier), as MainActivity's
-                // root snackbar host shows them over every screen but the locked one.
-                val rootSnackbar = remember { SnackbarHostState() }
-                LaunchedEffect(Unit) {
-                    IosAppGraph.notices.messages.collect { msg ->
-                        Log.i("Notice", msg)
-                        rootSnackbar.showSnackbar(msg)
-                    }
-                }
+                // The layer over every screen but the locked one, shared with Android:
+                // the turn cue, Service mode's overlay (a shake opens it,
+                // StatusBarHost.onShake) and the root snackbar. The theme editor
+                // wraps the whole app here (IosThemeEditor.Root), to sample it.
+                AppOverlays(navController, IosOverlayHost)
                 // A share link that did not read (IosLinks), said once this host listens.
                 val badShare by IosLinks.badShare.collectAsState()
                 LaunchedEffect(badShare) {
@@ -288,78 +255,7 @@ fun MainViewController(): UIViewController {
                         IosAppGraph.notices.post(getString(Res.string.share_link_invalid))
                     }
                 }
-                // A voice session's one line, replacing the last and staying up
-                // while the session is in that state, as MainActivity shows it.
-                LaunchedEffect(Unit) {
-                    com.eried.eucplanet.app.IosVoiceCommands.controller.toast.collectLatest { line ->
-                        if (line.isEmpty()) return@collectLatest
-                        rootSnackbar.currentSnackbarData?.dismiss()
-                        rootSnackbar.showSnackbar(line, duration = androidx.compose.material3.SnackbarDuration.Indefinite)
-                    }
-                }
-                SnackbarHost(
-                    hostState = rootSnackbar,
-                    modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
-                )
                 } }
-                // Service mode's debug overlay over every screen, opened with a shake
-                // (StatusBarHost.onShake), as volume-up opens it on Android. Never
-                // over Legal Mode Lockdown: its actions would get round the lock.
-                val serviceOpen by com.eried.eucplanet.diagnostics.ServiceOverlayState.open.collectAsState()
-                val serviceSnapshot by com.eried.eucplanet.diagnostics.ServiceOverlayState.snapshot.collectAsState()
-                val overlayScope = androidx.compose.runtime.rememberCoroutineScope()
-                serviceSnapshot?.takeIf { serviceOpen && !lockedDown }?.let { snap ->
-                    val state = com.eried.eucplanet.diagnostics.ServiceOverlayState
-                    // As MainActivity's overlay: navigate, then close the overlay.
-                    fun open(to: String) {
-                        go(to)
-                        state.dismiss()
-                    }
-                    fun dashboardDialog(name: String) {
-                        com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open(name)
-                        open(Screen.Dashboard.route)
-                    }
-                    com.eried.eucplanet.diagnostics.ServiceModeOverlay(
-                        snapshot = snap,
-                        onFireAction = { key ->
-                            com.eried.eucplanet.data.model.dispatchAction(
-                                key,
-                                ui = object : com.eried.eucplanet.data.model.ActionUi {
-                                    override fun openNavigation() = open(Screen.RouteBuilder.route)
-                                    override fun openStudio() = open(Screen.OverlayStudio.createRoute(null))
-                                    override fun openAbout() = dashboardDialog("about")
-                                    override fun openService() = dashboardDialog("service")
-                                    override fun openTrips() = open(Screen.Recording.route)
-                                    override fun openWeather() = dashboardDialog("weather")
-                                    override fun openCharging() = open(Screen.ChargingMonitor.createRoute())
-                                    override fun toggleUnits() {
-                                        overlayScope.launch { IosAppGraph.settings.update(IosAppGraph.settings.get().withUnitsToggled()) }
-                                    }
-                                    override fun toggleAlarmsMuted() {
-                                        overlayScope.launch {
-                                            val c = IosAppGraph.settings.get()
-                                            IosAppGraph.settings.update(c.copy(alarmsMuted = !c.alarmsMuted))
-                                        }
-                                    }
-                                    override fun cycleSpeedSplits() {
-                                        overlayScope.launch {
-                                            val c = IosAppGraph.settings.get()
-                                            val next = com.eried.eucplanet.data.model.AccelSplitMode.of(c.accelSplit).next()
-                                            IosAppGraph.settings.update(c.copy(accelSplit = next.applyTo(c.accelSplit)))
-                                        }
-                                    }
-                                    override fun resetMetrics() {
-                                        overlayScope.launch { com.eried.eucplanet.app.IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll() }
-                                    }
-                                },
-                                fallback = { IosAppGraph.actions.dispatchActionByName(it) },
-                            )
-                            state.refresh(serviceOverlaySnapshot())
-                        },
-                        onRefresh = { state.refresh(serviceOverlaySnapshot()) },
-                        onDismiss = { state.dismiss() },
-                    )
-                }
                 // The crew pass, over whatever is showing, as Android's own activity is.
                 val pass by IosCrews.request.collectAsState()
                 pass?.let { p ->
@@ -382,6 +278,14 @@ fun MainViewController(): UIViewController {
     }
     statusBar.child = compose
     statusBar.onShake = { com.eried.eucplanet.diagnostics.ServiceOverlayState.show(serviceOverlaySnapshot()) }
+    // SIMCTL_CHILD_EUC_SERVICE_OVERLAY=8 opens Service mode's overlay 8 s after
+    // launch, as a shake does, for scripted runs (the simulator cannot shake).
+    (NSProcessInfo.processInfo.environment["EUC_SERVICE_OVERLAY"] as? String)?.toIntOrNull()?.let { secs ->
+        MainScope().launch {
+            kotlinx.coroutines.delay(secs * 1000L)
+            com.eried.eucplanet.diagnostics.ServiceOverlayState.show(serviceOverlaySnapshot())
+        }
+    }
     return statusBar
 }
 
@@ -547,4 +451,27 @@ private class IosAppNavHost(
     @Composable override fun tripMeterViewModel() = entryViewModel { TripMeterDetailViewModel(IosTripMeter.meter, IosAppGraph.settings) }
     @Composable override fun chargingViewModel() = entryViewModel { IosAppGraph.chargingViewModel() }
     @Composable override fun chargingHost(): com.eried.eucplanet.ui.charging.ChargingHost = IosChargingHost
+}
+
+/** The iPhone's side of the layer over every screen, which is shared with Android. */
+private object IosOverlayHost : com.eried.eucplanet.ui.navigation.AppOverlayHost {
+    override val settings get() = IosAppGraph.settings
+    override val notices = IosAppGraph.notices.messages.onEach { Log.i("Notice", it) }
+    override val voiceToast get() = com.eried.eucplanet.app.IosVoiceCommands.controller.toast
+    @Composable
+    override fun navigationOverlayViewModel() = entryViewModel { IosAppGraph.navigationOverlayViewModel() }
+    override fun serviceSnapshot() = serviceOverlaySnapshot()
+    override suspend fun resetMetrics() {
+        com.eried.eucplanet.app.IosMetricsResetter(IosAppGraph.wheel, IosTripMeter.meter).resetAll()
+    }
+    override fun dispatchActionByName(name: String) = IosAppGraph.actions.dispatchActionByName(name)
+}
+
+/** Legal Mode Lockdown's two screens, the graph shared with Android. */
+private object IosLockdownNavHost : com.eried.eucplanet.ui.navigation.LockdownNavHost {
+    @Composable override fun lockdownViewModel() = entryViewModel { IosLockdown.viewModel() }
+    override val lockdownHost: com.eried.eucplanet.ui.lockdown.LegalLockdownHost = IosLockdown.Host
+    // Cleared when the screen leaves, so the view model's onCleared re-arms auto-connect.
+    @Composable override fun scanViewModel() = entryViewModel { IosAppGraph.scanViewModel() }
+    @Composable override fun scanHost(): com.eried.eucplanet.ui.scan.ScanHost = IosScanHost
 }
