@@ -101,12 +101,19 @@ object InMotionV2Protocol {
         if (raw.size < 5) return null
         if (raw[0] != HEADER || raw[1] != HEADER) return null
 
-        val checksum = raw[raw.size - 1]
-        val escapedPayload = raw.copyOfRange(2, raw.size - 1)
-        val payload = unescapePayload(escapedPayload)
-
-        val computed = xorChecksum(payload)
-        if (computed != checksum) return null
+        // The wheels send the checksum raw (see the reassembler's retry for a
+        // raw 0xAA checksum). The spec escapes it like the payload (3.1), so
+        // a frame whose checksum is 0xAA or 0xA5 may also arrive as A5 AA or
+        // A5 A5: unescape everything and take the last byte. Tried second,
+        // so every frame that parsed before parses the same way.
+        val payload = run {
+            val raw1 = unescapePayload(raw.copyOfRange(2, raw.size - 1))
+            if (xorChecksum(raw1) == raw[raw.size - 1]) return@run raw1
+            val all = unescapePayload(raw.copyOfRange(2, raw.size))
+            if (all.size >= 4 && raw[raw.size - 2] == ESCAPE &&
+                xorChecksum(all.copyOfRange(0, all.size - 1)) == all.last()
+            ) all.copyOfRange(0, all.size - 1) else null
+        } ?: return null
 
         if (payload.size < 3) return null
         val flags = payload[0]

@@ -245,7 +245,7 @@ class KingsongAdapter : WheelAdapter {
                 val isCharging = KingsongParser.isCharging(rawBytes)
                 lastTelemetry = lastTelemetry.copy(
                     tripDistance = trip.tripDistance,
-                    dynamicSpeedLimit = trip.dynamicSpeedLimit,
+                    // The limit comes from 0xF6 only; see parseTripFrame.
                     temperatures = combinedTemps,
                     maxTemperature = combinedTemps.maxOrNull() ?: 0f,
                     lightOn = echoedLight ?: lastTelemetry.lightOn,

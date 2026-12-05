@@ -40,6 +40,8 @@ class BegodeParser {
     @Volatile private var lastBatteryPct: Int = 0
     @Volatile private var lastSpeedKmh: Float = 0f
     @Volatile private var lastPhaseCurrent: Float = 0f
+    /** Battery current from 0x07, once that channel has armed ([hasExtrasCurrent]). */
+    @Volatile private var lastBatteryCurrent: Float = 0f
     @Volatile private var lastTempC: Float = 0f
     /** Motor NTC reading from 0x07, kept so the 10 Hz Live A frames carry it
      *  too. NaN until a wheel with the sensor has sent a real one. */
@@ -92,6 +94,7 @@ class BegodeParser {
         lastBatteryPct = 0
         lastSpeedKmh = 0f
         lastPhaseCurrent = 0f
+        lastBatteryCurrent = 0f
         lastTempC = 0f
         lastMotorTempC = Float.NaN
         hasMotorTemp = false
@@ -271,13 +274,17 @@ class BegodeParser {
         // estimate as voltage * current so the POWER / BATTERY_POWER tiles
         // populate instead of sitting at 0. Motor power gets the same
         // estimate since we have no separate motor reading on this family.
-        val powerW = (voltage * phaseCurrent).toInt()
+        // Once 0x07's battery current has armed, it is the current: Live A at
+        // 10 Hz used to overwrite it with phase current between the 1 Hz 0x07
+        // frames, so current, power and the Wh count flipped between the two.
+        val current = if (hasExtrasCurrent) lastBatteryCurrent else phaseCurrent
+        val powerW = (voltage * current).toInt()
         return WheelData(
             speed = speed,
             voltage = voltage,
-            current = phaseCurrent,
-            // The same value on both fields on purpose: Begode transmits phase
-            // current, and `current` has always shown it on this family.
+            current = current,
+            // Before 0x07 arms, the same value on both fields on purpose: Begode
+            // transmits phase current, and `current` has always shown it here.
             phaseCurrent = phaseCurrent,
             batteryPercent = battPct,
             pwm = lastPwmPct,
@@ -410,8 +417,8 @@ class BegodeParser {
                 else 0
             if (extrasCurrentStreak >= EXTRAS_CURRENT_ARM_STREAK) hasExtrasCurrent = true
         }
-        if (hasExtrasCurrent) lastPhaseCurrent = battCurrentRaw
-        val battCurrent = lastPhaseCurrent
+        if (hasExtrasCurrent) lastBatteryCurrent = battCurrentRaw
+        val battCurrent = if (hasExtrasCurrent) lastBatteryCurrent else lastPhaseCurrent
 
         // Motor temperature, whole degrees C, from the motor NTC. Only the
         // newer wheels have one (Xmax, Falcon Pro / +); the rest send 0
@@ -429,7 +436,7 @@ class BegodeParser {
             speed = lastSpeedKmh,
             voltage = lastVoltage,
             current = battCurrent,
-            phaseCurrent = battCurrent,
+            phaseCurrent = lastPhaseCurrent,
             batteryPercent = lastBatteryPct,
             pwm = lastPwmPct,
             temperatures = temperatureSlots(boardTempC = lastTempC),

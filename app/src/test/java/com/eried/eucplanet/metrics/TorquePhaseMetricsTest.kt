@@ -64,7 +64,9 @@ class TorquePhaseMetricsTest {
 
     @Test fun `families whose wire current is phase current say so`() {
         assertTrue("Begode frame A", src("ble/BegodeParser.kt").contains("phaseCurrent = phaseCurrent"))
-        assertTrue("Begode extended", src("ble/BegodeParser.kt").contains("phaseCurrent = battCurrent"))
+        // The 0x07 frame carries battery current; the phase current it reports
+        // is the last one Live A sent, so the phase chart stays phase current.
+        assertTrue("Begode extended", src("ble/BegodeParser.kt").contains("phaseCurrent = lastPhaseCurrent"))
         assertTrue("Veteran", src("ble/VeteranParser.kt").contains("phaseCurrent = current"))
     }
 
