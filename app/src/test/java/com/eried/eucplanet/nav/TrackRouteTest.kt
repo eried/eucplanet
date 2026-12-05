@@ -135,6 +135,48 @@ class TrackRouteTest {
     }
 
     @Test
+    fun `a routed out-and-back follows the way back, and its end is not its start`() {
+        // Home, 600 m north to a cafe, and back down the same road: what a
+        // router returns for Home, Cafe, Home. Routed legs now use the same
+        // ordered progress as tracks.
+        val out = listOf(p(0.0, 0.0)) + north(p(0.0, 0.0), 600)
+        val road = out + out.reversed().drop(1)
+        val total = GeoMath.polylineLengthM(road)
+        val home = road.first()
+        val cafe = out.last()
+
+        val along = TrackRoute.alongM(listOf(home, cafe, home), road)
+        assertEquals(0.0, along[0], 1.0)
+        assertEquals(600.0, along[1], 15.0)
+        assertEquals(total, along[2], 1.0)
+
+        val progress = TrackRoute.Progress(road)
+        // At home the rider is at the start, not at the end.
+        assertEquals(0.0, progress.locate(home)!!.alongM, 15.0)
+        // Ride up to the cafe and turn round.
+        for (m in 50..600 step 50) progress.locate(p(m.toDouble(), 0.0))
+        // Back down the road, 200 m from home: on the way back (1000 m along),
+        // not the way out (200 m along), though both are the same spot.
+        var at = 0.0
+        for (m in 550 downTo 200 step 50) at = progress.locate(p(m.toDouble(), 0.0))!!.alongM
+        assertEquals(1000.0, at, 20.0)
+    }
+
+    @Test
+    fun `at the start of a short loop the rider is at the start, though its end is a bit nearer`() {
+        // A router snaps one stop to two spots: the line starts 30 m east of
+        // home and ends 20 m west of it. Both passes are well inside the
+        // look-ahead of a 1.2 km loop; the end used to win and said "arrived".
+        val start = p(0.0, 30.0)
+        val out = listOf(start) + north(start, 600)
+        val back = south(p(600.0, -20.0), 600)
+        val loop = out + listOf(p(600.0, -20.0)) + back
+        val progress = TrackRoute.Progress(loop)
+        val hit = progress.locate(p(0.0, 0.0))!!
+        assertTrue("along ${hit.alongM} should be near the start", hit.alongM < 100.0)
+    }
+
+    @Test
     fun `progress through a crossing stays on the pass being ridden`() {
         val prog = TrackRoute.Progress(crossing)
         for (n in 0..140 step 10) prog.locate(p(n.toDouble(), 0.0))

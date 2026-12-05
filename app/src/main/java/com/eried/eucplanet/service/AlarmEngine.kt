@@ -160,7 +160,10 @@ class AlarmEngine(
                 currentEnabledRules(),
                 data,
                 bleConnectionManager.connectedAddressOrNull(),
-                System.currentTimeMillis(),
+                // Cooldowns and trends are durations, so they run on the clock
+                // that never jumps. On the wall clock a network time fix that
+                // stepped back silenced every alarm that had fired before.
+                android.os.SystemClock.elapsedRealtime(),
             )
             val rules = pass.rules
             val fired = pass.fired
@@ -274,7 +277,7 @@ class AlarmEngine(
                         it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = android.os.SystemClock.elapsedRealtime()
 
                 // RESET: an empty frame (lane clear) disarms the radar rules and
                 // drops their trend, so the next car counts as a fresh crossing.
@@ -319,7 +322,7 @@ class AlarmEngine(
                         it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = android.os.SystemClock.elapsedRealtime()
                 val fired = evaluator.evaluate(
                     rules.map { it.toEvaluatorRule() },
                     now,
@@ -366,7 +369,7 @@ class AlarmEngine(
                     it.metric in locationMetrics && it.appliesTo(wheelAddr)
                 }
                 if (rules.isEmpty()) return@withLock
-                val now = System.currentTimeMillis()
+                val now = android.os.SystemClock.elapsedRealtime()
                 val kmh = if (location.hasSpeed()) location.speed * 3.6f else null
                 val altitudeM = if (location.hasAltitude()) location.altitude.toFloat() else null
                 val fired = evaluator.evaluate(

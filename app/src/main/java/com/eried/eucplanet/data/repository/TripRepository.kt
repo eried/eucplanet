@@ -282,6 +282,9 @@ class TripRepository(
     // Preferred over wheel tripDistance because BLE can drop mid-ride, leaving the wheel
     // counter stale or zero while GPS keeps producing valid fixes.
     private var gpsDistanceKm = 0.0
+    // The part of it covered while no wheel was connected. The wheel's count
+    // knows nothing of those stretches, so they are added to it at stop.
+    private var gpsKmWithoutWheel = 0.0
     private var lastGpsPoint: Location? = null
 
     private var locationFixCount = 0
@@ -788,6 +791,7 @@ class TripRepository(
         csvWriter = writer
 
         gpsDistanceKm = 0.0
+        gpsKmWithoutWheel = 0.0
         _liveGpsDistanceKm.value = 0f
         lastGpsPoint = null
         tripHadMockFix = false
@@ -825,6 +829,7 @@ class TripRepository(
         // that got this far is not proof: a full phone can still take the
         // first few bytes.
         appHealth.refreshStorageWarning()
+        refreshSyncHold()
 
         Log.i(TAG, "Recording started: $fileName")
         scope.launch {
@@ -929,6 +934,7 @@ class TripRepository(
                         val deltaMeters = prev.distanceTo(location)
                         if (deltaMeters in 0.5f..200f) {
                             gpsDistanceKm += deltaMeters / 1000.0
+                            if (!wheelConnected) gpsKmWithoutWheel += deltaMeters / 1000.0
                             _liveGpsDistanceKm.value = gpsDistanceKm.toFloat()
                         }
                     }
@@ -964,6 +970,7 @@ class TripRepository(
         val trip = currentTrip
         currentTrip = null
         _currentTripId.value = null
+        // Still held: it stays out of every sync until its grace starts below.
         if (trip == null) {
             Log.i(TAG, "Recording stopped (no current trip to finalize)")
             return
@@ -983,7 +990,11 @@ class TripRepository(
         // fired whenever the wheel simply had not moved, which is exactly when
         // the honest answer is zero. GPS is the only other thing that measured
         // THIS ride, so it is the only fallback left.
-        val distance = if (tripWheelKmAccum > 0f) tripWheelKmAccum else gpsDistanceKm.toFloat()
+        // With a wheel count, the stretches it missed (Bluetooth dropped, wheel
+        // off) come from GPS: 2 km connected and 10 km after a drop used to
+        // save as 2 km.
+        val distance = if (tripWheelKmAccum > 0f) tripWheelKmAccum + gpsKmWithoutWheel.toFloat()
+            else gpsDistanceKm.toFloat()
         val capturedMock = tripHadMockFix
         // A last look in case the wheel is still connected, then use what the ride
         // accumulated - by now a powered-off wheel reads back as all-nulls, which merge
@@ -1026,11 +1037,13 @@ class TripRepository(
         // saved locally above; just exit.
         if (!willSync && !willEucstats) {
             Log.i(TAG, "Recording stopped (no sync, no cloud, finalized immediately)")
+            refreshSyncHold()
             return
         }
 
         pendingTrip = finishedTrip
         _pendingTripId.value = finishedTrip.id
+        refreshSyncHold()
 
         if (willSync) {
             // Folder sync gets the discard-grace window so the rider can
@@ -1059,6 +1072,12 @@ class TripRepository(
             Log.i(TAG, "Recording stopped (cloud-only, finalized immediately)")
             scope.launch { finalizePendingTrip() }
         }
+    }
+
+    /** Tells every sync pass which trips to leave alone, see [SyncManager.heldTripFiles]. */
+    private fun refreshSyncHold() {
+        syncManager.heldTripFiles = setOfNotNull(currentTrip?.fileName, pendingTrip?.fileName)
+            .mapTo(HashSet()) { it.lowercase() }
     }
 
     /** Run the deferred finalize step: queue the trip for sync upload. */
@@ -1091,6 +1110,7 @@ class TripRepository(
         pendingTrip = null
         _pendingTripId.value = null
         pendingFinalizeJob = null
+        refreshSyncHold()
         Log.i(TAG, "Trip finalized: ${trip.fileName} (sync=$willSync, eucstats=$willEucstats)")
         if (willSync) syncManager.enqueueTripUpload(appSettings)
         // Eucstats: enqueue ANY time the rider has it on, not only when this
@@ -1147,6 +1167,9 @@ class TripRepository(
         tripDao.delete(trip)
         val file = File(getTripsDir(), trip.fileName)
         if (file.exists()) file.delete()
+        // Released only now that the row and the file are gone, so no pass
+        // can slip in between and upload the discarded trip.
+        refreshSyncHold()
         // The trip may have been one of the copies that differed.
         syncManager.recountFolderConflictsIfWarned()
     }

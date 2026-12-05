@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -199,6 +200,10 @@ class NavigationEngine(
     @Volatile private var collectJob: Job? = null
     @Volatile private var rerouteJob: Job? = null
     @Volatile private var arrivalJob: Job? = null
+    // The step after reaching a stop that builds the next leg. Routing it can
+    // take half a minute on a weak signal; untracked, it outlived a stopped
+    // route and took over the next one ("Reached goal N", or a stop()).
+    @Volatile private var legAdvanceJob: Job? = null
     @Volatile private var activeRoute: NavRoute? = null
     private var navMode: NavMode = NavMode.TURN_BY_TURN
 
@@ -424,6 +429,7 @@ class NavigationEngine(
         collectJob?.cancel(); collectJob = null
         rerouteJob?.cancel(); rerouteJob = null
         arrivalJob?.cancel(); arrivalJob = null
+        legAdvanceJob?.cancel(); legAdvanceJob = null
         // One step with the gate closed, so a fix that is being worked on
         // right now cannot write the old turn back after it. (A second,
         // delayed "active = false" used to sit here to paper over that.)
@@ -471,14 +477,29 @@ class NavigationEngine(
 
     private fun isTrackLeg(route: NavRoute) = route.isLockedTrack && route.travelMode == TravelMode.STRAIGHT
 
+    // Routed legs follow the rider in order too, like locked tracks. On the
+    // nearest point of the whole line, a route out and back along one road
+    // matched the wrong pass, and a round trip (Home, Cafe, Home) placed its
+    // last stop at the start.
     private fun progressFor(route: NavRoute): TrackRoute.Progress? =
-        if (isTrackLeg(route)) TrackRoute.Progress(route.geometry) else null
+        if (route.geometry.size >= 2) TrackRoute.Progress(route.geometry) else null
 
-    /** How far along the leg's line each of its stops is. */
+    private var lineLengthOf: NavRoute? = null
+    private var lineLength = 0.0
+
+    /** The length of [route]'s drawn line, worked out once per route. */
+    private fun lineLengthM(route: NavRoute): Double {
+        if (lineLengthOf !== route) {
+            lineLength = GeoMath.polylineLengthM(route.geometry)
+            lineLengthOf = route
+        }
+        return lineLength
+    }
+
+    /** How far along the leg's line each of its stops is, measured in order. */
     private fun alongOf(route: NavRoute): List<Double> = when {
         route.geometry.size < 2 -> emptyList()
-        isTrackLeg(route) -> TrackRoute.alongM(route.waypoints.map { it.point() }, route.geometry)
-        else -> route.waypoints.mapNotNull { GeoMath.nearestOnPolyline(it.point(), route.geometry)?.alongM }
+        else -> TrackRoute.alongM(route.waypoints.map { it.point() }, route.geometry)
     }
 
     private fun resetRuntimeState() {
@@ -694,9 +715,12 @@ class NavigationEngine(
         // on the route polyline can still be far from the end, so distToEnd
         // alone misses arrivals the rider can physically see they made.
         val lastWp = route.waypoints.lastOrNull()
-        // A loop ends where it starts: on a locked track the straight-line
-        // check waits for the second half, or the start would be the end.
-        val directDistToEnd = lastWp?.takeIf { !isTrackLeg(route) || hit.alongM > route.totalDistanceM / 2 }
+        // A loop ends where it starts: the straight-line check waits for the
+        // second half, or the start would be the end. Routed round trips had
+        // no such wait and arrived on the spot.
+        // Half of the line itself: a reported total that disagrees with the
+        // drawn line must not keep the rider from ever arriving.
+        val directDistToEnd = lastWp?.takeIf { hit.alongM > lineLengthM(route) / 2 }
             ?.let { GeoMath.distanceM(point, it.point()) }
             ?: Double.MAX_VALUE
         if (!arrivalHandled && (distToEnd <= finalRadius || directDistToEnd <= finalRadius)) {
@@ -839,7 +863,11 @@ class NavigationEngine(
         val headingNow = heading
         rerouteJob = scope.launch {
             try {
-                val reached = GeoMath.nearestOnPolyline(from, route.geometry)?.alongM ?: 0.0
+                // Where the rider is along the route, in order: the nearest
+                // point of the whole line could be a later pass, and the stops
+                // before it were dropped as reached.
+                val reached = trackProgress?.takeIf { activeRoute === route }?.locate(from)?.alongM
+                    ?: GeoMath.nearestOnPolyline(from, route.geometry)?.alongM ?: 0.0
                 val remaining = route.waypoints.filterIndexed { i, _ ->
                     (waypointAlongM.getOrNull(i) ?: Double.MAX_VALUE) > reached
                 }
@@ -853,9 +881,10 @@ class NavigationEngine(
                     if (fresh != null && activeRoute === route) {
                         activeRoute = fresh
                         gate.ifGuiding { _activeLeg.value = fresh }
-                        waypointAlongM = fresh.waypoints.mapNotNull {
-                            GeoMath.nearestOnPolyline(it.point(), fresh.geometry)?.alongM
-                        }
+                        waypointAlongM = alongOf(fresh)
+                        // The new line starts at the rider; a locked track keeps
+                        // following its own line as before.
+                        if (!isTrackLeg(fresh)) trackProgress = progressFor(fresh)
                         preparedManeuver = -1
                         executedManeuver = -1
                         // The fresh route restarts at the rider's position and
@@ -1113,7 +1142,7 @@ class NavigationEngine(
         // then change. onFix is gated on arrivalHandled so a fresh GPS
         // fix landing during the flash window cannot overwrite the
         // navState.
-        scope.launch {
+        legAdvanceJob = scope.launch {
             val info = markPassedAndFindNext(justArrivedGoal)
             if (info != null && info.nextStop != null) {
                 // Build the next leg BEFORE the flash window so the map's
@@ -1124,6 +1153,9 @@ class NavigationEngine(
                 // scheduleRecompute or on a fragile local VM rebuild that
                 // bails when currentLocation briefly reports null.
                 val nextLeg = buildNextLeg(info.nextStop, info.routeForLeg)
+                // A blocking route request does not notice a stop() while it
+                // runs: check before touching the (maybe new) session.
+                ensureActive()
                 if (nextLeg != null) gate.ifGuiding { _activeLeg.value = nextLeg }
                 gate.ifGuiding { _navState.value = _navState.value.copy(
                     waiting = false,

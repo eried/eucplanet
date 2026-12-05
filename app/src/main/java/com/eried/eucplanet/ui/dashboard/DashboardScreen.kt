@@ -713,6 +713,13 @@ fun DashboardScreen(
     val tourOpenAtStart = remember { !welcomeTutorialSeen }
     val showWelcomeTour = tourOpenAtStart && !tourDismissed
 
+    // Back closes what is open over the dashboard before the dashboard's own
+    // Back action runs. Without these, Back on the weather panel asked to
+    // quit, or with "Stop all" ended the ride, just to close a panel. Later
+    // handlers win, so these sit after the dashboard's.
+    BackHandler(enabled = showWeatherFlyout) { showWeatherFlyout = false }
+    BackHandler(enabled = showWelcomeTour && coachmark.stepIndex > 0) { coachmark.stepIndex-- }
+
     Box(modifier = Modifier.fillMaxSize()) {
     androidx.compose.runtime.CompositionLocalProvider(
         com.eried.eucplanet.ui.common.LocalSnackbar provides snackbar,

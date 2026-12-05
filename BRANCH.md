@@ -10,6 +10,7 @@ ride, this is the branch.
 ## Worked on
 
 - 0.26.1 (290) beta: 0.26.0 plus the trip summary fix below, the candidate for Production.
+- Review fixes (after 0.26.1): no crash switching the weather forecast to the destination; Back closes the weather panel and steps the welcome tour back; a P6 or Ninebot Z no longer freezes on the Veteran decoder; alarms keep firing if the phone's clock steps back; other apps can no longer send wheel commands through the Amazfit link; a trip discarded right after Stop never reaches a backup, Stop All saves the trip, and a Bluetooth drop no longer loses the GPS kilometres; a round trip no longer arrives at its start; leaving picture-in-picture returns to the screen you were on.
 - Crash fixes: full phone storage ends the recording with a warning, damaged settings start from defaults, background starts keep the wheel link.
 - Full phone: opening the app no longer wipes alarms and wheel profiles, and saving a setting or an alarm no longer closes the app. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
@@ -34,6 +35,8 @@ ride, this is the branch.
 
 ## Please test
 
+- **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
+- **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?

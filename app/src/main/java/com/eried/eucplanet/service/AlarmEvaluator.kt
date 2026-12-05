@@ -47,7 +47,8 @@ class AlarmEvaluator {
         RESET,
     }
 
-    private data class RuleState(var wasActive: Boolean = false, var lastFireTimeMs: Long = 0L)
+    /** [lastFireTimeMs] is null until the rule first fires. */
+    private data class RuleState(var wasActive: Boolean = false, var lastFireTimeMs: Long? = null)
     private data class Sample(val t: Long, val v: Float)
 
     /** A metric group's fire candidate for this tick: its most-severe matched
@@ -134,7 +135,11 @@ class AlarmEvaluator {
                 val wouldFire = AlarmLogic.shouldFire(
                     matched = true,
                     wasActive = st.wasActive,
-                    msSinceLastFire = nowMs - st.lastFireTimeMs,
+                    // Never fired, or a clock that went backwards: the cooldown
+                    // counts as over. A safety alarm must not wait out time
+                    // that never passed.
+                    msSinceLastFire = st.lastFireTimeMs
+                        ?.let { nowMs - it }?.takeIf { it >= 0 } ?: Long.MAX_VALUE,
                     cooldownMs = rule.cooldownSeconds * 1000L,
                     repeatWhileActive = rule.repeatWhileActive,
                 )

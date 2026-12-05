@@ -526,7 +526,7 @@ class WheelService : LifecycleService() {
         // lastMotionAtMs left over from a prior session.
         lifecycleScope.launch {
             tripRepository.recording.collect { isRecording ->
-                if (isRecording) lastMotionAtMs = System.currentTimeMillis()
+                if (isRecording) lastMotionAtMs = android.os.SystemClock.elapsedRealtime()
                 // Repaint: a RECORD button's label and the action behind it both
                 // depend on this. Everything else the widget shows arrives on a
                 // telemetry frame, but recording can start and stop with no
@@ -920,7 +920,25 @@ class WheelService : LifecycleService() {
         voiceService.release("service")
         wearMapBridge.onServiceStopped()
         tripRepository.stopLocationUpdates()
-        lifecycleScope.launch { tripRepository.stopRecording() }
+        // Finish the trip before anything below can end it. It was launched on
+        // lifecycleScope, which super.onDestroy() cancels at the first
+        // suspension, and on Stop All the process dies right after: the trip
+        // kept no end time or distance until the next cold start rebuilt it.
+        if (tripRepository.recording.value) {
+            if (killProcessOnDestroy) {
+                // The kill below waits for it, capped well under any ANR limit.
+                kotlinx.coroutines.runBlocking {
+                    kotlinx.coroutines.withTimeoutOrNull(3_000L) { tripRepository.stopRecording() }
+                }
+            } else {
+                // The process lives on: finish it on a scope this service
+                // does not own.
+                @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+                kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    tripRepository.stopRecording()
+                }
+            }
+        }
         wheelRepository.disconnect()
         // On a Stop All (process kill), also close the external GPS (Dragy)
         // GATT first. Without this the Bluetooth stack keeps the connection
@@ -950,6 +968,8 @@ class WheelService : LifecycleService() {
     // connected. Used by the idle-timeout loop to decide when to auto-stop.
     // Written from the telemetry collector's worker thread and from the main
     // thread loops, so it must be visible to both.
+    // On the clock that never jumps: on the wall clock a time fix that
+    // stepped back made the idle time negative, and the trip never auto-stopped.
     @Volatile
     private var lastMotionAtMs: Long = 0L
 
@@ -959,7 +979,7 @@ class WheelService : LifecycleService() {
     ) {
         if (!settings.autoRecord) return
         val moving = AutoRecordPolicy.isMoving(data.speed)
-        if (moving) lastMotionAtMs = System.currentTimeMillis()
+        if (moving) lastMotionAtMs = android.os.SystemClock.elapsedRealtime()
 
         // Motion-linked loop: start on first motion and restart after each idle auto-stop.
         if (AutoRecordPolicy.shouldStart(
@@ -988,14 +1008,14 @@ class WheelService : LifecycleService() {
                 val connected = wheelRepository.connectionState.value == ConnectionState.CONNECTED
                 val moving = connected && kotlin.math.abs(wheelRepository.wheelData.value.speed) > MOTION_MIN_KMH
                 if (moving) {
-                    lastMotionAtMs = System.currentTimeMillis()
+                    lastMotionAtMs = android.os.SystemClock.elapsedRealtime()
                     continue
                 }
 
                 // Idle = not moving OR disconnected. Give a short grace period when we just started
                 // recording so we don't instantly stop a recording that began before the wheel moves.
-                if (lastMotionAtMs == 0L) lastMotionAtMs = System.currentTimeMillis()
-                val idleMs = System.currentTimeMillis() - lastMotionAtMs
+                if (lastMotionAtMs == 0L) lastMotionAtMs = android.os.SystemClock.elapsedRealtime()
+                val idleMs = android.os.SystemClock.elapsedRealtime() - lastMotionAtMs
                 if (AutoRecordPolicy.shouldStop(settings, recording = true, idleMs = idleMs)) {
                     Log.i(TAG, "Auto-stop: idle for ${idleMs / 1000}s (connected=$connected)")
                     tripRepository.stopRecording()
