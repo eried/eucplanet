@@ -928,8 +928,7 @@ class SyncManager(
             // current rules untouched.
             if (json.has("alarms")) {
                 val rules = AlarmBackupJson.jsonToAlarms(json.optJSONArray("alarms"))
-                alarmDao.deleteAll()
-                rules.forEach { alarmDao.insert(it.copy(id = 0)) }
+                alarmDao.replaceAll(rules.map { it.copy(id = 0) })
             }
             true
         } catch (e: Exception) {

@@ -1804,6 +1804,8 @@
     <string name="nav_turn_sharp_left">급좌회전</string>
     <string name="nav_turn_sharp_right">급우회전</string>
     <string name="nav_continue">직진</string>
+    <string name="nav_roundabout">회전교차로 진입</string>
+    <string name="nav_roundabout_exit">회전교차로에서 %1$d번째 출구로 나가기</string>
     <string name="nav_uturn">유턴</string>
     <string name="nav_depart">출발</string>
     <!-- Treasure Hunt directions -->

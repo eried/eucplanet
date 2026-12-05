@@ -1846,6 +1846,8 @@
     <string name="nav_turn_sharp_left">Різко ліворуч</string>
     <string name="nav_turn_sharp_right">Різко праворуч</string>
     <string name="nav_continue">Їдьте прямо</string>
+    <string name="nav_roundabout">Заїжджайте на круговий рух</string>
+    <string name="nav_roundabout_exit">На круговому русі зверніть на %1$d-й з\'їзд</string>
     <string name="nav_uturn">Розверніться</string>
     <string name="nav_depart">Вирушаймо</string>
     <!-- Treasure Hunt directions -->

@@ -2123,6 +2123,8 @@
     <string name="nav_turn_sharp_left">Élesen balra</string>
     <string name="nav_turn_sharp_right">Élesen jobbra</string>
     <string name="nav_continue">Haladj egyenesen</string>
+    <string name="nav_roundabout">Hajts be a körforgalomba</string>
+    <string name="nav_roundabout_exit">Körforgalom: %1$d. kijárat</string>
     <string name="nav_uturn">Fordulj vissza</string>
     <string name="nav_depart">Indulj el</string>
     <string name="nav_dir_ahead">előtted</string>

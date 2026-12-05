@@ -243,8 +243,11 @@ class AmazfitBridge(
         }
         when {
             cmd == AmazfitControl.HORN -> wheelRepository.sendHorn()
-            cmd == AmazfitControl.LIGHT_ON || cmd == AmazfitControl.LIGHT_OFF ->
-                wheelRepository.toggleLight()
+            cmd == AmazfitControl.LIGHT_ON || cmd == AmazfitControl.LIGHT_OFF -> {
+                // The same path as the dashboard and Flic light buttons: auto-lights
+                // steps aside for the session instead of switching it straight back.
+                flicManager.dispatchActionByName("LIGHT_TOGGLE")
+            }
             cmd.startsWith(AmazfitControl.ACTION_PREFIX) ->
                 flicManager.dispatchActionByName(cmd.removePrefix(AmazfitControl.ACTION_PREFIX))
             cmd.startsWith(AmazfitControl.DEBUG_PREFIX) -> {

@@ -162,46 +162,78 @@ class EngineSoundEngine(private val context: Context) {
         gearbox: String? = null,
         scenario: String = "DEFAULT"
     ) {
-        val savedProfile = profile
-        val savedMuffler = model.mufflerKey
-        val savedGearbox = model.gearboxKey
-        val savedPwmEverNonZero = model.pwmEverNonZero
-        model.profile = EngineProfile.byKey(key)
-        if (muffler != null) model.mufflerKey = muffler
-        if (gearbox != null) model.gearboxKey = gearbox
-        // Scenario-driven paths use pushTelemetry which only honors pwm-based load once
-        // it's seen a non-zero pwm; prime the flag so brake/decel scenarios behave.
-        model.pwmEverNonZero = true
-        Thread {
-            previewing = true
-            try {
-                // With a wheel connected the engine is already running the ride: it
-                // makes way, so the preview starts clean with its own engine loaded.
-                if (running) stop()
-                start()
-                val script = EngineRide.preview(scenario, durationMs, model.maxSpeedRefKmh)
-                for (step in script) {
-                    if (step.direct) pushParamsDirect(step.rpmFraction, step.load)
-                    else tick(step.speedKmh, step.pwmPercent)
-                    Thread.sleep(step.holdMs)
-                }
-                Thread.sleep(250)
-                stop()
-            } finally {
-                model.profile = savedProfile
-                model.mufflerKey = savedMuffler
-                model.gearboxKey = savedGearbox
-                model.pwmEverNonZero = savedPwmEverNonZero
-                // Reset smoothing state so the next real telemetry tick doesn't carry over
-                // the scenario's rpm/load, avoids a transient when the user goes riding right after.
-                synchronized(telemetryLock) { model.resetMotion() }
-                previewing = false
-                // The ride gets its engine sound back. It used to stay silent until
-                // the wheel reconnected.
-                if (connected && lastAppliedEnabled) start()
+        val runner: Thread
+        synchronized(previewLock) {
+            // One preview at a time. A second tap while one plays used to save
+            // the first preview's engine as "the rider's", and once both were
+            // done the first preview's engine stayed on. Now the newer preview
+            // takes over and the rider's own setup, saved once, comes back at
+            // the end.
+            previewThread?.interrupt()
+            if (previewSaved == null) {
+                previewSaved = PreviewSaved(profile, model.mufflerKey, model.gearboxKey, model.pwmEverNonZero)
             }
-        }.start()
+            model.profile = EngineProfile.byKey(key)
+            if (muffler != null) model.mufflerKey = muffler
+            if (gearbox != null) model.gearboxKey = gearbox
+            // Scenario-driven paths use pushTelemetry which only honors pwm-based load once
+            // it's seen a non-zero pwm; prime the flag so brake/decel scenarios behave.
+            model.pwmEverNonZero = true
+            runner = Thread {
+                previewing = true
+                var finished = false
+                try {
+                    // With a wheel connected the engine is already running the ride: it
+                    // makes way, so the preview starts clean with its own engine loaded.
+                    if (running) stop()
+                    start()
+                    val script = EngineRide.preview(scenario, durationMs, model.maxSpeedRefKmh)
+                    for (step in script) {
+                        if (step.direct) pushParamsDirect(step.rpmFraction, step.load)
+                        else tick(step.speedKmh, step.pwmPercent)
+                        Thread.sleep(step.holdMs)
+                    }
+                    Thread.sleep(250)
+                    finished = true
+                } catch (_: InterruptedException) {
+                    // Superseded by a newer preview, which carries on the sound.
+                } finally {
+                    synchronized(previewLock) {
+                        if (previewThread === Thread.currentThread()) {
+                            if (finished) stop()
+                            previewSaved?.let {
+                                model.profile = it.profile
+                                model.mufflerKey = it.muffler
+                                model.gearboxKey = it.gearbox
+                                model.pwmEverNonZero = it.pwmEverNonZero
+                            }
+                            previewSaved = null
+                            previewThread = null
+                            // Reset smoothing state so the next real telemetry tick doesn't carry over
+                            // the scenario's rpm/load, avoids a transient when the user goes riding right after.
+                            synchronized(telemetryLock) { model.resetMotion() }
+                            previewing = false
+                            // The ride gets its engine sound back. It used to stay silent until
+                            // the wheel reconnected.
+                            if (connected && lastAppliedEnabled) start()
+                        }
+                    }
+                }
+            }
+            previewThread = runner
+        }
+        runner.start()
     }
+
+    private class PreviewSaved(
+        val profile: EngineProfile,
+        val muffler: String,
+        val gearbox: String,
+        val pwmEverNonZero: Boolean,
+    )
+    private val previewLock = Any()
+    private var previewThread: Thread? = null
+    private var previewSaved: PreviewSaved? = null
 
     private fun pushParamsDirect(rpmFraction: Float, load: Float) {
         synchronized(telemetryLock) {
@@ -223,7 +255,10 @@ class EngineSoundEngine(private val context: Context) {
         }
     }
 
-    /** Start the audio producer thread. Idempotent. */
+    /** Start the audio producer thread. Idempotent, and safe from any thread:
+     *  a preview's thread and the main thread starting at once used to build
+     *  two AudioTracks, leak one and run two producers into the other. */
+    @Synchronized
     fun start() {
         if (running) return
         if (headphonesOnly && !isHeadphonesActive()) {
@@ -268,6 +303,7 @@ class EngineSoundEngine(private val context: Context) {
     }
 
     /** Stop the audio producer thread and release resources. Idempotent. */
+    @Synchronized
     fun stop() {
         running = false
         try {

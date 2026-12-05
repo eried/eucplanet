@@ -127,7 +127,9 @@ class HudCommandSink(
             }
             HudCommand.ToggleLight -> {
                 Log.i(TAG, "HUD command: ToggleLight")
-                wheelRepository.toggleLight()
+                // The same path as the dashboard and Flic light buttons: auto-lights
+                // steps aside for the session instead of switching it straight back.
+                flicManager.dispatchActionByName("LIGHT_TOGGLE")
             }
             HudCommand.Horn -> {
                 Log.i(TAG, "HUD command: Horn")

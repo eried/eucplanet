@@ -17,6 +17,7 @@ import com.eried.eucplanet.data.model.Proximity
 import com.eried.eucplanet.data.model.TravelMode
 import com.eried.eucplanet.data.model.TurnType
 import com.eried.eucplanet.data.model.Waypoint
+import com.eried.eucplanet.data.model.arrow
 import com.eried.eucplanet.data.model.toArrow
 import com.eried.eucplanet.data.repository.SettingsRepository
 import com.eried.eucplanet.data.repository.TripRepository
@@ -730,8 +731,13 @@ class NavigationEngine(
 
         handleOffRoute(route, point, hit.distanceM > offRouteToleranceM, now)
 
-        // The next maneuver is the first one still ahead on the line.
-        val nextIndex = route.maneuvers.indexOfFirst { it.distanceFromStartM > hit.alongM + 5.0 }
+        // The next maneuver is the first one still ahead on the line that asks
+        // the rider to do something. A plain "continue" (a street that changes
+        // its name, a roundabout's exit step) was spoken like a turn and stood
+        // in front of the real next turn.
+        val nextIndex = route.maneuvers.indexOfFirst {
+            it.distanceFromStartM > hit.alongM + 5.0 && it.type != TurnType.CONTINUE
+        }
         val next: Maneuver? = route.maneuvers.getOrNull(nextIndex)
         val distToTurn = ((next?.distanceFromStartM ?: route.totalDistanceM) - hit.alongM)
             .coerceAtLeast(0.0)
@@ -766,8 +772,8 @@ class NavigationEngine(
             waiting = false,
             arrived = false,
             mode = NavMode.TURN_BY_TURN,
-            arrow = next?.type?.toArrow() ?: ArrowDir.STRAIGHT,
-            primaryText = next?.let { turnText(it.type) }
+            arrow = next?.arrow() ?: ArrowDir.STRAIGHT,
+            primaryText = next?.let { turnText(it) }
                 ?: context.getString(R.string.nav_continue),
             distanceText = NavFormat.distance(context, distToTurn, imperial),
             cueDistanceM = distToTurn,
@@ -798,14 +804,14 @@ class NavigationEngine(
                 context.getString(
                     R.string.voice_nav_prepare,
                     NavFormat.spokenDistance(context, distToTurn, imperial),
-                    turnText(maneuver.type)
+                    turnText(maneuver)
                 )
             )
         }
         if (distToTurn <= executeDistM && executedManeuver != index) {
             executedManeuver = index
             voiceService.announceEvent(
-                context.getString(R.string.voice_nav_now, turnText(maneuver.type))
+                context.getString(R.string.voice_nav_now, turnText(maneuver))
             )
         }
     }
@@ -1311,6 +1317,14 @@ class NavigationEngine(
     }
 
     // --- text helpers ------------------------------------------------------------
+
+    /** A roundabout says which exit; everything else is its turn. */
+    private fun turnText(m: Maneuver): String = when {
+        m.type == TurnType.ROUNDABOUT && m.roundaboutExit > 0 ->
+            context.getString(R.string.nav_roundabout_exit, m.roundaboutExit)
+        m.type == TurnType.ROUNDABOUT -> context.getString(R.string.nav_roundabout)
+        else -> turnText(m.type)
+    }
 
     private fun turnText(type: TurnType): String = context.getString(
         when (type) {

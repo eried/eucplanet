@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.eried.eucplanet.data.model.AlarmRule
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,18 @@ interface AlarmDao {
 
     @Query("DELETE FROM alarm_rules")
     suspend fun deleteAll()
+
+    /**
+     * Swaps the whole rule set in one transaction. As a delete followed by one
+     * insert per rule, a failure part way (a full disk, the restore's scope
+     * cancelled) left the rider's safety alarms wiped or half restored, and
+     * the alarm engine briefly saw no rules at all.
+     */
+    @Transaction
+    suspend fun replaceAll(rules: List<AlarmRule>) {
+        deleteAll()
+        rules.forEach { insert(it) }
+    }
 
     @Query("SELECT COALESCE(MAX(sortOrder), 0) + 1 FROM alarm_rules")
     suspend fun nextSortOrder(): Int

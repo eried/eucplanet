@@ -20,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -58,6 +59,10 @@ class VoiceService(
 ) {
     companion object {
         private const val TAG = "VoiceService"
+        /** Engine start retries after a failure, waiting 5 s, 10 s, 15 s... */
+        private const val INIT_RETRIES = 5
+        private const val INIT_RETRY_BASE_MS = 5_000L
+        private const val MAX_PENDING_BEFORE_READY = 8
     }
 
     /** The rider's voice volume, scaling the speech alone (KEY_PARAM_VOLUME is
@@ -135,6 +140,8 @@ class VoiceService(
         val localeTag: String, val voiceName: String
     )
     private val pendingBeforeReady = mutableListOf<DeferredUtterance>()
+    /** Failed engine starts in a row; see the retry in [initialize]. */
+    @Volatile private var initFailures = 0
 
     private val holders = VoiceHolders()
 
@@ -172,6 +179,7 @@ class VoiceService(
                     if (tts !== engine) return@launch
                     loaded.publish()
                     isReady = true
+                    initFailures = 0
                     autoSyncVoiceToLanguageIfNeeded()
                     observeSettings()
                     flushPendingBeforeReady()
@@ -182,6 +190,24 @@ class VoiceService(
                 }
             } else {
                 Log.e(TAG, "TTS initialization failed: $status")
+                // The engine stayed set but never ready, so initialize() never
+                // tried again and every line, navigation cues included, piled
+                // up unheard for the whole ride (a TTS update at app start is
+                // enough). Let it go and try again a little later. Done after
+                // the wait: with no engine at all this callback runs inside
+                // the TextToSpeech constructor, before `tts` is even assigned.
+                val attempt = ++initFailures
+                if (attempt <= INIT_RETRIES) {
+                    scope.launch {
+                        delay(INIT_RETRY_BASE_MS * attempt)
+                        if (isReady) return@launch
+                        val failed = tts
+                        tts = null
+                        runCatching { failed?.shutdown() }
+                        Log.i(TAG, "TTS retry $attempt of $INIT_RETRIES")
+                        initialize()
+                    }
+                }
             }
         }
     }
@@ -431,7 +457,7 @@ class VoiceService(
             val tag = pickVoiceForLanguage(lang) ?: return@launch
             if (tag == s.voiceLocale) return@launch
             Log.i(TAG, "Auto-syncing TTS voice to UI language: lang=$lang -> $tag")
-            settingsRepository.update(s.copy(voiceLocale = tag))
+            settingsRepository.update { it.copy(voiceLocale = tag) }
             setVoiceLocale(tag)
         }
     }
@@ -972,6 +998,12 @@ class VoiceService(
                     triggerInFlight = true
                 }
                 pendingBeforeReady.add(DeferredUtterance(text, isTrigger, rate, localeTag, voiceName))
+                // Only the latest few are worth saying once the engine is up;
+                // a ride's worth of stale reports is not.
+                while (pendingBeforeReady.size > MAX_PENDING_BEFORE_READY) {
+                    // A dropped trigger line must not leave the next one blocked.
+                    if (pendingBeforeReady.removeAt(0).isTrigger) triggerInFlight = false
+                }
             }
             return
         }

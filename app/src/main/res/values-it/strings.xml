@@ -800,6 +800,8 @@
     <string name="nav_clear_work">Dimentica Lavoro</string>
     <string name="nav_close">Termina navigazione</string>
     <string name="nav_continue">Prosegui dritto</string>
+    <string name="nav_roundabout">Entra nella rotonda</string>
+    <string name="nav_roundabout_exit">Alla rotonda, prendi l\'uscita %1$d</string>
     <string name="nav_default_route_name">Il mio percorso</string>
     <string name="nav_depart">Si parte</string>
     <string name="nav_dir_ahead">davanti a te</string>

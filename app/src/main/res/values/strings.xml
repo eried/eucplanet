@@ -2364,6 +2364,8 @@
     <string name="nav_turn_sharp_left">Sharp left</string>
     <string name="nav_turn_sharp_right">Sharp right</string>
     <string name="nav_continue">Continue straight</string>
+    <string name="nav_roundabout">Take the roundabout</string>
+    <string name="nav_roundabout_exit">Take exit %1$d at the roundabout</string>
     <string name="nav_uturn">Make a U-turn</string>
     <string name="nav_depart">Head out</string>
     <!-- Treasure Hunt directions -->

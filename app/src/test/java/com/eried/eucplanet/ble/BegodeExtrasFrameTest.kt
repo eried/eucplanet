@@ -102,4 +102,16 @@ class BegodeExtrasFrameTest {
         p.feed(extras(battCurrentCa = -800), BegodeModel.MASTER)
         assertEquals(12f, last(p.feed(extras(), BegodeModel.MASTER)).current, 0.001f)
     }
+
+    @Test fun `once battery current is armed, Live A frames do not swap phase current back in`() {
+        // Live A comes ten times a second, 0x07 once: current, power and the
+        // Wh count flipped between battery and phase current every frame.
+        val p = BegodeParser()
+        p.feed(liveA(), BegodeModel.MASTER)
+        repeat(3) { p.feed(extras(truePwmPct = 30, battCurrentCa = -800), BegodeModel.MASTER) }
+        val onLiveA = last(p.feed(liveA(), BegodeModel.MASTER))
+        assertEquals("current stays the battery current", 8f, onLiveA.current, 0.001f)
+        assertEquals("phase current is still there on its own field", 12f, onLiveA.phaseCurrent, 0.001f)
+        assertEquals(8f, last(p.feed(extras(truePwmPct = 30, battCurrentCa = -800), BegodeModel.MASTER)).current, 0.001f)
+    }
 }

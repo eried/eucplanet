@@ -683,27 +683,24 @@ class DashboardViewModel(
 
     fun toggleCurrentDisplayMode() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            val next = if (current.currentDisplayMode == "WATTS") "AMPS" else "WATTS"
-            settingsRepository.update(current.copy(currentDisplayMode = next))
+            settingsRepository.update {
+                it.copy(currentDisplayMode = if (it.currentDisplayMode == "WATTS") "AMPS" else "WATTS")
+            }
         }
     }
 
     fun toggleVoicePeriodic() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            settingsRepository.update(current.copy(voiceEnabled = !current.voiceEnabled))
+            settingsRepository.update { it.copy(voiceEnabled = !it.voiceEnabled) }
         }
     }
 
     /** Toggle the proximity auto-lock automation (long-press on the lock button). */
     fun toggleAutoLock() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            val enabling = !current.proximityLock.lockEnabled
-            settingsRepository.update(current.copy(
-                proximityLock = current.proximityLock.copy(lockEnabled = enabling)
-            ))
+            settingsRepository.update {
+                it.copy(proximityLock = it.proximityLock.copy(lockEnabled = !it.proximityLock.lockEnabled))
+            }
             // Toggling the automation is a fresh decision, so a manual
             // suspension from earlier in the session is spent, and the
             // evaluator starts clean either way.
@@ -728,10 +725,7 @@ class DashboardViewModel(
      *  never auto-shows again. */
     fun markWelcomeTutorialSeen() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            if (!current.welcomeTutorialSeen) {
-                settingsRepository.update(current.copy(welcomeTutorialSeen = true))
-            }
+            settingsRepository.update { if (it.welcomeTutorialSeen) it else it.copy(welcomeTutorialSeen = true) }
         }
     }
 
@@ -903,9 +897,10 @@ class DashboardViewModel(
      *  settings on every frame, so the tracker follows at once. */
     fun cycleSpeedSplits() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            val next = com.eried.eucplanet.data.model.AccelSplitMode.of(current.accelSplit).next()
-            settingsRepository.update(current.copy(accelSplit = next.applyTo(current.accelSplit)))
+            settingsRepository.update {
+                val next = com.eried.eucplanet.data.model.AccelSplitMode.of(it.accelSplit).next()
+                it.copy(accelSplit = next.applyTo(it.accelSplit))
+            }
         }
     }
 
@@ -913,8 +908,7 @@ class DashboardViewModel(
      *  evaluate() so the change takes effect on the next telemetry frame. */
     fun toggleAlarmsMuted() {
         viewModelScope.launch {
-            val current = settingsRepository.get()
-            settingsRepository.update(current.copy(alarmsMuted = !current.alarmsMuted))
+            settingsRepository.update { it.copy(alarmsMuted = !it.alarmsMuted) }
         }
     }
 

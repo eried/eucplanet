@@ -2125,6 +2125,8 @@
     <string name="nav_turn_sharp_left">Ostře vlevo</string>
     <string name="nav_turn_sharp_right">Ostře vpravo</string>
     <string name="nav_continue">Pokračujte rovně</string>
+    <string name="nav_roundabout">Vjeďte na kruhový objezd</string>
+    <string name="nav_roundabout_exit">Na kruhovém objezdu vyjeďte %1$d. výjezdem</string>
     <string name="nav_uturn">Otočte se do protisměru</string>
     <string name="nav_depart">Vyrazte</string>
     <string name="nav_dir_ahead">před vámi</string>

@@ -11,6 +11,7 @@ ride, this is the branch.
 
 - 0.26.1 (290) beta: 0.26.0 plus the trip summary fix below, the candidate for Production.
 - Review fixes (after 0.26.1): no crash switching the weather forecast to the destination; Back closes the weather panel and steps the welcome tour back; a P6 or Ninebot Z no longer freezes on the Veteran decoder; alarms keep firing if the phone's clock steps back; other apps can no longer send wheel commands through the Amazfit link; a trip discarded right after Stop never reaches a backup, Stop All saves the trip, and a Bluetooth drop no longer loses the GPS kilometres; a round trip no longer arrives at its start; leaving picture-in-picture returns to the screen you were on.
+- More review fixes (after 0.26.1): the light from a watch, the HUD or Garmin is no longer switched back by auto-lights; alarms buzz a Garmin; no burst of Amazfit buzzes; HUD presses made without a link are dropped; roundabouts say which exit; no "continue" cue in front of the real turn; an address shared to the app is searched, not pinned; big GPX files load without freezing; alarm restores and settings toggles cannot be half done or undone; voice retries if it fails to start; engine previews play one at a time; the KingSong limit tile and Begode current no longer flip.
 - Crash fixes: full phone storage ends the recording with a warning, damaged settings start from defaults, background starts keep the wheel link.
 - Full phone: opening the app no longer wipes alarms and wheel profiles, and saving a setting or an alarm no longer closes the app. It says the storage is full and reopens by itself once there is room.
 - Damaged settings file: the app says the settings were reset and points to Backups.
@@ -35,6 +36,7 @@ ride, this is the branch.
 
 ## Please test
 
+- **Roundabouts:** navigate through one: does it say "Take exit N at the roundabout" with the arrow your way, and no extra "Continue" after it?
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?

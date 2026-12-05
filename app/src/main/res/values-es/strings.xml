@@ -1809,6 +1809,8 @@
     <string name="nav_turn_sharp_left">Gira bruscamente a la izquierda</string>
     <string name="nav_turn_sharp_right">Gira bruscamente a la derecha</string>
     <string name="nav_continue">Continúa recto</string>
+    <string name="nav_roundabout">Entra en la rotonda</string>
+    <string name="nav_roundabout_exit">En la rotonda, toma la salida %1$d</string>
     <string name="nav_uturn">Da media vuelta</string>
     <string name="nav_depart">En marcha</string>
     <!-- Treasure Hunt directions -->

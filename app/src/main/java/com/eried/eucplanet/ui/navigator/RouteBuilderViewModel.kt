@@ -138,6 +138,10 @@ class RouteBuilderViewModel(
          * usability limit (a manageable list), not a router limit.
          */
         const val MAX_WAYPOINTS = 50
+        /** Larger than any ride's GPX (a long day at 1 Hz is a few MB). */
+        const val MAX_GPX_BYTES = 25L * 1024 * 1024
+        /** A locked track's points kept for drawing and guidance. */
+        const val MAX_TRACK_POINTS = 20_000
 
         /** How far the rider moves before the route preview is recomputed. */
         private const val ORIGIN_REROUTE_M = 25.0
@@ -1594,7 +1598,27 @@ class RouteBuilderViewModel(
     fun loadGpx(uri: Uri) {
         viewModelScope.launch {
             try {
-                val gpx = context.contentResolver.openInputStream(uri)?.use { GpxIO.parse(it) }
+                // Read and parsed off the main thread, and refused past a size
+                // no ride produces: a 20-50 MB recorded track froze the app
+                // (and could run it out of memory, which no Exception catch
+                // sees).
+                val gpx = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val size = runCatching {
+                        context.contentResolver.query(
+                            uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null
+                        )?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L }
+                    }.getOrNull() ?: -1L
+                    if (size > MAX_GPX_BYTES) {
+                        Log.w("RouteBuilder", "GPX of $size bytes refused")
+                        return@withContext null
+                    }
+                    try {
+                        context.contentResolver.openInputStream(uri)?.use { GpxIO.parse(it) }
+                    } catch (oom: OutOfMemoryError) {
+                        Log.w("RouteBuilder", "GPX too large to read", oom)
+                        null
+                    }
+                }
                 if (gpx == null) {
                     _messages.tryEmit(R.string.nav_load_failed)
                     return@launch
@@ -1609,7 +1633,7 @@ class RouteBuilderViewModel(
                         scheduleRecompute(fit = true)
                     }
                     is com.eried.eucplanet.util.GpxData.Contents.Track -> {
-                        applyTrack(gpx.name, c.track, c.places)
+                        applyTrack(gpx.name, thinTrack(c.track), c.places)
                         _messages.tryEmit(R.string.nav_track_loaded_locked)
                     }
                     com.eried.eucplanet.util.GpxData.Contents.Nothing -> {
@@ -1622,6 +1646,19 @@ class RouteBuilderViewModel(
                 Log.w("RouteBuilder", "loadGpx failed", e)
                 _messages.tryEmit(R.string.nav_load_failed)
             }
+        }
+    }
+
+    /**
+     * Every point is drawn and routed along, and a whole day's recording at one
+     * point a second slowed every redraw. Past [MAX_TRACK_POINTS] keep evenly
+     * spaced points, always the first and the last.
+     */
+    private fun thinTrack(track: List<GeoPoint>): List<GeoPoint> {
+        if (track.size <= MAX_TRACK_POINTS) return track
+        val step = track.size.toDouble() / (MAX_TRACK_POINTS - 1)
+        return List(MAX_TRACK_POINTS) { i ->
+            track[if (i == MAX_TRACK_POINTS - 1) track.lastIndex else (i * step).toInt()]
         }
     }
 
