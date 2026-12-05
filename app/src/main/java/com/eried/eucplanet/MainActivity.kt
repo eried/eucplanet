@@ -875,20 +875,20 @@ class MainActivity : AppCompatActivity() {
                                             }
                                             override fun toggleUnits() {
                                                 overlayScope.launch {
-                                                    settingsRepository.update(settingsRepository.get().withUnitsToggled())
+                                                    settingsRepository.update { it.withUnitsToggled() }
                                                 }
                                             }
                                             override fun toggleAlarmsMuted() {
                                                 overlayScope.launch {
-                                                    val c = settingsRepository.get()
-                                                    settingsRepository.update(c.copy(alarmsMuted = !c.alarmsMuted))
+                                                    settingsRepository.update { it.copy(alarmsMuted = !it.alarmsMuted) }
                                                 }
                                             }
                                             override fun cycleSpeedSplits() {
                                                 overlayScope.launch {
-                                                    val c = settingsRepository.get()
-                                                    val next = com.eried.eucplanet.data.model.AccelSplitMode.of(c.accelSplit).next()
-                                                    settingsRepository.update(c.copy(accelSplit = next.applyTo(c.accelSplit)))
+                                                    settingsRepository.update {
+                                                        val next = com.eried.eucplanet.data.model.AccelSplitMode.of(it.accelSplit).next()
+                                                        it.copy(accelSplit = next.applyTo(it.accelSplit))
+                                                    }
                                                 }
                                             }
                                             override fun resetMetrics() {

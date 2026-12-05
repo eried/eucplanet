@@ -10748,7 +10748,18 @@ private fun EngineSpeedVolumeCurveEditor(
     // round-trips through DataStore (async) and re-keys the caller's remember,
     // snapping the point back to a stale value mid-drag - the "slow / weird" drag.
     // We edit this locally and only report on drag END.
-    var working by remember(normalized) { mutableStateOf(normalized) }
+    //
+    // One state for the editor's whole life: the gesture below is set up once
+    // (pointerInput(Unit)), so a state re-created per curve left it writing to
+    // the first copy. From the second drag on the point did not follow the
+    // finger, and after a reset or restore the next drag committed the old
+    // points. A curve from outside replaces the copy, never mid-drag.
+    val workingState = remember { mutableStateOf(normalized) }
+    androidx.compose.runtime.LaunchedEffect(normalized) {
+        if (dragIndex < 0) workingState.value = normalized
+    }
+    var working by workingState
+    val onChanged by androidx.compose.runtime.rememberUpdatedState(onPointsChanged)
 
     Box(
         modifier = Modifier
@@ -10801,7 +10812,7 @@ private fun EngineSpeedVolumeCurveEditor(
                             }
                         },
                         onDragEnd = {
-                            if (dragIndex >= 0) onPointsChanged(working)   // commit once
+                            if (dragIndex >= 0) onChanged(working)   // commit once
                             dragIndex = -1; probeSpeed = null
                         },
                         onDragCancel = { dragIndex = -1; probeSpeed = null }

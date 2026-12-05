@@ -148,7 +148,7 @@ class ChargingMonitorViewModel(
     /** Charge alert at 80 % (persisted). */
     fun setNotify80(value: Boolean) {
         viewModelScope.launch {
-            settingsRepository.update(settingsRepository.get().copy(chargingNotify80 = value))
+            settingsRepository.update { it.copy(chargingNotify80 = value) }
         }
     }
 

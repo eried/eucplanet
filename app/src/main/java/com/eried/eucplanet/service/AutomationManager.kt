@@ -323,7 +323,7 @@ class AutomationManager(
         var baseline = settings.autoVolumeBaselinePercent
         if (baseline < 0) {
             baseline = systemPercent.roundToInt().coerceIn(0, 100)
-            settingsRepository.update(settings.copy(autoVolumeBaselinePercent = baseline))
+            settingsRepository.update { it.copy(autoVolumeBaselinePercent = baseline) }
             lastWrittenSystemVol = systemVol
             return
         }
@@ -336,7 +336,7 @@ class AutomationManager(
                 Log.i(TAG, "Auto-volume baseline rebased: $baseline% -> $newBaseline% " +
                     "(manual=${systemPercent.roundToInt()}%, multiplier=${"%.2f".format(multiplier)})")
                 baseline = newBaseline
-                settingsRepository.update(settings.copy(autoVolumeBaselinePercent = baseline))
+                settingsRepository.update { it.copy(autoVolumeBaselinePercent = baseline) }
             }
         }
 
