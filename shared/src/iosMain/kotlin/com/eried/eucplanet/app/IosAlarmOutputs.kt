@@ -5,8 +5,8 @@ import com.eried.eucplanet.service.AlarmOutputs
 
 /**
  * What an alarm does on iOS: the shared tones through IosTonePlayer, the
- * voice through AVSpeechSynthesizer, and a buzz. No watch or car display on
- * iOS yet.
+ * voice through AVSpeechSynthesizer, a buzz, and the Apple Watch's buzz
+ * (IosWatchBridge). No car display on iOS.
  */
 internal object IosAlarmOutputs : AlarmOutputs {
     override suspend fun playBeep(
@@ -33,5 +33,6 @@ internal object IosAlarmOutputs : AlarmOutputs {
 
     // The rule's length, as Android's one-shot vibration.
     override fun vibrate(durationMs: Long) = IosHaptics.buzz(durationMs)
-    override fun vibrateWatch(durationMs: Int) = Unit
+    // The Apple Watch's buzz, as Android's WatchVibrator.
+    override fun vibrateWatch(durationMs: Int) = IosWatchBridge.vibrate(durationMs)
 }

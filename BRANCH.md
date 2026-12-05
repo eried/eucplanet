@@ -11,6 +11,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - Both phones: one navigation for both apps, and one layer over every screen (the turn cue, Service mode's overlay, notices and the voice line) and one Legal Mode Lockdown. On the iPhone a screen you leave for Settings is still there when you come back (the Studio keeps its replay, the trip list its selection), and Back after a charge alert or the crew pass returns where you were.
+- iPhone: an Apple Watch app with the speed dial, battery, PWM, horn and light, and the alarms' buzz on the wrist, as the Wear OS app. Not in TestFlight yet.
+- Both phones: the watch apps get their data from one shared piece of code (Wear OS on Android, Apple Watch on the iPhone).
 - iPhone: an alarm's vibration lasts the length you set (100 ms to 2 s), as on Android, instead of one fixed buzz.
 - iPhone: dark and tinted home screen icons, and a clean redraw of the icon (it had green specks).
 - iPhone: a review round: Service mode and the theme editor stay off under Legal Mode Lockdown; saving a GPX says "Route saved" only once you pick a folder; the voice preview plays at your voice volume; a new alarm's default voice text is in the voice's language; the lock screen ride card comes back when you open the app if iOS refused it in the background, and a stale one from a force quit goes away; the wheel reconnects in the background between scan windows; Export all no longer runs out of memory with many trips; fixes for the Studio camera, export and offline downloads.
@@ -37,6 +39,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **Wear OS watch:** connect a wheel: does the dial show speed, battery and PWM as before? Do horn, light and your stem buttons still work?
 - **Moving between screens (both phones):** dashboard, trips, a trip, Settings and back, the Studio, the charging monitor, the navigator: does Back always land where you came from? Any screen that opens twice or blank? On the iPhone, swipe from the left edge as Back.
 - **iPhone alarm vibration:** set an alarm's vibration to 2000 ms and trigger it with the app open, then locked: a long buzz, or several short ones locked?
 - **iPhone reconnect, phone in the pocket:** ride, switch the wheel off for two minutes with the phone locked, switch it back on: does it reconnect without opening the app?

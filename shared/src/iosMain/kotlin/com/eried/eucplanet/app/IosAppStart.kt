@@ -89,6 +89,8 @@ object IosAppStart {
         IosPip.start()
         // The charge alerts, as WheelService posts them on Android.
         IosChargeAlerts.start()
+        // The Apple Watch app's link, as WearBridge.start() on Android.
+        IosWatchBridge.start()
         // The radar and the tyre caps, as WheelService injects them on Android:
         // the repository reconnects a paired radar once it exists, and the
         // scanner listens for paired caps, following the pairing from then on.

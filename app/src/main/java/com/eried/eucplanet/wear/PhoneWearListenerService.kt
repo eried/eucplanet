@@ -24,14 +24,6 @@ class PhoneWearListenerService : WearableListenerService() {
         private const val TAG = "PhoneWear"
         private const val PATH_CONTROL = "/euc/control"
         private const val PATH_WATCH_INFO = "/euc/watch_info"
-
-        private const val CMD_HORN = "horn"
-        private const val CMD_LIGHT_ON = "light_on"
-        private const val CMD_LIGHT_OFF = "light_off"
-        private const val ACTION_PREFIX = "action:"
-        // Input-event report; the watch only sends these while Service Mode
-        // is recording (the diag flag rides the state frames).
-        private const val DEBUG_PREFIX = "debug:"
     }
 
     val wheelRepository: WheelRepository = get()
@@ -57,18 +49,15 @@ class PhoneWearListenerService : WearableListenerService() {
 
     private fun handleControl(command: String) {
         Log.i(TAG, "control from watch: $command")
-        when {
-            command == CMD_HORN -> wheelRepository.sendHorn()
-            command == CMD_LIGHT_ON || command == CMD_LIGHT_OFF ->
-                wheelRepository.toggleLight()
-            command.startsWith(ACTION_PREFIX) ->
-                flicManager.dispatchActionByName(command.removePrefix(ACTION_PREFIX))
-            command.startsWith(DEBUG_PREFIX) -> {
-                // The Service Mode Filter tab surfaces these via this note.
-                val ev = command.removePrefix(DEBUG_PREFIX)
-                com.eried.eucplanet.diagnostics.DiagnosticsLogger.note("wearos input: $ev")
-            }
-            else -> Log.w(TAG, "unknown control: $command")
-        }
+        // The commands both watches send, handled as on the iPhone (WatchCommands).
+        val known = com.eried.eucplanet.watch.WatchCommands.handle(
+            command,
+            horn = { wheelRepository.sendHorn() },
+            toggleLight = { wheelRepository.toggleLight() },
+            runAction = { flicManager.dispatchActionByName(it) },
+            // The Service Mode Filter tab surfaces these via this note.
+            note = { com.eried.eucplanet.diagnostics.DiagnosticsLogger.note("wearos input: $it") },
+        )
+        if (!known) Log.w(TAG, "unknown control: $command")
     }
 }

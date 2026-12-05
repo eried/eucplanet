@@ -474,18 +474,10 @@ class DashboardViewModel(
         externalGpsRepository.currentSample,
         tripRepository.currentFix
     ) { settings, externalSample, location ->
-        if (!settings.gpsShowOnDashboard) return@combine null
-        val externalFresh = externalSample != null &&
-            System.currentTimeMillis() - externalSample.timestamp < 5_000L
-        when {
-            settings.gpsPrioritizeExternal && externalFresh ->
-                externalSample!!.speedKmh to "EXTERNAL"
-            location != null && location.hasSpeed() ->
-                (location.speed * 3.6f) to "PHONE"
-            !settings.gpsPrioritizeExternal && externalFresh ->
-                externalSample!!.speedKmh to "EXTERNAL"
-            else -> null
-        }
+        // The same pick the watches mirror (GpsExtraSpeed).
+        com.eried.eucplanet.util.GpsExtraSpeed.pick(
+            settings, externalSample, location?.takeIf { it.hasSpeed() }?.speed, System.currentTimeMillis(),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** External GPS box battery percent [0..100] for the optional dashboard
