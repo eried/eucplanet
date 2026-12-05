@@ -44,7 +44,7 @@
     <string name="action_test">テスト</string>
     <string name="action_reorder">ドラッグして並べ替え</string>
     <string name="show_gauge_color_band">速度ゲージのカラーバンド</string>
-    <string name="stat_watts">WATTS</string>
+    <string name="stat_watts">出力</string>
     <string name="flic_button">Flic ボタン</string>
     <string name="menu_auto_lights">自動ライト設定</string>
     <string name="menu_voice_periodic_on">定期アナウンスをオン</string>
@@ -94,12 +94,12 @@
     <string name="exit_stop_all">すべて停止</string>
     <string name="exit_background">バックグラウンド</string>
 
-    <string name="stat_battery">BATTERY</string>
-    <string name="stat_temp">TEMP</string>
-    <string name="stat_voltage">VOLTAGE</string>
-    <string name="stat_amps">AMPS</string>
+    <string name="stat_battery">バッテリー</string>
+    <string name="stat_temp">温度</string>
+    <string name="stat_voltage">電圧</string>
+    <string name="stat_amps">電流</string>
     <string name="stat_load">PWM</string>
-    <string name="stat_trip">TRIP</string>
+    <string name="stat_trip">トリップ</string>
     <string name="stat_odo">ODO </string>
 
     <string name="action_horn">ホーン</string>
@@ -162,7 +162,7 @@
     <string name="dashboard_group_name_label">グループ名</string>
     <string name="dashboard_group_action_slot">アクション %1$d</string>
     <string name="dashboard_group_action_none">（なし）</string>
-    <string name="dashboard_custom_tile_template_label">TEXT</string>
+    <string name="dashboard_custom_tile_template_label">テキスト</string>
     <string name="dashboard_custom_tile_text_label">テキスト</string>
     <string name="dashboard_custom_tile_text_placeholder">例: 自分の Instagram</string>
     <string name="dashboard_custom_tile_action_none">テキスト</string>
@@ -199,7 +199,7 @@
     <string name="dashboard_stat_min">最小</string>
     <string name="dashboard_stat_max">最大 / ピーク</string>
     <string name="dashboard_stat_sustained_peak">持続ピーク</string>
-    <string name="dashboard_stat_sustained_peak_short">S.Peak</string>
+    <string name="dashboard_stat_sustained_peak_short">持続ピーク</string>
     <string name="dashboard_stat_avg">平均</string>
     <string name="dashboard_stat_median">中央値 (P50)</string>
     <string name="dashboard_stat_p75">75パーセンタイル</string>
@@ -280,11 +280,11 @@
          when picking metrics. Only define here for metrics whose full
          name doesn't fit cleanly on a tile face. -->
     <string name="metric_chip_temperature_tile">温度</string>
-    <string name="metric_chip_battery_power_tile">Bat W</string>
-    <string name="metric_chip_motor_power_tile">Mot W</string>
-    <string name="metric_chip_battery_temp_tile">Bat T</string>
-    <string name="metric_chip_motor_temp_tile">Mot T</string>
-    <string name="metric_chip_controller_temp_tile">Ctrl T</string>
+    <string name="metric_chip_battery_power_tile">電池W</string>
+    <string name="metric_chip_motor_power_tile">モーターW</string>
+    <string name="metric_chip_battery_temp_tile">電池温</string>
+    <string name="metric_chip_motor_temp_tile">モーター温</string>
+    <string name="metric_chip_controller_temp_tile">制御器温</string>
     <string name="metric_chip_dyn_speed_limit_tile">速度制限</string>
     <string name="metric_chip_dyn_current_limit_tile">電流制限</string>
     <string name="metric_chip_auto_off_tile">自動オフ</string>
@@ -1834,7 +1834,7 @@
     <!-- Spoken navigation -->
     <string name="voice_nav_start_riding">出発してください</string>
     <string name="voice_nav_prepare">%1$s 先で %2$s</string>
-    <string name="voice_nav_now">ただ今 %1$s</string>
+    <string name="voice_nav_now">今、%1$s</string>
     <string name="voice_nav_arrived">目的地に到着しました</string>
     <string name="voice_nav_goal_reached">経由地に到達しました</string>
     <string name="voice_nav_hunt">%1$s は %2$s %3$s にあります</string>
@@ -1930,15 +1930,15 @@
     <string name="weather_cond_wind">風</string>
     <string name="weather_cond_night">夜</string>
     <string name="weather_cond_golden">ゴールデンアワー</string>
-    <string name="weather_face_clear">問題なし - 行こう。</string>
+    <string name="weather_face_clear">問題なし、行こう。</string>
     <string name="weather_face_meh">走れるが油断禁物。</string>
-    <string name="weather_face_rain">路面ウェット - 倒し込みは優しく、早めのブレーキ。</string>
-    <string name="weather_face_snow">雪やみぞれ - グリップ皆無、押して歩くのが無難。</string>
-    <string name="weather_face_wind">突風 - 力を抜いて、あおられに注意。</string>
-    <string name="weather_face_night">夜間 - ライト点灯、スピード控えめ。</string>
-    <string name="weather_face_cold">寒い - グリップとバッテリーが低下、防寒を。</string>
-    <string name="weather_face_hot">暑い - 登りはコントローラー温度に注意。</string>
-    <string name="weather_face_golden">ゴールデンアワー - 光は最高、まもなくライトを。</string>
+    <string name="weather_face_rain">路面ウェット、倒し込みは優しく、早めのブレーキ。</string>
+    <string name="weather_face_snow">雪やみぞれ、グリップ皆無、押して歩くのが無難。</string>
+    <string name="weather_face_wind">突風、力を抜いて、あおられに注意。</string>
+    <string name="weather_face_night">夜間、ライト点灯、スピード控えめ。</string>
+    <string name="weather_face_cold">寒い、グリップとバッテリーが低下、防寒を。</string>
+    <string name="weather_face_hot">暑い、登りはコントローラー温度に注意。</string>
+    <string name="weather_face_golden">ゴールデンアワー、光は最高、まもなくライトを。</string>
     <string name="nav_setting_full_path">常に全ルートを計算</string>
     <string name="nav_setting_full_path_desc">オフにすると次の経由地までのみ計算し、残りは点線のプレビューで表示します。</string>
     <string name="nav_setting_endpoints">ルーティングサービス</string>

@@ -2659,7 +2659,7 @@
     <string name="weather_waiting_location">Waiting for location…</string>
     <string name="warnings_location_services_body">EUC Planet is allowed to use it, but the phone has location turned off for everything. Tap to switch it on.</string>
     <string name="warnings_location_services_title">Location is switched off</string>
-    <string name="warnings_battery_opt_title">Battery optimisation is on</string>
+    <string name="warnings_battery_opt_title">Battery optimization is on</string>
     <string name="warnings_battery_opt_body">Android can stop EUC Planet in the background, ending a recording mid-ride. Allow it to run unrestricted.</string>
     <string name="warnings_storage_full_title">Phone storage is full</string>
     <string name="warnings_storage_full_body">Trips cannot be recorded and changes cannot be saved. Rides so far are safe. Free up space to continue.</string>

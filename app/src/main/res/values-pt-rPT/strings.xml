@@ -1279,7 +1279,7 @@
     <string name="voice_recording_started">Gravação iniciada</string>
     <string name="voice_recording_finished">Gravação terminada</string>
     <string name="voice_wheel_connected">Roda ligada</string>
-    <string name="voice_wheel_disconnected">Roda desligada</string>
+    <string name="voice_wheel_disconnected">Roda desconectada</string>
     <string name="voice_gps_acquired">Sinal GPS obtido</string>
     <string name="voice_gps_lost">Sinal GPS perdido</string>
     <string name="voice_legal_on">Modo legal ligado</string>

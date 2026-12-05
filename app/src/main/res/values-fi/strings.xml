@@ -1529,7 +1529,7 @@
     <string name="alarm_label_duration">Kesto</string>
     <string name="alarm_label_repeats">Toistot</string>
     <string name="alarm_repeat_toggle">Toista</string>
-    <string name="alarm_label_vibrate_on">Värinä päällä</string>
+    <string name="alarm_label_vibrate_on">Värinä laitteessa</string>
     <string name="alarm_threshold_decrease">Laske raja-arvoa</string>
     <string name="alarm_threshold_increase">Nosta raja-arvoa</string>
     <string name="sources_title">Reaaliaikaiset datalähteet</string>

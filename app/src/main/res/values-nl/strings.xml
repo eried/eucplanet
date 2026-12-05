@@ -2003,7 +2003,7 @@
     <string name="weather_face_clear">Top - rijden maar.</string>
     <string name="weather_face_meh">Te doen, geen topdag, blijf scherp.</string>
     <string name="weather_face_rain">Nat wegdek - zacht leunen, eerder remmen.</string>
-    <string name="weather_face_snow">Sneeuw of ijzel - geen grip, beter lopen.</string>
+    <string name="weather_face_snow">Sneeuw of natte sneeuw - geen grip, beter lopen.</string>
     <string name="weather_face_wind">Vlagerig - blijf soepel, reken op duwtjes.</string>
     <string name="weather_face_night">Donker - licht aan, rustiger aan.</string>
     <string name="weather_face_cold">Koud - minder grip, zwakke accu, kleed je warm.</string>
@@ -2218,8 +2218,8 @@
     <string name="adv_group_rates">Data- en rapportagesnelheden</string>
     <string name="adv_group_controls">Wielbediening</string>
     <string name="adv_group_weather">Weerscore</string>
-    <string name="adv_weather_cold_desc">Hieronder telt het uur als te koud.</string>
-    <string name="adv_weather_hot_desc">Hierboven telt het uur als te warm.</string>
+    <string name="adv_weather_cold_desc">Onder deze waarde telt het uur als te koud.</string>
+    <string name="adv_weather_hot_desc">Boven deze waarde telt het uur als te warm.</string>
     <string name="adv_weather_breezy_desc">Hier begint de wind te storen.</string>
     <string name="adv_weather_windy_desc">Hierboven wordt rijden echt lastig.</string>
     <string name="adv_lock_max_speed">Max. vergrendelsnelheid</string>

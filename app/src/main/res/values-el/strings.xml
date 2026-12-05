@@ -12,7 +12,7 @@
     <string name="notif_action_slot">Ενέργεια %1$d</string>
     <string name="notif_action_stop_all">Διακοπή όλων</string>
     <string name="notif_action_lock">Κλείδωμα / Ξεκλείδωμα</string>
-    <string name="notif_action_light">Φως on / off</string>
+    <string name="notif_action_light">Άναμμα / σβήσιμο φωτός</string>
     <string name="notif_action_record">Εγγραφή / Διακοπή</string>
     <string name="notif_action_horn">Κόρνα</string>
     <string name="notif_action_disconnect">Αποσύνδεση</string>
@@ -20,8 +20,8 @@
     <string name="notif_btn_stop_all">Διακοπή όλων</string>
     <string name="notif_btn_lock">Κλείδωμα</string>
     <string name="notif_btn_unlock">Ξεκλείδωμα</string>
-    <string name="notif_btn_light_on">Φως on</string>
-    <string name="notif_btn_light_off">Φως off</string>
+    <string name="notif_btn_light_on">Άναμμα φωτός</string>
+    <string name="notif_btn_light_off">Σβήσιμο φωτός</string>
     <string name="notif_btn_record">Εγγραφή</string>
     <string name="notif_btn_stop_record">Διακοπή</string>
     <string name="notif_btn_horn">Κόρνα</string>
@@ -270,7 +270,7 @@
     <string name="metric_chip_controller_temp_tile">Ελεγ T</string>
     <string name="metric_chip_dyn_speed_limit_tile">Όριο ταχ.</string>
     <string name="metric_chip_dyn_current_limit_tile">Όριο A</string>
-    <string name="metric_chip_auto_off_tile">Αυτ. off</string>
+    <string name="metric_chip_auto_off_tile">Αυτ. σβήσ.</string>
     <string name="metric_chip_phone_battery_tile">Τηλέφωνο</string>
     <string name="metric_chip_gps_accuracy_tile">GPS ±</string>
     <string name="metric_chip_external_gps_battery_tile">Μπατ GPS</string>
@@ -380,7 +380,7 @@
     <string name="voice_weather_great">Εξαιρετικός καιρός για βόλτα</string>
     <string name="voice_weather_good">Καλός καιρός για βόλτα</string>
     <string name="voice_weather_ok">Κατάλληλος για βόλτα</string>
-    <string name="voice_weather_poor">Μέτριος καιρός για βόλτα</string>
+    <string name="voice_weather_poor">Κακός καιρός για βόλτα</string>
     <string name="voice_weather_bad">Κακός καιρός για βόλτα</string>
     <string name="voice_weather_snow">Χιόνι</string>
     <string name="voice_weather_rain">Βροχή</string>

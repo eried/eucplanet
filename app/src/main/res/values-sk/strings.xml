@@ -1006,12 +1006,12 @@
     <string name="speed_calibration_label">Posun rýchlosti</string>
     <string name="speed_calibration_caption">Upravuje rýchlosť hlásenú kolesom, ovplyvňuje alarmy, hlas a záznam jazdy.</string>
     <string name="section_legal_mode_speed">Rýchlosť legálneho režimu</string>
-    <string name="legal_mode_caption">Použije sa pri zapnutom legálnom režime, musí byť nižšia ako bežný tilt-back.</string>
+    <string name="legal_mode_caption">Použije sa pri zapnutom legálnom režime, musí byť nižšia ako bežný tiltback.</string>
     <string name="speed_limits_disconnected">Ak chcete upraviť kalibráciu a limity, pripojte koleso</string>
     <string name="speed_limits_unsupported">Limity rýchlosti tohto kolesa nastavte priamo na kolese</string>
-    <string name="speed_tiltback">Rýchlosť tilt-back</string>
+    <string name="speed_tiltback">Rýchlosť tiltback</string>
     <string name="speed_alarm">Rýchlosť alarmu</string>
-    <string name="speed_legal_tiltback">Legálny tilt-back</string>
+    <string name="speed_legal_tiltback">Legálny tiltback</string>
     <string name="speed_legal_alarm">Legálny alarm</string>
     <string name="unit_kmh">km/h</string>
     <string name="unit_ms">m/s</string>
@@ -1777,7 +1777,7 @@
     <string name="service_mode_recording">Kým je zapnutý, aplikácia zaznamenáva každý bajt BLE odoslaný do kolesa aj prijatý z neho a všetky testovacie príkazy, ktoré spustíte. Záznam zostáva v pamäti, kým aplikáciu nezatvoríte.</string>
     <string name="service_mode_link">Viac informácií nájdete na eucplanet.ried.no/service.</string>
     <string name="service_mode_enter">Vstúpiť</string>
-    <string name="toast_external_speed_change">Rýchlosť aktualizovaná z kolesa: tilt-back %1$d km/h, alarm %2$d km/h</string>
+    <string name="toast_external_speed_change">Rýchlosť aktualizovaná z kolesa: tiltback %1$d km/h, alarm %2$d km/h</string>
     <string name="wheel_no_data_reset">Z kolesa stále neprichádzajú dáta. Skúste ho vypnúť a zapnúť.</string>
 
     <!-- Trip map marker popups (%1$s is the wheel name) -->
@@ -2715,7 +2715,7 @@
     <string name="lockdown_trip_saved">Jazda uložená. Nahrávanie zastavené.</string>
     <string name="lockdown_warning_intro">Prepne aplikáciu na jednoduchú uzamknutú obrazovku. Kým je zapnutý:</string>
     <string name="lockdown_limit_1">Limity rýchlosti legálneho režimu sú vynútené a nedajú sa vypnúť z obrazovky, tlačidlom Flic, tlačidlami hlasitosti, z hodiniek ani z HUD.</string>
-    <string name="lockdown_limit_2">Rýchlosti tilt-back a alarmu v legálnom režime sa nedajú zmeniť.</string>
+    <string name="lockdown_limit_2">Rýchlosti tiltback a alarmu v legálnom režime sa nedajú zmeniť.</string>
     <string name="lockdown_limit_3">Nahrávanie jazdy sa zastaví a automatické nahrávanie nové jazdy nespustí.</string>
     <string name="lockdown_limit_4">Navigácia sa zastaví a trasy sa nedajú spustiť.</string>
     <string name="lockdown_limit_5">Plávajúce prekrytie je skryté.</string>
@@ -2734,7 +2734,7 @@
     <string name="lockdown_limit_18">Tento režim nie je súčasťou záloh nastavení.</string>
     <string name="lockdown_warning_settings_safe">Vaše nastavenia sa nemenia. Po odomknutí sa všetko vráti presne tak, ako je teraz.</string>
     <string name="lockdown_warning_recovery">Jediná cesta von je kód výrobcu cez tlačidlo Limit rýchlosti. Ak tento kód stratíte, aplikáciu obnovíte iba odinštalovaním a opätovnou inštaláciou.</string>
-    <string name="lockdown_tiltback_alarm">Alarm tilt-back</string>
+    <string name="lockdown_tiltback_alarm">Alarm tiltback</string>
     <string name="lockdown_warning_waits">Legálny režim je vypnutý, takže sa zatiaľ nič nezmení. Aplikácia sa uzamkne pri ďalšom zapnutí legálneho režimu.</string>
     <string name="lockdown_warning_now">Legálny režim je zapnutý, takže to platí hneď a aplikácia sa okamžite uzamkne.</string>
     <string name="lockdown_warning_no_wheel">Nie je pripojené žiadne koleso, takže stav legálneho režimu nie je známy. Aplikácia sa uzamkne pri ďalšom zapnutí legálneho režimu.</string>

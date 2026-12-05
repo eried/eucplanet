@@ -802,7 +802,7 @@
     <string name="welcome_tut_map">Öffne den Navigator, um Routen zu planen, Abbiegehinweise zu bekommen oder deinen Live-Standort für eine Gruppenfahrt zu teilen</string>
     <string name="welcome_tut_gps">Tippe hier für die Live-Daten, du kannst sogar die Geschwindigkeit deines Wheels per GPS kalibrieren. Die Kalibrierung findest du später unter Einstellungen → %1$s</string>
     <string name="welcome_tut_camera">Nimm Videos mit Live-Telemetrie-Overlay auf. Gestalte eigene Overlays und exportiere sie für Videos mit Daten vergangener Fahrten</string>
-    <string name="welcome_tut_pd">Zeigt Parken oder Fahren an. Tippe darauf, um deinen %1$s einzustellen</string>
+    <string name="welcome_tut_pd">Zeigt Parken oder Fahren an. Tippe darauf, um deine %1$s einzustellen</string>
     <string name="voice_selector_label">Sprache</string>
     <string name="voice_speech_speed">Sprechgeschwindigkeit</string>
     <string name="unit_x">x</string>

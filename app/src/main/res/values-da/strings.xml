@@ -755,7 +755,7 @@
     <string name="speed_limits_unsupported">Dette hjuls grænser indstilles på selve hjulet</string>
     <string name="speed_tiltback">Tiltback-fart</string>
     <string name="speed_alarm">Alarmfart</string>
-    <string name="speed_legal_tiltback">Legal tiltback</string>
+    <string name="speed_legal_tiltback">Legal-tiltback</string>
     <string name="speed_legal_alarm">Legal alarm</string>
     <string name="unit_kmh">km/t</string>
     <string name="unit_ms">m/s</string>
@@ -806,7 +806,7 @@
     <string name="welcome_tut_map">Åbn navigatoren for at planlægge ruter, få sving-for-sving-vejledning eller dele din live-position på en gruppetur</string>
     <string name="welcome_tut_gps">Tryk for at se live-data her, du kan endda kalibrere hjulets fart ud fra GPS-farten. Tjek kalibreringen senere under Indstillinger → %1$s</string>
     <string name="welcome_tut_camera">Optag video med et telemetrioverlay i realtid. Lav dine egne flotte overlays, og eksportér dem til videoer med data fra tidligere ture</string>
-    <string name="welcome_tut_pd">Viser Park eller Drive. Tryk for at indstille din %1$s</string>
+    <string name="welcome_tut_pd">Viser Park eller Drive. Tryk for at indstille dine %1$s</string>
     <string name="voice_selector_label">Sprog</string>
     <string name="voice_speech_speed">Talehastighed</string>
     <string name="unit_x">x</string>
@@ -1719,7 +1719,7 @@
     <string name="nav_clear_confirm_body">Dine nuværende stop ryddes.</string>
     <string name="nav_load_confirm">Erstat den nuværende rute med den indlæste GPX?</string>
     <string name="nav_menu_load_short">Indlæs</string>
-    <string name="nav_start_short">Start navigation</string>
+    <string name="nav_start_short">Start navigering</string>
     <string name="nav_stop_short">Stop navigation</string>
     <string name="nav_stops_left">%1$d stop tilbage</string>
     <string name="nav_last_stop">Sidste stop</string>

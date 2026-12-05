@@ -463,7 +463,7 @@
     <string name="action_chip_phone_volume_up">Vol up</string>
     <string name="action_chip_phone_volume_down">Vol down</string>
     <string name="action_chip_phone_mute">Mute</string>
-    <string name="action_chip_phone_torch">Flashlight</string>
+    <string name="action_chip_phone_torch">Torch</string>
     <string name="action_chip_open_navigation">Show map</string>
     <string name="action_chip_open_studio">Overlay studio</string>
     <string name="action_chip_open_about">About</string>
@@ -754,7 +754,7 @@
     <string name="adv_radar_fallback">Fallback closing rate</string>
     <string name="adv_radar_fallback_desc">Affects the closing rate used to flag approaching when the radar\'s own speed looks unreliable.</string>
     <string name="adv_radar_min_frame">Min frame gap</string>
-    <string name="adv_radar_min_frame_desc">Affects the smallest time between frames used for the closing-rate math. Danger: too low can over-react to jitter.</string>
+    <string name="adv_radar_min_frame_desc">Affects the smallest time between frames used for the closing-rate maths. Danger: too low can over-react to jitter.</string>
     <string name="adv_group_charging">Charging ETA</string>
     <string name="adv_group_geometry">Screen geometry variables</string>
     <string name="adv_group_map_cache">Map cache</string>
@@ -1213,7 +1213,7 @@
     <string name="engine_preset_hover_bike">Hover bike</string>
     <string name="engine_preset_sampled_v8_cobra">V8 Cobra</string>
     <string name="engine_preset_sampled_vtwin_ducati">V-twin Ducati</string>
-    <string name="engine_preset_sampled_diesel_iveco">Diesel truck</string>
+    <string name="engine_preset_sampled_diesel_iveco">Diesel lorry</string>
     <string name="engine_preset_sampled_motorcycle">Small dirt bike</string>
     <string name="engine_preset_sampled_city_car">City car</string>
     <string name="engine_preset_sampled_steam_loco">Steam locomotive</string>
@@ -2504,13 +2504,13 @@
     <string name="nav_setting_full_path_desc">Off solves only the next stop and shows the rest as a dashed preview.</string>
     <string name="nav_setting_avoid">Avoid when routing</string>
     <string name="nav_setting_avoid_hint">Avoidances use a different routing service and apply where the travel mode supports them.</string>
-    <string name="nav_setting_avoid_highways">Avoid highways</string>
+    <string name="nav_setting_avoid_highways">Avoid motorways</string>
     <string name="nav_setting_avoid_tolls">Avoid toll roads</string>
     <string name="nav_setting_avoid_ferries">Avoid ferries</string>
     <string name="nav_setting_avoid_unpaved">Avoid unpaved roads</string>
     <string name="nav_avoid_router_failed">Route ignores your avoidances: their routing service did not answer.</string>
     <string name="nav_show_chargers">Show chargers</string>
-    <string name="nav_show_places">Show places (stores, food, sights)</string>
+    <string name="nav_show_places">Show places (shops, food, sights)</string>
     <string name="nav_pois_failed">Couldn\'t load places. Check your connection</string>
     <string name="nav_pois_none">Nothing found near this route</string>
     <string name="nav_poi_charger">Charging station</string>

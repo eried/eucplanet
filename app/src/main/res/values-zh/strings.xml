@@ -971,15 +971,15 @@
     <string name="weather_cond_wind">风</string>
     <string name="weather_cond_night">夜间</string>
     <string name="weather_cond_golden">黄金时刻</string>
-    <string name="weather_face_clear">一切晴好 - 出发吧。</string>
-    <string name="weather_face_meh">能骑，但不算最佳 - 保持警惕。</string>
-    <string name="weather_face_rain">路面湿滑 - 压弯轻一点，提前刹车。</string>
-    <string name="weather_face_snow">雪或雨夹雪 - 没抓地力，最好推着走。</string>
-    <string name="weather_face_wind">阵风大 - 身体放松，小心被吹偏。</string>
-    <string name="weather_face_night">天黑 - 打开灯，别跑太快。</string>
-    <string name="weather_face_cold">冷 - 抓地变差、电池掉压，多穿点。</string>
-    <string name="weather_face_hot">热 - 长上坡注意控制器温度。</string>
-    <string name="weather_face_golden">黄金时刻 - 光线最美，一会儿就得开灯了。</string>
+    <string name="weather_face_clear">一切晴好，出发吧。</string>
+    <string name="weather_face_meh">能骑，但不算最佳，保持警惕。</string>
+    <string name="weather_face_rain">路面湿滑，压弯轻一点，提前刹车。</string>
+    <string name="weather_face_snow">雪或雨夹雪，没抓地力，最好推着走。</string>
+    <string name="weather_face_wind">阵风大，身体放松，小心被吹偏。</string>
+    <string name="weather_face_night">天黑，打开灯，别跑太快。</string>
+    <string name="weather_face_cold">冷，抓地变差、电池掉压，多穿点。</string>
+    <string name="weather_face_hot">热，长上坡注意控制器温度。</string>
+    <string name="weather_face_golden">黄金时刻，光线最美，一会儿就得开灯了。</string>
     <string name="nav_setting_router_url">路线规划 URL (OSRM)</string>
     <string name="nav_setting_valhalla_url">路线规划 URL (Valhalla)</string>
     <string name="nav_setting_voice">语音引导</string>
@@ -1833,7 +1833,7 @@
     <string name="online_upload_site_url">https://eucstats.ried.no/</string>
     <string name="online_upload_unlink">取消关联</string>
     <string name="online_unlink_title">取消与排行榜的关联？</string>
-    <string name="online_unlink_body">这台手机将停止上传行程。你的骑手 ID 会保留，之后可用同一骑手身份重新加入。你的数据仍保留在 EUC Stats 上，如需删除请使用“删除账号”。</string>
+    <string name="online_unlink_body">这台手机将停止上传行程。你的骑友 ID 会保留，之后可用同一骑友身份重新加入。你的数据仍保留在 EUC Stats 上，如需删除请使用“删除账号”。</string>
     <string name="online_unlink_confirm">取消关联</string>
 
     <!-- 在线资料（编辑/GDPR） -->
@@ -1849,13 +1849,13 @@
     <string name="online_profile_save_failed">保存失败（HTTP %1$d），请重试。</string>
 
     <string name="online_restore_title">找到已保存的资料</string>
-    <string name="online_restore_body_new">在这里找到一份已保存的资料：%1$s。继续后将以该骑手身份重新加入公开排行榜，其名称、旗帜、头像和行程统计均会公开。不会创建新资料。</string>
-    <string name="online_restore_body_switch">找到另一份已保存的资料：%1$s。继续后这台手机将切换为该骑手；当前资料会先备份。</string>
+    <string name="online_restore_body_new">在这里找到一份已保存的资料：%1$s。继续后将以该骑友身份重新加入公开排行榜，其名称、旗帜、头像和行程统计均会公开。不会创建新资料。</string>
+    <string name="online_restore_body_switch">找到另一份已保存的资料：%1$s。继续后这台手机将切换为该骑友；当前资料会先备份。</string>
     <string name="online_restore_confirm">以 %1$s 身份继续</string>
     <string name="online_upload_card_missing">这台手机的排行榜资料已不在服务器上，新的上传将被拒绝。如果你觉得不对劲，请联系排行榜管理员。</string>
     <string name="online_upload_linked_caption">你的统计数据和行程会显示在公开排行榜 %1$s 上。</string>
     <string name="online_rejoin_title">重新激活资料</string>
-    <string name="online_rejoin_body">备份文件夹中有一份曾用于排行榜的资料。\n\n骑手 ID：%1$s</string>
+    <string name="online_rejoin_body">备份文件夹中有一份曾用于排行榜的资料。\n\n骑友 ID：%1$s</string>
     <string name="warnings_battery_opt_title">电池优化已开启</string>
     <string name="warnings_battery_opt_body">系统可能在后台停止 EUC Planet，让骑行中的记录中断。请允许它不受限制地运行。</string>
     <string name="warnings_storage_full_title">手机存储空间已满</string>
@@ -1908,7 +1908,7 @@
     <string name="dashboard_custom_ble_template">BLE</string>
     <string name="dashboard_view_wide_menu">宽屏（适合平板）</string>
     <string name="metric_desc_forward_g">根据轮速变化估算（不用 IMU），手机怎么装都能用。</string>
-    <string name="online_rider_id_conflict">此文件夹中已保存了其他骑手的恢复 ID，已保留原有 ID，未覆盖。</string>
+    <string name="online_rider_id_conflict">此文件夹中已保存了其他骑友的恢复 ID，已保留原有 ID，未覆盖。</string>
     <string name="online_upload_actions_desc">将尚未上传的行程发送到排行榜。</string>
     <string name="online_upload_sync_checking">正在检查待上传的行程…</string>
     <string name="online_upload_sync_done">已同步 %1$d 条行程</string>
@@ -2226,7 +2226,7 @@
     <string name="tab_more">更多</string>
     <string name="welcome_tut_dev_join">加入排行榜</string>
     <string name="welcome_tut_dev_joined">已加入排行榜</string>
-    <string name="welcome_tut_dev_joined_norider">该文件夹中还没有骑手。请在%2$s中点按%1$s创建。</string>
+    <string name="welcome_tut_dev_joined_norider">该文件夹中还没有骑友。请在%2$s中点按%1$s创建。</string>
     <string name="welcome_tut_dev_restore">恢复设置</string>
     <string name="welcome_tut_dev_set_folder">设置备份文件夹</string>
     <string name="welcome_tut_dev_sync_trips">同步行程</string>

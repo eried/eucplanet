@@ -4,6 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
 - Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it. Version 0.1.2, for the other round Zepp OS 4 and 5 watches, is in Zepp's review.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
@@ -38,6 +39,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Your language (Russian, Ukrainian, Japanese, Portuguese, Bulgarian, Indonesian, Greek):** do the voice reports and the dashboard labels read naturally now? Say any line that still sounds off.
 - **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
 - **Amazfit with an iPhone:** with EUC Planet open and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.

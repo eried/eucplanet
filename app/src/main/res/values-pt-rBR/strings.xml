@@ -99,7 +99,7 @@
     <string name="stat_voltage">TENSÃO</string>
     <string name="stat_amps">AMPS</string>
     <string name="stat_load">PWM</string>
-    <string name="stat_trip">TRIP</string>
+    <string name="stat_trip">VIAGEM</string>
     <string name="stat_odo">ODO </string>
 
     <string name="action_horn">Buzina</string>
@@ -806,7 +806,7 @@
     <string name="welcome_tut_map">Abra o navegador para planejar rotas, receber orientação curva a curva ou compartilhar sua localização em tempo real em um passeio em grupo</string>
     <string name="welcome_tut_gps">Toque para ver os dados ao vivo aqui, dá até para calibrar a velocidade da sua roda pela velocidade do GPS. Confira a calibração depois em Configurações → %1$s</string>
     <string name="welcome_tut_camera">Grave vídeos com overlay de telemetria ao vivo. Crie overlays do seu jeito e exporte para fazer seus próprios vídeos com dados de viagens anteriores</string>
-    <string name="welcome_tut_pd">Mostra Estacionar ou Andar. Toque para definir seu %1$s</string>
+    <string name="welcome_tut_pd">Mostra Estacionar ou Andar. Toque para definir seus %1$s</string>
     <string name="voice_selector_label">Idioma</string>
     <string name="voice_speech_speed">Velocidade da fala</string>
     <string name="unit_x">x</string>
@@ -1172,12 +1172,12 @@
     <string name="automation_require_external">Apenas em fones ou Bluetooth</string>
     <string name="proximity_lock_title">Travamento da roda</string>
     <string name="proximity_lock_enable">Travar ao me afastar</string>
-    <string name="proximity_lock_below">Sinal abaixo</string>
+    <string name="proximity_lock_below">Sinal abaixo de</string>
     <string name="proximity_unlock_when">Destravar automaticamente</string>
     <string name="proximity_unlock_when_never">Nunca</string>
     <string name="proximity_unlock_when_return">Ao voltar</string>
     <string name="proximity_unlock_when_near">Ao chegar perto</string>
-    <string name="proximity_unlock_above">Sinal acima</string>
+    <string name="proximity_unlock_above">Sinal acima de</string>
     <string name="proximity_lock_signal_live">Sinal atual: %1$s</string>
     <string name="proximity_lock_hint">O travamento precisa de uma conexão ativa, então acontece enquanto o sinal enfraquece, não depois que você já está fora de alcance.</string>
     <string name="menu_auto_lock_settings">Configurações de travamento da roda</string>
@@ -1938,7 +1938,7 @@
     <string name="weather_face_clear">Céu limpo: manda ver.</string>
     <string name="weather_face_meh">Dá pra rodar, mas fica esperto.</string>
     <string name="weather_face_rain">Asfalto molhado: inclina suave, freia antes.</string>
-    <string name="weather_face_snow">Neve ou granizo: sem aderência, melhor empurrar.</string>
+    <string name="weather_face_snow">Neve ou chuva congelada: sem aderência, melhor empurrar.</string>
     <string name="weather_face_wind">Rajadas: corpo solto, vem empurrão.</string>
     <string name="weather_face_night">Noite: luzes acesas, pega leve.</string>
     <string name="weather_face_cold">Frio: menos aderência, bateria cai, se agasalha.</string>
@@ -2750,7 +2750,7 @@
     <string name="widget_act_3_short">Ação 3</string>
     <string name="action_chip_reset_metrics">Zerar métricas</string>
     <string name="action_reset_metrics_done">Métricas zeradas</string>
-    <string name="action_reset_metrics_wheel_done">Métricas zeradas, trip da roda zerado</string>
+    <string name="action_reset_metrics_wheel_done">Métricas zeradas, viagem da roda zerada</string>
     <string name="tpms_paired_sensor_fmt">%1$s (%2$s)</string>
     <string name="tpms_waiting">Aguardando dados</string>
     <string name="status_idle">Inativo</string>

@@ -806,7 +806,7 @@
     <string name="welcome_tut_map">Ouvrez le navigateur pour planifier des itinéraires, être guidé pas à pas ou partager votre position en direct lors d\'une sortie en groupe</string>
     <string name="welcome_tut_gps">Appuyez ici pour voir les données en direct. Vous pouvez même calibrer la vitesse de votre roue à partir de celle du GPS. Vérifiez la calibration plus tard dans Paramètres → %1$s</string>
     <string name="welcome_tut_camera">Enregistrez des vidéos avec un overlay de télémétrie en direct. Créez vos propres overlays et exportez-les pour réaliser vos vidéos avec les données de vos trajets passés</string>
-    <string name="welcome_tut_pd">Affiche Park ou Drive. Appuyez dessus pour définir votre %1$s</string>
+    <string name="welcome_tut_pd">Affiche Park ou Drive. Appuyez dessus pour définir vos %1$s</string>
     <string name="voice_selector_label">Langue</string>
     <string name="voice_speech_speed">Vitesse d\'élocution</string>
     <string name="unit_x">x</string>
@@ -2008,7 +2008,7 @@
     <string name="weather_face_clear">Rien à signaler : allez rouler.</string>
     <string name="weather_face_meh">Roulable, sans plus : vigilance.</string>
     <string name="weather_face_rain">Bitume mouillé : inclinez peu, freinez tôt.</string>
-    <string name="weather_face_snow">Neige ou verglas : plus d\'adhérence, mieux vaut marcher.</string>
+    <string name="weather_face_snow">Neige ou neige fondue : plus d\'adhérence, mieux vaut marcher.</string>
     <string name="weather_face_wind">Rafales : restez souple, attendez-vous à des poussées.</string>
     <string name="weather_face_night">Nuit : phare allumé, levez le pied.</string>
     <string name="weather_face_cold">Froid : moins de grip, batterie en baisse, couvrez-vous.</string>

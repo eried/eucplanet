@@ -204,8 +204,8 @@
     <string name="metric_desc_battery_envelope">Procentul bateriei fără efectul sarcinii. Mai stabil decât valoarea brută, care pică atunci când accelerezi.</string>
     <string name="metric_chip_battery_1">Pachetul 1</string>
     <string name="metric_chip_battery_2">Pachetul 2</string>
-    <string name="metric_chip_pitch">Înclinare față-spate</string>
-    <string name="metric_chip_roll">Înclinare laterală</string>
+    <string name="metric_chip_pitch">Tangaj</string>
+    <string name="metric_chip_roll">Ruliu</string>
     <string name="metric_chip_g_force">Forța G</string>
     <string name="metric_chip_lateral_g">G lateral</string>
     <string name="metric_chip_forward_g">G longitudinal</string>
@@ -244,7 +244,7 @@
     <string name="metric_chip_regen_wh">Regenerare</string>
     <string name="metric_chip_bt_rssi">Semnal BT</string>
     <string name="metric_chip_lat_long">Lat, long</string>
-    <string name="metric_chip_wheel_max_speed">Maximul monociclului</string>
+    <string name="metric_chip_wheel_max_speed">Max monociclu</string>
     <string name="metric_chip_wheel_alarm_speed">Alarma monociclului</string>
     <string name="metric_chip_pc_mode">Mod de mers</string>
     <string name="metric_chip_light_on">Lumină</string>
@@ -1580,7 +1580,7 @@
     <string name="alarm_cooldown_label">Pauză</string>
     <string name="alarm_repeat_label">Declanșare</string>
     <string name="alarm_repeat_single">O dată</string>
-    <string name="alarm_repeat_multi">De mai multe ori</string>
+    <string name="alarm_repeat_multi">Repetat</string>
     <string name="alarm_wheel_only_label">Se aplică doar monociclului conectat acum</string>
     <string name="alarm_summary_wheel_fmt">Se aplică: %1$s</string>
     <string name="alarm_state_atleast">%1$s este %2$s sau mai mult</string>

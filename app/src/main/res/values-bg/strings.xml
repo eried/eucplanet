@@ -48,7 +48,7 @@
     <string name="action_test">Тест</string>
     <string name="action_reorder">Плъзнете за пренареждане</string>
     <string name="show_gauge_color_band">Цветна лента на скоростомера</string>
-    <string name="stat_watts">ВАТА</string>
+    <string name="stat_watts">МОЩНОСТ</string>
     <string name="flic_button">Бутон Flic</string>
     <string name="menu_auto_lights">Автоматична светлина</string>
     <string name="menu_voice_periodic_on">Включи периодичните съобщения</string>
@@ -101,7 +101,7 @@
     <string name="stat_battery">БАТЕРИЯ</string>
     <string name="stat_temp">ТЕМП.</string>
     <string name="stat_voltage">НАПРЕЖЕНИЕ</string>
-    <string name="stat_amps">АМПЕРА</string>
+    <string name="stat_amps">ТОК</string>
     <string name="stat_load">PWM</string>
     <string name="stat_trip">ПЪТУВАНЕ</string>
     <string name="stat_odo">ОДОМЕТЪР </string>
@@ -247,7 +247,7 @@
     <string name="metric_chip_tire_pressure_tile">Гума</string>
     <string name="metric_desc_tire_pressure">Налягане в гумата от ваш сензор или от такъв, чиито данни предава моноколелото.</string>
     <string name="metric_chip_trip_time">Време на пътуване</string>
-    <string name="metric_chip_trip_max_speed">Макс. за пътуването</string>
+    <string name="metric_chip_trip_max_speed">Макс. пътуване</string>
     <string name="metric_chip_avg_trip_speed">Ср. скорост</string>
     <string name="metric_chip_wh_consumed">Енергия</string>
     <string name="metric_chip_range_estimate">Пробег</string>
@@ -265,7 +265,7 @@
     <string name="metric_chip_regen_wh">Рекуперация</string>
     <string name="metric_chip_bt_rssi">BT сигнал</string>
     <string name="metric_chip_lat_long">Шир., дълж.</string>
-    <string name="metric_chip_wheel_max_speed">Макс. на моноколелото</string>
+    <string name="metric_chip_wheel_max_speed">Макс. колело</string>
     <string name="metric_chip_wheel_alarm_speed">Аларма на моноколелото</string>
     <string name="metric_chip_pc_mode">Режим на каране</string>
     <string name="metric_chip_light_on">Светлина</string>
@@ -431,7 +431,7 @@
     <string name="voice_act_media_next_terms">следваща песен,следващо парче,прескочи песента</string>
     <string name="voice_act_media_prev_terms">предишна песен,предишно парче,предната песен</string>
     <string name="voice_answer_mic_busy">Нещо друго използва микрофона.</string>
-    <string name="voice_answer_which">%1$s или %2$s имахте предвид?</string>
+    <string name="voice_answer_which">Имахте предвид %1$s или %2$s?</string>
     <string name="action_chip_safety">Законов режим</string>
     <string name="action_chip_lock">Заключи</string>
     <string name="action_chip_record">Запис</string>
@@ -1006,12 +1006,12 @@
     <string name="speed_calibration_label">Корекция на скоростта</string>
     <string name="speed_calibration_caption">Коригира скоростта, отчитана от моноколелото; влияе на алармите, гласа и записа на пътуването.</string>
     <string name="section_legal_mode_speed">Скорост в законов режим</string>
-    <string name="legal_mode_caption">Използва се, когато Законовият режим е включен; трябва да е по-ниска от нормалния tiltback.</string>
+    <string name="legal_mode_caption">Използва се, когато Законовият режим е включен; трябва да е по-ниска от нормалния тилтбек.</string>
     <string name="speed_limits_disconnected">Свържете моноколелото, за да редактирате калибрирането и ограниченията</string>
     <string name="speed_limits_unsupported">Задайте ограниченията на скоростта от самото моноколело</string>
-    <string name="speed_tiltback">Скорост на tiltback</string>
+    <string name="speed_tiltback">Скорост на тилтбек</string>
     <string name="speed_alarm">Скорост на аларма</string>
-    <string name="speed_legal_tiltback">Законов tiltback</string>
+    <string name="speed_legal_tiltback">Законов тилтбек</string>
     <string name="speed_legal_alarm">Законова аларма</string>
     <string name="unit_kmh">км/ч</string>
     <string name="unit_ms">м/с</string>
@@ -1773,7 +1773,7 @@
     <string name="service_mode_recording">Докато режимът е активен, приложението записва всеки BLE байт, изпратен към и получен от моноколелото, както и всички тестови команди, които изпращате. Журналът се пази в паметта, докато не затворите приложението.</string>
     <string name="service_mode_link">Посетете eucplanet.ried.no/service за повече информация.</string>
     <string name="service_mode_enter">Влез</string>
-    <string name="toast_external_speed_change">Скоростта е обновена от моноколелото: tiltback %1$d км/ч, аларма %2$d км/ч</string>
+    <string name="toast_external_speed_change">Скоростта е обновена от моноколелото: тилтбек %1$d км/ч, аларма %2$d км/ч</string>
     <string name="wheel_no_data_reset">Все още няма данни от моноколелото. Опитайте да го изключите и включите.</string>
 
     <!-- Trip map marker popups (%1$s is the wheel name) -->
@@ -2712,7 +2712,7 @@
     <string name="lockdown_trip_saved">Пътуването е запазено. Записът е спрян.</string>
     <string name="lockdown_warning_intro">Това превключва приложението към опростен, заключен екран. Докато е включен:</string>
     <string name="lockdown_limit_1">Ограниченията на скоростта от Законовия режим се включват принудително и не могат да се изключат от екрана, от бутон Flic, от бутоните за звук, от часовника или от HUD.</string>
-    <string name="lockdown_limit_2">Законовите скорости за tiltback и аларма не могат да се променят.</string>
+    <string name="lockdown_limit_2">Законовите скорости за тилтбек и аларма не могат да се променят.</string>
     <string name="lockdown_limit_3">Записът на пътувания спира и автоматичният запис няма да започва нови пътувания.</string>
     <string name="lockdown_limit_4">Навигацията спира и не могат да се стартират маршрути.</string>
     <string name="lockdown_limit_5">Плаващото наслагване е скрито.</string>
@@ -2731,7 +2731,7 @@
     <string name="lockdown_limit_18">Този режим не се включва в архивите на настройките.</string>
     <string name="lockdown_warning_settings_safe">Настройките ви не се променят. Когато отключите, всичко се връща точно както е сега.</string>
     <string name="lockdown_warning_recovery">Единственият изход е кодът на производителя, от бутона Ограничение на скоростта. Ако загубите този код, единственият начин да възстановите приложението е да го деинсталирате и инсталирате отново.</string>
-    <string name="lockdown_tiltback_alarm">Аларма за tiltback</string>
+    <string name="lockdown_tiltback_alarm">Аларма за тилтбек</string>
     <string name="lockdown_warning_waits">Законовият режим е изключен, така че засега нищо не се променя. Приложението се заключва следващия път, когато включите Законовия режим.</string>
     <string name="lockdown_warning_now">Законовият режим е включен, така че това влиза в сила сега и приложението се заключва веднага.</string>
     <string name="lockdown_warning_no_wheel">Няма свързано моноколело, така че състоянието на Законовия режим е неизвестно. Приложението се заключва следващия път, когато Законовият режим бъде включен.</string>

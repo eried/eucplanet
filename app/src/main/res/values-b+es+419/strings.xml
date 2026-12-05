@@ -806,7 +806,7 @@
     <string name="welcome_tut_map">Abre el navegador para planear rutas, recibir indicaciones paso a paso o compartir tu ubicación en vivo en una salida grupal</string>
     <string name="welcome_tut_gps">Toca aquí para ver los datos en vivo; incluso puedes calibrar la velocidad de tu rueda según el GPS. Revisa la calibración más tarde en Configuración → %1$s</string>
     <string name="welcome_tut_camera">Graba video con overlay de telemetría en vivo. Crea overlays personalizados y expórtalos para hacer tus propios videos con datos de viajes anteriores</string>
-    <string name="welcome_tut_pd">Muestra Estacionado o En marcha. Tócalo para configurar tu %1$s</string>
+    <string name="welcome_tut_pd">Muestra Estacionado o En marcha. Tócalo para configurar tus %1$s</string>
     <string name="voice_selector_label">Idioma</string>
     <string name="voice_speech_speed">Velocidad de la voz</string>
     <string name="unit_x">x</string>

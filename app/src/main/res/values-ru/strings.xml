@@ -990,13 +990,13 @@
     <!-- Voice (spoken) templates -->
     <string name="voice_speed_fmt">скорость %1$s</string>
     <string name="voice_battery_fmt">заряд %1$d%%</string>
-    <string name="voice_temp_fmt">температура %1$s градусов</string>
+    <string name="voice_temp_fmt">температура %1$s°</string>
     <string name="voice_load_fmt">PWM %1$s%%</string>
     <string name="voice_current_fmt">ток %1$s ампер</string>
     <string name="voice_power_fmt">мощность %1$s ватт</string>
-    <string name="voice_trip_fmt">пройдено %1$s километров</string>
-    <string name="voice_trip_miles_fmt">пройдено %1$s миль</string>
-    <string name="voice_trip_meters_fmt">пройдено %1$s метров</string>
+    <string name="voice_trip_fmt">пройдено %1$s километра</string>
+    <string name="voice_trip_miles_fmt">пройдено %1$s мили</string>
+    <string name="voice_trip_meters_fmt">пройдено метров: %1$s</string>
     <string name="voice_time_fmt">время %1$s</string>
     <string name="voice_recording_on">идёт запись</string>
     <string name="voice_recording_off">запись не идёт</string>
@@ -1853,7 +1853,7 @@
     <string name="voice_prox_lost">Долго ещё?</string>
     <string name="voice_prox_hot">вы совсем рядом</string>
     <string name="voice_dist_m">%1$d метров</string>
-    <string name="voice_dist_km">%1$s километров</string>
+    <string name="voice_dist_km">%1$s километра</string>
     <string name="voice_dist_ft">%1$d футов</string>
     <string name="voice_dist_mi">%1$s миль</string>
 

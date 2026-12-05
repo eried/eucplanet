@@ -1682,7 +1682,7 @@
     <string name="welcome_tut_map">Apri il navigatore per pianificare percorsi, avere indicazioni passo passo o condividere la tua posizione in tempo reale in un giro di gruppo</string>
     <string name="welcome_tut_gps">Tocca per i dati in tempo reale, puoi anche calibrare la velocità della tua ruota in base a quella del GPS. Controlla la calibrazione più tardi in Impostazioni → %1$s</string>
     <string name="welcome_tut_camera">Registra video con un overlay di telemetria in tempo reale. Crea overlay personalizzati ed esportali per realizzare i tuoi video con i dati dei viaggi passati</string>
-    <string name="welcome_tut_pd">Mostra Park o Drive. Toccalo per impostare la tua %1$s</string>
+    <string name="welcome_tut_pd">Mostra Park o Drive. Toccalo per impostare i tuoi %1$s</string>
     <string name="welcome_tut_outro_alarms">Esplora il potente editor di allarmi personalizzati in Impostazioni → %1$s</string>
     <string name="welcome_tut_outro_integrations">Esplora le integrazioni: HUD da casco, orologi Wear OS, pulsanti Flic, Garmin Connect IQ e il radar posteriore</string>
     <string name="welcome_tut_share">Salva i tuoi viaggi in Impostazioni → %1$s. Guardali in %2$s, oppure analizza i backup su eucviewer.ried.no.\n\nNella stessa sezione puoi entrare nelle classifiche pubbliche su eucstats.ried.no</string>

@@ -242,7 +242,7 @@
     <string name="metric_chip_ascent">Leo dốc</string>
     <string name="metric_chip_descent">Xuống dốc</string>
     <string name="metric_chip_motor_rpm">Vòng/phút</string>
-    <string name="metric_chip_regen_wh">Tái sinh</string>
+    <string name="metric_chip_regen_wh">Hồi năng</string>
     <string name="metric_chip_bt_rssi">Tín hiệu BT</string>
     <string name="metric_chip_lat_long">Vĩ độ, Kinh độ</string>
     <string name="metric_chip_wheel_max_speed">Tối đa của xe</string>

@@ -12,7 +12,7 @@
     <string name="watch_pwm_prefix">"PWM: "</string>
     <string name="watch_power_label">Potência</string>
     <string name="watch_temp_label">Temp</string>
-    <string name="watch_trip_label">Trip</string>
+    <string name="watch_trip_label">Viagem</string>
     <string name="watch_torque_label">Torque</string>
 
     <!-- Labels for hold-action triggers, shown in the watch's transient pill. Short so they fit. -->
