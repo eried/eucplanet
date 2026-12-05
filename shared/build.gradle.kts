@@ -52,6 +52,8 @@ kotlin {
             api(libs.cmp.lifecycle.viewmodel)
             // collectAsStateWithLifecycle and LocalLifecycleOwner in the dashboard.
             implementation(libs.cmp.lifecycle.runtime.compose)
+            // One navigation graph for both phones (ui/navigation/AppNavGraph.kt).
+            api(libs.cmp.navigation.compose)
             // Drag-to-reorder in the alarm list (multiplatform since 2.x).
             implementation(libs.reorderable)
             api(libs.cmp.resources)

@@ -18,6 +18,7 @@ import com.eried.eucplanet.app.IosForeground
 import com.eried.eucplanet.app.IosStorageStart
 import com.eried.eucplanet.app.IosLockdown
 import com.eried.eucplanet.ui.lockdown.LegalLockdownScreen
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,6 +79,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.eried.eucplanet.platform.Log
+import com.eried.eucplanet.ui.navigation.AppNavGraph
+import com.eried.eucplanet.ui.navigation.Screen
+import com.eried.eucplanet.ui.navigation.SETTINGS_TAB_CLOUD
+import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import platform.Foundation.NSProcessInfo
@@ -120,6 +125,9 @@ fun MainViewController(): UIViewController {
     // SIMCTL_CHILD_EUC_SETTINGS_TAB=4 opens Settings on a section, as the
     // dashboard's shortcuts do (initialTabSectionKey).
     val settingsTab = (NSProcessInfo.processInfo.environment["EUC_SETTINGS_TAB"] as? String)?.toIntOrNull() ?: 0
+    // SIMCTL_CHILD_EUC_BACK_AT="12,18": scripted left-edge swipes (IosScriptedBack).
+    val backAt = (NSProcessInfo.processInfo.environment["EUC_BACK_AT"] as? String)
+        ?.split(',')?.mapNotNull { it.trim().toIntOrNull() }.orEmpty()
     val statusBar = StatusBarHost()
     // Seed the theme from the saved name before the first frame, as MainActivity
     // does, so a light or custom theme does not flash the default one at launch.
@@ -166,95 +174,59 @@ fun MainViewController(): UIViewController {
               IosThemeEditor.Root(allowed = { !lockedDown }) {
                 // The left-edge swipe as back for dialogs too (see IosBack.kt).
                 IosBackSwipeBridge()
-                // A small screen stack until the shared navigation graph lands.
-                // Every screen but the dashboard registers IosBackHandler with
-                // the same target as its back arrow, so the left-edge swipe goes
-                // back as Android's system back does.
-                // SIMCTL_CHILD_EUC_SCREEN=scan opens on the scan screen (also settings, flic, trips, trip, trip:<id>, tripmeter, metric:<key>, charging, charging:details, route, studio, studio:<trip id>).
-                // "metric:VOLTAGE" opens a metric's detail, with the dashboard's route argument.
-                var screen by remember {
-                    mutableStateOf(if (screenAfterSecs > 0) "dashboard" else startScreen?.substringBefore(':') ?: "dashboard")
+                com.eried.eucplanet.app.IosScriptedBack(backAt)
+                // One navigation graph for both phones (ui/navigation/AppNavGraph.kt),
+                // as NavGraph on Android: each screen's view model lives in its back
+                // stack entry, so a screen left for Settings is still there on the
+                // way back, and the left-edge swipe pops the stack (NavHost's back).
+                val navController = androidx.navigation.compose.rememberNavController()
+                val currentEntry by navController.currentBackStackEntryAsState()
+                val route = currentEntry?.destination?.route
+                fun go(to: String) {
+                    runCatching { navController.navigate(to) { launchSingleTop = true } }
                 }
+                val navHost = remember { IosAppNavHost(autoNav = autoNav, navHook = navHook, studioCapture = studioCapture, studioSheet = studioSheet) }
+                // SIMCTL_CHILD_EUC_SCREEN opens a screen over the dashboard: scan, settings,
+                // flic, trips, trip, trip:<id>, tripmeter, metric:<key>, charging,
+                // charging:details, route, studio, studio:<trip id>. "metric:VOLTAGE"
+                // takes the dashboard's route argument.
                 LaunchedEffect(Unit) {
-                    if (screenAfterSecs > 0 && startScreen != null) {
-                        kotlinx.coroutines.delay(screenAfterSecs * 1000L)
-                        screen = startScreen.substringBefore(':')
-                    }
+                    val start = startScreen ?: return@LaunchedEffect
+                    if (screenAfterSecs > 0) kotlinx.coroutines.delay(screenAfterSecs * 1000L)
+                    launchRoute(start, settingsTab)?.let { go(it) }
                 }
-                var metricArg by remember { mutableStateOf(startScreen?.substringAfter(':', "BATTERY") ?: "BATTERY") }
-                // The trip the viewer shows ("trip:12"); blank opens the newest.
-                var tripArg by remember { mutableStateOf(if (startScreen?.startsWith("trip:") == true) startScreen.substringAfter(':') else "") }
-                // The trip the Overlay Studio replays ("studio:12"), or none for live.
-                var studioTrip by remember {
-                    mutableStateOf(if (startScreen?.startsWith("studio:") == true) startScreen.substringAfter(':').toLongOrNull() else null)
-                }
-                // Where the studio's close goes back to.
-                var studioBack by remember { mutableStateOf("dashboard") }
-                // Where the trip viewer goes back to: the trip list, or the
-                // dashboard when its TRIP tile or menu opened it.
-                var tripBack by remember { mutableStateOf("trips") }
-                // Where the metric detail goes back to: the dashboard, or the charging monitor's history.
-                var metricBack by remember { mutableStateOf("dashboard") }
-                // Settings goes back to where it was opened from (the dashboard, the charging monitor or the route builder).
-                var settingsBack by remember { mutableStateOf("dashboard") }
-                // Where the charging monitor goes back to: the dashboard, or the
-                // screen a charge alert's tap opened it over.
-                var chargingBack by remember { mutableStateOf("dashboard") }
-                // The route builder's view model lives while the builder or the
-                // Navigation settings it opens show, as its back stack entry does
-                // on Android, and goes when the rider leaves it for the dashboard.
-                val routeStore = remember { ViewModelStore() }
-                val dashboardStore = remember { ViewModelStore() }
-                DisposableEffect(dashboardStore) { onDispose { dashboardStore.clear() } }
-                DisposableEffect(routeStore) { onDispose { routeStore.clear() } }
-                val leaveRoute = {
-                    routeStore.clear()
-                    screen = "dashboard"
-                }
-                // "charging:details" opens the monitor with its details flyout up, as the battery icon's hold does.
-                var chargingDetails by remember { mutableStateOf(startScreen == "charging:details") }
                 // A charge alert's tap opens the monitor, as MainActivity does with ChargingMonitorLaunch.
                 val chargingRequested by ChargingMonitorLaunch.pending.collectAsState()
                 LaunchedEffect(chargingRequested) {
-                    if (ChargingMonitorLaunch.consume()) {
-                        chargingDetails = false
-                        // Back returns to where the rider was, as Android's back stack does.
-                        if (screen != "charging") chargingBack = backTargetFrom(screen, "charging")
-                        screen = "charging"
-                    }
+                    if (ChargingMonitorLaunch.consume()) go(Screen.ChargingMonitor.createRoute())
                 }
-                var leaderboardTab by remember { mutableStateOf(settingsTab) }
                 // The crew pass sends a rider with no leaderboard profile to join one.
                 val toLeaderboard by IosCrews.openLeaderboard.collectAsState()
                 LaunchedEffect(toLeaderboard) {
-                    if (toLeaderboard > 0) {
-                        leaderboardTab = SETTINGS_TAB_CLOUD
-                        if (screen != "settings") settingsBack = backTargetFrom(screen, "settings")
-                        screen = "settings"
-                    }
+                    if (toLeaderboard > 0) go(Screen.Settings.createRoute(SETTINGS_TAB_CLOUD))
                 }
                 // A share or route link opened from outside (IosLinks) goes to the
                 // route builder, which asks the rider about it, as MainActivity does.
                 val linkedPlace by IosAppGraph.incomingShares.pending.collectAsState()
                 val linkedJoin by IosAppGraph.pendingShareJoin.pending.collectAsState()
                 LaunchedEffect(linkedPlace, linkedJoin) {
-                    if (linkedPlace != null || linkedJoin != null) screen = "route"
+                    if (linkedPlace != null || linkedJoin != null) go(Screen.RouteBuilder.route)
                 }
                 // Which screens may turn to landscape, from the rider's rotate
                 // settings, as MainActivity sets requestedOrientation per route.
                 // Lockdown and the Studio stay portrait, as there.
                 val rotation by IosAppGraph.settings.settings.collectAsState(initial = null)
                 // The Overlay Studio holds picture-in-picture off, as PipHost.suppressPip does.
-                LaunchedEffect(screen) { com.eried.eucplanet.app.IosPip.suppressed.value = screen == "studio" }
-                LaunchedEffect(screen, rotation, lockedDown) {
+                LaunchedEffect(route) { com.eried.eucplanet.app.IosPip.suppressed.value = route == Screen.OverlayStudio.route }
+                LaunchedEffect(route, rotation, lockedDown) {
                     val s = rotation
-                    statusBar.allowLandscape = !lockedDown && s != null && when (screen) {
-                        "dashboard" -> s.rotateDashboard
-                        "route" -> s.rotateNavigator
-                        "studio" -> false
-                        "settings" -> s.rotateSettings
-                        "trip" -> s.rotateTripDetail
-                        "trips" -> s.rotateTripList
+                    statusBar.allowLandscape = !lockedDown && s != null && when (route) {
+                        Screen.Dashboard.route, null -> s.rotateDashboard
+                        Screen.RouteBuilder.route -> s.rotateNavigator
+                        Screen.OverlayStudio.route -> false
+                        Screen.Settings.route -> s.rotateSettings
+                        Screen.TripDetail.route -> s.rotateTripDetail
+                        Screen.Recording.route -> s.rotateTripList
                         else -> s.rotateOtherScreens
                     }
                 }
@@ -288,282 +260,16 @@ fun MainViewController(): UIViewController {
                     modifier = Modifier.fillMaxSize(),
                     color = androidx.compose.material3.MaterialTheme.colorScheme.background,
                 ) { Box(Modifier.fillMaxSize()) {
-                when (screen) {
-                    "scan" -> {
-                        // Owned by a store cleared when the screen leaves, so the
-                        // view model's onCleared re-arms auto-connect, as on Android.
-                        val store = remember { ViewModelStore() }
-                        val scanVm = remember {
-                            ViewModelProvider.create(
-                                store,
-                                viewModelFactory { initializer { IosAppGraph.scanViewModel() } },
-                            )[ScanViewModel::class]
-                        }
-                        DisposableEffect(store) { onDispose { store.clear() } }
-                        IosBackHandler { screen = "dashboard" }
-                        ScanScreen(
-                            onDeviceSelected = { screen = "dashboard" },
-                            onBack = { screen = "dashboard" },
-                            viewModel = scanVm,
-                            host = IosScanHost,
-                        )
-                    }
-                    "settings" -> {
-                        val settingsVm = rememberViewModel { IosAppGraph.settingsViewModel() }
-                        IosBackHandler { screen = settingsBack }
-                        SettingsScreen(
-                            onBack = { screen = settingsBack },
-                            initialTab = leaderboardTab,
-                            viewModel = settingsVm,
-                            host = IosSettingsHost,
-                            // SIMCTL_CHILD_EUC_SETTINGS_QUERY="microphone" opens Settings
-                            // searched, to reach a row below the fold on the simulator.
-                            initialQuery = (NSProcessInfo.processInfo.environment["EUC_SETTINGS_QUERY"] as? String).orEmpty(),
-                        )
-                    }
-                    // One branch, so the trip list and the trip viewer share the view
-                    // model, as NavGraph hands Recording's to TripDetail on Android.
-                    "trips", "trip" -> {
-                        val recordingVm = rememberViewModel { IosAppGraph.recordingViewModel() }
-                        // Before the screen, so the screen's own handler (a trip
-                        // import swallows back) is the newer one and wins.
-                        IosBackHandler { screen = if (screen == "trips") "dashboard" else tripBack }
-                        if (screen == "trips") {
-                            RecordingScreen(
-                                onBack = { screen = "dashboard" },
-                                onViewTrip = { trip ->
-                                    tripArg = trip.id.toString()
-                                    tripBack = "trips"
-                                    screen = "trip"
-                                },
-                                onOpenBackupSettings = {
-                                    leaderboardTab = SETTINGS_TAB_CLOUD
-                                    settingsBack = "trips"
-                                    screen = "settings"
-                                },
-                                onReplayTrip = { id ->
-                                    studioTrip = id
-                                    studioBack = "trips"
-                                    screen = "studio"
-                                },
-                                viewModel = recordingVm,
-                                host = IosRecordingHost,
-                            )
-                        } else {
-                            // "trip:<id>", or "trip" alone for the newest trip.
-                            val trips by recordingVm.trips.collectAsState()
-                            val trip = tripArg.toLongOrNull()?.let { id -> trips.find { it.id == id } }
-                                ?: if (tripArg.isBlank()) trips.firstOrNull() else null
-                            // A trip that is gone (deleted, or a stale link) goes back,
-                            // as NavGraph pops TripDetail when the trip is not found.
-                            LaunchedEffect(tripArg, trips) {
-                                val id = tripArg.toLongOrNull()
-                                val gone = if (id == null) tripArg.isNotBlank()
-                                    else trips.isNotEmpty() && trips.none { it.id == id } && recordingVm.getTripById(id) == null
-                                if (gone) {
-                                    Log.w("EucNav", "TripDetail: trip $tripArg not found, going back")
-                                    screen = tripBack
-                                }
-                            }
-                            if (trip != null) {
-                                TripDetailScreen(
-                                    trip = trip,
-                                    onBack = { screen = tripBack },
-                                    onReplayTrip = { id ->
-                                        tripArg = trip.id.toString()
-                                        studioTrip = id
-                                        studioBack = "trip"
-                                        screen = "studio"
-                                    },
-                                    viewModel = recordingVm,
-                                    host = IosTripDetailHost,
-                                )
-                            }
-                        }
-                    }
-                    "tripmeter" -> {
-                        val tripMeterVm = rememberViewModel {
-                            TripMeterDetailViewModel(IosTripMeter.meter, IosAppGraph.settings)
-                        }
-                        IosBackHandler { screen = "dashboard" }
-                        TripMeterDetailScreen(onBack = { screen = "dashboard" }, viewModel = tripMeterVm)
-                    }
-                    "metric" -> {
-                        val metricVm = rememberViewModel {
-                            MetricDetailViewModel(IosAppGraph.wheel, IosAppGraph.settings)
-                        }
-                        val route = remember(metricArg) { MetricDetailRoute.parse(metricArg) }
-                        IosBackHandler { screen = metricBack }
-                        key(metricArg) {
-                            MetricDetailScreen(
-                                metricKeys = route.keys,
-                                onBack = { screen = metricBack },
-                                initialTabIndex = route.initialIndex,
-                                viewModel = metricVm,
-                            )
-                        }
-                    }
-                    "charging" -> {
-                        val chargingVm = rememberViewModel { IosAppGraph.chargingViewModel() }
-                        IosBackHandler { screen = chargingBack }
-                        key(chargingDetails) {
-                            ChargingMonitorScreen(
-                                onBack = { screen = chargingBack },
-                                onOpenHistory = {
-                                    metricArg = "BATTERY"
-                                    metricBack = "charging"
-                                    screen = "metric"
-                                },
-                                onOpenSettings = {
-                                    leaderboardTab = SETTINGS_TAB_CHARGING
-                                    settingsBack = "charging"
-                                    screen = "settings"
-                                },
-                                initialDetailsOpen = chargingDetails,
-                                viewModel = chargingVm,
-                                host = IosChargingHost,
-                            )
-                        }
-                    }
-                    "route" -> {
-                        val routeVm = remember(routeStore) {
-                            ViewModelProvider.create(
-                                routeStore,
-                                viewModelFactory { initializer { IosAppGraph.routeBuilderViewModel() } },
-                            )[com.eried.eucplanet.ui.navigator.RouteBuilderViewModel::class]
-                        }
-                        // The screen registers its own back (host.BackHandler), which wins.
-                        IosBackHandler { leaveRoute() }
-                        if (autoNav) LaunchedEffect(routeVm) {
-                            // Once the stops are back and the phone has a fix.
-                            while (routeVm.waypoints.value.isEmpty() || routeVm.currentLocation.value == null) {
-                                kotlinx.coroutines.delay(500)
-                            }
-                            kotlinx.coroutines.delay(1_500)
-                            if (!routeVm.navRunning.value) {
-                                Log.i("RouteBuilder", "EUC_NAV: starting turn-by-turn")
-                                routeVm.startNavigation(com.eried.eucplanet.data.model.NavMode.TURN_BY_TURN, force = true) {}
-                            }
-                            if (navHook == "dashboard") {
-                                kotlinx.coroutines.delay(5_000)
-                                leaveRoute()
-                            }
-                        }
-                        com.eried.eucplanet.ui.navigator.RouteBuilderScreen(
-                            onExit = { leaveRoute() },
-                            onOpenNavSettings = {
-                                leaderboardTab = SETTINGS_TAB_NAVIGATION
-                                settingsBack = "route"
-                                screen = "settings"
-                            },
-                            viewModel = routeVm,
-                            host = com.eried.eucplanet.app.IosRouteBuilderHost,
-                        )
-                    }
-                    // The Overlay Studio, live or replaying a trip (SIMCTL_CHILD_EUC_SCREEN=studio, studio:<trip id>).
-                    "studio" -> {
-                        val studioVm = rememberViewModel { IosAppGraph.overlayStudioViewModel() }
-                        val studioHost = remember { com.eried.eucplanet.app.IosStudioHost() }
-                        val leaveStudio = {
-                            screen = studioBack
-                            studioBack = "dashboard"
-                        }
-                        // The screen registers its own back (host.BackHandler) while it records, which wins.
-                        IosBackHandler { leaveStudio() }
-                        LaunchedEffect(studioVm) { applyStudioHooks(studioVm) }
-                        key(studioTrip) {
-                            com.eried.eucplanet.ui.studio.OverlayStudioScreen(
-                                onBack = { leaveStudio() },
-                                onOpenBackupSettings = {
-                                    leaderboardTab = SETTINGS_TAB_CLOUD
-                                    settingsBack = "studio"
-                                    screen = "settings"
-                                },
-                                replayTripId = studioTrip,
-                                viewModel = studioVm,
-                                host = studioHost,
-                                scriptedCapture = studioCapture,
-                                scriptedSheet = studioSheet,
-                            )
-                        }
-                    }
-                    "flic" -> {
-                        val flicVm = rememberViewModel { FlicViewModel(IosAppGraph.settings, IosFlic) }
-                        IosBackHandler { screen = "settings" }
-                        FlicScreen(
-                            onBack = { screen = "settings" },
-                            viewModel = flicVm,
-                            voiceCommands = com.eried.eucplanet.ui.settings.SettingsRow.VOICE_COMMANDS !in IosSettingsHost.hiddenRows,
-                            phoneVolume = com.eried.eucplanet.ui.settings.SettingsRow.PHONE_VOLUME !in IosSettingsHost.hiddenRows,
-                            musicPlayer = IosSettingsHost.drivesMusicPlayer,
-                        )
-                    }
-                    else -> {
-                        // One for the app's life, as the dashboard's back stack entry
-                        // keeps it on Android (it is the graph's root).
-                        val viewModel = remember(dashboardStore) {
-                            ViewModelProvider.create(
-                                dashboardStore,
-                                viewModelFactory { initializer { IosAppGraph.dashboardViewModel() } },
-                            )[com.eried.eucplanet.ui.dashboard.DashboardViewModel::class]
-                        }
-                        // The GPS icon follows the location grant, which CoreLocation
-                        // reports a moment after launch and whenever the rider changes it.
-                        LaunchedEffect(viewModel) {
-                            IosLocation.authorized.collect { viewModel.refreshLocationPermission() }
-                        }
-                        val host = remember { IosDashboardHost() }
-                        DashboardScreen(
-                            onNavigateToScan = { screen = "scan" },
-                            onNavigateToSettings = { tab ->
-                                leaderboardTab = tab ?: 0
-                                settingsBack = "dashboard"
-                                screen = "settings"
-                            },
-                            onNavigateToCharging = {
-                                chargingDetails = false
-                                chargingBack = "dashboard"
-                                screen = "charging"
-                            },
-                            onNavigateToChargingDetails = {
-                                chargingDetails = true
-                                chargingBack = "dashboard"
-                                screen = "charging"
-                            },
-                            onNavigateToRecording = { screen = "trips" },
-                            onNavigateToFlic = {
-                                leaderboardTab = SETTINGS_TAB_INTEGRATION
-                                settingsBack = "dashboard"
-                                screen = "settings"
-                            },
-                            onNavigateToTripDetail = { id ->
-                                tripArg = id.toString()
-                                tripBack = "dashboard"
-                                screen = "trip"
-                            },
-                            onNavigateToTripMeter = { screen = "tripmeter" },
-                            onNavigateToMetric = { metric ->
-                                metricArg = metric
-                                metricBack = "dashboard"
-                                screen = "metric"
-                            },
-                            onNavigateToNavigator = { screen = "route" },
-                            onNavigateToStudio = {
-                                studioTrip = null
-                                studioBack = "dashboard"
-                                screen = "studio"
-                            },
-                            viewModel = viewModel,
-                            host = host,
-                        )
-                    }
-                }
+                // The left-edge swipe pops the stack through the graph's own NavHost
+                // (IosBackSwipeBridge replays it to it); a screen's own handler (a
+                // recording Studio, a trip import) is newer and still wins.
+                AppNavGraph(navController, navHost)
                 // The turn cue popup over every screen, as MainActivity mounts it;
                 // the route builder shows the cue on its own map instead.
                 val overlayVm = rememberViewModel { IosAppGraph.navigationOverlayViewModel() }
                 com.eried.eucplanet.ui.navigator.NavigationOverlay(
-                    onOpenMap = { screen = "route" },
-                    suppressOnPhone = screen == "route",
+                    onOpenMap = { go(Screen.RouteBuilder.route) },
+                    suppressOnPhone = route == Screen.RouteBuilder.route,
                     viewModel = overlayVm,
                 )
                 // Notices from code with no screen (AppNotifier), as MainActivity's
@@ -604,13 +310,14 @@ fun MainViewController(): UIViewController {
                 val overlayScope = androidx.compose.runtime.rememberCoroutineScope()
                 serviceSnapshot?.takeIf { serviceOpen && !lockedDown }?.let { snap ->
                     val state = com.eried.eucplanet.diagnostics.ServiceOverlayState
-                    fun go(to: String) {
-                        screen = to
+                    // As MainActivity's overlay: navigate, then close the overlay.
+                    fun open(to: String) {
+                        go(to)
                         state.dismiss()
                     }
                     fun dashboardDialog(name: String) {
                         com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open(name)
-                        go("dashboard")
+                        open(Screen.Dashboard.route)
                     }
                     com.eried.eucplanet.diagnostics.ServiceModeOverlay(
                         snapshot = snap,
@@ -618,21 +325,13 @@ fun MainViewController(): UIViewController {
                             com.eried.eucplanet.data.model.dispatchAction(
                                 key,
                                 ui = object : com.eried.eucplanet.data.model.ActionUi {
-                                    override fun openNavigation() = go("route")
-                                    override fun openStudio() {
-                                        studioTrip = null
-                                        studioBack = "dashboard"
-                                        go("studio")
-                                    }
+                                    override fun openNavigation() = open(Screen.RouteBuilder.route)
+                                    override fun openStudio() = open(Screen.OverlayStudio.createRoute(null))
                                     override fun openAbout() = dashboardDialog("about")
                                     override fun openService() = dashboardDialog("service")
-                                    override fun openTrips() = go("trips")
+                                    override fun openTrips() = open(Screen.Recording.route)
                                     override fun openWeather() = dashboardDialog("weather")
-                                    override fun openCharging() {
-                                        chargingDetails = false
-                                        chargingBack = "dashboard"
-                                        go("charging")
-                                    }
+                                    override fun openCharging() = open(Screen.ChargingMonitor.createRoute())
                                     override fun toggleUnits() {
                                         overlayScope.launch { IosAppGraph.settings.update(IosAppGraph.settings.get().withUnitsToggled()) }
                                     }
@@ -686,19 +385,6 @@ fun MainViewController(): UIViewController {
     return statusBar
 }
 
-/**
- * Where a screen opened from outside the normal flow (a charge alert's tap,
- * the crew pass) goes back to: the screen the rider was on, unless that
- * screen's own back leads to [opened], which would make a loop, or it is
- * one of the screens whose back is fixed to Settings.
- */
-private fun backTargetFrom(current: String, opened: String): String = when {
-    current == opened -> "dashboard"
-    current == "flic" -> "dashboard" // its back goes to Settings
-    opened == "charging" && current in setOf("settings", "metric") -> "dashboard"
-    else -> current
-}
-
 /** What Service mode's overlay shows, read now, as MainActivity.buildServiceOverlaySnapshot. */
 private fun serviceOverlaySnapshot(): com.eried.eucplanet.diagnostics.ServiceOverlaySnapshot {
     val s = IosAppGraph.settings.current.value
@@ -726,18 +412,6 @@ private fun serviceOverlaySnapshot(): com.eried.eucplanet.diagnostics.ServiceOve
     )
 }
 
-/** SettingsScreen's "Backups & leaderboards" section, LeaderboardSetupLaunch.SETTINGS_TAB_CLOUD on Android. */
-private const val SETTINGS_TAB_CLOUD = 4
-
-/** The section the dashboard's Flic indicator opens, Screen.Settings.createRoute(7) on Android. */
-private const val SETTINGS_TAB_INTEGRATION = 7
-
-/** The section the route builder's settings item opens, Screen.Settings.createRoute(8) on Android. */
-private const val SETTINGS_TAB_NAVIGATION = 8
-
-/** The section the charging monitor's Settings item opens, Screen.Settings.createRoute(9) on Android. */
-private const val SETTINGS_TAB_CHARGING = 9
-
 /**
  * The studio's launch hooks, for scripted runs: SIMCTL_CHILD_EUC_STUDIO_PRESET
  * loads a starter ("Race") or, failing that, a saved preset of that name;
@@ -760,4 +434,117 @@ private fun applyStudioHooks(vm: com.eried.eucplanet.ui.studio.OverlayStudioView
         vm.setReplayPhotoFormat(com.eried.eucplanet.ui.studio.ReplayPhotoFormat.fromKey(it.uppercase()))
     }
     (env["EUC_STUDIO_SCALE"] as? String)?.toIntOrNull()?.let { vm.setReplayScale(it.coerceIn(25, 100)) }
+}
+
+/**
+ * The route a SIMCTL_CHILD_EUC_SCREEN hook opens over the dashboard, or null
+ * for the dashboard itself. [settingsTab] is EUC_SETTINGS_TAB.
+ */
+private fun launchRoute(hook: String, settingsTab: Int): String? {
+    val name = hook.substringBefore(':')
+    val arg = hook.substringAfter(':', "")
+    return when (name) {
+        "scan" -> Screen.Scan.route
+        "settings" -> Screen.Settings.createRoute(settingsTab)
+        "flic" -> Screen.Flic.route
+        "trips" -> Screen.Recording.route
+        "trip" -> Screen.TripDetail.createRoute(arg.toLongOrNull() ?: Screen.TripDetail.NEWEST)
+        "tripmeter" -> Screen.TripMeterDetail.route
+        "metric" -> Screen.MetricDetail.createRoute(arg.ifBlank { "BATTERY" })
+        "charging" -> Screen.ChargingMonitor.createRoute(details = arg == "details")
+        "route" -> Screen.RouteBuilder.route
+        "studio" -> Screen.OverlayStudio.createRoute(arg.toLongOrNull())
+        else -> null
+    }
+}
+
+/** A view model made in the back stack entry that asks, as koinViewModel() on Android. */
+@Composable
+private inline fun <reified T : androidx.lifecycle.ViewModel> entryViewModel(
+    owner: androidx.lifecycle.ViewModelStoreOwner? = null,
+    noinline create: () -> T,
+): T = androidx.lifecycle.viewmodel.compose.viewModel(
+    viewModelStoreOwner = owner ?: checkNotNull(androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner.current),
+) { create() }
+
+/**
+ * The iPhone's side of the shared graph: its view models from IosAppGraph
+ * and its screen hosts, plus the simulator hooks ([autoNav], [navHook] and
+ * the Studio's scripted runs).
+ */
+private class IosAppNavHost(
+    private val autoNav: Boolean,
+    private val navHook: String?,
+    private val studioCapture: com.eried.eucplanet.ui.studio.StudioScriptedCapture?,
+    private val studioSheet: com.eried.eucplanet.ui.studio.StudioScriptedSheet?,
+) : com.eried.eucplanet.ui.navigation.AppNavHost {
+    @Composable override fun dashboardViewModel() = entryViewModel { IosAppGraph.dashboardViewModel() }
+    @Composable override fun dashboardHost(): com.eried.eucplanet.ui.dashboard.DashboardHost = remember { IosDashboardHost() }
+
+    // The GPS icon follows the location grant, which CoreLocation reports a
+    // moment after launch and whenever the rider changes it.
+    @Composable
+    override fun DashboardShown(viewModel: com.eried.eucplanet.ui.dashboard.DashboardViewModel) {
+        LaunchedEffect(viewModel) { IosLocation.authorized.collect { viewModel.refreshLocationPermission() } }
+    }
+
+    // Cleared when the screen leaves, so the view model's onCleared re-arms auto-connect, as on Android.
+    @Composable override fun scanViewModel() = entryViewModel { IosAppGraph.scanViewModel() }
+    @Composable override fun scanHost(): com.eried.eucplanet.ui.scan.ScanHost = IosScanHost
+    @Composable override fun settingsViewModel() = entryViewModel { IosAppGraph.settingsViewModel() }
+    @Composable override fun settingsHost(): com.eried.eucplanet.ui.settings.SettingsHost = IosSettingsHost
+
+    // SIMCTL_CHILD_EUC_SETTINGS_QUERY="microphone" opens Settings searched, to
+    // reach a row below the fold on the simulator.
+    override val settingsInitialQuery: String =
+        (NSProcessInfo.processInfo.environment["EUC_SETTINGS_QUERY"] as? String).orEmpty()
+
+    @Composable override fun flicViewModel() = entryViewModel { FlicViewModel(IosAppGraph.settings, IosFlic) }
+    override val flicVoiceCommands = com.eried.eucplanet.ui.settings.SettingsRow.VOICE_COMMANDS !in IosSettingsHost.hiddenRows
+    override val flicPhoneVolume = com.eried.eucplanet.ui.settings.SettingsRow.PHONE_VOLUME !in IosSettingsHost.hiddenRows
+    override val flicMusicPlayer = IosSettingsHost.drivesMusicPlayer
+
+    @Composable override fun studioViewModel() = entryViewModel { IosAppGraph.overlayStudioViewModel() }
+    @Composable override fun studioHost(): com.eried.eucplanet.ui.studio.StudioHost = remember { com.eried.eucplanet.app.IosStudioHost() }
+    override val studioScriptedCapture = studioCapture
+    override val studioScriptedSheet = studioSheet
+
+    @Composable
+    override fun StudioShown(viewModel: com.eried.eucplanet.ui.studio.OverlayStudioViewModel) {
+        LaunchedEffect(viewModel) { applyStudioHooks(viewModel) }
+    }
+
+    @Composable override fun routeBuilderViewModel() = entryViewModel { IosAppGraph.routeBuilderViewModel() }
+    @Composable override fun routeBuilderHost(): com.eried.eucplanet.ui.navigator.RouteBuilderHost = com.eried.eucplanet.app.IosRouteBuilderHost
+
+    // SIMCTL_CHILD_EUC_NAV=1 starts turn-by-turn on the planned stops once there
+    // is a fix, as the Start button does; =dashboard then leaves the builder.
+    @Composable
+    override fun RouteBuilderShown(viewModel: com.eried.eucplanet.ui.navigator.RouteBuilderViewModel, onLeave: () -> Unit) {
+        if (!autoNav) return
+        LaunchedEffect(viewModel) {
+            while (viewModel.waypoints.value.isEmpty() || viewModel.currentLocation.value == null) {
+                kotlinx.coroutines.delay(500)
+            }
+            kotlinx.coroutines.delay(1_500)
+            if (!viewModel.navRunning.value) {
+                Log.i("RouteBuilder", "EUC_NAV: starting turn-by-turn")
+                viewModel.startNavigation(com.eried.eucplanet.data.model.NavMode.TURN_BY_TURN, force = true) {}
+            }
+            if (navHook == "dashboard") {
+                kotlinx.coroutines.delay(5_000)
+                onLeave()
+            }
+        }
+    }
+
+    @Composable
+    override fun recordingViewModel(owner: androidx.lifecycle.ViewModelStoreOwner?) =
+        entryViewModel(owner) { IosAppGraph.recordingViewModel() }
+    @Composable override fun recordingHost(): com.eried.eucplanet.ui.recording.RecordingHost = IosRecordingHost
+    @Composable override fun tripDetailHost(): com.eried.eucplanet.ui.recording.TripDetailHost = IosTripDetailHost
+    @Composable override fun metricDetailViewModel() = entryViewModel { MetricDetailViewModel(IosAppGraph.wheel, IosAppGraph.settings) }
+    @Composable override fun tripMeterViewModel() = entryViewModel { TripMeterDetailViewModel(IosTripMeter.meter, IosAppGraph.settings) }
+    @Composable override fun chargingViewModel() = entryViewModel { IosAppGraph.chargingViewModel() }
+    @Composable override fun chargingHost(): com.eried.eucplanet.ui.charging.ChargingHost = IosChargingHost
 }

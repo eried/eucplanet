@@ -1,5 +1,7 @@
 package com.eried.eucplanet.util
 
+import com.eried.eucplanet.platform.System
+
 /**
  * Ignores rapid repeat events within [intervalMs]. Fix for black-screen flicker
  * when a double-tap triggers two navigations before the first one resumes.

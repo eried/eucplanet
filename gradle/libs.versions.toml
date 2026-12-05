@@ -18,7 +18,10 @@ cmpMaterialIcons = "1.7.3"
 # The JetBrains lifecycle line for the shared view models; on Android it
 # resolves to androidx.lifecycle, which the app already pins higher.
 cmpLifecycle = "2.9.6"
-navigation = "2.8.5"
+# The navigation graph both phones share (ui/navigation/AppNavGraph.kt); 2.9.2 is
+# the line built on lifecycle 2.9.6. On Android it resolves to androidx.navigation.
+cmpNavigation = "2.9.2"
+navigation = "2.9.7"
 maplibre = "11.5.2"
 datastore = "1.1.1"
 work = "2.9.1"
@@ -100,6 +103,7 @@ cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundatio
 cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
 cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "cmpMaterial3" }
 cmp-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "cmpLifecycle" }
+cmp-navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "cmpNavigation" }
 cmp-lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "cmpLifecycle" }
 cmp-material-icons = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "cmpMaterialIcons" }
 cmp-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }

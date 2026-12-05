@@ -56,6 +56,10 @@ internal fun IosBackSwipeBridge() {
                 scope.launch {
                     isBackEnabled = false
                     try {
+                        // A start first: a predictive handler (the navigation
+                        // graph's NavHost) ignores a completion it never saw begin.
+                        // An instant handler (a dialog's) acts on the completion alone.
+                        input.backStarted(androidx.navigationevent.NavigationEvent())
                         input.backCompleted()
                     } finally {
                         isBackEnabled = true
@@ -68,6 +72,37 @@ internal fun IosBackSwipeBridge() {
             bridge.remove()
             dispatcher.removeInput(input)
             scope.cancel()
+        }
+    }
+}
+
+/**
+ * SIMCTL_CHILD_EUC_BACK_AT="12,18" sends a left-edge swipe's back events
+ * (start, progress, completion) that many seconds after launch, into the same
+ * dispatcher the swipe feeds, for scripted runs: the simulator's synthetic
+ * touches do not trigger the edge gesture. Mounted once at the root.
+ */
+@OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+@Composable
+internal fun IosScriptedBack(secondsAfterLaunch: List<Int>) {
+    if (secondsAfterLaunch.isEmpty()) return
+    val owner = androidx.compose.ui.backhandler.LocalCompatNavigationEventDispatcherOwner.current ?: return
+    val dispatcher = owner.navigationEventDispatcher
+    androidx.compose.runtime.LaunchedEffect(dispatcher) {
+        val input = androidx.navigationevent.DirectNavigationEventInput()
+        dispatcher.addInput(input)
+        try {
+            var elapsed = 0
+            for (at in secondsAfterLaunch.sorted()) {
+                kotlinx.coroutines.delay((at - elapsed).coerceAtLeast(0) * 1000L)
+                elapsed = at
+                com.eried.eucplanet.platform.Log.i("EucBack", "scripted swipe at ${at}s")
+                input.backStarted(androidx.navigationevent.NavigationEvent())
+                input.backProgressed(androidx.navigationevent.NavigationEvent())
+                input.backCompleted()
+            }
+        } finally {
+            dispatcher.removeInput(input)
         }
     }
 }
