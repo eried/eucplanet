@@ -13,7 +13,10 @@ import org.koin.dsl.module
 val companionModule = module {
     singleOf(::WearBridge)
     singleOf(::WearMapBridge)
-    singleOf(::WatchVibrator)
+    // The Garmin bridge is handed over lazily: it needs Flic, Flic needs the
+    // alarm engine and the alarm engine needs this vibrator, a cycle Koin
+    // would recurse into at start-up.
+    single { WatchVibrator(get(), get(), inject()) }
     singleOf(::GarminBridge)
     singleOf(::AmazfitBridge)
     singleOf(::AmazfitInbox)

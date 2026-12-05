@@ -23,7 +23,8 @@ import java.nio.ByteOrder
  */
 class WatchVibrator(
     private val context: Context,
-    private val amazfitInbox: com.eried.eucplanet.amazfit.AmazfitInbox
+    private val amazfitInbox: com.eried.eucplanet.amazfit.AmazfitInbox,
+    private val garminBridge: Lazy<com.eried.eucplanet.garmin.GarminBridge>,
 ) {
     companion object {
         private const val TAG = "WatchVibrator"
@@ -35,12 +36,16 @@ class WatchVibrator(
     fun vibrate(durationMs: Int) {
         val ms = durationMs.coerceIn(50, 5000)
         // Amazfit cannot be pushed to; the hint rides in the next poll from the watch.
-        amazfitInbox.enqueue(
+        amazfitInbox.offerVibrate(
             mapOf(
                 com.eried.eucplanet.amazfit.AmazfitKeys.KIND to com.eried.eucplanet.amazfit.AmazfitKeys.KIND_VIBRATE,
                 com.eried.eucplanet.amazfit.AmazfitKeys.VIBRATE_MS to ms
-            )
+            ),
+            System.currentTimeMillis(),
         )
+        // Garmin is pushed to directly; a phone with no Garmin set up sends nothing.
+        runCatching { garminBridge.value.vibrate(ms) }
+            .onFailure { Log.d(TAG, "Garmin vibrate skipped: ${it.message}") }
         val payload = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(ms).array()
         scope.launch {
             try {

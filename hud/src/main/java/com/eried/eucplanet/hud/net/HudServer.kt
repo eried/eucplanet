@@ -179,10 +179,14 @@ class HudServer(private val context: Context) {
         scope.launch { _peer.collect { HudTileCache.pairedPhone = it } }
     }
 
-    /** Commands the UI wants to send back to the phone. Buffered so a button
-     *  press during a disconnect window isn't silently dropped -- the phone
-     *  will see it when it reconnects. Each command is delivered once. */
-    private val outboundCommands = Channel<HudCommand>(capacity = Channel.UNLIMITED)
+    /** Commands the UI sends back to the phone, while it is linked. Presses
+     *  made without a link used to wait here without limit and all fire on
+     *  reconnect: the light toggled N times, the horn and record slots late.
+     *  Now they are dropped (see [sendCommand]) and the queue is short. */
+    private val outboundCommands = Channel<HudCommand>(
+        capacity = 16,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+    )
 
     private var server: io.ktor.server.engine.ApplicationEngine? = null
     private var jmdns: JmDNS? = null
@@ -280,6 +284,12 @@ class HudServer(private val context: Context) {
     /** Queue a command to be sent to the connected phone. Returns
      *  immediately; delivery happens on the next outbound frame. */
     fun sendCommand(cmd: HudCommand) {
+        // A press with no phone on the line does nothing, like a button on a
+        // remote that is out of range.
+        if (liveSession == null) {
+            Log.i(TAG, "command dropped, no phone linked: $cmd")
+            return
+        }
         outboundCommands.trySend(cmd)
     }
 
@@ -410,6 +420,13 @@ class HudServer(private val context: Context) {
                     // to track and cancel manually.
                     val sender = launch {
                         for (cmd in outboundCommands) {
+                            // A connection a newer one replaced is still
+                            // unwinding (up to the heartbeat timeout): hand the
+                            // command back for the live socket's sender.
+                            if (connSeq.get() != myConn) {
+                                outboundCommands.trySend(cmd)
+                                break
+                            }
                             try {
                                 send(json.encodeToString<HudCommand>(cmd))
                             } catch (t: Throwable) {

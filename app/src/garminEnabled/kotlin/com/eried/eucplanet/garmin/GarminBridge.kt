@@ -481,8 +481,11 @@ class GarminBridge(
                 }
             }
             cmd == GarminControl.HORN -> wheelRepository.sendHorn()
-            cmd == GarminControl.LIGHT_ON || cmd == GarminControl.LIGHT_OFF ->
-                wheelRepository.toggleLight()
+            cmd == GarminControl.LIGHT_ON || cmd == GarminControl.LIGHT_OFF -> {
+                // The same path as the dashboard and Flic light buttons: auto-lights
+                // steps aside for the session instead of switching it straight back.
+                flicManager.dispatchActionByName("LIGHT_TOGGLE")
+            }
             cmd.startsWith(GarminControl.ACTION_PREFIX) ->
                 flicManager.dispatchActionByName(cmd.removePrefix(GarminControl.ACTION_PREFIX))
             cmd.startsWith(GarminControl.DEBUG_PREFIX) -> {
@@ -638,6 +641,21 @@ class GarminBridge(
         } catch (e: Exception) {
             Log.d(TAG, "farewell publish skipped: ${e.message}")
         }
+    }
+
+    /**
+     * An alarm's watch buzz. The dial has handled [GarminKeys.KIND_VIBRATE]
+     * all along, but nothing on the phone sent it, so a Garmin-only rider's
+     * "vibrate the watch" alarms never buzzed.
+     */
+    fun vibrate(durationMs: Int) {
+        if (!sdkReady || registeredDevices.isEmpty()) return
+        sendToAll(
+            hashMapOf<String, Any>(
+                GarminKeys.KIND to GarminKeys.KIND_VIBRATE,
+                GarminKeys.VIBRATE_MS to durationMs,
+            )
+        )
     }
 
     private fun sendKindToAll(kind: String) {

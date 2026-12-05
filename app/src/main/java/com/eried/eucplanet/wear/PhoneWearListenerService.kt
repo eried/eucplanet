@@ -59,8 +59,11 @@ class PhoneWearListenerService : WearableListenerService() {
         Log.i(TAG, "control from watch: $command")
         when {
             command == CMD_HORN -> wheelRepository.sendHorn()
-            command == CMD_LIGHT_ON || command == CMD_LIGHT_OFF ->
-                wheelRepository.toggleLight()
+            command == CMD_LIGHT_ON || command == CMD_LIGHT_OFF -> {
+                // The same path as the dashboard and Flic light buttons: auto-lights
+                // steps aside for the session instead of switching it straight back.
+                flicManager.dispatchActionByName("LIGHT_TOGGLE")
+            }
             command.startsWith(ACTION_PREFIX) ->
                 flicManager.dispatchActionByName(command.removePrefix(ACTION_PREFIX))
             command.startsWith(DEBUG_PREFIX) -> {
