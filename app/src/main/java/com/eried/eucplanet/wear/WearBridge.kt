@@ -75,75 +75,6 @@ class WearBridge(
         private const val NO_WATCH_POLL_MS = 15_000L
 
         private const val PATH_STATE = "/euc/state"
-        private const val K_CONNECTED = "c"
-        private const val K_SPEED = "s"
-        private const val K_BATTERY = "b"
-        private const val K_PHONE_BATT = "b2"
-        private const val K_VOLTAGE = "v"
-        private const val K_CURRENT = "i"
-        private const val K_PWM = "p"
-        private const val K_TEMP = "t"
-        private const val K_TRIP_KM = "tr"
-        private const val K_TORQUE = "tq"
-        private const val K_LIGHT_ON = "l"
-        private const val K_MAX_SPEED = "ms"
-        private const val K_WHEEL_NAME = "n"
-        private const val K_HAS_HORN = "ch"
-        private const val K_HAS_LIGHT = "cl"
-        private const val K_IMPERIAL = "im"
-        // Resolved per-unit string codes mirroring Units.effective*Unit on the
-        // phone: speed "kmh"/"mph"/"ms"/"kn", distance "km"/"mi"/"m"/"ft"/"mil",
-        // temperature "C"/"F"/"K". An older watch APK ignores these and falls
-        // back to K_IMPERIAL; a newer watch prefers them.
-        private const val K_UNIT_SPEED = "us"
-        private const val K_UNIT_DISTANCE = "ud"
-        private const val K_UNIT_TEMP = "ut"
-        private const val K_ACCENT = "ac"
-        // Packed custom-theme colors for the watch (background/gauge/battery/text).
-        // Field order is fixed by ThemeAccent.packForWatch / WatchColors.
-        private const val K_THEME = "thm"
-        private const val K_TIMESTAMP = "ts"
-        // GPS extra-speed readout, mirrors the phone dashboard's gpsExtraSpeed.
-        // K_GPS_SPEED is Float.NaN when there is nothing to show; K_GPS_SOURCE
-        // is "EXTERNAL" / "PHONE" / "" matching DashboardViewModel's sourceKey.
-        private const val K_GPS_SPEED = "gs"
-        private const val K_GPS_SOURCE = "gsr"
-        // Watch-display option keys mirror WatchKeys.OPT_* on the wear side.
-        private const val K_OPT_KEEP_ON = "wko"
-        private const val K_OPT_KEEP_ON_NAV = "wkn"
-        private const val K_MAP_ENABLED = "wme"
-        private const val K_MAP_SHOW_TELEMETRY = "wmt"
-        private const val K_OPT_SHOW_WHEEL_BATT = "wsb"
-        private const val K_OPT_SHOW_PHONE_BATT = "wpb"
-        private const val K_OPT_SHOW_WATCH_BATT = "wwb"
-        private const val K_OPT_PWM_DISPLAY = "wpd"
-        private const val K_OPT_SHOW_SPEED_UNIT = "wsu"
-        private const val K_OPT_PRIORITIZE_PWM = "wpp"
-        private const val K_OPT_DIAL_ROTATION = "wrot"
-        private const val K_OPT_GAUGE_BAND = "wgb"
-        private const val K_OPT_GAUGE_ORANGE = "wgo"
-        private const val K_OPT_GAUGE_RED = "wgr"
-        private const val K_STEM1_CLICK = "s1c"
-        private const val K_STEM1_HOLD = "s1h"
-        private const val K_STEM2_CLICK = "s2c"
-        private const val K_STEM2_HOLD = "s2h"
-        private const val K_SCREEN1_CLICK = "b1c"
-        private const val K_SCREEN1_HOLD = "b1h"
-        private const val K_SCREEN2_CLICK = "b2c"
-        private const val K_SCREEN2_HOLD = "b2h"
-        private const val K_HAPTIC_ON_ACTION = "hap"
-        // True while Service Mode is recording: the watch reports its input
-        // events back ("debug:" control) only then. Same key as Garmin's.
-        private const val K_DIAG = "dg"
-        // Navigation mirror, only populated when the rider opted in via the
-        // Watch settings. K_NAV_ACTIVE already folds in that toggle and the
-        // phone popup's minimized state, so the watch just shows/hides on it.
-        private const val K_NAV_ACTIVE = "na"
-        private const val K_NAV_ANGLE = "ng"
-        private const val K_NAV_PRIMARY = "np"
-        private const val K_NAV_DISTANCE = "nd"
-        private const val K_NAV_ARRIVED = "nar"
-
         private const val PATH_WAKE = "/euc/wake"
         private const val PATH_QUIT = "/euc/quit"
     }
@@ -329,11 +260,7 @@ class WearBridge(
                     // where effectiveTiltback is the safety-tiltback when legal mode is
                     // on, normal tiltback otherwise. Mirroring that here.
                     val s = settingsRepository.currentOrLoad()
-                    val effTilt = if (wheelRepository.safetySpeedActive.value)
-                        s.safetyTiltbackKmh else s.tiltbackSpeedKmh
-                    // Mirror the phone dashboard's 30 km/h floor so the watch
-                    // gauge stays usable even when the wheel reports no tilt.
-                    val gaugeMax = (((effTilt / 10f).toInt() + 1) * 10f).coerceAtLeast(30f)
+                    val gaugeMax = com.eried.eucplanet.watch.WatchWire.gaugeMaxKmh(s, wheelRepository.safetySpeedActive.value)
                     publish(
                         data = wheelRepository.wheelData.value,
                         state = state,
@@ -357,105 +284,33 @@ class WearBridge(
         settings: AppSettings
     ) {
         try {
-            val nav = navigationEngine.navState.value
+            // The snapshot both phones send their watch (WatchWire, shared with the iPhone).
+            val payload = com.eried.eucplanet.watch.WatchWire.statePayload(
+                data = data,
+                connected = state == ConnectionState.CONNECTED,
+                wheelName = name,
+                maxSpeedKmh = maxSpeed,
+                settings = settings,
+                phoneBatteryPct = phoneBattery.get(android.os.SystemClock.elapsedRealtime()),
+                accentArgb = com.eried.eucplanet.ui.theme.ThemeAccent.primaryArgb(themeController.activeColors.value),
+                packedTheme = packedTheme.get(themeController.activeColors.value),
+                nav = navigationEngine.navState.value,
+                gps = computeGpsExtraSpeed(settings),
+                diagnostics = com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.value,
+                nowMs = System.currentTimeMillis(),
+                // The console's daredevilNN multiplier (1 with no cheat).
+                speedMultiplier = cheatState.speedDisplayMultiplier.value,
+            )
             val request = PutDataMapRequest.create(PATH_STATE).apply {
-                dataMap.putBoolean(K_CONNECTED, state == ConnectionState.CONNECTED)
-                dataMap.putString(K_WHEEL_NAME, name ?: "")
-                // Apply the Quake-console daredevilNN multiplier (1.0 when no cheat).
-                // The watch only renders telemetry, doesn't record, so faking here is safe.
-                dataMap.putFloat(K_SPEED, data.speed * cheatState.speedDisplayMultiplier.value)
-                dataMap.putInt(K_BATTERY, data.batteryPercent)
-                dataMap.putInt(K_PHONE_BATT, phoneBattery.get(android.os.SystemClock.elapsedRealtime()))
-                dataMap.putFloat(K_VOLTAGE, data.voltage)
-                dataMap.putFloat(K_CURRENT, data.current)
-                dataMap.putFloat(K_PWM, data.pwm)
-                dataMap.putFloat(K_TEMP, data.maxTemperature)
-                dataMap.putFloat(K_TRIP_KM, data.tripDistance)
-                dataMap.putFloat(K_TORQUE, data.torque)
-                dataMap.putBoolean(K_LIGHT_ON, data.lightOn)
-                dataMap.putFloat(K_MAX_SPEED, maxSpeed)
-                // V14 family always has horn + light; if/when we add wheels that
-                // don't, gate these on WheelAdapter.capabilities. For now true.
-                dataMap.putBoolean(K_HAS_HORN, true)
-                dataMap.putBoolean(K_HAS_LIGHT, true)
-                // Resolved per-unit codes so the watch can honour knots / m/s /
-                // feet / Kelvin etc. K_IMPERIAL is kept as a coarse fallback for
-                // an out-of-date watch APK that predates these keys.
-                dataMap.putString(K_UNIT_SPEED, com.eried.eucplanet.util.Units.effectiveSpeedUnit(settings))
-                dataMap.putString(K_UNIT_DISTANCE, com.eried.eucplanet.util.Units.effectiveDistanceUnit(settings))
-                dataMap.putString(K_UNIT_TEMP, com.eried.eucplanet.util.Units.effectiveTempUnit(settings))
-                dataMap.putBoolean(K_IMPERIAL, com.eried.eucplanet.util.Units.effectiveSpeedUnit(settings) == "mph")
-                // The active theme's primary as "#AARRGGBB" so the watch follows
-                // the custom theme; the watch parses hex (and still accepts legacy keys).
-                dataMap.putString(
-                    K_ACCENT,
-                    com.eried.eucplanet.ui.theme.ThemeAccent.primaryArgb(
-                        themeController.activeColors.value
-                    )
-                )
-                // Full theme palette so the watch face background, gauge, battery
-                // and text follow the rider's custom theme, not just the accent.
-                dataMap.putString(
-                    K_THEME,
-                    packedTheme.get(themeController.activeColors.value)
-                )
-                dataMap.putBoolean(K_OPT_KEEP_ON, settings.watchKeepScreenOn)
-                dataMap.putBoolean(
-                    K_OPT_KEEP_ON_NAV,
-                    settings.watchMap.keepScreenOnDuringNavigation && nav.active,
-                )
-                dataMap.putBoolean(K_MAP_ENABLED, settings.watchMap.enabled)
-                dataMap.putBoolean(K_MAP_SHOW_TELEMETRY, settings.watchMap.showTelemetry)
-                dataMap.putBoolean(K_OPT_SHOW_WHEEL_BATT, settings.watchShowWheelBattery)
-                dataMap.putBoolean(K_OPT_SHOW_PHONE_BATT, settings.watchShowPhoneBattery)
-                dataMap.putBoolean(K_OPT_SHOW_WATCH_BATT, settings.watchShowWatchBattery)
-                dataMap.putString(K_OPT_PWM_DISPLAY, settings.watchPwmDisplay)
-                dataMap.putBoolean(K_OPT_SHOW_SPEED_UNIT, settings.watchShowSpeedUnit)
-                dataMap.putBoolean(K_OPT_PRIORITIZE_PWM, settings.watchPrioritizePwm)
-                dataMap.putInt(K_OPT_DIAL_ROTATION, settings.watchDialRotationDeg)
-                dataMap.putBoolean(K_OPT_GAUGE_BAND, settings.showGaugeColorBand)
-                dataMap.putInt(K_OPT_GAUGE_ORANGE, settings.gaugeOrangeThresholdPct)
-                dataMap.putInt(K_OPT_GAUGE_RED, settings.gaugeRedThresholdPct)
-                dataMap.putString(K_STEM1_CLICK, settings.watchStem1Click)
-                dataMap.putString(K_STEM1_HOLD, settings.watchStem1Hold)
-                dataMap.putString(K_STEM2_CLICK, settings.watchStem2Click)
-                dataMap.putString(K_STEM2_HOLD, settings.watchStem2Hold)
-                dataMap.putString(K_SCREEN1_CLICK, settings.watchScreen1Click)
-                dataMap.putString(K_SCREEN1_HOLD, settings.watchScreen1Hold)
-                dataMap.putString(K_SCREEN2_CLICK, settings.watchScreen2Click)
-                dataMap.putString(K_SCREEN2_HOLD, settings.watchScreen2Hold)
-                dataMap.putBoolean(K_HAPTIC_ON_ACTION, settings.watchHapticOnAction)
-                dataMap.putBoolean(
-                    K_DIAG,
-                    com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.value
-                )
-                // GPS extra speed: computed exactly like DashboardViewModel.
-                // gpsExtraSpeed so the watch mirrors the phone dashboard.
-                val gps = computeGpsExtraSpeed(settings)
-                dataMap.putFloat(K_GPS_SPEED, gps?.first ?: Float.NaN)
-                dataMap.putString(K_GPS_SOURCE, gps?.second ?: "")
-                // Navigation popup mirror. navShow folds in the rider's watch
-                // opt-in and the phone popup's minimized state; when it is off
-                // K_NAV_ACTIVE is false and the watch hides the overlay (with
-                // a fade). The content fields (primary, distance, arrived,
-                // angle) are NOT zeroed alongside navShow -- the watch's
-                // AnimatedVisibility re-reads them during the fade animation,
-                // and clearing them mid-fade would swap the Flag icon back to
-                // a Navigation arrow and blank the "You have arrived" text
-                // while the popup is still on screen visibly fading out.
-                // cueVisible folds in the phone popup's transient timeout, so
-                // the watch shows nav only while the phone's popup is on screen.
-                val navShow = nav.active && !nav.minimized && nav.cueVisible &&
-                    settings.watchShowNavigation
-                dataMap.putBoolean(K_NAV_ACTIVE, navShow)
-                dataMap.putFloat(K_NAV_ANGLE, nav.arrowAngleDeg())
-                dataMap.putString(K_NAV_PRIMARY, nav.primaryText)
-                dataMap.putString(K_NAV_DISTANCE, nav.distanceText)
-                dataMap.putBoolean(K_NAV_ARRIVED, nav.arrived)
-                // DataItems dedupe by content. Bumping a timestamp guarantees
-                // the watch sees every snapshot when the values stop changing
-                // (e.g. wheel idle, but we want the connection-state heartbeat).
-                dataMap.putLong(K_TIMESTAMP, System.currentTimeMillis())
+                for ((key, value) in payload) {
+                    when (value) {
+                        is Boolean -> dataMap.putBoolean(key, value)
+                        is Int -> dataMap.putInt(key, value)
+                        is Long -> dataMap.putLong(key, value)
+                        is Float -> dataMap.putFloat(key, value)
+                        is String -> dataMap.putString(key, value)
+                    }
+                }
             }.asPutDataRequest().setUrgent()
 
             Wearable.getDataClient(context).putDataItem(request)
@@ -465,30 +320,16 @@ class WearBridge(
     }
 
     /**
-     * Snapshot of the dashboard's GPS extra-speed indicator for the watch.
-     *
-     * This is a deliberate, line-for-line mirror of
-     * [com.eried.eucplanet.ui.dashboard.DashboardViewModel.gpsExtraSpeed];
-     * keep the two in sync if either changes. Returns a `Pair(speedKmh,
-     * sourceKey)` where sourceKey is "EXTERNAL" or "PHONE", or null when the
-     * dashboard would show nothing (feature off, hidden, or no fresh source).
+     * The dashboard's GPS extra-speed indicator for the watch: the same
+     * pick (GpsExtraSpeed) the dashboard and the iPhone's watch bridge make.
      */
-    private fun computeGpsExtraSpeed(settings: AppSettings): Pair<Float, String>? {
-        if (!settings.gpsShowOnDashboard) return null
-        val externalSample = externalGpsRepository.currentSample.value
-        val location = tripRepository.currentLocation.value
-        val externalFresh = externalSample != null &&
-            System.currentTimeMillis() - externalSample.timestamp < 5_000L
-        return when {
-            settings.gpsPrioritizeExternal && externalFresh ->
-                externalSample!!.speedKmh to "EXTERNAL"
-            location != null && location.hasSpeed() ->
-                (location.speed * 3.6f) to "PHONE"
-            !settings.gpsPrioritizeExternal && externalFresh ->
-                externalSample!!.speedKmh to "EXTERNAL"
-            else -> null
-        }
-    }
+    private fun computeGpsExtraSpeed(settings: AppSettings): Pair<Float, String>? =
+        com.eried.eucplanet.util.GpsExtraSpeed.pick(
+            settings,
+            externalGpsRepository.currentSample.value,
+            tripRepository.currentLocation.value?.takeIf { it.hasSpeed() }?.speed,
+            System.currentTimeMillis(),
+        )
 
     // Both go out with every state push, four or more times a second, and
     // neither changes at anything like that rate. The battery is a call into

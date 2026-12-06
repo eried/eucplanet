@@ -9,7 +9,17 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.26.1 (290) beta: 0.26.0 plus the trip summary fix below, the candidate for Production.
+- 0.27.0 (291) beta: everything below.
+- Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
+- Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
+- Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it. Version 0.1.2, for the other round Zepp OS 4 and 5 watches, is in Zepp's review.
+- Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
+- Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
+- Both phones: one navigation for both apps, and one layer over every screen (the turn cue, Service mode's overlay, notices and the voice line) and one Legal Mode Lockdown. On the iPhone a screen you leave for Settings is still there when you come back (the Studio keeps its replay, the trip list its selection), and Back after a charge alert or the crew pass returns where you were.
+- Both phones: the watch apps get their data from one shared piece of code (Wear OS on Android, Apple Watch on the iPhone).
+- Both phones: the picture-in-picture window shows the Trip meter and Odometer tiles (they read "--" under a raw name before).
+- Android: QR codes, GPX files and live group encryption use the same code as the iPhone.
+- iPhone (TestFlight, from this code): the same app from shared code as Android, with an Apple Watch app (not in TestFlight yet) and the Amazfit watch through the Zepp app. Riding, trips, alarms, voice, navigation and the watch dials now run on code both phones share.
 - Review fixes (after 0.26.1): no crash switching the weather forecast to the destination; Back closes the weather panel and steps the welcome tour back; a P6 or Ninebot Z no longer freezes on the Veteran decoder; alarms keep firing if the phone's clock steps back; other apps can no longer send wheel commands through the Amazfit link; a trip discarded right after Stop never reaches a backup, Stop All saves the trip, and a Bluetooth drop no longer loses the GPS kilometres; a round trip no longer arrives at its start; leaving picture-in-picture returns to the screen you were on.
 - More review fixes (after 0.26.1): the light from a watch, the HUD or Garmin is no longer switched back by auto-lights; alarms buzz a Garmin; no burst of Amazfit buzzes; HUD presses made without a link are dropped; roundabouts say which exit; no "continue" cue in front of the real turn; an address shared to the app is searched, not pinned; big GPX files load without freezing; alarm restores and settings toggles cannot be half done or undone; voice retries if it fails to start; engine previews play one at a time; the KingSong limit tile and Begode current no longer flip.
 - Crash fixes: full phone storage ends the recording with a warning, damaged settings start from defaults, background starts keep the wheel link.
@@ -36,9 +46,19 @@ ride, this is the branch.
 
 ## Please test
 
-- **Roundabouts:** navigate through one: does it say "Take exit N at the roundabout" with the arrow your way, and no extra "Continue" after it?
+- **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
+- **Your language (Russian, Ukrainian, Japanese, Portuguese, Bulgarian, Indonesian, Greek):** do the voice reports and the dashboard labels read naturally now? Say any line that still sounds off.
+- **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
+- **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
+- **Amazfit with an iPhone:** with EUC Planet open and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.
+- **Amazfit with Android:** does the dial still show your wheel as before?
+- **Moving between screens (both phones):** dashboard, trips, a trip, Settings and back, the Studio, the charging monitor, the navigator: does Back always land where you came from? Any screen that opens twice or blank? On the iPhone, swipe from the left edge as Back.
+- **iPhone alarm vibration:** set an alarm's vibration to 2000 ms and trigger it with the app open, then locked: a long buzz, or several short ones locked?
+- **iPhone reconnect, phone in the pocket:** ride, switch the wheel off for two minutes with the phone locked, switch it back on: does it reconnect without opening the app?
+- **iPhone picture-in-picture:** set Settings, General, Picture-in-picture to Dashboard, connect, swipe home: does the window float and keep updating? (On Android, does it still look the same?)
+- **Share a place to EUC Planet (iPhone and Android):** from Apple Maps, Google Maps or OpenStreetMap: does the route builder get the right spot and name? Say the app you shared from.
 - **Phone nearly full:** does the app say "Phone storage is full" in your language, and carry on once you free space?
 - **Engine pops:** decel on Standard or Backfire, let off sharply: one clean pop? Loud enough? Say the engine.
 - **Crew pass:** scan a code from eucstats: does the screen read clearly in your language?
@@ -53,8 +73,9 @@ ride, this is the branch.
 - **Amazfit, not a T-Rex 3:** ask for the install QR, then: does the dial fit your screen? Say the watch.
 - **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
 - **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?
-- **Dark theme, phone in light mode:** are the clock and battery at the top visible?
 - **Any wheel:** anything acting differently from 0.25.1 is a bug.
+- **Roundabouts:** navigate through one: does it say "Take exit N at the roundabout" with the arrow your way, and no extra "Continue" after it?
+- **Dark theme, phone in light mode:** are the clock and battery at the top visible?
 
 ## Reporting back
 

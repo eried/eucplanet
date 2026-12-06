@@ -1,0 +1,11 @@
+/* The permission prompts. Info.plist holds the English. */
+"NSCameraUsageDescription" = "EUC Planet bruker kameraet til Overlay Studio og til å lese QR-koden til crew-passet som vises på eucstats.";
+"NSBluetoothAlwaysUsageDescription" = "EUC Planet kobler til hjulet ditt via Bluetooth for å vise turdata i sanntid.";
+"NSLocationWhenInUseUsageDescription" = "EUC Planet bruker posisjonen din til GPS-fart, turopptak og autolys.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "EUC Planet fortsetter å ta opp turen mens skjermen er av.";
+"NSMicrophoneUsageDescription" = "EUC Planet lytter etter talekommandoene dine når du ber om det. EUC Planet tar opp lyd til videoene i Overlay Studio mens mikrofonen er på.";
+"NSPhotoLibraryAddUsageDescription" = "EUC Planet lagrer bilder, klipp og videoer fra Overlay Studio i bildebiblioteket ditt.";
+"NSLocalNetworkUsageDescription" = "EUC Planet finner HUD-en på Wi-Fi-nettverket ditt og sender turdata til den i sanntid.";
+"NSSpeechRecognitionUsageDescription" = "EUC Planet gjør talekommandoene dine om til tekst for å svare på dem.";
+/* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
+"EUCIntentListen" = "Lytt";

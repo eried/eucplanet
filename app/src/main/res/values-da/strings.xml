@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Stemmekommandoer</string>
     <string name="voice_commands_enable_desc">Brug din stemme i appen. Hold stemmeknappen på dashboardet nede, og vælg Lyt efter en stemmekommando.</string>
     <string name="voice_commands_bind_desc">Bind lytning til en Flic, lydstyrketasterne, dit ur eller HUD\'en.</string>
+    <string name="voice_commands_bind_desc_iphone">Bind lytning til en Flic eller HUD\'en.</string>
     <string name="voice_prompt_cue">Signal ved lytning</string>
     <string name="voice_music_listening">Musik under lytning</string>
     <string name="voice_music_pause">Pause</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Sørg for, at HUD\'en og telefonen er på samme Wi-Fi-netværk. Hvis du bruger telefonens hotspot, skal du tænde det først.</string>
     <string name="hud_hotspot_on_hint">Telefonens hotspot er tændt. Forbind HUD\'en til denne telefons Wi-Fi for at aktivere forbindelsen.</string>
+    <string name="hud_setup_hint_iphone">Sæt HUD\'en og iPhonen på samme Wi-Fi-netværk, eller forbind HUD\'en til denne iPhones internetdeling. Når iOS spørger, så lad EUC Planet finde enheder på det lokale netværk.</string>
     <string name="hud_overlay_subsection">Eget overlay</string>
     <string name="hud_overlay_subsection_desc">Importér en Overlay Studio-skabelon til HUD\'ens skærme Eget overlay uden baggrunde. Skabelonen kopieres hertil, så senere ændringer i studiet ikke påvirker HUD\'en, før du importerer igen.</string>
     <string name="hud_overlay_select_preset">Importér skabelon</string>
@@ -753,7 +755,7 @@
     <string name="speed_limits_unsupported">Dette hjuls grænser indstilles på selve hjulet</string>
     <string name="speed_tiltback">Tiltback-fart</string>
     <string name="speed_alarm">Alarmfart</string>
-    <string name="speed_legal_tiltback">Legal tiltback</string>
+    <string name="speed_legal_tiltback">Legal-tiltback</string>
     <string name="speed_legal_alarm">Legal alarm</string>
     <string name="unit_kmh">km/t</string>
     <string name="unit_ms">m/s</string>
@@ -795,6 +797,7 @@
     <string name="welcome_tut_outro_buttons">Mange knapper har ekstra funktioner, prøv at holde dem nede</string>
     <string name="welcome_tut_outro_alarms">Byg dine egne alarmer i den kraftige alarmeditor under Indstillinger → %1$s</string>
     <string name="welcome_tut_outro_integrations">Udforsk integrationerne: hjelm-HUD\'er, Wear OS-ure, Flic-knapper, Garmin Connect IQ og bagudvendt radar</string>
+    <string name="welcome_tut_outro_integrations_iphone">Udforsk integrationerne: hjelm-HUD\'er, Flic-knapper og bagudvendt radar. Ure er ikke på iPhone endnu</string>
     <string name="welcome_tut_share">Tag backup af dine ture under Indstillinger → %1$s. Se dem i %2$s, eller analysér backupperne på eucviewer.ried.no.\n\nI samme afsnit kan du tilmelde dig de offentlige ranglister på eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Hold øjnene på vejen og væk fra appen, mens du kører!</string>
     <string name="welcome_tut_speed">Din aktuelle fart. Skift enheder under Indstillinger → %1$s</string>
@@ -803,7 +806,7 @@
     <string name="welcome_tut_map">Åbn navigatoren for at planlægge ruter, få sving-for-sving-vejledning eller dele din live-position på en gruppetur</string>
     <string name="welcome_tut_gps">Tryk for at se live-data her, du kan endda kalibrere hjulets fart ud fra GPS-farten. Tjek kalibreringen senere under Indstillinger → %1$s</string>
     <string name="welcome_tut_camera">Optag video med et telemetrioverlay i realtid. Lav dine egne flotte overlays, og eksportér dem til videoer med data fra tidligere ture</string>
-    <string name="welcome_tut_pd">Viser Park eller Drive. Tryk for at indstille din %1$s</string>
+    <string name="welcome_tut_pd">Viser Park eller Drive. Tryk for at indstille dine %1$s</string>
     <string name="voice_selector_label">Sprog</string>
     <string name="voice_speech_speed">Talehastighed</string>
     <string name="unit_x">x</string>
@@ -1273,6 +1276,7 @@
     <string name="alarm_predict_help_lead">Advarer ca. %1$s s før %2$s, ud fra den seneste udvikling.</string>
     <string name="alarm_state_atleast">%1$s er %2$s eller mere</string>
     <string name="alarm_state_below">%1$s er under %2$s</string>
+    <string name="about_share_crash">Del nedbrudslog</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Tak</string>
@@ -1370,6 +1374,13 @@
     <string name="warnings_hud_blocked_body">Tilladelsen til at blive vist oven på andre apps blev fjernet, så overlayet vises ikke oven på kort eller musik.</string>
     <string name="warnings_no_backup_title">Ture har ingen backup</string>
     <string name="warnings_no_backup_body">De findes kun på denne telefon. Vælg en backupmappe, så en mistet eller nulstillet telefon ikke tager dine ture med sig.</string>
+    <string name="warnings_location_always_title">Placering er ikke sat til Altid</string>
+    <string name="warnings_location_always_body">Automatisk optagelse kan ikke logge ruten, mens appen er i baggrunden. Tillad placering Altid.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth ikke tilladt</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet kan ikke nå dit hjul, før appen må bruge Bluetooth. Tryk for at tillade.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet kan ikke nå dit hjul, før Bluetooth er slået til.</string>
+    <string name="warnings_perm_notifications_alerts_body">Opladningsbeskeder når ikke frem, før EUC Planet må sende notifikationer. Tryk for at tillade.</string>
+    <string name="warnings_no_backup_dropbox_body">De findes kun på denne telefon. Tilknyt Dropbox, så en mistet eller nulstillet telefon ikke tager dine ture med sig.</string>
     <string name="warnings_pip_blocked_title">Billede i billede er blokeret</string>
     <string name="warnings_pip_blocked_body">Android har slået det fra for EUC Planet, så det flydende vindue vises ikke, når du forlader appen.</string>
     <string name="online_rejoin_confirm">Tilmeld igen</string>
@@ -1708,7 +1719,7 @@
     <string name="nav_clear_confirm_body">Dine nuværende stop ryddes.</string>
     <string name="nav_load_confirm">Erstat den nuværende rute med den indlæste GPX?</string>
     <string name="nav_menu_load_short">Indlæs</string>
-    <string name="nav_start_short">Start navigation</string>
+    <string name="nav_start_short">Start navigering</string>
     <string name="nav_stop_short">Stop navigation</string>
     <string name="nav_stops_left">%1$d stop tilbage</string>
     <string name="nav_last_stop">Sidste stop</string>
@@ -2076,6 +2087,8 @@
     <string name="scan_bluetooth_off_body">Tænd Bluetooth for at scanne efter hjul.</string>
     <string name="scan_bluetooth_off_title">Bluetooth er slukket</string>
     <string name="scan_enable_bluetooth">Tænd Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Slå Bluetooth til i Kontrolcenter</string>
+    <string name="platform_feature_not_yet">Ikke på iPhone endnu</string>
     <string name="studio_cfg_radar_distance_labels">Afstandsmærker</string>
     <string name="studio_radar_none">Ingen radar</string>
     <string name="studio_radar_clear">Fri</string>
@@ -2576,6 +2589,7 @@
     <string name="widget_standalone_slot">Enkeltknap %1$d</string>
         <string name="widget_customize">Tilpas</string>
     <string name="widget_how_to_add">Hold nede på startskærmen, tryk på Widgets, og vælg EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Hold nede på hjemmeskærmen, tryk på Rediger, så Tilføj widget, og vælg EUC Planet.</string>
 <string name="trip_customize">Tilpas</string>
     <string name="trip_trim">Beskær visningen</string>
     <string name="trip_trim_title">Beskær turvisning</string>

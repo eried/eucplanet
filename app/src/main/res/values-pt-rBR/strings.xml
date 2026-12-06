@@ -99,7 +99,7 @@
     <string name="stat_voltage">TENSÃO</string>
     <string name="stat_amps">AMPS</string>
     <string name="stat_load">PWM</string>
-    <string name="stat_trip">TRIP</string>
+    <string name="stat_trip">VIAGEM</string>
     <string name="stat_odo">ODO </string>
 
     <string name="action_horn">Buzina</string>
@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_enable_desc">Use sua voz com o app. Segure o botão Voz no painel e escolha Ouvir um comando de voz.</string>
     <string name="voice_commands_bind_desc">Atribua a escuta a um Flic, às teclas de volume, ao seu relógio ou ao HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Atribua a escuta a um Flic ou ao HUD.</string>
     <string name="voice_prompt_cue">Aviso ao ouvir</string>
     <string name="voice_music_listening">Música ao ouvir</string>
     <string name="voice_music_pause">Pausar</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Porta</string>
     <string name="hud_hotspot_unknown_hint">Verifique se o HUD e o celular estão na mesma rede Wi-Fi. Se usar o hotspot do celular, ligue antes.</string>
     <string name="hud_hotspot_on_hint">O hotspot do celular está ativo. Conecte o HUD ao Wi-Fi deste celular para ativar o link.</string>
+    <string name="hud_setup_hint_iphone">Conecte o HUD e o iPhone à mesma rede Wi-Fi, ou conecte o HUD ao Acesso Pessoal deste iPhone. Quando o iOS perguntar, permita que o EUC Planet encontre dispositivos na rede local.</string>
     <string name="hud_overlay_subsection">Overlay personalizado</string>
     <string name="hud_overlay_subsection_desc">Importe um preset do Overlay Studio para as telas Overlay personalizado do HUD, sem fundos. O preset é copiado aqui, então edições posteriores no Studio só atualizam o HUD quando você importar novamente.</string>
     <string name="hud_overlay_select_preset">Importar preset</string>
@@ -795,6 +797,7 @@
     <string name="welcome_tut_outro_buttons">Muitos botões têm ações extras, experimente tocar e segurar</string>
     <string name="welcome_tut_outro_alarms">Explore o poderoso editor de alarmes personalizados em Configurações → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explore as integrações: HUDs de capacete, relógios Wear OS, botões Flic, Garmin Connect IQ e o radar traseiro</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explore as integrações: HUDs de capacete, botões Flic e o radar traseiro. Relógios ainda não estão disponíveis no iPhone</string>
     <string name="welcome_tut_share">Faça backup das viagens em Configurações → %1$s. Veja-as em %2$s ou analise os backups em eucviewer.ried.no.\n\nNa mesma seção você pode entrar nos rankings públicos em eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Olhos na pista e longe deste app enquanto estiver na roda!</string>
     <string name="welcome_tut_speed">Sua velocidade em tempo real. Mude as unidades em Configurações → %1$s</string>
@@ -803,7 +806,7 @@
     <string name="welcome_tut_map">Abra o navegador para planejar rotas, receber orientação curva a curva ou compartilhar sua localização em tempo real em um passeio em grupo</string>
     <string name="welcome_tut_gps">Toque para ver os dados ao vivo aqui, dá até para calibrar a velocidade da sua roda pela velocidade do GPS. Confira a calibração depois em Configurações → %1$s</string>
     <string name="welcome_tut_camera">Grave vídeos com overlay de telemetria ao vivo. Crie overlays do seu jeito e exporte para fazer seus próprios vídeos com dados de viagens anteriores</string>
-    <string name="welcome_tut_pd">Mostra Estacionar ou Andar. Toque para definir seu %1$s</string>
+    <string name="welcome_tut_pd">Mostra Estacionar ou Andar. Toque para definir seus %1$s</string>
     <string name="voice_selector_label">Idioma</string>
     <string name="voice_speech_speed">Velocidade da fala</string>
     <string name="unit_x">x</string>
@@ -1169,12 +1172,12 @@
     <string name="automation_require_external">Apenas em fones ou Bluetooth</string>
     <string name="proximity_lock_title">Travamento da roda</string>
     <string name="proximity_lock_enable">Travar ao me afastar</string>
-    <string name="proximity_lock_below">Sinal abaixo</string>
+    <string name="proximity_lock_below">Sinal abaixo de</string>
     <string name="proximity_unlock_when">Destravar automaticamente</string>
     <string name="proximity_unlock_when_never">Nunca</string>
     <string name="proximity_unlock_when_return">Ao voltar</string>
     <string name="proximity_unlock_when_near">Ao chegar perto</string>
-    <string name="proximity_unlock_above">Sinal acima</string>
+    <string name="proximity_unlock_above">Sinal acima de</string>
     <string name="proximity_lock_signal_live">Sinal atual: %1$s</string>
     <string name="proximity_lock_hint">O travamento precisa de uma conexão ativa, então acontece enquanto o sinal enfraquece, não depois que você já está fora de alcance.</string>
     <string name="menu_auto_lock_settings">Configurações de travamento da roda</string>
@@ -1274,6 +1277,7 @@
     <string name="alarm_repeat_help_many_instant">Alerta de novo a cada leitura enquanto %1$s.</string>
     <string name="alarm_predict_help_now">Alerta no instante em que %1$s.</string>
     <string name="alarm_predict_help_lead">Alerta cerca de %1$s s antes de %2$s, pela tendência recente.</string>
+    <string name="about_share_crash">Compartilhar log de falha</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Créditos</string>
@@ -1936,7 +1940,7 @@
     <string name="weather_face_clear">Céu limpo: manda ver.</string>
     <string name="weather_face_meh">Dá pra rodar, mas fica esperto.</string>
     <string name="weather_face_rain">Asfalto molhado: inclina suave, freia antes.</string>
-    <string name="weather_face_snow">Neve ou granizo: sem aderência, melhor empurrar.</string>
+    <string name="weather_face_snow">Neve ou chuva congelada: sem aderência, melhor empurrar.</string>
     <string name="weather_face_wind">Rajadas: corpo solto, vem empurrão.</string>
     <string name="weather_face_night">Noite: luzes acesas, pega leve.</string>
     <string name="weather_face_cold">Frio: menos aderência, bateria cai, se agasalha.</string>
@@ -2011,6 +2015,13 @@
     <string name="warnings_hud_blocked_body">A permissão de desenhar sobre outros apps foi retirada, então o overlay não vai aparecer em cima de mapas ou música.</string>
     <string name="warnings_no_backup_title">As viagens estão sem backup</string>
     <string name="warnings_no_backup_body">Elas existem só neste celular. Escolha uma pasta de backup para suas viagens não sumirem junto se você perder ou formatar o celular.</string>
+    <string name="warnings_location_always_title">A localização não está em Sempre</string>
+    <string name="warnings_location_always_body">A gravação automática não registra a rota com o app em segundo plano. Permita a localização Sempre.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth não permitido</string>
+    <string name="warnings_bluetooth_denied_body">O EUC Planet não consegue se conectar à sua roda enquanto não puder usar o Bluetooth. Toque para permitir.</string>
+    <string name="warnings_bluetooth_off_body">O EUC Planet não consegue se conectar à sua roda enquanto o Bluetooth estiver desligado.</string>
+    <string name="warnings_perm_notifications_alerts_body">Os avisos de carga não chegam até você enquanto o EUC Planet não puder enviar notificações. Toque para permitir.</string>
+    <string name="warnings_no_backup_dropbox_body">Elas existem só neste celular. Vincule o Dropbox para suas viagens não sumirem junto se você perder ou formatar o celular.</string>
     <string name="warnings_pip_blocked_title">O picture-in-picture está bloqueado</string>
     <string name="warnings_pip_blocked_body">O Android está configurado para bloquear isso no EUC Planet, então a janela flutuante não vai aparecer quando você sair do app.</string>
     <string name="online_rejoin_confirm">Reentrar</string>
@@ -2114,6 +2125,8 @@
     <string name="scan_bluetooth_off_body">Ative o Bluetooth para buscar rodas.</string>
     <string name="scan_bluetooth_off_title">Bluetooth desligado</string>
     <string name="scan_enable_bluetooth">Ativar Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Ative o Bluetooth na Central de Controle</string>
+    <string name="platform_feature_not_yet">Ainda não disponível no iPhone</string>
     <string name="studio_cfg_radar_distance_labels">Rótulos de distância</string>
     <string name="studio_radar_none">Sem radar</string>
     <string name="studio_radar_clear">Livre</string>
@@ -2564,6 +2577,7 @@
     <string name="widget_standalone_slot">Botão avulso %1$d</string>
         <string name="widget_customize">Personalizar</string>
     <string name="widget_how_to_add">Toque e segure a tela inicial, toque em Widgets e escolha o EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Toque e segure a Tela de Início, toque em Editar, depois em Adicionar Widget, e escolha o EUC Planet.</string>
 <string name="trip_customize">Personalizar</string>
     <string name="trip_trim">Recortar a exibição</string>
     <string name="trip_trim_title">Recortar exibição da viagem</string>
@@ -2738,7 +2752,7 @@
     <string name="widget_act_3_short">Ação 3</string>
     <string name="action_chip_reset_metrics">Zerar métricas</string>
     <string name="action_reset_metrics_done">Métricas zeradas</string>
-    <string name="action_reset_metrics_wheel_done">Métricas zeradas, trip da roda zerado</string>
+    <string name="action_reset_metrics_wheel_done">Métricas zeradas, viagem da roda zerada</string>
     <string name="tpms_paired_sensor_fmt">%1$s (%2$s)</string>
     <string name="tpms_waiting">Aguardando dados</string>
     <string name="status_idle">Inativo</string>

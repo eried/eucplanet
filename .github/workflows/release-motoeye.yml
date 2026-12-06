@@ -83,7 +83,7 @@ jobs:
         # build is wrong before we even start producing APKs -- shipping
         # a broken protocol module would push every existing tester into
         # the "must update both apps" hard-block path.
-        run: ./gradlew :hud-protocol:test --no-daemon --stacktrace
+        run: ./gradlew :hud-protocol:testAndroidHostTest --no-daemon --stacktrace
         env:
           GRADLE_OPTS: -Xmx4g -Dorg.gradle.jvmargs=-Xmx4g
 

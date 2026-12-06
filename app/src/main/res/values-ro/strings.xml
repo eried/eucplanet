@@ -204,8 +204,8 @@
     <string name="metric_desc_battery_envelope">Procentul bateriei fără efectul sarcinii. Mai stabil decât valoarea brută, care pică atunci când accelerezi.</string>
     <string name="metric_chip_battery_1">Pachetul 1</string>
     <string name="metric_chip_battery_2">Pachetul 2</string>
-    <string name="metric_chip_pitch">Înclinare față-spate</string>
-    <string name="metric_chip_roll">Înclinare laterală</string>
+    <string name="metric_chip_pitch">Tangaj</string>
+    <string name="metric_chip_roll">Ruliu</string>
     <string name="metric_chip_g_force">Forța G</string>
     <string name="metric_chip_lateral_g">G lateral</string>
     <string name="metric_chip_forward_g">G longitudinal</string>
@@ -244,7 +244,7 @@
     <string name="metric_chip_regen_wh">Regenerare</string>
     <string name="metric_chip_bt_rssi">Semnal BT</string>
     <string name="metric_chip_lat_long">Lat, long</string>
-    <string name="metric_chip_wheel_max_speed">Maximul monociclului</string>
+    <string name="metric_chip_wheel_max_speed">Max monociclu</string>
     <string name="metric_chip_wheel_alarm_speed">Alarma monociclului</string>
     <string name="metric_chip_pc_mode">Mod de mers</string>
     <string name="metric_chip_light_on">Lumină</string>
@@ -298,6 +298,7 @@
     <string name="voice_commands_title">Comenzi vocale</string>
     <string name="voice_commands_enable_desc">Folosește-ți vocea în aplicație. Ține apăsat butonul Voce de pe tabloul de bord și alege Ascultă o comandă vocală.</string>
     <string name="voice_commands_bind_desc">Atribuie ascultarea unui Flic, butoanelor de volum, ceasului tău sau HUD-ului.</string>
+    <string name="voice_commands_bind_desc_iphone">Atribuie ascultarea unui Flic sau HUD-ului.</string>
     <string name="voice_prompt_cue">Semnal la ascultare</string>
     <string name="voice_music_listening">Muzică în timpul ascultării</string>
     <string name="voice_music_pause">Pauză</string>
@@ -450,6 +451,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Asigură-te că HUD-ul și telefonul sunt în aceeași rețea WiFi. Dacă folosești hotspotul telefonului, pornește-l mai întâi.</string>
     <string name="hud_hotspot_on_hint">Hotspotul telefonului emite. Conectează HUD-ul la WiFi-ul acestui telefon pentru a activa legătura.</string>
+    <string name="hud_setup_hint_iphone">Conectează HUD-ul și iPhone-ul la aceeași rețea Wi-Fi sau conectează HUD-ul la hotspotul personal al acestui iPhone. Când iOS întreabă, permite aplicației EUC Planet să găsească dispozitive în rețeaua locală.</string>
     <string name="hud_overlay_subsection">Suprapunere personalizată</string>
     <string name="hud_overlay_subsection_desc">Importă o presetare din Overlay Studio pe ecranele Suprapunere personalizată ale HUD-ului, fără fundaluri. Presetarea se copiază aici, așa că modificările ulterioare din studio nu schimbă HUD-ul până nu o imporți din nou.</string>
     <string name="hud_overlay_select_preset">Importă presetarea</string>
@@ -998,6 +1000,7 @@
     <string name="welcome_tut_outro_buttons">Multe butoane au acțiuni suplimentare, încearcă să le apeși lung</string>
     <string name="welcome_tut_outro_alarms">Explorează editorul puternic de alarme personalizate în Setări → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explorează integrările: HUD-uri de cască, ceasuri Wear OS, butoane Flic, Garmin Connect IQ și radarul pentru spate</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explorează integrările: HUD-uri de cască, butoane Flic și radarul pentru spate. Ceasurile încă nu sunt pe iPhone</string>
     <string name="welcome_tut_outro_end">Ține ochii pe drum și departe de această aplicație cât mergi pe monociclu!</string>
     <string name="welcome_tut_share">Salvează-ți cursele în Setări → %1$s. Vezi-le în %2$s sau analizează copiile de rezervă pe eucviewer.ried.no.\n\nÎn aceeași secțiune te poți alătura clasamentelor publice pe eucstats.ried.no</string>
     <string name="welcome_tut_speed">Viteza ta în timp real. Schimbă unitățile în Setări → %1$s</string>
@@ -1260,6 +1263,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth este oprit</string>
     <string name="scan_bluetooth_off_body">Pornește Bluetooth pentru a căuta monocicluri.</string>
     <string name="scan_enable_bluetooth">Pornește Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Pornește Bluetooth din Centrul de control</string>
+    <string name="platform_feature_not_yet">Încă nu e pe iPhone</string>
     <string name="scan_show_all_title">Arată toate dispozitivele</string>
     <string name="scan_show_all_subtitle">Activează dacă nu îți apare monociclul.</string>
     <string name="metric_detail_title">Istoric</string>
@@ -1436,6 +1441,7 @@
     <string name="trip_tools_combine_failed">Acele curse nu au putut fi combinate</string>
     <string name="widget_customize">Personalizează</string>
     <string name="widget_how_to_add">Apasă lung pe ecranul principal, atinge Widgeturi, apoi alege EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Ține apăsat pe ecranul principal, atinge Editează, apoi Adaugă widget, și alege EUC Planet.</string>
     <string name="trip_customize">Personalizează</string>
     <string name="trip_trim">Decupează vizualizarea</string>
     <string name="trip_trim_title">Decupează vizualizarea cursei</string>
@@ -1574,7 +1580,7 @@
     <string name="alarm_cooldown_label">Pauză</string>
     <string name="alarm_repeat_label">Declanșare</string>
     <string name="alarm_repeat_single">O dată</string>
-    <string name="alarm_repeat_multi">De mai multe ori</string>
+    <string name="alarm_repeat_multi">Repetat</string>
     <string name="alarm_wheel_only_label">Se aplică doar monociclului conectat acum</string>
     <string name="alarm_summary_wheel_fmt">Se aplică: %1$s</string>
     <string name="alarm_state_atleast">%1$s este %2$s sau mai mult</string>
@@ -1590,6 +1596,7 @@
     <string name="alarm_predict_help_lead">Alertează cu circa %1$s s înainte de momentul în care %2$s, pe baza tendinței recente.</string>
     <string name="alarm_predict_label">Declanșare predictivă</string>
     <string name="alarm_predict_realtime">Acum</string>
+    <string name="about_share_crash">Partajează jurnalul de blocare</string>
     <string name="about_thanks">Mulțumiri</string>
     <string name="about_thanks_body">M-am săturat de aplicațiile pentru monocicluri care evoluează prea încet, arată învechit, au reguli draconice pentru funcțiile noi, își tratează comunitatea ca pe niște clienți și uită că cei care merg pe monociclu sunt la înălțime atunci când se ajută între ei. Asta încearcă să fie opusul.</string>
     <string name="about_license">Licență</string>
@@ -2368,6 +2375,13 @@
     <string name="warnings_hud_blocked_body">Permisiunea de afișare peste alte aplicații a fost retrasă, așa că suprapunerea nu va apărea peste hărți sau muzică.</string>
     <string name="warnings_no_backup_title">Cursele nu au copie de rezervă</string>
     <string name="warnings_no_backup_body">Există doar pe acest telefon. Alege un dosar de rezervă, ca să nu rămâi fără curse dacă pierzi sau resetezi telefonul.</string>
+    <string name="warnings_location_always_title">Locația nu este pe Întotdeauna</string>
+    <string name="warnings_location_always_body">Înregistrarea automată nu poate salva traseul cât timp aplicația este în fundal. Permite locația Întotdeauna.</string>
+    <string name="warnings_bluetooth_denied_title">Fără acces la Bluetooth</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet nu se poate conecta la monociclu până nu are acces la Bluetooth. Atinge pentru a permite.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet nu se poate conecta la monociclu până nu pornești Bluetooth.</string>
+    <string name="warnings_perm_notifications_alerts_body">Alertele de încărcare nu ajung la tine până când EUC Planet nu are voie să trimită notificări. Atinge pentru a permite.</string>
+    <string name="warnings_no_backup_dropbox_body">Există doar pe acest telefon. Conectează Dropbox, ca să nu rămâi fără curse dacă pierzi sau resetezi telefonul.</string>
     <string name="warnings_pip_blocked_title">Imaginea în imagine este blocată</string>
     <string name="warnings_pip_blocked_body">Android este setat să o refuze pentru EUC Planet, așa că fereastra plutitoare nu va apărea când părăsești aplicația.</string>
     <string name="online_rejoin_confirm">Reintră</string>

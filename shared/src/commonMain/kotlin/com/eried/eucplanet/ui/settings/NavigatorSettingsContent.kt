@@ -1,0 +1,465 @@
+package com.eried.eucplanet.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import com.eried.eucplanet.ui.theme.appColors
+import com.eried.eucplanet.platform.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import com.eried.eucplanet.resources.*
+import com.eried.eucplanet.data.model.TravelMode
+import com.eried.eucplanet.ui.common.HintText
+import kotlin.math.roundToInt
+import com.eried.eucplanet.ui.theme.FieldNotchLabel
+import com.eried.eucplanet.ui.theme.themedFieldColors
+import com.eried.eucplanet.ui.theme.themedSwitchColors
+import com.eried.eucplanet.ui.theme.themedSliderColors
+
+/**
+ * The "Navigator" settings section: route solving, arrival / off-route
+ * thresholds, map and routing endpoints, offline areas, avoidances, the
+ * navigator tiles and weather.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NavigatorSettingsContent(
+    viewModel: SettingsViewModel,
+    // Set when the rider came from the weather icon's settings shortcut: the
+    // weather block sits at the bottom of a long section, so the shortcut
+    // reports where it is and the screen scrolls there instead of dropping
+    // the rider at the top of Navigation.
+    scrollToWeather: Boolean = false,
+    onWeatherTop: (Float) -> Unit = {},
+) {
+    val settingsState by viewModel.settings.collectAsState()
+    val settings = settingsState ?: return
+
+    // Tolerances are stored in metres; show them in the rider's chosen unit.
+    val feet = com.eried.eucplanet.util.Units.effectiveDistanceUnit(settings) == "mi"
+    fun distLabel(meters: Int): String =
+        if (feet) "${(meters * 3.28084).roundToInt()} ft"
+        else "$meters m"
+    // Typed text back to stored metres (ft -> m for imperial), snapped to 5 m.
+    fun distParse(s: String): Int? = s.toIntOrNull()?.let { typed ->
+        val meters = if (feet) typed / 3.28084 else typed.toDouble()
+        (meters / 5.0).roundToInt() * 5
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // --- Full path vs Next segment ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(Res.string.nav_setting_full_path),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Switch(
+                checked = settings.navSolveFullPath,
+                onCheckedChange = { viewModel.updateNavSolveFullPath(it) },
+                colors = themedSwitchColors(),
+            )
+        }
+        HintText(stringResource(Res.string.nav_setting_full_path_desc))
+
+        // --- Arrival radius + off-route tolerance (half-and-half on one row) ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            NumberFieldWithDefault(
+                value = settings.navArrivalRadiusM,
+                default = SETTINGS_DEFAULTS.navArrivalRadiusM,
+                onValueChange = { viewModel.updateNavArrivalRadius(it) },
+                range = 5..100,
+                step = 5,
+                label = stringResource(Res.string.nav_setting_arrival_radius),
+                modifier = Modifier.weight(1f),
+                format = { distLabel(it) },
+                parse = { distParse(it) },
+            )
+            NumberFieldWithDefault(
+                value = settings.navOffRouteToleranceM,
+                default = SETTINGS_DEFAULTS.navOffRouteToleranceM,
+                onValueChange = { viewModel.updateNavOffRouteTolerance(it) },
+                range = 15..150,
+                step = 5,
+                label = stringResource(Res.string.nav_setting_offroute),
+                modifier = Modifier.weight(1f),
+                format = { distLabel(it) },
+                parse = { distParse(it) },
+            )
+        }
+        // Both field hints combined on one line.
+        HintText(
+            stringResource(Res.string.nav_setting_arrival_radius_desc) + "  •  " +
+                stringResource(Res.string.nav_setting_offroute_desc)
+        )
+
+        // --- Advanced map features (on-map charger / places overlays + their
+        // source endpoints). The basic routing URLs further down are never
+        // gated and always apply. ---
+        val endpointsEnabled = settings.navAdvancedMap
+        SwitchRow(
+            label = stringResource(Res.string.nav_setting_advanced_map),
+            checked = settings.navAdvancedMap,
+            onChange = { viewModel.updateNavAdvancedMap(it) }
+        )
+
+        // The "show chargers and places" description + the charger/places source
+        // and community fields only matter when the overlays are on, so hide
+        // them all when advanced map is off.
+        if (endpointsEnabled) {
+            HintText(stringResource(Res.string.nav_setting_advanced_map_desc))
+            EndpointField(
+                label = stringResource(Res.string.nav_setting_overpass_url),
+                value = settings.navOverpassUrl,
+                enabled = true,
+                onCommit = { viewModel.updateNavOverpassUrl(it) },
+                presets = OVERPASS_PRESETS,
+            )
+
+            // Charger community (Open Charge Map): title, then the description
+            // with the openchargemap.org link inline, then the key field.
+            Text(
+                stringResource(Res.string.nav_setting_ocm_subtitle),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            val hint = stringResource(Res.string.nav_setting_ocm_key_hint)
+            val urlText = stringResource(Res.string.nav_setting_ocm_key_link)
+            val annotated = buildAnnotatedString {
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
+                    append("$hint ")
+                }
+                withLink(LinkAnnotation.Url("https://openchargemap.org/site/profile/applications")) {
+                    withStyle(
+                        SpanStyle(
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = TextDecoration.Underline
+                        )
+                    ) { append(urlText) }
+                }
+            }
+            Text(annotated, style = MaterialTheme.typography.bodySmall)
+            EndpointField(
+                label = stringResource(Res.string.nav_setting_ocm_key),
+                value = settings.navOcmApiKey,
+                enabled = true,
+                onCommit = { viewModel.updateNavOcmApiKey(it) },
+            )
+        }
+
+        // --- Routing services (endpoint URLs), kept below the map features.
+        // Address search + routing always work (basic navigation), so these URLs
+        // stay editable regardless of advanced map features. They persist on
+        // focus loss AND on disposal (so a value typed then navigated-away-from
+        // isn't lost). ---
+        Text(
+            stringResource(Res.string.nav_setting_endpoints),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        HintText(stringResource(Res.string.nav_setting_endpoints_hint))
+        EndpointField(
+            label = stringResource(Res.string.nav_setting_geocoder_url),
+            value = settings.navGeocoderUrl,
+            enabled = true,
+            onCommit = { viewModel.updateNavGeocoderUrl(it) },
+        )
+        EndpointField(
+            label = stringResource(Res.string.nav_setting_router_url),
+            value = settings.navRouterUrl,
+            enabled = true,
+            onCommit = { viewModel.updateNavRouterUrl(it) },
+        )
+        EndpointField(
+            label = stringResource(Res.string.nav_setting_valhalla_url),
+            value = settings.navValhallaUrl,
+            enabled = true,
+            onCommit = { viewModel.updateNavValhallaUrl(it) },
+        )
+
+        // --- Offline: whether downloaded areas go first or stay the
+        // backup (default), where they come from, and the screen to get
+        // them (with what is downloaded so far). Nothing changes until one
+        // is there. A phone that routes online only leaves the block out. ---
+        if (SettingsRow.OFFLINE_ROUTING !in LocalSettingsHost.current.hiddenRows) {
+        SwitchRow(
+            label = stringResource(Res.string.offline_prefer),
+            checked = settings.offlineRouting.mode == com.eried.eucplanet.data.model.OfflineRoutingMode.PREFER,
+            onChange = {
+                viewModel.updateOfflineRoutingMode(
+                    if (it) com.eried.eucplanet.data.model.OfflineRoutingMode.PREFER
+                    else com.eried.eucplanet.data.model.OfflineRoutingMode.FALLBACK
+                )
+            },
+        )
+        EndpointField(
+            label = stringResource(Res.string.offline_server_url),
+            value = settings.offlineRouting.serverUrl,
+            enabled = true,
+            onCommit = { viewModel.updateOfflineServerUrl(it) },
+            presets = OFFLINE_SERVER_PRESETS,
+        )
+        // The downloads and the area picker are the phone's own.
+        LocalSettingsHost.current.OfflineAreas()
+        SwitchRow(
+            label = stringResource(Res.string.offline_remind_before_ride),
+            checked = settings.offlineRouting.remindBeforeRide,
+            onChange = { viewModel.updateOfflineRemindBeforeRide(it) },
+        )
+        }
+
+        // --- Avoidances (collapsible; all off by default) ---
+        var avoidExpanded by rememberSaveable { mutableStateOf(false) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { avoidExpanded = !avoidExpanded },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(Res.string.nav_setting_avoid),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Icon(
+                if (avoidExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+        if (avoidExpanded) {
+            HintText(stringResource(Res.string.nav_setting_avoid_hint))
+            SwitchRow(
+                label = stringResource(Res.string.nav_setting_avoid_highways),
+                checked = settings.navAvoidHighways,
+                onChange = { viewModel.updateNavAvoidHighways(it) }
+            )
+            SwitchRow(
+                label = stringResource(Res.string.nav_setting_avoid_tolls),
+                checked = settings.navAvoidTolls,
+                onChange = { viewModel.updateNavAvoidTolls(it) }
+            )
+            SwitchRow(
+                label = stringResource(Res.string.nav_setting_avoid_ferries),
+                checked = settings.navAvoidFerries,
+                onChange = { viewModel.updateNavAvoidFerries(it) }
+            )
+            SwitchRow(
+                label = stringResource(Res.string.nav_setting_avoid_unpaved),
+                checked = settings.navAvoidUnpaved,
+                onChange = { viewModel.updateNavAvoidUnpaved(it) }
+            )
+        }
+
+        // --- Navigator tiles: the 4 numbers beside the map while navigating ---
+        // Same slot pickers as the widget and Android Auto, 2 per row.
+        val tileKeys = com.eried.eucplanet.data.model.NavigatorViewSettings.metricSlots(
+            settings.navigatorView.metrics, KNOWN_DASHBOARD_METRICS.toSet())
+        val tileOptions = KNOWN_DASHBOARD_METRICS.map { it to metricChipLabel(it) }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SectionHeader(stringResource(Res.string.nav_view_tiles))
+            HintText(stringResource(Res.string.nav_view_tiles_desc))
+            tileKeys.indices.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { i ->
+                        val key = tileKeys[i]
+                        WidgetSlotDropdown(
+                            label = stringResource(Res.string.widget_metric_slot, i + 1),
+                            currentLabel = if (key == com.eried.eucplanet.data.model.NavigatorViewSettings.NONE) ""
+                                else metricChipLabel(key),
+                            options = tileOptions,
+                            onSelect = { viewModel.updateNavigatorTile(i, it) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
+        // --- Weather / ridability ---------------------------------------
+        // Shared (WeatherSettingsContent), so the iPhone, which has the
+        // weather but not the navigator yet, shows the same block.
+        WeatherSettingsContent(settings, viewModel, scrollToWeather, onWeatherTop)
+
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Servers the offline areas can be downloaded from; the default first. */
+private val OFFLINE_SERVER_PRESETS = listOf(
+    "EUC Planet mirror (default)" to com.eried.eucplanet.data.model.OfflineRoutingSettings.MIRROR_URL,
+    "EUC Planet mirror, GitHub" to com.eried.eucplanet.data.model.OfflineRoutingSettings.GITHUB_MIRROR_URL,
+    "brouter.de" to com.eried.eucplanet.data.model.OfflineRoutingSettings.BROUTER_URL,
+)
+
+/** Known public Overpass instances; the default first. Same protocol, so they
+ *  are interchangeable for the chargers & places query. */
+private val OVERPASS_PRESETS = listOf(
+    "OpenStreetMap (default)" to "https://overpass-api.de/api/interpreter",
+    "OpenStreetMap France" to "https://overpass.openstreetmap.fr/api/interpreter",
+    "Kumi Systems" to "https://overpass.kumi.systems/api/interpreter",
+    "Swiss OSM" to "https://overpass.osm.ch/api/interpreter",
+    "private.coffee" to "https://overpass.private.coffee/api/interpreter",
+)
+
+/**
+ * A URL / key field that commits its value on focus loss AND on disposal (so a
+ * value typed then navigated-away-from or section-collapsed is never lost), with
+ * an optional dropdown of known [presets] for services that have interchangeable
+ * public instances.
+ */
+@Composable
+private fun EndpointField(
+    label: String,
+    value: String,
+    enabled: Boolean,
+    onCommit: (String) -> Unit,
+    presets: List<Pair<String, String>> = emptyList(),
+) {
+    var text by rememberSaveable(value) { mutableStateOf(value) }
+    var expanded by remember { mutableStateOf(false) }
+    val latestText by rememberUpdatedState(text)
+    val persisted by rememberUpdatedState(value)
+    fun commit() {
+        val trimmed = latestText.trim()
+        if (trimmed != persisted) onCommit(trimmed)
+    }
+    DisposableEffect(Unit) { onDispose { commit() } }
+    val focusManager = LocalFocusManager.current
+
+    // No presets -> no trailing icon at all (a conditionally-empty trailing
+    // composable still reserves space and leaves a visible notch on the right).
+    val dropdownIcon: (@Composable () -> Unit)? = if (presets.isEmpty()) null else {
+        {
+            IconButton(onClick = { expanded = true }, enabled = enabled) {
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            enabled = enabled,
+            label = { Text(label) },
+            singleLine = true,
+            // The keyboard's done key saves too, not only leaving the field.
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { commit(); focusManager.clearFocus() }),
+            trailingIcon = dropdownIcon,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { fs -> if (!fs.isFocused) commit() },
+            colors = themedFieldColors(),
+            shape = RoundedCornerShape(12.dp),
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            presets.forEach { (name, url) ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(name, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                url,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    onClick = {
+                        text = url
+                        expanded = false
+                        if (url != value) onCommit(url)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = themedSwitchColors(),
+        )
+    }
+}

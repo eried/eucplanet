@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Голосові команди</string>
     <string name="voice_commands_enable_desc">Керуйте застосунком голосом. Утримуйте кнопку «Голос» на дашборді й виберіть «Слухати голосову команду».</string>
     <string name="voice_commands_bind_desc">Призначте прослуховування на Flic, кнопки гучності, годинник або HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Призначте прослуховування на Flic або HUD.</string>
     <string name="voice_prompt_cue">Сигнал під час слухання</string>
     <string name="voice_music_listening">Музика під час слухання</string>
     <string name="voice_music_pause">Пауза</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Порт</string>
     <string name="hud_hotspot_unknown_hint">Переконайтеся, що HUD і телефон підключені до однієї мережі Wi-Fi. Якщо використовуєте точку доступу телефона, спершу увімкніть її.</string>
     <string name="hud_hotspot_on_hint">Точка доступу телефона працює. Підключіть HUD до Wi-Fi цього телефона, і зв\'язок запрацює.</string>
+    <string name="hud_setup_hint_iphone">Підключіть HUD та iPhone до однієї мережі Wi-Fi або підключіть HUD до цього iPhone через режим модема. Коли iOS запитає, дозвольте EUC Planet шукати пристрої в локальній мережі.</string>
     <string name="hud_overlay_subsection">Власний оверлей</string>
     <string name="hud_overlay_subsection_desc">Імпортуйте пресет Overlay Studio на екрани HUD «Власний оверлей» без фону. Пресет копіюється сюди, тому подальші зміни в студії не змінять HUD, доки ви не імпортуєте його знову.</string>
     <string name="hud_overlay_select_preset">Імпортувати пресет</string>
@@ -748,12 +750,12 @@
     <string name="speed_calibration_label">Поправка швидкості</string>
     <string name="speed_calibration_caption">Коригує швидкість від колеса; впливає на тривоги, голос і журнал поїздки.</string>
     <string name="section_legal_mode_speed">Швидкість у легальному режимі</string>
-    <string name="legal_mode_caption">Застосовується в легальному режимі, має бути нижчою за звичайний tiltback.</string>
+    <string name="legal_mode_caption">Застосовується в легальному режимі, має бути нижчою за звичайний тілтбек.</string>
     <string name="speed_limits_disconnected">Підключіть колесо, щоб змінити калібрування та обмеження</string>
     <string name="speed_limits_unsupported">Обмеження цього колеса задаються на самому колесі</string>
-    <string name="speed_tiltback">Швидкість tiltback</string>
+    <string name="speed_tiltback">Швидкість тілтбек</string>
     <string name="speed_alarm">Швидкість тривоги</string>
-    <string name="speed_legal_tiltback">Tiltback (лег.)</string>
+    <string name="speed_legal_tiltback">Тілтбек (лег.)</string>
     <string name="speed_legal_alarm">Тривога (лег.)</string>
     <string name="unit_kmh">км/год</string>
     <string name="unit_ms">м/с</string>
@@ -795,6 +797,7 @@
     <string name="welcome_tut_outro_buttons">Багато кнопок мають додаткові дії, спробуйте їх утримувати</string>
     <string name="welcome_tut_outro_alarms">Спробуйте потужний редактор власних тривог: Налаштування → %1$s</string>
     <string name="welcome_tut_outro_integrations">Спробуйте інтеграції: HUD для шолома, годинники Wear OS, кнопки Flic, Garmin Connect IQ і задній радар</string>
+    <string name="welcome_tut_outro_integrations_iphone">Спробуйте інтеграції: HUD для шолома, кнопки Flic і задній радар. Годинників поки немає на iPhone</string>
     <string name="welcome_tut_share">Створюйте резервні копії поїздок: Налаштування → %1$s. Переглядайте їх у %2$s або аналізуйте копії на eucviewer.ried.no.\n\nУ тому самому розділі можна приєднатися до публічних таблиць лідерів на eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Під час їзди дивіться на дорогу, а не в цей застосунок!</string>
     <string name="welcome_tut_speed">Ваша швидкість наживо. Одиниці можна змінити: Налаштування → %1$s</string>
@@ -986,14 +989,14 @@
 
     <!-- Voice (spoken) templates -->
     <string name="voice_speed_fmt">швидкість %1$s</string>
-    <string name="voice_battery_fmt">заряд %1$d відсотків</string>
-    <string name="voice_temp_fmt">температура %1$s градусів</string>
+    <string name="voice_battery_fmt">заряд %1$d%%</string>
+    <string name="voice_temp_fmt">температура %1$s°</string>
     <string name="voice_load_fmt">PWM %1$s відсотків</string>
     <string name="voice_current_fmt">струм %1$s ампер</string>
     <string name="voice_power_fmt">потужність %1$s ват</string>
-    <string name="voice_trip_fmt">проїхано %1$s кілометрів</string>
-    <string name="voice_trip_miles_fmt">проїхано %1$s миль</string>
-    <string name="voice_trip_meters_fmt">проїхано %1$s метрів</string>
+    <string name="voice_trip_fmt">проїхано %1$s кілометра</string>
+    <string name="voice_trip_miles_fmt">проїхано %1$s милі</string>
+    <string name="voice_trip_meters_fmt">проїхано метрів: %1$s</string>
     <string name="voice_time_fmt">час %1$s</string>
     <string name="voice_recording_on">йде запис</string>
     <string name="voice_recording_off">запис не ведеться</string>
@@ -1275,6 +1278,7 @@
     <string name="alarm_repeat_help_many_instant">Повторює сповіщення з кожним новим значенням, поки %1$s.</string>
     <string name="alarm_predict_help_now">Сповіщає, щойно %1$s.</string>
     <string name="alarm_predict_help_lead">Сповіщає приблизно за %1$s с до того, як %2$s, за останнім трендом.</string>
+    <string name="about_share_crash">Поділитися журналом збою</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Подяки</string>
@@ -1286,7 +1290,7 @@
     <string name="service_mode_recording">Поки режим активний, застосунок записує кожен BLE-байт, надісланий колесу й отриманий від нього, а також усі тестові команди, які ви запускаєте. Журнал зберігається в пам\'яті до закриття застосунку.</string>
     <string name="service_mode_link">Докладніше на eucplanet.ried.no/service.</string>
     <string name="service_mode_enter">Увійти</string>
-    <string name="toast_external_speed_change">Швидкість оновлено з колеса: %1$d км/год tiltback, %2$d км/год тривога</string>
+    <string name="toast_external_speed_change">Швидкість оновлено з колеса: %1$d км/год тілтбек, %2$d км/год тривога</string>
 
     <!-- ==== EucStats online upload onboarding ==== -->
 
@@ -1372,6 +1376,13 @@
     <string name="warnings_hud_blocked_body">Дозвіл малювати поверх інших застосунків відкликано, тому оверлей не з\'явиться поверх карт чи музики.</string>
     <string name="warnings_no_backup_title">Резервних копій поїздок немає</string>
     <string name="warnings_no_backup_body">Вони є лише на цьому телефоні. Виберіть папку для резервних копій, щоб загублений або очищений телефон не забрав ваші поїздки з собою.</string>
+    <string name="warnings_location_always_title">Геолокація не в режимі «Завжди»</string>
+    <string name="warnings_location_always_body">Автозапис поїздок не збереже маршрут, поки застосунок у фоні. Дозвольте доступ до геолокації «Завжди».</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth не дозволено</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet не з\'єднається з колесом, доки йому не дозволено доступ до Bluetooth. Торкніться, щоб дозволити.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet не з\'єднається з колесом, доки Bluetooth вимкнено.</string>
+    <string name="warnings_perm_notifications_alerts_body">Сповіщення про заряджання не дійдуть, доки EUC Planet не дозволено надсилати сповіщення. Торкніться, щоб дозволити.</string>
+    <string name="warnings_no_backup_dropbox_body">Вони є лише на цьому телефоні. Під\'єднайте Dropbox, щоб загублений або очищений телефон не забрав ваші поїздки з собою.</string>
     <string name="warnings_pip_blocked_title">Картинку в картинці заблоковано</string>
     <string name="warnings_pip_blocked_body">Android блокує цю функцію для EUC Planet, тому плаваюче вікно не з\'явиться, коли ви вийдете із застосунку.</string>
     <string name="online_rejoin_confirm">Приєднатися знову</string>
@@ -1887,7 +1898,7 @@
     <string name="voice_prox_lost">Ще далеко?</string>
     <string name="voice_prox_hot">ви зовсім близько</string>
     <string name="voice_dist_m">%1$d метрів</string>
-    <string name="voice_dist_km">%1$s кілометрів</string>
+    <string name="voice_dist_km">%1$s кілометра</string>
     <string name="voice_dist_ft">%1$d футів</string>
     <string name="voice_dist_mi">%1$s миль</string>
 
@@ -2063,6 +2074,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth вимкнено</string>
     <string name="scan_enable_bluetooth">Увімкнути Bluetooth</string>
     <string name="studio_cfg_radar_distance_labels">Підписи відстані</string>
+    <string name="bluetooth_turn_on_control_center">Увімкніть Bluetooth у Пункті керування</string>
+    <string name="platform_feature_not_yet">Поки немає на iPhone</string>
     <string name="studio_radar_none">Немає радара</string>
     <string name="studio_radar_clear">Чисто</string>
     <string name="studio_radar_closing_fmt">+%1$d км/год</string>
@@ -2560,6 +2573,7 @@
     <string name="widget_standalone_slot">Окрема кнопка %1$d</string>
         <string name="widget_customize">Налаштувати</string>
     <string name="widget_how_to_add">Утримуйте головний екран, торкніться «Віджети», потім виберіть EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Утримуйте початковий екран, торкніться «Редагувати», потім «Додати віджет» і виберіть EUC Planet.</string>
 <string name="trip_customize">Налаштувати</string>
     <string name="trip_trim">Обрізати вигляд</string>
     <string name="trip_trim_title">Обрізати вигляд поїздки</string>
@@ -2666,7 +2680,7 @@
     <string name="lockdown_trip_saved">Поїздку збережено. Запис зупинено.</string>
     <string name="lockdown_warning_intro">Застосунок перейде на простий заблокований екран. Поки режим увімкнено:</string>
     <string name="lockdown_limit_1">Ліміти швидкості легального режиму примусово увімкнені, і їх не можна вимкнути ні з екрана, ні кнопкою Flic, ні кнопками гучності, ні з годинника, ні з HUD.</string>
-    <string name="lockdown_limit_2">Швидкості tiltback і тривоги легального режиму змінити не можна.</string>
+    <string name="lockdown_limit_2">Швидкості тілтбек і тривоги легального режиму змінити не можна.</string>
     <string name="lockdown_limit_3">Запис поїздок зупиняється, автозапис не починає нові поїздки.</string>
     <string name="lockdown_limit_4">Навігація зупиняється, маршрути запустити не можна.</string>
     <string name="lockdown_limit_5">Плаваючий оверлей приховано.</string>
@@ -2685,7 +2699,7 @@
     <string name="lockdown_limit_18">Цей режим не входить до резервних копій налаштувань.</string>
     <string name="lockdown_warning_settings_safe">Ваші налаштування не змінюються. Після розблокування все повернеться саме таким, як зараз.</string>
     <string name="lockdown_warning_recovery">Вийти можна лише за кодом виробника, через кнопку «Ліміт». Якщо ви втратите цей код, відновити застосунок можна буде, лише видаливши його й установивши знову.</string>
-    <string name="lockdown_tiltback_alarm">Тривога tiltback</string>
+    <string name="lockdown_tiltback_alarm">Тривога тілтбек</string>
     <string name="lockdown_warning_waits">Легальний режим вимкнено, тож поки нічого не змінюється. Застосунок заблокується наступного разу, коли ви увімкнете легальний режим.</string>
     <string name="lockdown_warning_now">Легальний режим увімкнено, тож це спрацює одразу і застосунок заблокується негайно.</string>
     <string name="lockdown_warning_no_wheel">Колесо не підключено, тому стан легального режиму невідомий. Застосунок заблокується наступного разу, коли легальний режим буде увімкнено.</string>

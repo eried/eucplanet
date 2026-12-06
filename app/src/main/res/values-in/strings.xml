@@ -25,7 +25,7 @@
     <string name="notif_btn_stop_record">Berhenti</string>
     <string name="notif_btn_horn">Klakson</string>
     <string name="notif_btn_disconnect">Putuskan</string>
-    <string name="notif_btn_stop_nav">Stop navigasi</string>
+    <string name="notif_btn_stop_nav">Hentikan navigasi</string>
     <string name="action_back">Kembali</string>
     <string name="action_cancel">Batal</string>
     <string name="action_ok">OK</string>
@@ -205,8 +205,8 @@
     <string name="metric_desc_battery_envelope">Persentase baterai tanpa pengaruh beban. Lebih stabil daripada angka mentah, yang anjlok saat Anda berakselerasi.</string>
     <string name="metric_chip_battery_1">Paket 1</string>
     <string name="metric_chip_battery_2">Paket 2</string>
-    <string name="metric_chip_pitch">Pitch</string>
-    <string name="metric_chip_roll">Roll</string>
+    <string name="metric_chip_pitch">Kemiringan depan</string>
+    <string name="metric_chip_roll">Kemiringan samping</string>
     <string name="metric_chip_g_force">Gaya G</string>
     <string name="metric_chip_lateral_g">G lateral</string>
     <string name="metric_chip_forward_g">G maju</string>
@@ -299,6 +299,7 @@
     <string name="voice_commands_title">Perintah suara</string>
     <string name="voice_commands_enable_desc">Gunakan suara Anda dengan aplikasi. Tahan tombol Suara di dasbor dan pilih Dengarkan perintah suara.</string>
     <string name="voice_commands_bind_desc">Kaitkan mode mendengarkan ke Flic, tombol volume, jam tangan, atau HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Kaitkan mode mendengarkan ke Flic atau HUD.</string>
     <string name="voice_prompt_cue">Isyarat saat mendengarkan</string>
     <string name="voice_music_listening">Musik saat mendengarkan</string>
     <string name="voice_music_pause">Jeda</string>
@@ -413,10 +414,10 @@
     <string name="action_chip_safety_on">Legal AKTIF</string>
     <string name="action_chip_safety_off">Legal NONAKTIF</string>
     <string name="action_chip_record_start">Mulai rekam</string>
-    <string name="action_chip_record_stop">Stop rekam</string>
+    <string name="action_chip_record_stop">Berhenti merekam</string>
     <string name="action_chip_media_play">Putar / jeda</string>
-    <string name="action_chip_media_next">Trek berikutnya</string>
-    <string name="action_chip_media_prev">Trek sebelumnya</string>
+    <string name="action_chip_media_next">Lagu berikutnya</string>
+    <string name="action_chip_media_prev">Lagu sebelumnya</string>
     <string name="action_chip_music_start">Mulai musik</string>
     <string name="action_chip_media_pause">Jeda musik</string>
     <string name="action_chip_phone_volume_up">Volume naik</string>
@@ -492,6 +493,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Pastikan HUD dan ponsel berada di jaringan Wi-Fi yang sama. Jika memakai hotspot ponsel, nyalakan dulu.</string>
     <string name="hud_hotspot_on_hint">Hotspot ponsel sudah aktif. Hubungkan HUD ke Wi-Fi ponsel ini untuk mengaktifkan tautan.</string>
+    <string name="hud_setup_hint_iphone">Hubungkan HUD dan iPhone ke Wi-Fi yang sama, atau hubungkan HUD ke Hotspot Pribadi iPhone ini. Saat iOS bertanya, izinkan EUC Planet menemukan perangkat di jaringan lokal.</string>
     <string name="hud_overlay_subsection">Overlay kustom</string>
     <string name="hud_overlay_subsection_desc">Impor preset Overlay Studio ke layar Overlay kustom HUD, tanpa latar belakang. Preset disalin ke sini, jadi perubahan di studio tidak akan mengubah HUD sampai Anda mengimpor lagi.</string>
     <string name="hud_overlay_select_preset">Impor preset</string>
@@ -1040,6 +1042,7 @@
     <string name="welcome_tut_outro_buttons">Banyak tombol punya tindakan tambahan, coba tekan lama</string>
     <string name="welcome_tut_outro_alarms">Jelajahi editor alarm kustom yang canggih di Setelan → %1$s</string>
     <string name="welcome_tut_outro_integrations">Jelajahi integrasinya: HUD helm, jam tangan Wear OS, tombol Flic, Garmin Connect IQ, dan radar belakang</string>
+    <string name="welcome_tut_outro_integrations_iphone">Jelajahi integrasinya: HUD helm, tombol Flic, dan radar belakang. Jam tangan belum ada di iPhone</string>
     <string name="welcome_tut_outro_end">Tetap fokus ke jalan dan jauhkan mata dari aplikasi ini saat berkendara!</string>
     <string name="welcome_tut_share">Cadangkan perjalanan Anda di Setelan → %1$s. Lihat di %2$s, atau analisis cadangannya di eucviewer.ried.no.\n\nDi bagian yang sama Anda bisa bergabung ke papan peringkat publik di eucstats.ried.no</string>
     <string name="welcome_tut_speed">Kecepatan Anda saat ini. Ubah satuan di Setelan → %1$s</string>
@@ -1144,7 +1147,7 @@
     <string name="section_flic_buttons">Tombol Flic 2</string>
     <string name="flic_show_on_dashboard">Ikon akses cepat di dasbor</string>
     <string name="flic_scan_hint">Tahan tombol Flic 2 selama 6 detik untuk mode pemasangan, lalu ketuk Cari perangkat.</string>
-    <string name="flic_stop_scan">Stop pindai</string>
+    <string name="flic_stop_scan">Hentikan pindai</string>
     <string name="flic_start_scan">Cari perangkat</string>
     <string name="flic_forget">Lupakan</string>
     <string name="flic_forget_title">Lupakan tombol ini?</string>
@@ -1164,7 +1167,7 @@
     <string name="external_gps_device_title">GPS eksternal</string>
     <string name="external_gps_pair_button">Cari perangkat</string>
     <string name="external_gps_pair_action">Pasangkan</string>
-    <string name="external_gps_stop_scan">Stop pindai</string>
+    <string name="external_gps_stop_scan">Hentikan pindai</string>
     <string name="external_gps_paired_with">Dipasangkan dengan %1$s</string>
     <string name="external_gps_state_connected">Terhubung</string>
     <string name="external_gps_state_connecting">Menghubungkan…</string>
@@ -1206,7 +1209,7 @@
     <string name="radar_caption">Tahan tombol Varia selama 2 detik sampai berkedip ungu, lalu mulai memindai.</string>
     <string name="radar_pair_button">Cari perangkat</string>
     <string name="radar_pair_action">Pasangkan</string>
-    <string name="radar_stop_scan">Stop pindai</string>
+    <string name="radar_stop_scan">Hentikan pindai</string>
     <string name="radar_state_connected">Terhubung</string>
     <string name="radar_state_connecting">Menghubungkan…</string>
     <string name="radar_state_disconnected">Terputus</string>
@@ -1230,9 +1233,9 @@
     <string name="voice_load_fmt">PWM %1$s persen</string>
     <string name="voice_current_fmt">arus %1$s ampere</string>
     <string name="voice_power_fmt">daya %1$s watt</string>
-    <string name="voice_trip_fmt">trip %1$s kilometer</string>
-    <string name="voice_trip_miles_fmt">trip %1$s mil</string>
-    <string name="voice_trip_meters_fmt">trip %1$s meter</string>
+    <string name="voice_trip_fmt">jarak tempuh %1$s kilometer</string>
+    <string name="voice_trip_miles_fmt">jarak tempuh %1$s mil</string>
+    <string name="voice_trip_meters_fmt">jarak tempuh %1$s meter</string>
     <string name="voice_time_fmt">waktu %1$s</string>
     <string name="voice_recording_on">merekam</string>
     <string name="voice_recording_off">tidak merekam</string>
@@ -1300,6 +1303,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth nonaktif</string>
     <string name="scan_bluetooth_off_body">Aktifkan Bluetooth untuk memindai EUC.</string>
     <string name="scan_enable_bluetooth">Aktifkan Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Aktifkan Bluetooth di Pusat Kontrol</string>
+    <string name="platform_feature_not_yet">Belum ada di iPhone</string>
     <string name="scan_show_all_title">Tampilkan semua perangkat</string>
     <string name="scan_show_all_subtitle">Aktifkan jika EUC Anda tidak muncul.</string>
     <string name="metric_detail_title">Riwayat</string>
@@ -1319,7 +1324,7 @@
     <string name="trip_meter_tab_time">Waktu</string>
     <string name="trip_meter_active">Aktif</string>
     <string name="trip_meter_avg">Rerata</string>
-    <string name="trip_meter_reset">Reset trip meter</string>
+    <string name="trip_meter_reset">Reset meter perjalanan</string>
     <string name="trip_meter_reset_msg">Jarak berjalan kembali ke nol dan semua split dihapus. Tindakan ini tidak dapat diurungkan.</string>
     <string name="trip_meter_empty">Belum ada jarak. Meter menghitung selama EUC terhubung.</string>
     <string name="trip_meter_partial">Kini</string>
@@ -1510,6 +1515,7 @@
     <string name="trip_tools_combine_failed">Tidak dapat menggabungkan perjalanan tersebut</string>
     <string name="widget_customize">Sesuaikan</string>
     <string name="widget_how_to_add">Tekan lama layar utama, ketuk Widget, lalu pilih EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Sentuh lama Layar Utama, ketuk Edit, lalu Tambah Widget, dan pilih EUC Planet.</string>
     <string name="trip_customize">Sesuaikan</string>
     <string name="trip_trim">Pangkas tampilan</string>
     <string name="trip_trim_title">Pangkas tampilan perjalanan</string>
@@ -1664,6 +1670,7 @@
     <string name="alarm_predict_help_lead">Memperingatkan sekitar %1$s dtk sebelum %2$s, berdasarkan tren terakhir.</string>
     <string name="alarm_predict_label">Pemicu prediktif</string>
     <string name="alarm_predict_realtime">Sekarang</string>
+    <string name="about_share_crash">Bagikan log error</string>
     <string name="about_thanks">Kredit</string>
     <string name="about_thanks_body">Saya capek dengan aplikasi EUC yang berkembang terlalu lambat, tampilannya kuno, punya aturan kaku soal fitur baru, memperlakukan komunitasnya sebagai pelanggan, dan lupa bahwa pengendara EUC paling hebat saat saling membantu. Aplikasi ini berusaha menjadi kebalikannya.</string>
     <string name="about_license">Lisensi</string>
@@ -2441,6 +2448,13 @@
     <string name="warnings_hud_blocked_body">Izin tampil di atas aplikasi lain dicabut, jadi overlay tidak akan muncul di atas peta atau musik.</string>
     <string name="warnings_no_backup_title">Perjalanan tidak dicadangkan</string>
     <string name="warnings_no_backup_body">Perjalanan hanya ada di ponsel ini. Pilih folder cadangan agar perjalanan Anda tidak ikut hilang jika ponsel hilang atau direset.</string>
+    <string name="warnings_location_always_title">Lokasi tidak diatur ke Selalu</string>
+    <string name="warnings_location_always_body">Rekam otomatis tidak bisa mencatat rute saat aplikasi di latar belakang. Izinkan lokasi Selalu.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth tidak diizinkan</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet tidak bisa terhubung ke EUC Anda sampai diizinkan memakai Bluetooth. Ketuk untuk mengizinkan.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet tidak bisa terhubung ke EUC Anda sampai Bluetooth dinyalakan.</string>
+    <string name="warnings_perm_notifications_alerts_body">Peringatan pengisian tidak akan sampai ke Anda sebelum EUC Planet diizinkan mengirim notifikasi. Ketuk untuk mengizinkan.</string>
+    <string name="warnings_no_backup_dropbox_body">Perjalanan hanya ada di ponsel ini. Tautkan Dropbox agar perjalanan Anda tidak ikut hilang jika ponsel hilang atau direset.</string>
     <string name="warnings_pip_blocked_title">Picture-in-picture diblokir</string>
     <string name="warnings_pip_blocked_body">Setelan Android memblokirnya untuk EUC Planet, jadi jendela mengambang tidak akan muncul saat Anda keluar dari aplikasi.</string>
     <string name="online_rejoin_confirm">Gabung lagi</string>

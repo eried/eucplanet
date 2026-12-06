@@ -32,8 +32,7 @@ import kotlinx.coroutines.withContext
  *  A tile the provider cannot give, with no signal say, is drawn from the
  *  downloaded offline map when one covers it. */
 internal object MapTileCache {
-    private const val DECODED_TILE_COUNT = 64
-    private const val OFFLINE_PIXELS = 256
+    private const val OFFLINE_PIXELS = TileRules.OFFLINE_PIXELS
     private val DEFAULT_ENCODED_BYTES = ADVANCED_DEFAULTS.mapEncodedCacheMiB.toLong() * 1024L * 1024L
     private val DEFAULT_HTTP_BYTES = ADVANCED_DEFAULTS.mapHttpCacheMiB.toLong() * 1024L * 1024L
 
@@ -43,11 +42,16 @@ internal object MapTileCache {
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val decoded = LruCache<String, DecodedTile>(DECODED_TILE_COUNT)
+    // The 64 decoded tiles, their fetch dedupe and the offline order, as the iPhone's.
+    private val decoded = TileCache(
+        scope = scope,
+        preferOffline = { preferOffline },
+        online = { url -> appContext?.let { fetchDecoded(it, url) } },
+        offline = { xyz -> offlineDecoded(TileXyz(xyz.z, xyz.x, xyz.y)) },
+    )
     private val encoded = object : LruCache<String, ByteArray>(DEFAULT_ENCODED_BYTES.toInt()) {
         override fun sizeOf(key: String, value: ByteArray): Int = value.size
     }
-    private val decodedInFlight = ConcurrentHashMap<String, Deferred<DecodedTile?>>()
     private val encodedInFlight = ConcurrentHashMap<String, Deferred<ByteArray?>>()
     private val clientLock = Any()
     private val settingsStarted = AtomicBoolean(false)
@@ -55,6 +59,10 @@ internal object MapTileCache {
     /** "Prefer offline": a downloaded square's own tile before the online one. */
     @Volatile
     private var preferOffline = false
+
+    /** For the shared cache's fetches; the HTTP cache only reads it once. */
+    @Volatile
+    private var appContext: Context? = null
 
     @Volatile
     private var requestedHttpBytes = DEFAULT_HTTP_BYTES
@@ -95,9 +103,7 @@ internal object MapTileCache {
         }
     }
 
-    fun get(url: String): ImageBitmap? = synchronized(decoded) {
-        decoded.get(url)?.image
-    }
+    fun get(url: String): ImageBitmap? = decoded.get(url)?.image
 
     /** A tile's place on the map, for the offline fallback. */
     data class TileXyz(val z: Int, val x: Int, val y: Int)
@@ -111,7 +117,7 @@ internal object MapTileCache {
             ?.let { return it }
 
         val candidate = scope.async(start = CoroutineStart.LAZY) {
-            val referenceUrl = url.replace("_Gray_Base/", "_Gray_Reference/")
+            val referenceUrl = TileRules.referenceUrl(url)
             if (preferOffline) xyz?.let { offlinePng(it) }?.let { return@async it }
             if (referenceUrl == url) {
                 httpOwner(context.applicationContext).fetch(url) { input ->
@@ -152,26 +158,25 @@ internal object MapTileCache {
      * Blocking; called from the HUD tile server's own threads.
      */
     fun layerTile(context: Context, layerId: String, z: Int, x: Int, y: Int): ByteArray? {
-        val layers = com.eried.eucplanet.hud.protocol.MapLayers
-        val xyz = TileXyz(z, x, y)
-        if (preferOffline) offlinePng(xyz)?.let { return it }
-        val owner = httpOwner(context.applicationContext)
+        val app = context.applicationContext
         val limit = WatchMapProtocol.MAX_TILE_ASSET_BYTES
-        val base = owner.fetch(layers.tileUrl(layerId, z, x, y)) { it.readLimitedBytes(limit) }
-            ?.takeIf { it.isNotEmpty() }
-            ?: return if (preferOffline) null else offlinePng(xyz)
-        if (com.eried.eucplanet.hud.protocol.HudTiles.isNoDataTile(base)) return ByteArray(0)
-        val layer = layers.byId(layerId)
-        val labels = listOf(layer.refUrlTemplate, layer.extraRefUrlTemplate)
-            .filter { it.isNotBlank() }
-            .map { it.replace("{z}", z.toString()).replace("{x}", x.toString()).replace("{y}", y.toString()) }
-        if (labels.isEmpty()) return base
+        return TileRules.layerTile(
+            layerId, z, x, y,
+            preferOffline = preferOffline,
+            offlinePng = { offlinePng(TileXyz(z, x, y)) },
+            fetch = { url -> httpOwner(app).fetch(url) { it.readLimitedBytes(limit) } },
+            overlay = { base, labels -> overlayLabels(app, base, labels) },
+        )
+    }
+
+    /** The labels drawn over the base picture, or null to keep the base. */
+    private fun overlayLabels(context: Context, base: ByteArray, labels: List<String>): ByteArray? {
         val picture = BitmapFactory.decodeByteArray(base, 0, base.size)
-            ?.copy(Bitmap.Config.ARGB_8888, true) ?: return base
+            ?.copy(Bitmap.Config.ARGB_8888, true) ?: return null
         val canvas = Canvas(picture)
         // A label layer that fails still leaves the base picture.
         for (url in labels) {
-            fetchBitmap(context.applicationContext, url)?.let {
+            fetchBitmap(context, url)?.let {
                 canvas.drawBitmap(it, 0f, 0f, null)
                 it.recycle()
             }
@@ -179,7 +184,7 @@ internal object MapTileCache {
         return ByteArrayOutputStream().use { out ->
             picture.compress(Bitmap.CompressFormat.PNG, 100, out)
             picture.recycle()
-            out.toByteArray().takeIf { it.isNotEmpty() } ?: base
+            out.toByteArray().takeIf { it.isNotEmpty() }
         }
     }
 
@@ -194,25 +199,13 @@ internal object MapTileCache {
     }
 
     private suspend fun decodedTile(context: Context, url: String, xyz: TileXyz? = null): DecodedTile? {
-        synchronized(decoded) { decoded.get(url) }?.let { return it }
-
-        val candidate = scope.async(start = CoroutineStart.LAZY) {
-            val first = if (preferOffline) xyz?.let { offlineDecoded(it) } else null
-            (first ?: fetchDecoded(context, url) ?: xyz?.takeIf { !preferOffline }?.let { offlineDecoded(it) })?.also { tile ->
-                synchronized(decoded) { decoded.put(url, tile) }
-            }
-        }
-        val shared = decodedInFlight.putIfAbsent(url, candidate) ?: candidate.also { deferred ->
-            deferred.invokeOnCompletion { decodedInFlight.remove(url, deferred) }
-            deferred.start()
-        }
-        if (shared !== candidate) candidate.cancel()
-        return shared.await()
+        appContext = context
+        return decoded.load(url, xyz?.let { com.eried.eucplanet.map.TileXyz(it.z, it.x, it.y) })
     }
 
     private fun fetchDecoded(context: Context, url: String): DecodedTile? {
         val base = fetchBitmap(context, url) ?: return null
-        val referenceUrl = url.replace("_Gray_Base/", "_Gray_Reference/")
+        val referenceUrl = TileRules.referenceUrl(url)
         val composite = if (referenceUrl != url) {
             val reference = fetchBitmap(context, referenceUrl)
             if (reference != null) {

@@ -1,5 +1,6 @@
 package com.eried.eucplanet
 
+import com.eried.eucplanet.ui.navigation.AppOverlays
 import androidx.compose.foundation.layout.imePadding
 import android.Manifest
 import android.content.Intent
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.eried.eucplanet.data.model.ActionUi
@@ -45,6 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.eried.eucplanet.data.repository.handleAuthCallback
 import org.koin.android.ext.android.get
 
 // Process-scoped: the theme customization widget is session-only, so we clear any
@@ -66,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     val garminBridge: com.eried.eucplanet.garmin.GarminBridge = get()
     val amazfitBridge: com.eried.eucplanet.amazfit.AmazfitBridge = get()
     val tripRepository: com.eried.eucplanet.data.repository.TripRepository = get()
+    private val ratingPrompt: com.eried.eucplanet.rating.RatingPrompt = get()
     val wheelRepository: com.eried.eucplanet.data.repository.WheelRepository = get()
     val metricsReset: com.eried.eucplanet.data.repository.MetricsReset = get()
     val incomingShareRepository:
@@ -236,42 +240,16 @@ class MainActivity : AppCompatActivity() {
         return hasBt || hasLoc
     }
 
-    /**
-     * What the PIP window shows. Two faces, picked by the rider: four large
-     * readings, or the gauge beside their own dashboard metrics.
-     */
+    /** What the PIP window shows: the shared face (PipFace), from the wheel's live data. */
     @androidx.compose.runtime.Composable
     private fun PipContent(settings: com.eried.eucplanet.data.model.AppSettings) {
         val wheel by wheelRepository.wheelData.collectAsState()
         val conn by wheelRepository.connectionState.collectAsState()
-        val connected = conn == com.eried.eucplanet.ble.ConnectionState.CONNECTED
-        val sUnit = com.eried.eucplanet.util.Units.effectiveSpeedUnit(settings)
-        val dUnit = com.eried.eucplanet.util.Units.effectiveDistanceUnit(settings)
-        if (settings.pipMode == "SIMPLE") {
-            com.eried.eucplanet.ui.pip.PipSimple(
-                data = wheel,
-                connected = connected,
-                speedUnit = sUnit,
-                distanceUnit = dUnit,
-            )
-        } else {
-            com.eried.eucplanet.ui.pip.PipDashboard(
-                data = wheel,
-                connected = connected,
-                metricOrder = settings.dashboardMetricOrder,
-                // Same rounding the dashboard uses for its dial: next 10 above
-                // the tiltback, never below 30, so the needle sits where the
-                // rider is used to seeing it.
-                maxSpeed = com.eried.eucplanet.util.Units.speed(
-                    (((settings.tiltbackSpeedKmh / 10f).toInt() + 1) * 10f)
-                        .coerceAtLeast(30f),
-                    sUnit,
-                ),
-                speedUnit = sUnit,
-                distanceUnit = dUnit,
-                tempUnit = com.eried.eucplanet.util.Units.effectiveTempUnit(settings),
-            )
-        }
+        com.eried.eucplanet.ui.pip.PipFace(
+            settings = settings,
+            data = wheel,
+            connected = conn == com.eried.eucplanet.ble.ConnectionState.CONNECTED,
+        )
     }
 
     /**
@@ -354,6 +332,18 @@ class MainActivity : AppCompatActivity() {
             }
             finishAffinity()
             Runtime.getRuntime().exit(0)
+        }
+    }
+
+    /** Google's rating card. Google decides whether it really shows. */
+    private fun askForPlayRating() {
+        val manager = com.google.android.play.core.review.ReviewManagerFactory.create(this)
+        manager.requestReviewFlow().addOnCompleteListener { request ->
+            if (request.isSuccessful) {
+                manager.launchReviewFlow(this, request.result)
+            } else {
+                android.util.Log.w("RatingPrompt", "No rating card", request.exception)
+            }
         }
     }
 
@@ -533,6 +523,23 @@ class MainActivity : AppCompatActivity() {
         // LaunchedEffect inside setContent below fires once the first frame is
         // composed, so the dialog always lands on top of a real UI.
 
+        // The Play rating card, once, after a ride ends: only while this screen
+        // is on and nothing is recording, so it never interrupts a ride. The
+        // rules (Play install, ten rides, no recent crash) are in RatingPrompt.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                kotlinx.coroutines.flow.combine(
+                    ratingPrompt.rideEnded,
+                    tripRepository.recording,
+                ) { ended, recording -> ended && !recording }.collect { due ->
+                    if (!due) return@collect
+                    // Let the stop finish writing the ride it is about to count.
+                    kotlinx.coroutines.delay(2000)
+                    if (!tripRepository.recording.value && ratingPrompt.takeIfDue()) askForPlayRating()
+                }
+            }
+        }
+
         lifecycleScope.launch {
             // True for the first settings emission this activity sees. Counted
             // here, not read off _settings being null: the synchronous seed
@@ -669,6 +676,7 @@ class MainActivity : AppCompatActivity() {
             // The system bars' icons follow the app's theme, not the phone's
             // dark mode: a dark theme on a phone in light mode drew black icons
             // on the black bar, and a light theme in dark mode white on white.
+            // The iPhone does the same (StatusBarHost).
             val barsView = androidx.compose.ui.platform.LocalView.current
             androidx.compose.runtime.LaunchedEffect(themeColors.isLight) {
                 androidx.core.view.WindowCompat.getInsetsController(window, barsView).apply {
@@ -710,10 +718,6 @@ class MainActivity : AppCompatActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val navController = rememberNavController()
-                    // Main-thread scope for the service overlay's settings/wheel
-                    // action hooks (toggle units, mute, reset trip), nav actions
-                    // run synchronously on the click thread and don't need it.
-                    val overlayScope = androidx.compose.runtime.rememberCoroutineScope()
                     // A charge alert was tapped before the graph existed;
                     // now it does, so honour it.
                     val pendingCharge by com.eried.eucplanet.ui.charging
@@ -781,7 +785,6 @@ class MainActivity : AppCompatActivity() {
                     // overlay being suppressed, so the wrist still vibrates
                     // / updates when the rider's on the map screen.
                     val currentRoute by navController.currentBackStackEntryAsState()
-                    val onMapScreen = currentRoute?.destination?.route == "route_builder"
                     // Per-screen rotation. The manifest allows rotation (fullUser);
                     // here we lock/unlock the activity per screen from settings.
                     // The main dashboard is portrait-locked by default; the
@@ -844,167 +847,26 @@ class MainActivity : AppCompatActivity() {
                         // genuinely unreachable instead of merely not-the-start.
                         // The navigation overlay and the service-mode overlay
                         // are outside this branch, so neither can draw here.
-                        val lockdownNav = androidx.navigation.compose.rememberNavController()
-                        androidx.navigation.compose.NavHost(
-                            navController = lockdownNav,
-                            startDestination = "legal_lockdown"
-                        ) {
-                            composable("legal_lockdown") {
-                                com.eried.eucplanet.ui.lockdown.LegalLockdownScreen(
-                                    onNavigateToScan = {
-                                        runCatching {
-                                            lockdownNav.navigate(Screen.Scan.route) {
-                                                launchSingleTop = true
-                                            }
-                                        }
-                                    }
-                                )
-                            }
-                            composable(Screen.Scan.route) {
-                                com.eried.eucplanet.ui.scan.ScanScreen(
-                                    onDeviceSelected = { runCatching { lockdownNav.popBackStack() } },
-                                    onBack = { runCatching { lockdownNav.popBackStack() } }
-                                )
-                            }
-                        }
+                        com.eried.eucplanet.ui.navigation.LockdownGraph(androidLockdownNavHost)
                     } else {
                     Box(modifier = Modifier.fillMaxSize()) {
                         NavGraph(navController = navController)
-                        com.eried.eucplanet.ui.navigator.NavigationOverlay(
-                            onOpenMap = {
-                                runCatching {
-                                    navController.navigate("route_builder") {
-                                        launchSingleTop = true
-                                    }
+                        // The layer over every screen, shared with the iPhone: the turn
+                        // cue, Service mode's overlay (volume-up opens it, onKeyDown),
+                        // the floating theme editor and the root snackbar.
+                        AppOverlays(
+                            navController = navController,
+                            host = androidOverlayHost,
+                            themeEditor = {
+                                // Only mounted (and so only costing anything) when the
+                                // rider enables it in Settings, Display, Theme editor.
+                                if (s?.themeEditorEnabled == true) {
+                                    com.eried.eucplanet.ui.theme.ThemeEditorWidget(
+                                        vm = org.koin.compose.viewmodel.koinViewModel(),
+                                        surface = com.eried.eucplanet.ui.theme.rememberAndroidThemeEditorSurface(),
+                                    )
                                 }
                             },
-                            suppressOnPhone = onMapScreen
-                        )
-                        // Service-mode debug overlay, opens on volume key
-                        // when DiagnosticsLogger is enabled. Sits at the
-                        // top of the activity composition so it floats
-                        // above every screen (dashboard, settings, etc).
-                        val serviceOpen by ServiceOverlayState.open.collectAsState()
-                        val serviceSnapshot by ServiceOverlayState.snapshot.collectAsState()
-                        val activeSnapshot = serviceSnapshot
-                        if (serviceOpen && activeSnapshot != null) {
-                            ServiceModeOverlay(
-                                snapshot = activeSnapshot,
-                                onFireAction = { key ->
-                                    // Same unified dispatch the dashboard tiles use:
-                                    // dashboard-only actions run through this overlay's
-                                    // ActionUi (it has the navController), everything
-                                    // else falls through to the physical-surface path.
-                                    dispatchAction(
-                                        key,
-                                        ui = object : ActionUi {
-                                            override fun openNavigation() {
-                                                navController.navigate(Screen.RouteBuilder.route) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun openStudio() {
-                                                navController.navigate(Screen.OverlayStudio.createRoute(null)) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            // OPEN_ABOUT / OPEN_SERVICE are dashboard-local
-                                            // dialogs, so post the request to the dashboard
-                                            // via the bus, then navigate there to open it.
-                                            override fun openAbout() {
-                                                com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open("about")
-                                                navController.navigate(Screen.Dashboard.route) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun openService() {
-                                                com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open("service")
-                                                navController.navigate(Screen.Dashboard.route) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun openTrips() {
-                                                navController.navigate(Screen.Recording.route) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun openWeather() {
-                                                com.eried.eucplanet.ui.dashboard.DashboardDialogBus.open("weather")
-                                                navController.navigate(Screen.Dashboard.route) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun openCharging() {
-                                                navController.navigate(
-                                                    com.eried.eucplanet.ui.navigation.Screen.ChargingMonitor.createRoute()
-                                                ) { launchSingleTop = true }
-                                                ServiceOverlayState.dismiss()
-                                            }
-                                            override fun toggleUnits() {
-                                                overlayScope.launch {
-                                                    settingsRepository.update { it.withUnitsToggled() }
-                                                }
-                                            }
-                                            override fun toggleAlarmsMuted() {
-                                                overlayScope.launch {
-                                                    settingsRepository.update { it.copy(alarmsMuted = !it.alarmsMuted) }
-                                                }
-                                            }
-                                            override fun cycleSpeedSplits() {
-                                                overlayScope.launch {
-                                                    settingsRepository.update {
-                                                        val next = com.eried.eucplanet.data.model.AccelSplitMode.of(it.accelSplit).next()
-                                                        it.copy(accelSplit = next.applyTo(it.accelSplit))
-                                                    }
-                                                }
-                                            }
-                                            override fun resetMetrics() {
-                                                overlayScope.launch { metricsReset.resetAll() }
-                                            }
-                                        },
-                                        fallback = { flicManager.dispatchActionByName(it) }
-                                    )
-                                    // Re-snapshot so the action-status readout reflects
-                                    // any toggle that just flipped. The dispatch path is
-                                    // async, so the rider can press Fire again to re-read.
-                                    ServiceOverlayState.refresh(buildServiceOverlaySnapshot())
-                                },
-                                onRefresh = { ServiceOverlayState.refresh(buildServiceOverlaySnapshot()) },
-                                onDismiss = { ServiceOverlayState.dismiss() }
-                            )
-                        }
-                        // Floating theme editor, only mounted (and so only
-                        // costing anything) when the rider enables it in
-                        // Settings -> Display -> Theme editor.
-                        if (s?.themeEditorEnabled == true) {
-                            com.eried.eucplanet.ui.theme.ThemeEditorWidget()
-                        }
-                        // Root-level snackbar host for app-global transient
-                        // messages posted from background code (services,
-                        // repositories, the OAuth intent handler) via
-                        // AppNotifier. Floats above every screen so these
-                        // show as Material 3 snackbars instead of Toasts,
-                        // no matter which screen is on top. Per-screen
-                        // snackbars (LocalSnackbar) are unaffected.
-                        val rootSnackbar = androidx.compose.runtime.remember {
-                            androidx.compose.material3.SnackbarHostState()
-                        }
-                        androidx.compose.runtime.LaunchedEffect(Unit) {
-                            appNotifier.messages.collect { msg ->
-                                rootSnackbar.showSnackbar(msg)
-                            }
-                        }
-                        // A voice session's one line. Each new line replaces
-                        // the last (collectLatest cancels the showing one,
-                        // which dismisses it), and it stays up exactly as
-                        // long as the session is in that state.
-                        androidx.compose.runtime.LaunchedEffect(Unit) {
-                            voiceCommands.toast.collectLatest { line ->
-                                if (line.isEmpty()) return@collectLatest
-                                rootSnackbar.currentSnackbarData?.dismiss()
-                                rootSnackbar.showSnackbar(
-                                    line,
-                                    duration = androidx.compose.material3.SnackbarDuration.Indefinite,
-                                )
-                            }
-                        }
-                        androidx.compose.material3.SnackbarHost(
-                            hostState = rootSnackbar,
-                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).imePadding()
                         )
                     }
                     }
@@ -1084,6 +946,32 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         return super.onKeyUp(keyCode, event)
+    }
+
+    /** Android's side of the layer over every screen, which is shared with the iPhone. */
+    private val androidOverlayHost = object : com.eried.eucplanet.ui.navigation.AppOverlayHost {
+        override val settings get() = settingsRepository
+        override val notices get() = appNotifier.messages
+        override val voiceToast get() = voiceCommands.toast
+        @androidx.compose.runtime.Composable
+        override fun navigationOverlayViewModel(): com.eried.eucplanet.ui.navigator.NavigationOverlayViewModel =
+            org.koin.compose.viewmodel.koinViewModel()
+        override fun serviceSnapshot() = buildServiceOverlaySnapshot()
+        override suspend fun resetMetrics() { metricsReset.resetAll() }
+        override fun dispatchActionByName(name: String) = flicManager.dispatchActionByName(name)
+    }
+
+    /** Legal Mode Lockdown's two screens, the graph shared with the iPhone. */
+    private val androidLockdownNavHost = object : com.eried.eucplanet.ui.navigation.LockdownNavHost {
+        @androidx.compose.runtime.Composable
+        override fun lockdownViewModel(): com.eried.eucplanet.ui.lockdown.LegalLockdownViewModel =
+            org.koin.compose.viewmodel.koinViewModel()
+        override val lockdownHost: com.eried.eucplanet.ui.lockdown.LegalLockdownHost =
+            com.eried.eucplanet.ui.lockdown.AndroidLegalLockdownHost
+        @androidx.compose.runtime.Composable
+        override fun scanViewModel(): com.eried.eucplanet.ui.scan.ScanViewModel = org.koin.compose.viewmodel.koinViewModel()
+        @androidx.compose.runtime.Composable
+        override fun scanHost(): com.eried.eucplanet.ui.scan.ScanHost = com.eried.eucplanet.ui.scan.rememberAndroidScanHost()
     }
 
     /** Builds a fresh snapshot for the service-mode debug overlay. Called when the overlay opens and after every Fire so the action-status readout updates. */

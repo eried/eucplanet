@@ -11,9 +11,10 @@ import java.io.File
  */
 class ChargingShortcutTest {
 
-    private val dash = File("src/main/java/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
-    private val nav = File("src/main/java/com/eried/eucplanet/ui/navigation/NavGraph.kt").readText()
-    private val screen = File("src/main/java/com/eried/eucplanet/ui/charging/ChargingMonitorScreen.kt").readText()
+    private val dash = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/dashboard/DashboardScreen.kt").readText()
+    // The navigation graph both phones share.
+    private val nav = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/navigation/AppNavGraph.kt").readText()
+    private val screen = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/charging/ChargingMonitorScreen.kt").readText()
 
     @Test fun `the battery icon can be held`() {
         val icon = dash.substringAfter("if (showChargingIcon)").take(900)
@@ -26,7 +27,7 @@ class ChargingShortcutTest {
         assertTrue("the long-press does not request the flyout",
             nav.contains("Screen.ChargingMonitor.createRoute(details = true)"))
         assertTrue("the flag never reaches the screen",
-            nav.contains("initialDetailsOpen = backStackEntry.arguments?.getBoolean(\"details\") == true"))
+            nav.contains("getBooleanOrNull(\"details\") } == true") && nav.contains("initialDetailsOpen = details"))
     }
 
     @Test fun `the screen seeds its flyout from the flag`() {

@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Commandes vocales</string>
     <string name="voice_commands_enable_desc">Utilisez votre voix avec l\'application. Maintenez le bouton Voix du tableau de bord et choisissez Écouter une commande vocale.</string>
     <string name="voice_commands_bind_desc">Liez l\'écoute à un Flic, aux touches de volume, à votre montre ou au HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Liez l\'écoute à un Flic ou au HUD.</string>
     <string name="voice_prompt_cue">Signal en écoute</string>
     <string name="voice_music_listening">Musique pendant l\'écoute</string>
     <string name="voice_music_pause">Pause</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Vérifiez que le HUD et le téléphone sont sur le même réseau Wi-Fi. Si vous utilisez le partage de connexion du téléphone, activez-le d\'abord.</string>
     <string name="hud_hotspot_on_hint">Le partage de connexion est actif. Connectez le HUD au Wi-Fi de ce téléphone pour activer la liaison.</string>
+    <string name="hud_setup_hint_iphone">Connectez le HUD et l\'iPhone au même réseau Wi-Fi, ou connectez le HUD au partage de connexion de cet iPhone. Quand iOS le demande, autorisez EUC Planet à rechercher des appareils sur le réseau local.</string>
     <string name="hud_overlay_subsection">Overlay personnalisé</string>
     <string name="hud_overlay_subsection_desc">Importez un préréglage Overlay Studio sur les écrans Overlay perso du HUD, sans arrière-plan. Le préréglage est copié ici : vos modifications ultérieures dans le studio ne changeront le HUD qu\'après un nouvel import.</string>
     <string name="hud_overlay_select_preset">Importer un préréglage</string>
@@ -795,6 +797,7 @@
     <string name="welcome_tut_outro_buttons">Beaucoup de boutons ont des actions supplémentaires : essayez un appui long</string>
     <string name="welcome_tut_outro_alarms">Découvrez le puissant éditeur d\'alarmes personnalisées dans Paramètres → %1$s</string>
     <string name="welcome_tut_outro_integrations">Découvrez les intégrations : HUD de casque, montres Wear OS, boutons Flic, Garmin Connect IQ et radar arrière</string>
+    <string name="welcome_tut_outro_integrations_iphone">Découvrez les intégrations : HUD de casque, boutons Flic et radar arrière. Les montres ne sont pas encore sur iPhone</string>
     <string name="welcome_tut_share">Sauvegardez vos trajets dans Paramètres → %1$s. Consultez-les dans %2$s ou analysez les sauvegardes sur eucviewer.ried.no.\n\nDans la même section, vous pouvez rejoindre les classements publics sur eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Gardez les yeux sur la route, pas sur cette application, quand vous roulez !</string>
     <string name="welcome_tut_speed">Votre vitesse en direct. Changez les unités dans Paramètres → %1$s</string>
@@ -803,7 +806,7 @@
     <string name="welcome_tut_map">Ouvrez le navigateur pour planifier des itinéraires, être guidé pas à pas ou partager votre position en direct lors d\'une sortie en groupe</string>
     <string name="welcome_tut_gps">Appuyez ici pour voir les données en direct. Vous pouvez même calibrer la vitesse de votre roue à partir de celle du GPS. Vérifiez la calibration plus tard dans Paramètres → %1$s</string>
     <string name="welcome_tut_camera">Enregistrez des vidéos avec un overlay de télémétrie en direct. Créez vos propres overlays et exportez-les pour réaliser vos vidéos avec les données de vos trajets passés</string>
-    <string name="welcome_tut_pd">Affiche Park ou Drive. Appuyez dessus pour définir votre %1$s</string>
+    <string name="welcome_tut_pd">Affiche Park ou Drive. Appuyez dessus pour définir vos %1$s</string>
     <string name="voice_selector_label">Langue</string>
     <string name="voice_speech_speed">Vitesse d\'élocution</string>
     <string name="unit_x">x</string>
@@ -1274,6 +1277,7 @@
     <string name="alarm_repeat_help_many_instant">Nouvelle alerte à chaque relevé tant que %1$s.</string>
     <string name="alarm_predict_help_now">Alerte dès que %1$s.</string>
     <string name="alarm_predict_help_lead">Alerte environ %1$s s avant %2$s, d\'après la tendance récente.</string>
+    <string name="about_share_crash">Partager le journal de plantage</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Remerciements</string>
@@ -1371,6 +1375,13 @@
     <string name="warnings_hud_blocked_body">L\'autorisation d\'afficher par-dessus les autres applications a été retirée : l\'overlay n\'apparaîtra pas sur les cartes ou la musique.</string>
     <string name="warnings_no_backup_title">Les trajets ne sont pas sauvegardés</string>
     <string name="warnings_no_backup_body">Ils n\'existent que sur ce téléphone. Choisissez un dossier de sauvegarde pour garder vos trajets si le téléphone est perdu ou réinitialisé.</string>
+    <string name="warnings_location_always_title">Position non réglée sur Toujours</string>
+    <string name="warnings_location_always_body">L\'enregistrement auto ne peut pas enregistrer de tracé quand l\'application est en arrière-plan. Autorisez la position Toujours.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth non autorisé</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet ne peut pas se connecter à votre roue tant qu\'il n\'a pas accès au Bluetooth. Appuyez pour autoriser.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet ne peut pas se connecter à votre roue tant que le Bluetooth est désactivé.</string>
+    <string name="warnings_perm_notifications_alerts_body">Les alertes de charge ne vous parviendront pas tant qu\'EUC Planet ne peut pas envoyer de notifications. Appuyez pour autoriser.</string>
+    <string name="warnings_no_backup_dropbox_body">Ils n\'existent que sur ce téléphone. Liez Dropbox pour garder vos trajets si le téléphone est perdu ou réinitialisé.</string>
     <string name="warnings_pip_blocked_title">L\'image dans l\'image est bloquée</string>
     <string name="warnings_pip_blocked_body">Android la refuse à EUC Planet : la fenêtre flottante n\'apparaîtra pas quand vous quittez l\'application.</string>
     <string name="online_rejoin_confirm">Rejoindre</string>
@@ -1999,7 +2010,7 @@
     <string name="weather_face_clear">Rien à signaler : allez rouler.</string>
     <string name="weather_face_meh">Roulable, sans plus : vigilance.</string>
     <string name="weather_face_rain">Bitume mouillé : inclinez peu, freinez tôt.</string>
-    <string name="weather_face_snow">Neige ou verglas : plus d\'adhérence, mieux vaut marcher.</string>
+    <string name="weather_face_snow">Neige ou neige fondue : plus d\'adhérence, mieux vaut marcher.</string>
     <string name="weather_face_wind">Rafales : restez souple, attendez-vous à des poussées.</string>
     <string name="weather_face_night">Nuit : phare allumé, levez le pied.</string>
     <string name="weather_face_cold">Froid : moins de grip, batterie en baisse, couvrez-vous.</string>
@@ -2068,6 +2079,8 @@
     <string name="scan_bluetooth_off_body">Activez le Bluetooth pour rechercher des roues.</string>
     <string name="scan_bluetooth_off_title">Bluetooth désactivé</string>
     <string name="scan_enable_bluetooth">Activer le Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Activez le Bluetooth dans le Centre de contrôle</string>
+    <string name="platform_feature_not_yet">Pas encore sur iPhone</string>
     <string name="studio_cfg_radar_distance_labels">Étiquettes de distance</string>
     <string name="studio_radar_none">Pas de radar</string>
     <string name="studio_radar_clear">Dégagé</string>
@@ -2566,6 +2579,7 @@
     <string name="widget_standalone_slot">Bouton seul %1$d</string>
         <string name="widget_customize">Personnaliser</string>
     <string name="widget_how_to_add">Faites un appui long sur l\'écran d\'accueil, appuyez sur Widgets, puis choisissez EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Faites un appui long sur l\'écran d\'accueil, appuyez sur Modifier, puis sur Ajouter un widget, et choisissez EUC Planet.</string>
 <string name="trip_customize">Personnaliser</string>
     <string name="trip_trim">Rogner la vue</string>
     <string name="trip_trim_title">Rogner la vue du trajet</string>

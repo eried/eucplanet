@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Sprachbefehle</string>
     <string name="voice_commands_enable_desc">Nutze deine Stimme in der App. Halte die Taste Stimme im Dashboard gedrückt und wähle Auf einen Sprachbefehl hören.</string>
     <string name="voice_commands_bind_desc">Lege Zuhören auf einen Flic, die Lautstärketasten, deine Uhr oder das HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Lege Zuhören auf einen Flic oder das HUD.</string>
     <string name="voice_prompt_cue">Signal beim Zuhören</string>
     <string name="voice_music_listening">Musik beim Zuhören</string>
     <string name="voice_music_pause">Pausieren</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Stell sicher, dass HUD und Handy im selben WLAN sind. Wenn du den Handy-Hotspot nutzt, schalte ihn zuerst ein.</string>
     <string name="hud_hotspot_on_hint">Der Handy-Hotspot ist an. Verbinde das HUD mit dem WLAN dieses Handys, um die Verbindung herzustellen.</string>
+    <string name="hud_setup_hint_iphone">Verbinde HUD und iPhone mit demselben WLAN oder das HUD mit dem Persönlichen Hotspot dieses iPhones. Wenn iOS fragt, erlaube EUC Planet, Geräte im lokalen Netzwerk zu finden.</string>
     <string name="hud_overlay_subsection">Eigenes Overlay</string>
     <string name="hud_overlay_subsection_desc">Importiere ein Preset aus Overlay Studio auf die HUD-Bildschirme „Eigenes Overlay“, ohne Hintergrund. Das Preset wird hierher kopiert, spätere Änderungen im Studio kommen erst aufs HUD, wenn du es neu importierst.</string>
     <string name="hud_overlay_select_preset">Preset importieren</string>
@@ -792,6 +794,7 @@
     <string name="welcome_tut_outro_alarms">Entdecke den leistungsstarken Alarm-Editor unter Einstellungen → %1$s</string>
     <string name="welcome_tut_outro_integrations">Entdecke die Integrationen: Helm-HUDs, Wear OS-Uhren, Flic-Tasten, Garmin Connect IQ und das Heckradar</string>
     <string name="welcome_tut_share">Sichere deine Fahrten in Einstellungen → %1$s. Schau sie dir in %2$s an oder analysiere die Backups auf eucviewer.ried.no.\n\nIm selben Abschnitt kannst du den öffentlichen Bestenlisten auf eucstats.ried.no beitreten</string>
+    <string name="welcome_tut_outro_integrations_iphone">Entdecke die Integrationen: Helm-HUDs, Flic-Tasten und das Heckradar. Uhren gibt es noch nicht auf dem iPhone</string>
     <string name="welcome_tut_outro_end">Augen auf die Straße, nicht auf die App, wenn du fährst!</string>
     <string name="welcome_tut_speed">Deine aktuelle Geschwindigkeit. Einheiten ändern unter Einstellungen → %1$s</string>
     <string name="welcome_tut_metrics">Akku, Temperatur, Spannung und mehr in Echtzeit. Unter Einstellungen → %1$s neu anordnen</string>
@@ -799,7 +802,7 @@
     <string name="welcome_tut_map">Öffne den Navigator, um Routen zu planen, Abbiegehinweise zu bekommen oder deinen Live-Standort für eine Gruppenfahrt zu teilen</string>
     <string name="welcome_tut_gps">Tippe hier für die Live-Daten, du kannst sogar die Geschwindigkeit deines Wheels per GPS kalibrieren. Die Kalibrierung findest du später unter Einstellungen → %1$s</string>
     <string name="welcome_tut_camera">Nimm Videos mit Live-Telemetrie-Overlay auf. Gestalte eigene Overlays und exportiere sie für Videos mit Daten vergangener Fahrten</string>
-    <string name="welcome_tut_pd">Zeigt Parken oder Fahren an. Tippe darauf, um deinen %1$s einzustellen</string>
+    <string name="welcome_tut_pd">Zeigt Parken oder Fahren an. Tippe darauf, um deine %1$s einzustellen</string>
     <string name="voice_selector_label">Sprache</string>
     <string name="voice_speech_speed">Sprechgeschwindigkeit</string>
     <string name="unit_x">x</string>
@@ -1270,6 +1273,7 @@
     <string name="alarm_predict_help_lead">Warnt anhand des aktuellen Trends rund %1$s s, bevor dies gilt: %2$s.</string>
     <string name="alarm_predict_label">Vorausschauende Auslösung</string>
     <string name="alarm_predict_realtime">Jetzt</string>
+    <string name="about_share_crash">Absturzlog teilen</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Danksagungen</string>
@@ -1367,6 +1371,13 @@
     <string name="warnings_hud_blocked_body">Die Berechtigung zum Einblenden über anderen Apps wurde entzogen, daher erscheint das Overlay nicht über Karten oder Musik.</string>
     <string name="warnings_no_backup_title">Fahrten werden nicht gesichert</string>
     <string name="warnings_no_backup_body">Sie liegen nur auf diesem Handy. Wähle einen Backup-Ordner, damit ein verlorenes oder zurückgesetztes Handy deine Fahrten nicht mitnimmt.</string>
+    <string name="warnings_location_always_title">Standort nicht auf Immer</string>
+    <string name="warnings_location_always_body">Die automatische Fahrtaufnahme kann keine Route aufzeichnen, solange die App im Hintergrund ist. Standort auf Immer erlauben.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth nicht erlaubt</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet erreicht dein Wheel nicht, solange die App Bluetooth nicht nutzen darf. Zum Erlauben tippen.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet erreicht dein Wheel nicht, solange Bluetooth aus ist.</string>
+    <string name="warnings_perm_notifications_alerts_body">Ladehinweise erreichen dich nicht, solange EUC Planet keine Benachrichtigungen senden darf. Zum Erlauben tippen.</string>
+    <string name="warnings_no_backup_dropbox_body">Sie liegen nur auf diesem Handy. Verbinde Dropbox, damit ein verlorenes oder zurückgesetztes Handy deine Fahrten nicht mitnimmt.</string>
     <string name="warnings_pip_blocked_title">Bild-im-Bild ist blockiert</string>
     <string name="warnings_pip_blocked_body">Android hat es für EUC Planet gesperrt, daher erscheint das schwebende Fenster nicht, wenn du die App verlässt.</string>
     <string name="online_rejoin_confirm">Wieder beitreten</string>
@@ -2082,6 +2093,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth ist aus</string>
     <string name="scan_enable_bluetooth">Bluetooth einschalten</string>
     <string name="studio_cfg_radar_distance_labels">Entfernungsangaben</string>
+    <string name="bluetooth_turn_on_control_center">Bluetooth im Kontrollzentrum einschalten</string>
+    <string name="platform_feature_not_yet">Noch nicht auf dem iPhone</string>
     <string name="studio_radar_none">Kein Radar</string>
     <string name="studio_radar_clear">Frei</string>
     <string name="studio_radar_closing_fmt">+%1$d km/h</string>
@@ -2581,6 +2594,7 @@
     <string name="widget_standalone_slot">Einzeltaste %1$d</string>
         <string name="widget_customize">Anpassen</string>
     <string name="widget_how_to_add">Startbildschirm lang drücken, auf Widgets tippen, dann EUC Planet wählen.</string>
+    <string name="widget_how_to_add_iphone">Home-Bildschirm gedrückt halten, auf Bearbeiten und dann Widget hinzufügen tippen, EUC Planet wählen.</string>
 <string name="trip_customize">Anpassen</string>
     <string name="trip_trim">Ansicht eingrenzen</string>
     <string name="trip_trim_title">Fahrtansicht eingrenzen</string>

@@ -3,9 +3,17 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.play.publisher)
 }
+
+// The watch app ships as its own bundle next to the phone's, under the same
+// applicationId, so every release uploads both. Its version follows the phone:
+// the code is 100000 + the phone's code (unique in the package, and it rises
+// with every phone release), the name is the phone's.
+val phoneGradle = rootProject.file("app/build.gradle.kts").readText()
+val phoneVersionCode = Regex("""versionCode\s*=\s*(\d+)""").find(phoneGradle)!!.groupValues[1].toInt()
+val phoneVersionName = Regex("""versionName\s*=\s*"([^"]+)"""").find(phoneGradle)!!.groupValues[1]
 
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
@@ -87,7 +95,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -130,6 +137,9 @@ dependencies {
     implementation(libs.coroutines.android)
 
     implementation(libs.play.services.wearable)
+    // Same pin as the phone app: Play Services pull fragment 1.1.0, which
+    // Play's SDK index flags as outdated. See gradle/libs.versions.toml.
+    implementation(libs.androidx.fragment)
     testImplementation(libs.junit)
 }
 
@@ -138,4 +148,19 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+// Uploads go to the Wear OS form-factor tracks (wear:beta, wear:production),
+// picked per run with --track. Release notes are the phone's, copied into
+// src/main/play by the publish workflow (that folder is not committed).
+play {
+    val playCreds = rootProject.file("play-service-account.json")
+    if (playCreds.exists()) {
+        serviceAccountCredentials.set(playCreds)
+    } else {
+        useApplicationDefaultCredentials.set(true)
+    }
+    track.set("wear:beta")
+    defaultToAppBundles.set(true)
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
 }

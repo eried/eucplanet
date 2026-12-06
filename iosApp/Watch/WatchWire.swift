@@ -1,0 +1,40 @@
+import Foundation
+
+/// The keys of the phone's state snapshot this app reads: the shared
+/// WatchWire (shared/.../watch/WatchWire.kt), the Wear OS app's own keys.
+/// WatchWireTest fails when one here is not one the phone sends.
+enum WatchWire {
+    static let connected = "c"
+    static let speed = "s"
+    static let battery = "b"
+    static let phoneBattery = "b2"
+    static let voltage = "v"
+    static let current = "i"
+    static let pwm = "p"
+    static let temp = "t"
+    static let tripKm = "tr"
+    static let lightOn = "l"
+    static let maxSpeed = "ms"
+    static let wheelName = "n"
+    static let unitSpeed = "us"
+    static let unitDistance = "ud"
+    static let unitTemp = "ut"
+    static let accent = "ac"
+    static let gaugeBand = "wgb"
+    static let gaugeOrange = "wgo"
+    static let gaugeRed = "wgr"
+    static let showWheelBattery = "wsb"
+    static let showSpeedUnit = "wsu"
+    static let hapticOnAction = "hap"
+    static let timestamp = "ts"
+}
+
+/// What the watch sends: a command under "cmd" (the shared WatchCommands),
+/// and the phone's alarm buzz arrives under "vib" (IosWatchBridge).
+enum WatchCommand {
+    static let key = "cmd"
+    static let vibrateKey = "vib"
+    static let horn = "horn"
+    static let lightOn = "light_on"
+    static let lightOff = "light_off"
+}

@@ -60,7 +60,7 @@ class PopHandoffTest {
     /** The engine cannot be built in a unit test (it owns an AudioTrack), so its wiring is read. */
     @Test
     fun `the engine hands every snapshot through it`() {
-        val src = File("src/main/java/com/eried/eucplanet/audio/EngineSoundEngine.kt").readText()
+        val src = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/audio/EngineSoundEngine.kt").readText()
         val writes = Regex("paramsSnapshot = (.*)").findAll(src).map { it.groupValues[1].trim() }.toList()
         assertTrue("no snapshot writes found", writes.size >= 2)
         for (w in writes) assertTrue("snapshot written past the handoff: $w", w.startsWith("pops.post("))

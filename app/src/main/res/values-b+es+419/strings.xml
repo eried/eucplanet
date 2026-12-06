@@ -334,6 +334,7 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_enable_desc">Usa tu voz con la app. Mantén presionado el botón Voz en el dashboard y elige Escuchar un comando de voz.</string>
     <string name="voice_commands_bind_desc">Asigna Escuchar a un Flic, las teclas de volumen, tu reloj o el HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Asigna Escuchar a un Flic o al HUD.</string>
     <string name="voice_prompt_cue">Aviso al escuchar</string>
     <string name="voice_music_listening">Música al escuchar</string>
     <string name="voice_music_pause">Pausar</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">Puerto</string>
     <string name="hud_hotspot_unknown_hint">Asegúrate de que el HUD y el teléfono estén en la misma red Wi-Fi. Si usas el hotspot del teléfono, actívalo primero.</string>
     <string name="hud_hotspot_on_hint">El hotspot del teléfono está activo. Conecta el HUD al Wi-Fi de este teléfono para activar el enlace.</string>
+    <string name="hud_setup_hint_iphone">Conecta el HUD y el iPhone a la misma red Wi-Fi, o conecta el HUD a Compartir Internet de este iPhone. Cuando iOS pregunte, permite que EUC Planet busque dispositivos en la red local.</string>
     <string name="hud_overlay_subsection">Overlay personalizado</string>
     <string name="hud_overlay_subsection_desc">Importa un preset de Overlay Studio en las pantallas Overlay personalizado del HUD, sin fondos. El preset se copia aquí, así que lo que edites después en el studio no cambia el HUD hasta que lo importes de nuevo.</string>
     <string name="hud_overlay_select_preset">Importar preset</string>
@@ -795,6 +797,7 @@
     <string name="welcome_tut_outro_buttons">Muchos botones tienen acciones extra; prueba mantenerlos presionados</string>
     <string name="welcome_tut_outro_alarms">Explora el potente editor de alarmas personalizadas en Configuración → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explora las integraciones: HUD de casco, relojes Wear OS, botones Flic, Garmin Connect IQ y el radar trasero</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explora las integraciones: HUD de casco, botones Flic y el radar trasero. Los relojes aún no están en iPhone</string>
     <string name="welcome_tut_share">Respalda tus viajes en Configuración → %1$s. Revísalos en %2$s o analiza los respaldos en eucviewer.ried.no.\n\nEn la misma sección puedes unirte a las clasificaciones públicas en eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">¡Mantén la vista en el camino y no en esta app mientras andas en monociclo!</string>
     <string name="welcome_tut_speed">Tu velocidad en vivo. Cambia las unidades en Configuración → %1$s</string>
@@ -803,7 +806,7 @@
     <string name="welcome_tut_map">Abre el navegador para planear rutas, recibir indicaciones paso a paso o compartir tu ubicación en vivo en una salida grupal</string>
     <string name="welcome_tut_gps">Toca aquí para ver los datos en vivo; incluso puedes calibrar la velocidad de tu rueda según el GPS. Revisa la calibración más tarde en Configuración → %1$s</string>
     <string name="welcome_tut_camera">Graba video con overlay de telemetría en vivo. Crea overlays personalizados y expórtalos para hacer tus propios videos con datos de viajes anteriores</string>
-    <string name="welcome_tut_pd">Muestra Estacionado o En marcha. Tócalo para configurar tu %1$s</string>
+    <string name="welcome_tut_pd">Muestra Estacionado o En marcha. Tócalo para configurar tus %1$s</string>
     <string name="voice_selector_label">Idioma</string>
     <string name="voice_speech_speed">Velocidad de la voz</string>
     <string name="unit_x">x</string>
@@ -1272,6 +1275,7 @@
     <string name="alarm_repeat_help_many_instant">Vuelve a avisar en cada lectura mientras %1$s.</string>
     <string name="alarm_predict_help_now">Avisa en cuanto %1$s.</string>
     <string name="alarm_predict_help_lead">Avisa unos %1$s s antes de que ocurra: %2$s, según la tendencia reciente.</string>
+    <string name="about_share_crash">Compartir registro de fallo</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Créditos</string>
@@ -1369,6 +1373,13 @@
     <string name="warnings_hud_blocked_body">Se quitó el permiso para mostrarse sobre otras apps, así que la superposición no aparecerá encima de mapas o música.</string>
     <string name="warnings_no_backup_title">Los viajes no tienen respaldo</string>
     <string name="warnings_no_backup_body">Solo existen en este teléfono. Elige una carpeta de respaldo para no perder tus viajes si pierdes o borras el teléfono.</string>
+    <string name="warnings_location_always_title">La ubicación no está en Siempre</string>
+    <string name="warnings_location_always_body">La grabación automática no puede registrar la ruta con la app en segundo plano. Permite la ubicación Siempre.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth no permitido</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet no puede conectarse a tu rueda hasta que pueda usar el Bluetooth. Toca para permitir.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet no puede conectarse a tu rueda hasta que actives el Bluetooth.</string>
+    <string name="warnings_perm_notifications_alerts_body">Los avisos de carga no te llegarán hasta que EUC Planet pueda enviar notificaciones. Toca para permitir.</string>
+    <string name="warnings_no_backup_dropbox_body">Solo existen en este teléfono. Vincula Dropbox para no perder tus viajes si pierdes o borras el teléfono.</string>
     <string name="warnings_pip_blocked_title">Imagen en imagen bloqueada</string>
     <string name="warnings_pip_blocked_body">Android la tiene bloqueada para EUC Planet, así que la ventana flotante no aparecerá al salir de la app.</string>
     <string name="online_rejoin_confirm">Volver a unirse</string>
@@ -2081,6 +2092,8 @@
     <string name="scan_bluetooth_off_body">Enciende el Bluetooth para buscar ruedas.</string>
     <string name="scan_bluetooth_off_title">Bluetooth apagado</string>
     <string name="scan_enable_bluetooth">Encender Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Activa el Bluetooth en el Centro de control</string>
+    <string name="platform_feature_not_yet">Aún no está en iPhone</string>
     <string name="studio_cfg_radar_distance_labels">Etiquetas de distancia</string>
     <string name="studio_radar_none">Sin radar</string>
     <string name="studio_radar_clear">Despejado</string>
@@ -2580,6 +2593,7 @@
     <string name="widget_standalone_slot">Botón independiente %1$d</string>
         <string name="widget_customize">Personalizar</string>
     <string name="widget_how_to_add">Mantén presionada la pantalla de inicio, toca Widgets y elige EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Mantén presionada la pantalla de inicio, toca Editar, luego Agregar widget, y elige EUC Planet.</string>
 <string name="trip_customize">Personalizar</string>
     <string name="trip_trim">Recortar la vista</string>
     <string name="trip_trim_title">Recortar vista del viaje</string>

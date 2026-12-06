@@ -6,12 +6,12 @@ brands is how you reach Developer options (covered below).
 
 The watch app ships two ways:
 
-- **Bundled in the phone AAB on Google Play.** Installing the phone
-  app from Play auto-delivers the watch app to any paired Wear OS
-  device. Nothing to sideload. This is the recommended path.
+- **On Google Play.** The watch app shares the phone app's Play
+  listing. On the watch, open the Play Store and install EUC Planet
+  (it also shows under the apps on your phone). Nothing to sideload.
+  This is the recommended path.
 - **Standalone `wearos-<version>.apk`** on every GitHub release. Use
-  this for pre-release builds, or when Play auto-delivery is not an
-  option.
+  this for pre-release builds, or when Play is not an option.
 
 The rest is the sideload path.
 

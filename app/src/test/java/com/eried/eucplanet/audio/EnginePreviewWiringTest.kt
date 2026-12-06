@@ -12,7 +12,7 @@ import java.io.File
  * in a unit test, so the three things that keep this right are read from its source.
  */
 class EnginePreviewWiringTest {
-    private val src = File("src/main/java/com/eried/eucplanet/audio/EngineSoundEngine.kt").readText()
+    private val src = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/audio/EngineSoundEngine.kt").readText()
     private val preview = src.substringAfter("fun previewProfile(").substringBefore("\n    private fun pushParamsDirect")
 
     @Test
@@ -34,7 +34,9 @@ class EnginePreviewWiringTest {
 
     @Test
     fun `a preview starts clean over a riding engine`() {
-        val body = preview.substringAfter("Thread {").substringBefore("} finally {")
+        // The shared engine runs the preview on a coroutine where Android had a Thread.
+        // Started lazily now, so the job is known before it runs (one preview at a time).
+        val body = preview.substringAfter("previewScope.launch").substringAfter("{").substringBefore("} finally {")
         assertTrue("the gate is not closed first", body.trimStart().startsWith("previewing = true"))
         assertTrue("a running engine is not stopped before the preview starts", body.contains("if (running) stop()"))
     }

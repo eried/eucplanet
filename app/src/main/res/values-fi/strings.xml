@@ -298,6 +298,7 @@
     <string name="voice_commands_title">Äänikomennot</string>
     <string name="voice_commands_enable_desc">Käytä ääntäsi sovelluksessa. Pidä mittariston Ääni-painiketta painettuna ja valitse Kuuntele äänikomentoa.</string>
     <string name="voice_commands_bind_desc">Sido kuuntelu Flic-painikkeeseen, äänenvoimakkuusnäppäimiin, kelloosi tai HUD-näyttöön.</string>
+    <string name="voice_commands_bind_desc_iphone">Sido kuuntelu Flic-painikkeeseen tai HUD-näyttöön.</string>
     <string name="voice_prompt_cue">Merkkiääni kuunnellessa</string>
     <string name="voice_music_listening">Musiikki kuunneltaessa</string>
     <string name="voice_music_pause">Keskeytä</string>
@@ -452,6 +453,7 @@
     <string name="hud_hotspot_on_hint">Puhelimen yhteyspiste on päällä. Yhdistä HUD tämän puhelimen Wi-Fiin, niin yhteys muodostuu.</string>
     <string name="hud_overlay_subsection">Mukautettu peittokuva</string>
     <string name="hud_overlay_subsection_desc">Tuo Overlay Studion esiasetus HUDin Mukautettu peittokuva -näytöille ilman taustoja. Esiasetus kopioidaan tänne, joten myöhemmät muutokset studiossa eivät muuta HUDia ennen kuin tuot sen uudelleen.</string>
+    <string name="hud_setup_hint_iphone">Yhdistä HUD ja iPhone samaan Wi-Fi-verkkoon tai liitä HUD tämän iPhonen omaan yhteyspisteeseen. Kun iOS kysyy, salli EUC Planetin etsiä laitteita lähiverkosta.</string>
     <string name="hud_overlay_select_preset">Tuo esiasetus</string>
     <string name="hud_overlay_current_preset">Nykyinen: %1$s</string>
     <string name="hud_custom_overlay_none">Tyhjennä</string>
@@ -998,6 +1000,7 @@
     <string name="welcome_tut_outro_buttons">Monilla painikkeilla on lisätoimintoja, kokeile pitkää painallusta</string>
     <string name="welcome_tut_outro_alarms">Tutustu tehokkaaseen mukautettujen hälytysten muokkaimeen kohdassa Asetukset → %1$s</string>
     <string name="welcome_tut_outro_integrations">Tutustu integraatioihin: kypärä-HUDit, Wear OS -kellot, Flic-painikkeet, Garmin Connect IQ ja takatutka</string>
+    <string name="welcome_tut_outro_integrations_iphone">Tutustu integraatioihin: kypärä-HUDit, Flic-painikkeet ja takatutka. Kellot eivät ole vielä iPhonessa</string>
     <string name="welcome_tut_outro_end">Pidä katse tiessä äläkä tässä sovelluksessa, kun ajat yksipyöräisellä!</string>
     <string name="welcome_tut_share">Varmuuskopioi matkasi kohdassa Asetukset → %1$s. Katso ne kohdassa %2$s tai analysoi varmuuskopiot osoitteessa eucviewer.ried.no.\n\nSamassa osiossa voit liittyä julkisiin tulostauluihin osoitteessa eucstats.ried.no</string>
     <string name="welcome_tut_speed">Nopeutesi juuri nyt. Vaihda yksiköt kohdassa Asetukset → %1$s</string>
@@ -1259,6 +1262,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth on pois päältä</string>
     <string name="scan_bluetooth_off_body">Laita Bluetooth päälle, niin voit hakea yksipyöräisiä.</string>
     <string name="scan_enable_bluetooth">Ota Bluetooth käyttöön</string>
+    <string name="bluetooth_turn_on_control_center">Ota Bluetooth käyttöön Ohjauskeskuksessa</string>
+    <string name="platform_feature_not_yet">Ei vielä iPhonessa</string>
     <string name="scan_show_all_title">Näytä kaikki laitteet</string>
     <string name="scan_show_all_subtitle">Ota käyttöön, jos yksipyöräisesi ei näy.</string>
     <string name="metric_detail_title">Historia</string>
@@ -1435,6 +1440,7 @@
     <string name="trip_tools_combine_failed">Matkoja ei voitu yhdistää</string>
     <string name="widget_customize">Mukauta</string>
     <string name="widget_how_to_add">Paina kotinäyttöä pitkään, napauta Widgetit ja valitse EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Paina Koti-valikkoa pitkään, napauta Muokkaa, sitten Lisää widget ja valitse EUC Planet.</string>
     <string name="trip_customize">Mukauta</string>
     <string name="trip_trim">Rajaa näkymä</string>
     <string name="trip_trim_title">Rajaa matkanäkymä</string>
@@ -1523,7 +1529,7 @@
     <string name="alarm_label_duration">Kesto</string>
     <string name="alarm_label_repeats">Toistot</string>
     <string name="alarm_repeat_toggle">Toista</string>
-    <string name="alarm_label_vibrate_on">Värinä päällä</string>
+    <string name="alarm_label_vibrate_on">Värinä laitteessa</string>
     <string name="alarm_threshold_decrease">Laske raja-arvoa</string>
     <string name="alarm_threshold_increase">Nosta raja-arvoa</string>
     <string name="sources_title">Reaaliaikaiset datalähteet</string>
@@ -1589,6 +1595,7 @@
     <string name="alarm_predict_help_lead">Hälyttää noin %1$s s ennen kuin %2$s, viime hetkien kehityksen perusteella.</string>
     <string name="alarm_predict_label">Ennakoiva laukaisu</string>
     <string name="alarm_predict_realtime">Nyt</string>
+    <string name="about_share_crash">Jaa kaatumisloki</string>
     <string name="about_thanks">Kiitokset</string>
     <string name="about_thanks_body">Kyllästyin yksipyöräissovelluksiin, jotka kehittyvät liian hitaasti, näyttävät vanhentuneilta, rajoittavat uusia ominaisuuksia älyttömän tiukoilla säännöillä, kohtelevat yhteisöään asiakkaina ja unohtavat, että ajajat ovat parhaimmillaan auttaessaan toisiaan. Tämä yrittää olla niiden vastakohta.</string>
     <string name="about_license">Lisenssi</string>
@@ -2367,6 +2374,13 @@
     <string name="warnings_hud_blocked_body">Lupa näkyä muiden sovellusten päällä on poistettu, joten peittokuva ei näy karttojen tai musiikin päällä.</string>
     <string name="warnings_no_backup_title">Matkoja ei varmuuskopioida</string>
     <string name="warnings_no_backup_body">Ne ovat vain tässä puhelimessa. Valitse varmuuskopiokansio, jotta kadonnut tai tyhjennetty puhelin ei vie matkojasi mukanaan.</string>
+    <string name="warnings_location_always_title">Sijainti ei ole Aina-tilassa</string>
+    <string name="warnings_location_always_body">Automaattinen matkan tallennus ei voi kirjata reittiä, kun sovellus on taustalla. Salli sijainti Aina.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetoothia ei ole sallittu</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet ei saa yhteyttä yksipyöräiseesi ennen kuin se saa käyttää Bluetoothia. Salli napauttamalla.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet ei saa yhteyttä yksipyöräiseesi ennen kuin Bluetooth on päällä.</string>
+    <string name="warnings_perm_notifications_alerts_body">Latausilmoitukset eivät tavoita sinua ennen kuin EUC Planet saa lähettää ilmoituksia. Salli napauttamalla.</string>
+    <string name="warnings_no_backup_dropbox_body">Ne ovat vain tässä puhelimessa. Yhdistä Dropbox, jotta kadonnut tai tyhjennetty puhelin ei vie matkojasi mukanaan.</string>
     <string name="warnings_pip_blocked_title">Kuva kuvassa on estetty</string>
     <string name="warnings_pip_blocked_body">Androidin asetuksissa se on estetty EUC Planetilta, joten kelluva ikkuna ei ilmesty, kun poistut sovelluksesta.</string>
     <string name="online_rejoin_confirm">Liity uudelleen</string>

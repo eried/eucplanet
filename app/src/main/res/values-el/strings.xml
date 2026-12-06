@@ -12,7 +12,7 @@
     <string name="notif_action_slot">Ενέργεια %1$d</string>
     <string name="notif_action_stop_all">Διακοπή όλων</string>
     <string name="notif_action_lock">Κλείδωμα / Ξεκλείδωμα</string>
-    <string name="notif_action_light">Φως on / off</string>
+    <string name="notif_action_light">Άναμμα / σβήσιμο φωτός</string>
     <string name="notif_action_record">Εγγραφή / Διακοπή</string>
     <string name="notif_action_horn">Κόρνα</string>
     <string name="notif_action_disconnect">Αποσύνδεση</string>
@@ -20,8 +20,8 @@
     <string name="notif_btn_stop_all">Διακοπή όλων</string>
     <string name="notif_btn_lock">Κλείδωμα</string>
     <string name="notif_btn_unlock">Ξεκλείδωμα</string>
-    <string name="notif_btn_light_on">Φως on</string>
-    <string name="notif_btn_light_off">Φως off</string>
+    <string name="notif_btn_light_on">Άναμμα φωτός</string>
+    <string name="notif_btn_light_off">Σβήσιμο φωτός</string>
     <string name="notif_btn_record">Εγγραφή</string>
     <string name="notif_btn_stop_record">Διακοπή</string>
     <string name="notif_btn_horn">Κόρνα</string>
@@ -270,7 +270,7 @@
     <string name="metric_chip_controller_temp_tile">Ελεγ T</string>
     <string name="metric_chip_dyn_speed_limit_tile">Όριο ταχ.</string>
     <string name="metric_chip_dyn_current_limit_tile">Όριο A</string>
-    <string name="metric_chip_auto_off_tile">Αυτ. off</string>
+    <string name="metric_chip_auto_off_tile">Αυτ. σβήσ.</string>
     <string name="metric_chip_phone_battery_tile">Τηλέφωνο</string>
     <string name="metric_chip_gps_accuracy_tile">GPS ±</string>
     <string name="metric_chip_external_gps_battery_tile">Μπατ GPS</string>
@@ -313,6 +313,7 @@
     <string name="voice_commands_title">Φωνητικές εντολές</string>
     <string name="voice_commands_enable_desc">Χρησιμοποιήστε τη φωνή σας στην εφαρμογή. Πατήστε παρατεταμένα το κουμπί Φωνή στον πίνακα οργάνων και επιλέξτε Ακρόαση φωνητικής εντολής.</string>
     <string name="voice_commands_bind_desc">Αντιστοιχίστε την ακρόαση σε Flic, στα πλήκτρα έντασης, στο ρολόι ή στο HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Αντιστοιχίστε την ακρόαση σε Flic ή στο HUD.</string>
     <string name="voice_prompt_cue">Σήμα κατά την ακρόαση</string>
     <string name="voice_music_listening">Μουσική κατά την ακρόαση</string>
     <string name="voice_music_pause">Παύση</string>
@@ -379,7 +380,7 @@
     <string name="voice_weather_great">Εξαιρετικός καιρός για βόλτα</string>
     <string name="voice_weather_good">Καλός καιρός για βόλτα</string>
     <string name="voice_weather_ok">Κατάλληλος για βόλτα</string>
-    <string name="voice_weather_poor">Μέτριος καιρός για βόλτα</string>
+    <string name="voice_weather_poor">Κακός καιρός για βόλτα</string>
     <string name="voice_weather_bad">Κακός καιρός για βόλτα</string>
     <string name="voice_weather_snow">Χιόνι</string>
     <string name="voice_weather_rain">Βροχή</string>
@@ -507,6 +508,7 @@
     <string name="hud_server_port">Θύρα</string>
     <string name="hud_hotspot_unknown_hint">Βεβαιωθείτε ότι το HUD και το τηλέφωνο είναι στο ίδιο δίκτυο Wi-Fi. Αν χρησιμοποιείτε το σημείο πρόσβασης του τηλεφώνου, ενεργοποιήστε το πρώτα.</string>
     <string name="hud_hotspot_on_hint">Το σημείο πρόσβασης του τηλεφώνου εκπέμπει. Συνδέστε το HUD στο Wi-Fi αυτού του τηλεφώνου για να ενεργοποιηθεί η σύνδεση.</string>
+    <string name="hud_setup_hint_iphone">Συνδέστε το HUD και το iPhone στο ίδιο Wi-Fi ή συνδέστε το HUD στο Προσωπικό hotspot αυτού του iPhone. Όταν ρωτήσει το iOS, επιτρέψτε στο EUC Planet να βρίσκει συσκευές στο τοπικό δίκτυο.</string>
     <string name="hud_overlay_subsection">Προσαρμοσμένη επικάλυψη</string>
     <string name="hud_overlay_subsection_desc">Εισαγάγετε μια προρύθμιση του Overlay Studio στις οθόνες Προσαρμοσμένη επικάλυψη του HUD, χωρίς φόντα. Η προρύθμιση αντιγράφεται εδώ, οπότε ό,τι αλλάξετε μετά στο studio δεν φτάνει στο HUD μέχρι να την εισαγάγετε ξανά.</string>
     <string name="hud_overlay_select_preset">Εισαγωγή προρύθμισης</string>
@@ -1065,6 +1067,7 @@
     <string name="welcome_tut_outro_buttons">Πολλά κουμπιά έχουν επιπλέον ενέργειες, δοκιμάστε να τα πατήσετε παρατεταμένα</string>
     <string name="welcome_tut_outro_alarms">Εξερευνήστε τον ισχυρό επεξεργαστή προσαρμοσμένων συναγερμών στις Ρυθμίσεις → %1$s</string>
     <string name="welcome_tut_outro_integrations">Δείτε και τι συνδέεται με την εφαρμογή: HUD κράνους, ρολόγια Wear OS, κουμπιά Flic, Garmin Connect IQ και το πίσω ραντάρ</string>
+    <string name="welcome_tut_outro_integrations_iphone">Δείτε και τι συνδέεται με την εφαρμογή: HUD κράνους, κουμπιά Flic και το πίσω ραντάρ. Τα ρολόγια δεν υπάρχουν ακόμα στο iPhone</string>
     <string name="welcome_tut_outro_end">Κρατήστε τα μάτια στον δρόμο και μακριά από την εφαρμογή όσο οδηγείτε!</string>
     <string name="welcome_tut_share">Κρατήστε αντίγραφα των διαδρομών σας στις Ρυθμίσεις → %1$s. Δείτε τες στο %2$s ή αναλύστε τα αντίγραφα στο eucviewer.ried.no.\n\nΣτην ίδια ενότητα μπορείτε να μπείτε στις δημόσιες κατατάξεις στο eucstats.ried.no</string>
     <string name="welcome_tut_speed">Η ταχύτητά σας αυτή τη στιγμή. Αλλάξτε μονάδες στις Ρυθμίσεις → %1$s</string>
@@ -1339,6 +1342,8 @@
     <string name="scan_bluetooth_off_title">Το Bluetooth είναι κλειστό</string>
     <string name="scan_bluetooth_off_body">Ενεργοποιήστε το Bluetooth για αναζήτηση μονότροχων.</string>
     <string name="scan_enable_bluetooth">Ενεργοποίηση Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Ενεργοποιήστε το Bluetooth από το Κέντρο ελέγχου</string>
+    <string name="platform_feature_not_yet">Δεν υπάρχει ακόμα στο iPhone</string>
     <string name="scan_show_all_title">Εμφάνιση όλων των συσκευών</string>
     <string name="scan_show_all_subtitle">Ενεργοποιήστε το αν δεν εμφανίζεται το μονότροχό σας.</string>
 
@@ -1554,6 +1559,7 @@
     <string name="trip_tools_combine_failed">Δεν ήταν δυνατός ο συνδυασμός των διαδρομών</string>
     <string name="widget_customize">Προσαρμογή</string>
     <string name="widget_how_to_add">Πατήστε παρατεταμένα την αρχική οθόνη, πατήστε Γραφικά στοιχεία και επιλέξτε EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Αγγίξτε παρατεταμένα την οθόνη Αφετηρίας, αγγίξτε Επεξεργασία, μετά Προσθήκη widget, και επιλέξτε EUC Planet.</string>
     <string name="trip_customize">Προσαρμογή</string>
     <string name="trip_trim">Περικοπή προβολής</string>
     <string name="trip_trim_title">Περικοπή προβολής διαδρομής</string>
@@ -1712,6 +1718,7 @@
     <string name="alarm_predict_help_lead">Ειδοποιεί περίπου %1$s δευτ. πριν %2$s, με βάση την πρόσφατη τάση.</string>
     <string name="alarm_predict_label">Προγνωστική ενεργοποίηση</string>
     <string name="alarm_predict_realtime">Τώρα</string>
+    <string name="about_share_crash">Κοινοποίηση αρχείου σφάλματος</string>
 
     <string name="about_thanks">Ευχαριστίες</string>
     <string name="about_thanks_body">Βαρέθηκα τις εφαρμογές EUC που εξελίσσονται πολύ αργά, δείχνουν ξεπερασμένες, έχουν δρακόντειους κανόνες για νέες λειτουργίες, αντιμετωπίζουν τις κοινότητές τους σαν πελάτες και ξεχνούν ότι οι αναβάτες EUC δίνουν τον καλύτερό τους εαυτό όταν βοηθούν ο ένας τον άλλον. Αυτή προσπαθεί να είναι το αντίθετο.</string>
@@ -2522,6 +2529,13 @@
     <string name="warnings_hud_blocked_body">Η άδεια εμφάνισης πάνω από άλλες εφαρμογές ανακλήθηκε, οπότε η επικάλυψη δεν θα εμφανίζεται πάνω από χάρτες ή μουσική.</string>
     <string name="warnings_no_backup_title">Δεν υπάρχει αντίγραφο ασφαλείας των διαδρομών</string>
     <string name="warnings_no_backup_body">Υπάρχουν μόνο σε αυτό το τηλέφωνο. Επιλέξτε φάκελο αντιγράφων, ώστε αν χάσετε το τηλέφωνο ή του κάνετε επαναφορά να μη χαθούν μαζί και οι διαδρομές σας.</string>
+    <string name="warnings_location_always_title">Η τοποθεσία δεν είναι σε «Πάντα»</string>
+    <string name="warnings_location_always_body">Η αυτόματη εγγραφή δεν μπορεί να καταγράψει διαδρομή όσο η εφαρμογή είναι στο παρασκήνιο. Επιτρέψτε την τοποθεσία «Πάντα».</string>
+    <string name="warnings_bluetooth_denied_title">Το Bluetooth δεν επιτρέπεται</string>
+    <string name="warnings_bluetooth_denied_body">Το EUC Planet δεν μπορεί να συνδεθεί με το μονότροχο μέχρι να του επιτραπεί το Bluetooth. Πατήστε για να το επιτρέψετε.</string>
+    <string name="warnings_bluetooth_off_body">Το EUC Planet δεν μπορεί να συνδεθεί με το μονότροχο μέχρι να ανοίξει το Bluetooth.</string>
+    <string name="warnings_perm_notifications_alerts_body">Οι ειδοποιήσεις φόρτισης δεν θα σας φτάνουν μέχρι το EUC Planet να μπορεί να στέλνει ειδοποιήσεις. Πατήστε για να το επιτρέψετε.</string>
+    <string name="warnings_no_backup_dropbox_body">Υπάρχουν μόνο σε αυτό το τηλέφωνο. Συνδέστε το Dropbox, ώστε αν χάσετε το τηλέφωνο ή του κάνετε επαναφορά να μη χαθούν μαζί και οι διαδρομές σας.</string>
     <string name="warnings_pip_blocked_title">Η λειτουργία εικόνας σε εικόνα έχει αποκλειστεί</string>
     <string name="warnings_pip_blocked_body">Το Android είναι ρυθμισμένο να μην την επιτρέπει στο EUC Planet, οπότε το αιωρούμενο παράθυρο δεν θα εμφανίζεται όταν βγαίνετε από την εφαρμογή.</string>
     <string name="online_rejoin_confirm">Επανασύνδεση</string>

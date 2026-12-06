@@ -21,31 +21,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * One sample from the phone's IMU. Linear acceleration is gravity-subtracted
- * via Android's TYPE_LINEAR_ACCELERATION sensor, then converted from m/s² to
- * g so the values line up with what RaceBox reports.
- *
- *  x = lateral  (right positive)
- *  y = vertical (up positive, usually ~0 in linear-accel mode)
- *  z = forward  (forward positive when the phone is screen-up on the wheel)
- *
- * On a phone held by the rider in a pocket the axes don't perfectly line up
- * with the wheel's motion, so the values are useful as a relative reading
- * (spikes, magnitudes) but shouldn't be treated as absolute lateral / longitudinal
- * G the way a RaceBox mounted to the stem would.
- */
-data class PhoneImuSample(
-    val xG: Float,
-    val yG: Float,
-    val zG: Float,
-    val timestamp: Long = System.currentTimeMillis()
-) {
-    /** Overall acceleration magnitude in g (gravity already removed). */
-    val magnitude: Float
-        get() = kotlin.math.sqrt(xG * xG + yG * yG + zG * zG)
-}
-
-/**
  * Singleton listener over [SensorManager] that re-emits linear acceleration as
  * a [PhoneImuSample] StateFlow. Registers lazily on first observer (start) and
  * unregisters when no longer needed (stop). The repo retains the last sample
@@ -53,14 +28,14 @@ data class PhoneImuSample(
  */
 class PhoneSensorRepository(
     private val context: Context
-) {
+) : com.eried.eucplanet.ui.studio.StudioImu {
     private val sensorManager: SensorManager? =
         context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private val linearAccel: Sensor? =
         sensorManager?.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
 
     private val _imu = MutableStateFlow<PhoneImuSample?>(null)
-    val imu: StateFlow<PhoneImuSample?> = _imu.asStateFlow()
+    override val imu: StateFlow<PhoneImuSample?> = _imu.asStateFlow()
 
     val latest: PhoneImuSample? get() = _imu.value
 
@@ -142,7 +117,7 @@ class PhoneSensorRepository(
      * or vice versa). Every [start] must be balanced by exactly one [stop].
      */
     @Synchronized
-    fun start() {
+    override fun start() {
         refCount++
         Log.i(TAG, "start refCount=$refCount from=${callerTag()}")
         if (refCount == 1) {
@@ -190,7 +165,7 @@ class PhoneSensorRepository(
     /** Releases one consumer; unregisters once the last one is gone. The last
      *  sample stays in [latest] so the UI can still show it after dismissing. */
     @Synchronized
-    fun stop() {
+    override fun stop() {
         if (refCount <= 0) return
         refCount--
         Log.i(TAG, "stop refCount=$refCount from=${callerTag()}")
@@ -207,7 +182,7 @@ class PhoneSensorRepository(
      * this on a foreground return to re-arm it.
      */
     @Synchronized
-    fun refresh() {
+    override fun refresh() {
         if (refCount <= 0) return
         Log.i(TAG, "refresh refCount=$refCount registered=$registered")
         unregister()

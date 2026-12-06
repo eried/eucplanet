@@ -323,6 +323,7 @@
     <string name="voice_commands_title">Hlasové príkazy</string>
     <string name="voice_commands_enable_desc">Ovládajte aplikáciu hlasom. Podržte tlačidlo Hlas na dashboarde a vyberte Počúvať hlasový príkaz.</string>
     <string name="voice_commands_bind_desc">Priraďte počúvanie k tlačidlu Flic, tlačidlám hlasitosti, hodinkám alebo HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Priraďte počúvanie k tlačidlu Flic alebo HUD.</string>
     <string name="voice_prompt_cue">Signál pri počúvaní</string>
     <string name="voice_music_listening">Hudba počas počúvania</string>
     <string name="voice_music_pause">Pozastaviť</string>
@@ -519,6 +520,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Uistite sa, že HUD a telefón sú v rovnakej sieti Wi-Fi. Ak používate hotspot telefónu, najprv ho zapnite.</string>
     <string name="hud_hotspot_on_hint">Hotspot telefónu vysiela. Pripojte HUD k Wi-Fi tohto telefónu a spojenie sa zapne.</string>
+    <string name="hud_setup_hint_iphone">Pripojte HUD a iPhone k rovnakej sieti Wi-Fi alebo pripojte HUD k osobnému hotspotu tohto iPhonu. Keď sa iOS opýta, povoľte aplikácii EUC Planet hľadať zariadenia v miestnej sieti.</string>
     <string name="hud_overlay_subsection">Vlastné prekrytie</string>
     <string name="hud_overlay_subsection_desc">Importuje predvoľbu z Overlay Studio na obrazovky Vlastné prekrytie v HUD, bez pozadí. Predvoľba sa sem skopíruje, takže neskoršie úpravy v štúdiu HUD nezmenia, kým ju znova neimportujete.</string>
     <string name="hud_overlay_select_preset">Importovať predvoľbu</string>
@@ -1004,12 +1006,12 @@
     <string name="speed_calibration_label">Posun rýchlosti</string>
     <string name="speed_calibration_caption">Upravuje rýchlosť hlásenú kolesom, ovplyvňuje alarmy, hlas a záznam jazdy.</string>
     <string name="section_legal_mode_speed">Rýchlosť legálneho režimu</string>
-    <string name="legal_mode_caption">Použije sa pri zapnutom legálnom režime, musí byť nižšia ako bežný tilt-back.</string>
+    <string name="legal_mode_caption">Použije sa pri zapnutom legálnom režime, musí byť nižšia ako bežný tiltback.</string>
     <string name="speed_limits_disconnected">Ak chcete upraviť kalibráciu a limity, pripojte koleso</string>
     <string name="speed_limits_unsupported">Limity rýchlosti tohto kolesa nastavte priamo na kolese</string>
-    <string name="speed_tiltback">Rýchlosť tilt-back</string>
+    <string name="speed_tiltback">Rýchlosť tiltback</string>
     <string name="speed_alarm">Rýchlosť alarmu</string>
-    <string name="speed_legal_tiltback">Legálny tilt-back</string>
+    <string name="speed_legal_tiltback">Legálny tiltback</string>
     <string name="speed_legal_alarm">Legálny alarm</string>
     <string name="unit_kmh">km/h</string>
     <string name="unit_ms">m/s</string>
@@ -1093,6 +1095,7 @@
     <string name="welcome_tut_actions">Rýchle ovládanie. Upravíte ho na tom istom mieste, v časti %1$s</string>
     <string name="welcome_tut_map">Otvorte navigátor, ak chcete plánovať trasy, nechať sa navigovať krok za krokom alebo zdieľať polohu naživo pri skupinovej jazde</string>
     <string name="welcome_tut_gps">Klepnutím tu zobrazíte živé dáta, dokonca môžete kalibrovať rýchlosť kolesa podľa rýchlosti GPS. Kalibráciu neskôr skontrolujete v časti Nastavenia → %1$s</string>
+    <string name="welcome_tut_outro_integrations_iphone">Pozrite si integrácie: HUD na prilbu, tlačidlá Flic a zadný radar. Hodinky na iPhone zatiaľ nie sú</string>
     <string name="welcome_tut_camera">Nahrávajte video so živým prekrytím telemetrie. Vytvorte si vlastné efektné prekrytia a exportujte ich do vlastných videí s dátami z minulých jázd</string>
     <string name="welcome_tut_pd">Zobrazuje Park alebo Jazda. Klepnutím nastavíte %1$s</string>
     <string name="voice_selector_label">Jazyk</string>
@@ -1377,6 +1380,8 @@
     <string name="scan_bluetooth_off_title">Bluetooth je vypnutý</string>
     <string name="scan_bluetooth_off_body">Na hľadanie kolies zapnite Bluetooth.</string>
     <string name="scan_enable_bluetooth">Zapnúť Bluetooth</string>
+    <string name="bluetooth_turn_on_control_center">Zapnite Bluetooth v Ovládacom centre</string>
+    <string name="platform_feature_not_yet">Na iPhone zatiaľ nie je</string>
     <string name="scan_show_all_title">Zobraziť všetky zariadenia</string>
     <string name="scan_show_all_subtitle">Zapnite, ak sa vaše koleso nezobrazuje.</string>
 
@@ -1599,6 +1604,7 @@
     <string name="trip_tools_combine_failed">Tieto jazdy sa nepodarilo spojiť</string>
     <string name="widget_customize">Prispôsobiť</string>
     <string name="widget_how_to_add">Dlho podržte plochu, klepnite na Miniaplikácie a vyberte EUC Planet.</string>
+    <string name="widget_how_to_add_iphone">Dlho podržte plochu, klepnite na Upraviť, potom na Pridať widget a vyberte EUC Planet.</string>
     <string name="trip_customize">Prispôsobiť</string>
     <string name="trip_trim">Orezať zobrazenie</string>
     <string name="trip_trim_title">Orezať zobrazenie jazdy</string>
@@ -1759,6 +1765,7 @@
     <string name="alarm_predict_help_lead">Upozorní asi %1$s s predtým, než %2$s, podľa nedávneho trendu.</string>
     <string name="alarm_predict_label">Prediktívne spustenie</string>
     <string name="alarm_predict_realtime">Teraz</string>
+    <string name="about_share_crash">Zdieľať záznam o zlyhaní</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">Poďakovanie</string>
@@ -1770,7 +1777,7 @@
     <string name="service_mode_recording">Kým je zapnutý, aplikácia zaznamenáva každý bajt BLE odoslaný do kolesa aj prijatý z neho a všetky testovacie príkazy, ktoré spustíte. Záznam zostáva v pamäti, kým aplikáciu nezatvoríte.</string>
     <string name="service_mode_link">Viac informácií nájdete na eucplanet.ried.no/service.</string>
     <string name="service_mode_enter">Vstúpiť</string>
-    <string name="toast_external_speed_change">Rýchlosť aktualizovaná z kolesa: tilt-back %1$d km/h, alarm %2$d km/h</string>
+    <string name="toast_external_speed_change">Rýchlosť aktualizovaná z kolesa: tiltback %1$d km/h, alarm %2$d km/h</string>
     <string name="wheel_no_data_reset">Z kolesa stále neprichádzajú dáta. Skúste ho vypnúť a zapnúť.</string>
 
     <!-- Trip map marker popups (%1$s is the wheel name) -->
@@ -2605,6 +2612,13 @@
     <string name="warnings_hud_blocked_body">Povolenie zobrazovať cez iné aplikácie bolo odobraté, takže prekrytie sa nad mapami ani hudbou nezobrazí.</string>
     <string name="warnings_no_backup_title">Jazdy nie sú zálohované</string>
     <string name="warnings_no_backup_body">Existujú len v tomto telefóne. Vyberte priečinok záloh, aby ste o jazdy neprišli, keď telefón stratíte alebo vymažete.</string>
+    <string name="warnings_location_always_title">Poloha nie je nastavená na Vždy</string>
+    <string name="warnings_location_always_body">Automatické nahrávanie jazdy nezaznamená trasu, keď je aplikácia na pozadí. Nastavte polohu na Vždy.</string>
+    <string name="warnings_bluetooth_denied_title">Bluetooth nie je povolený</string>
+    <string name="warnings_bluetooth_denied_body">EUC Planet sa nespojí s vaším kolesom, kým nemá povolený Bluetooth. Klepnutím povolíte.</string>
+    <string name="warnings_bluetooth_off_body">EUC Planet sa nespojí s vaším kolesom, kým nezapnete Bluetooth.</string>
+    <string name="warnings_perm_notifications_alerts_body">Upozornenia nabíjania k vám neprídu, kým EUC Planet nemá povolené posielať upozornenia. Klepnutím povolíte.</string>
+    <string name="warnings_no_backup_dropbox_body">Sú len v tomto telefóne. Prepojte Dropbox, aby stratený alebo vymazaný telefón nezobral vaše jazdy so sebou.</string>
     <string name="warnings_pip_blocked_title">Obraz v obraze je zablokovaný</string>
     <string name="warnings_pip_blocked_body">Android ho má pre EUC Planet zakázaný, takže po opustení aplikácie sa plávajúce okno nezobrazí.</string>
     <string name="online_rejoin_confirm">Znova sa pridať</string>
@@ -2703,7 +2717,7 @@
     <string name="lockdown_trip_saved">Jazda uložená. Nahrávanie zastavené.</string>
     <string name="lockdown_warning_intro">Prepne aplikáciu na jednoduchú uzamknutú obrazovku. Kým je zapnutý:</string>
     <string name="lockdown_limit_1">Limity rýchlosti legálneho režimu sú vynútené a nedajú sa vypnúť z obrazovky, tlačidlom Flic, tlačidlami hlasitosti, z hodiniek ani z HUD.</string>
-    <string name="lockdown_limit_2">Rýchlosti tilt-back a alarmu v legálnom režime sa nedajú zmeniť.</string>
+    <string name="lockdown_limit_2">Rýchlosti tiltback a alarmu v legálnom režime sa nedajú zmeniť.</string>
     <string name="lockdown_limit_3">Nahrávanie jazdy sa zastaví a automatické nahrávanie nové jazdy nespustí.</string>
     <string name="lockdown_limit_4">Navigácia sa zastaví a trasy sa nedajú spustiť.</string>
     <string name="lockdown_limit_5">Plávajúce prekrytie je skryté.</string>
@@ -2722,7 +2736,7 @@
     <string name="lockdown_limit_18">Tento režim nie je súčasťou záloh nastavení.</string>
     <string name="lockdown_warning_settings_safe">Vaše nastavenia sa nemenia. Po odomknutí sa všetko vráti presne tak, ako je teraz.</string>
     <string name="lockdown_warning_recovery">Jediná cesta von je kód výrobcu cez tlačidlo Limit rýchlosti. Ak tento kód stratíte, aplikáciu obnovíte iba odinštalovaním a opätovnou inštaláciou.</string>
-    <string name="lockdown_tiltback_alarm">Alarm tilt-back</string>
+    <string name="lockdown_tiltback_alarm">Alarm tiltback</string>
     <string name="lockdown_warning_waits">Legálny režim je vypnutý, takže sa zatiaľ nič nezmení. Aplikácia sa uzamkne pri ďalšom zapnutí legálneho režimu.</string>
     <string name="lockdown_warning_now">Legálny režim je zapnutý, takže to platí hneď a aplikácia sa okamžite uzamkne.</string>
     <string name="lockdown_warning_no_wheel">Nie je pripojené žiadne koleso, takže stav legálneho režimu nie je známy. Aplikácia sa uzamkne pri ďalšom zapnutí legálneho režimu.</string>

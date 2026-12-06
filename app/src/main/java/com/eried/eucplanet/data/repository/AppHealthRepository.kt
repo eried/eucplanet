@@ -12,41 +12,9 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import com.eried.eucplanet.R
+import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.util.isOutOfStorage
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-/** A string resource used as an argument of a warning's text. */
-data class WarningTextRes(val res: Int)
-
-/**
- * A single user-actionable warning surfaced in the dashboard top bar.
- *
- * [id] dedupes so the same source can call [AppHealthRepository.upsert] repeatedly
- * without producing duplicates. [fix] runs on the UI thread when the rider taps
- * the Fix button, typically opens the system Settings App-Details page, but
- * future warning sources (failed trip import, …) can pass any handler.
- */
-data class AppWarning(
-    val id: String,
-    val titleRes: Int,
-    val bodyRes: Int,
-    /**
-     * What fills the placeholders in [bodyRes], in order: a plain value, or a
-     * [WarningTextRes] for a piece that is itself a string of the app, such
-     * as the label of the button the text tells the rider to press.
-     */
-    val bodyArgs: List<Any> = emptyList(),
-    val fix: () -> Unit = {},
-    /**
-     * Settings tab to open instead of running [fix], for the warnings whose
-     * remedy is inside the app rather than in system settings. The dashboard
-     * knows how to navigate; this layer only says where to.
-     */
-    val settingsTab: Int? = null,
-)
+import com.eried.eucplanet.platform.getString
 
 /**
  * Aggregates "things the rider should know about" into a single flow that the
@@ -62,35 +30,22 @@ data class AppWarning(
 class AppHealthRepository(
     private val context: Context,
     private val appNotifier: com.eried.eucplanet.util.AppNotifier,
+) : AppWarnings(
+    monotonicMs = { android.os.SystemClock.elapsedRealtime() },
+    freeBytes = { context.filesDir.usableSpace },
+    isOutOfStorage = { it.isOutOfStorage() },
+    say = { appNotifier.post(context.getString(it)) },
+    sayAtStart = { appNotifier.postForStart(context.getString(it)) },
 ) {
 
-    // Stored as a list (not a map) so the flow exposes exactly what the UI
-    // iterates. Insertion order is preserved so the same warning always
-    // appears in the same slot across refreshes.
-    private val _warnings = MutableStateFlow<List<AppWarning>>(emptyList())
-    val warnings: StateFlow<List<AppWarning>> = _warnings.asStateFlow()
-
-    fun upsert(warning: AppWarning) {
-        val current = _warnings.value
-        val idx = current.indexOfFirst { it.id == warning.id }
-        _warnings.value = if (idx == -1) {
-            current + warning
-        } else {
-            current.toMutableList().also { it[idx] = warning }
-        }
-    }
-
-    fun dismiss(id: String) {
+    override fun dismiss(id: String) {
         // Closing the PIP notice means "understood", so it must not come back
         // on the next resume the way a permission warning does. The rider was
         // told once; the setting has already been turned off to match.
         if (id == PERM_PIP_ID) pipNoticePending = false
         if (id == PERM_OVERLAY_ID) hudNoticePending = false
         if (id == PERM_MIC_ID) micNoticePending = false
-        val current = _warnings.value
-        if (current.any { it.id == id }) {
-            _warnings.value = current.filterNot { it.id == id }
-        }
+        super.dismiss(id)
     }
 
     /**
@@ -136,8 +91,8 @@ class AppHealthRepository(
 
     private fun micWarning() = AppWarning(
         id = PERM_MIC_ID,
-        titleRes = R.string.warnings_perm_mic_title,
-        bodyRes = R.string.warnings_perm_mic_body,
+        titleRes = Res.string.warnings_perm_mic_title,
+        bodyRes = Res.string.warnings_perm_mic_body,
         fix = { openAppSettings() }
     )
 
@@ -163,8 +118,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_NOTIFICATIONS_ID,
-                        titleRes = R.string.warnings_perm_notifications_title,
-                        bodyRes = R.string.warnings_perm_notifications_body,
+                        titleRes = Res.string.warnings_perm_notifications_title,
+                        bodyRes = Res.string.warnings_perm_notifications_body,
                         fix = { openAppSettings() }
                     )
                 )
@@ -197,8 +152,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_BLUETOOTH_ID,
-                        titleRes = R.string.warnings_perm_bluetooth_title,
-                        bodyRes = R.string.warnings_perm_bluetooth_body,
+                        titleRes = Res.string.warnings_perm_bluetooth_title,
+                        bodyRes = Res.string.warnings_perm_bluetooth_body,
                         fix = { openAppSettings() }
                     )
                 )
@@ -233,8 +188,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = LOCATION_SERVICES_ID,
-                    titleRes = R.string.warnings_location_services_title,
-                    bodyRes = R.string.warnings_location_services_body,
+                    titleRes = Res.string.warnings_location_services_title,
+                    bodyRes = Res.string.warnings_location_services_body,
                     fix = { openLocationSettings() }
                 )
             )
@@ -249,8 +204,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = PERM_LOCATION_ID,
-                    titleRes = R.string.warnings_perm_location_title,
-                    bodyRes = R.string.warnings_perm_location_body,
+                    titleRes = Res.string.warnings_perm_location_title,
+                    bodyRes = Res.string.warnings_perm_location_body,
                     fix = { openAppSettings() }
                 )
             )
@@ -275,8 +230,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_PIP_ID,
-                        titleRes = R.string.warnings_pip_blocked_title,
-                        bodyRes = R.string.warnings_pip_blocked_body,
+                        titleRes = Res.string.warnings_pip_blocked_title,
+                        bodyRes = Res.string.warnings_pip_blocked_body,
                         fix = { openPipSettings() }
                     )
                 )
@@ -295,8 +250,8 @@ class AppHealthRepository(
                 upsert(
                     AppWarning(
                         id = PERM_OVERLAY_ID,
-                        titleRes = R.string.warnings_hud_blocked_title,
-                        bodyRes = R.string.warnings_hud_blocked_body,
+                        titleRes = Res.string.warnings_hud_blocked_title,
+                        bodyRes = Res.string.warnings_hud_blocked_body,
                         fix = { openOverlaySettings() }
                     )
                 )
@@ -311,8 +266,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = BATTERY_OPT_ID,
-                    titleRes = R.string.warnings_battery_opt_title,
-                    bodyRes = R.string.warnings_battery_opt_body,
+                    titleRes = Res.string.warnings_battery_opt_title,
+                    bodyRes = Res.string.warnings_battery_opt_body,
                     fix = { requestIgnoreBatteryOptimizations() }
                 )
             )
@@ -374,8 +329,8 @@ class AppHealthRepository(
             upsert(
                 AppWarning(
                     id = BACKUP_FOLDER_ID,
-                    titleRes = R.string.warnings_no_backup_title,
-                    bodyRes = R.string.warnings_no_backup_body,
+                    titleRes = Res.string.warnings_no_backup_title,
+                    bodyRes = Res.string.warnings_no_backup_body,
                     settingsTab = SETTINGS_TAB_BACKUPS,
                 )
             )
@@ -438,83 +393,8 @@ class AppHealthRepository(
      * warning auto-clears on the next refreshPermissionWarnings() call
      * (MainActivity.onResume will fire it on return).
      */
-    /**
-     * The phone is out of storage: a trip recording stopped, or something
-     * could not be saved. It stays until the phone has room again, see
-     * [refreshStorageWarning].
-     */
-    fun noteStorageFull() {
-        upsert(
-            AppWarning(
-                id = STORAGE_FULL_ID,
-                titleRes = R.string.warnings_storage_full_title,
-                bodyRes = R.string.warnings_storage_full_body,
-                fix = { openStorageSettings() }
-            )
-        )
-        // Said out loud as well, wherever the rider is. The card alone is a
-        // small triangle on the dashboard: a recording that stopped, or an
-        // alarm that was not saved, went by without a word. Not once per
-        // failed write though, a full phone fails many in a row.
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (now - lastStorageNoticeMs < STORAGE_NOTICE_GAP_MS) return
-        lastStorageNoticeMs = now
-        appNotifier.post(context.getString(R.string.warnings_storage_full_title))
-    }
-
-    /**
-     * The settings file could not be read and the app started from the
-     * defaults. Said once, and kept as a card that leads to Backups, where a
-     * settings backup is restored. It goes when the rider has followed it, or
-     * with the app: the next start reads a sound file.
-     */
-    fun noteSettingsReset() {
-        upsert(
-            AppWarning(
-                id = SETTINGS_RESET_ID,
-                titleRes = R.string.warnings_settings_reset_title,
-                bodyRes = R.string.warnings_settings_reset_body,
-                fix = { dismiss(SETTINGS_RESET_ID) },
-                settingsTab = SETTINGS_TAB_BACKUPS,
-            )
-        )
-        appNotifier.postForStart(context.getString(R.string.warnings_settings_reset_title))
-    }
-
-    /** The phone's storage settings, for the rider to make room. */
-    fun openStorage() = openStorageSettings()
-
-    /**
-     * A write failed. Raises the storage warning when the cause is a phone out
-     * of room, and says whether it was; any other failure is the caller's.
-     */
-    fun noteWriteFailed(e: Throwable): Boolean {
-        if (!e.isOutOfStorage()) return false
-        noteStorageFull()
-        return true
-    }
-
-    /**
-     * A setting could not be saved. The rider is usually on a settings screen
-     * then, away from the dashboard card, so it is said there as well, but not
-     * once per keystroke of a text field.
-     */
-    fun noteSettingNotSaved(e: Throwable) {
-        noteWriteFailed(e)
-    }
-
-    /**
-     * Clears the storage warning once the phone has room again. Free space is
-     * the test, not a write that happened to succeed: a full phone can still
-     * take a few bytes, and the warning used to clear itself on the next
-     * recording attempt while nothing could be saved.
-     */
-    fun refreshStorageWarning() {
-        if (_warnings.value.none { it.id == STORAGE_FULL_ID }) return
-        if (context.filesDir.usableSpace >= STORAGE_OK_BYTES) dismiss(STORAGE_FULL_ID)
-    }
-
-    @Volatile private var lastStorageNoticeMs = 0L
+    /** The phone's storage page, for the rider to make room (the full phone card's fix). */
+    public override fun openStorage() = openStorageSettings()
 
     private fun openStorageSettings() {
         val intent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
@@ -540,14 +420,5 @@ class AppHealthRepository(
         private const val PERM_BLUETOOTH_ID = "perm.bluetooth"
         private const val BATTERY_OPT_ID = "power.battery-optimised"
         private const val BACKUP_FOLDER_ID = "backup.folder"
-        private const val STORAGE_FULL_ID = "storage.full"
-        private const val SETTINGS_RESET_ID = "settings.reset"
-
-        /** Room for hours of trip rows; below this the warning stays. */
-        private const val STORAGE_OK_BYTES = 10L * 1024 * 1024
-        private const val STORAGE_NOTICE_GAP_MS = 5_000L
-
-        /** "Backups and leaderboards" in the settings tab order. */
-        private const val SETTINGS_TAB_BACKUPS = 4
     }
 }

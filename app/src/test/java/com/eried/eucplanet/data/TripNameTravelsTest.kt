@@ -1,6 +1,7 @@
 package com.eried.eucplanet.data
 
 import com.eried.eucplanet.data.repository.TripDerive
+import com.eried.eucplanet.data.repository.rewriteTripName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -22,7 +23,13 @@ class TripNameTravelsTest {
 
     @get:Rule val tmp = TemporaryFolder()
 
-    private val sync = File("src/main/java/com/eried/eucplanet/data/sync/SyncManager.kt").readText()
+    // The folder sync, the Dropbox passes and the CSV reader they share,
+    // which moved to :shared so the iPhone builds the same rows.
+    private val sync = listOf(
+        "../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/BackupFolderSync.kt",
+        "../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/TripCsvMeta.kt",
+        "../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/DropboxTripSync.kt",
+    ).joinToString("\n") { File(it).readText() }
 
     private fun csv(vararg rows: String): File {
         val f = tmp.newFile()
@@ -122,7 +129,7 @@ class TripNameTravelsTest {
     }
 
     @Test fun `the dialog's reset clears and accepts in one tap`() {
-        val dialog = File("src/main/java/com/eried/eucplanet/ui/recording/TripToolsDialog.kt").readText()
+        val dialog = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/ui/recording/TripToolsDialog.kt").readText()
         val rename = dialog.substringAfter("fun RenameTripDialog").substringBefore("fun ")
         assertTrue("reset does not confirm the cleared name",
             rename.contains("""onConfirm("")"""))
@@ -150,8 +157,10 @@ class TripNameTravelsTest {
         assertTrue("no backfill sweep at start", repo.contains("backfillWheelMetaFromFiles()"))
         // Files with no wheel rows are stamped "{}" - looked, nothing there -
         // so the sweep converges instead of re-reading every start.
-        assertTrue(repo.contains("""tripDao.updateWheelMeta(trip.id, json ?: "{}")"""))
-        val dao = File("src/main/java/com/eried/eucplanet/data/db/TripDao.kt").readText()
+        // The sweep itself is the shared TripTools one, which the iPhone runs too.
+        val tools = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/repository/TripTools.kt").readText()
+        assertTrue(tools.contains("""tripDao.updateWheelMeta(trip.id, json ?: "{}")"""))
+        val dao = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/db/TripDao.kt").readText()
         assertTrue(dao.contains("WHERE wheelMetaJson IS NULL AND endTime IS NOT NULL"))
     }
 }

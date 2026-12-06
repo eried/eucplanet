@@ -298,6 +298,7 @@
     <string name="voice_commands_title">Hangparancsok</string>
     <string name="voice_commands_enable_desc">Használd a hangodat az alkalmazásban. Tartsd nyomva a Hang gombot a műszerfalon, és válaszd a Hangparancs figyelése lehetőséget.</string>
     <string name="voice_commands_bind_desc">Rendeld a figyelést egy Flichez, a hangerőgombokhoz, az órádhoz vagy a HUD-hoz.</string>
+    <string name="voice_commands_bind_desc_iphone">Rendeld a figyelést egy Flichez vagy a HUD-hoz.</string>
     <string name="voice_prompt_cue">Jelzés figyeléskor</string>
     <string name="voice_music_listening">Zene figyelés közben</string>
     <string name="voice_music_pause">Szünet</string>
@@ -450,6 +451,7 @@
     <string name="hud_server_port">Port</string>
     <string name="hud_hotspot_unknown_hint">Ellenőrizd, hogy a HUD és a telefon ugyanazon a Wi-Fi-hálózaton van-e. Ha a telefon hotspotját használod, előbb kapcsold be.</string>
     <string name="hud_hotspot_on_hint">A telefon hotspotja be van kapcsolva. Csatlakoztasd a HUD-ot a telefon Wi-Fi-jére, és létrejön a kapcsolat.</string>
+    <string name="hud_setup_hint_iphone">Csatlakoztasd a HUD-ot és az iPhone-t ugyanarra a Wi-Fi-re, vagy a HUD-ot ennek az iPhone-nak a személyes hotspotjára. Amikor az iOS rákérdez, engedélyezd, hogy az EUC Planet eszközöket keressen a helyi hálózaton.</string>
     <string name="hud_overlay_subsection">Egyéni átfedés</string>
     <string name="hud_overlay_subsection_desc">Overlay Studio-előbeállítás importálása a HUD Egyéni átfedés képernyőire, háttér nélkül. Az előbeállítás ide másolódik, így amit később a stúdióban módosítasz, az nem jelenik meg a HUD-on, amíg újra nem importálod.</string>
     <string name="hud_overlay_select_preset">Előbeállítás importálása</string>
@@ -998,6 +1000,7 @@
     <string name="welcome_tut_outro_buttons">Sok gomb többet is tud, próbáld meg hosszan nyomni őket</string>
     <string name="welcome_tut_outro_alarms">Fedezd fel a nagy tudású egyéni riasztásszerkesztőt itt: Beállítások → %1$s</string>
     <string name="welcome_tut_outro_integrations">Fedezd fel az integrációkat: sisak-HUD-ok, Wear OS órák, Flic gombok, Garmin Connect IQ és a hátsó radar</string>
+    <string name="welcome_tut_outro_integrations_iphone">Fedezd fel az integrációkat: sisak-HUD-ok, Flic gombok és a hátsó radar. Az órák iPhone-on még nem érhetők el</string>
     <string name="welcome_tut_outro_end">Egykerekűzés közben az úton tartsd a szemed, ne ezen az alkalmazáson!</string>
     <string name="welcome_tut_share">Mentsd a meneteidet itt: Beállítások → %1$s. Nézd meg őket itt: %2$s, vagy elemezd a mentéseket az eucviewer.ried.no oldalon.\n\nUgyanebben a részben csatlakozhatsz a nyilvános ranglistákhoz az eucstats.ried.no oldalon</string>
     <string name="welcome_tut_speed">A pillanatnyi sebességed. A mértékegységet itt módosíthatod: Beállítások → %1$s</string>
@@ -1259,6 +1262,8 @@
     <string name="scan_bluetooth_off_title">A Bluetooth ki van kapcsolva</string>
     <string name="scan_bluetooth_off_body">Kapcsold be a Bluetooth-t, hogy egykerekűt kereshess.</string>
     <string name="scan_enable_bluetooth">Bluetooth bekapcsolása</string>
+    <string name="bluetooth_turn_on_control_center">Kapcsold be a Bluetootht a Vezérlőközpontban</string>
+    <string name="platform_feature_not_yet">iPhone-on még nem érhető el</string>
     <string name="scan_show_all_title">Összes eszköz mutatása</string>
     <string name="scan_show_all_subtitle">Kapcsold be, ha az egykerekűd nem jelenik meg.</string>
     <string name="metric_detail_title">Előzmények</string>
@@ -1435,6 +1440,7 @@
     <string name="trip_tools_combine_failed">Ezeket a meneteket nem sikerült egyesíteni</string>
     <string name="widget_customize">Testreszabás</string>
     <string name="widget_how_to_add">Nyomd hosszan a kezdőképernyőt, koppints a Widgetek elemre, majd válaszd az EUC Planetet.</string>
+    <string name="widget_how_to_add_iphone">Tartsd nyomva a Főképernyőt, koppints a Szerkesztés, majd a Widget hozzáadása elemre, és válaszd az EUC Planetet.</string>
     <string name="trip_customize">Testreszabás</string>
     <string name="trip_trim">Nézet vágása</string>
     <string name="trip_trim_title">Menetnézet vágása</string>
@@ -1589,6 +1595,7 @@
     <string name="alarm_predict_help_lead">Körülbelül %1$s másodperccel azelőtt riaszt, hogy %2$s, a legutóbbi trend alapján.</string>
     <string name="alarm_predict_label">Előrejelző kiváltás</string>
     <string name="alarm_predict_realtime">Most</string>
+    <string name="about_share_crash">Összeomlási napló megosztása</string>
     <string name="about_thanks">Köszönet</string>
     <string name="about_thanks_body">Elegem lett az olyan egykerekű-alkalmazásokból, amelyek túl lassan fejlődnek, régimódian néznek ki, drákói szabályokhoz kötik az új funkciókat, ügyfélként kezelik a közösségüket, és elfelejtik, hogy az egykerekűsök akkor a legjobbak, amikor segítenek egymásnak. Ez itt az ellenkezője próbál lenni.</string>
     <string name="about_license">Licenc</string>
@@ -2367,6 +2374,13 @@
     <string name="warnings_hud_blocked_body">A más alkalmazások fölé rajzolás engedélyét visszavonták, így az átfedés nem jelenik meg a térkép vagy a zene fölött.</string>
     <string name="warnings_no_backup_title">A menetekről nincs biztonsági mentés</string>
     <string name="warnings_no_backup_body">Csak ezen a telefonon vannak meg. Válassz mentési mappát, hogy egy elveszett vagy törölt telefon ne vigye magával a meneteidet.</string>
+    <string name="warnings_location_always_title">A helymeghatározás nincs Mindig értékre állítva</string>
+    <string name="warnings_location_always_body">Az automatikus menetrögzítés nem tudja menteni az útvonalat, amíg az alkalmazás a háttérben fut. Állítsd a helymeghatározást Mindig értékre.</string>
+    <string name="warnings_bluetooth_denied_title">A Bluetooth nincs engedélyezve</string>
+    <string name="warnings_bluetooth_denied_body">Az EUC Planet nem éri el az egykerekűdet, amíg nem használhatja a Bluetootht. Koppints az engedélyezéshez.</string>
+    <string name="warnings_bluetooth_off_body">Az EUC Planet nem éri el az egykerekűdet, amíg a Bluetooth ki van kapcsolva.</string>
+    <string name="warnings_perm_notifications_alerts_body">A töltési értesítések nem érnek el, amíg az EUC Planet nem küldhet értesítéseket. Koppints az engedélyezéshez.</string>
+    <string name="warnings_no_backup_dropbox_body">Csak ezen a telefonon vannak meg. Kapcsold össze a Dropboxot, hogy egy elveszett vagy törölt telefon ne vigye magával a meneteidet.</string>
     <string name="warnings_pip_blocked_title">A kép a képben le van tiltva</string>
     <string name="warnings_pip_blocked_body">Az Android beállításaiban le van tiltva az EUC Planetnek, így a lebegő ablak nem jelenik meg, amikor kilépsz az alkalmazásból.</string>
     <string name="online_rejoin_confirm">Újracsatlakozás</string>

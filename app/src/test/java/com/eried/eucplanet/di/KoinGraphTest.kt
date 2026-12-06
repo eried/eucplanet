@@ -30,10 +30,17 @@ class KoinGraphTest {
      * Every definition's constructor parameters resolve. The extra types are
      * the ones the graph does not define itself: the Android context (from
      * androidContext), WorkerParameters (handed in by the worker factory), and
-     * the generic types Koin keys by their erased class, which the modules
+     * the generic types Koin keys by their erased class (the automations take
+     * their clock and sun as lambdas), which the modules
      * provide by name (the adapter sets, the eucstats lambdas and strings) or
-     * as a Lazy through inject(). The offline tile store's folder and the
-     * offline router's timeout and engine are built in their definitions.
+     * as a Lazy through inject(). The offline tile store's folder and file
+     * calls, the tile downloads' WorkManager jobs, the offline areas view
+     * model's phone ports, the
+     * offline router's timeout and engine, the crews pairing HTTP client, and
+     * the flows the shared external GPS repository and data sources view
+     * model read (the app's foreground, the phone's fix), and the HTTP client
+     * the HUD app sender shares with the HUD link's socket, are built in their
+     * definitions.
      */
     @OptIn(KoinExperimentalAPI::class)
     @Test fun `every definition can be built`() {
@@ -47,9 +54,16 @@ class KoinGraphTest {
                 Function0::class,
                 Function1::class,
                 Function2::class,
+                Function3::class,
                 java.io.File::class,
                 Long::class,
+                com.eried.eucplanet.platform.HttpClient::class,
+                com.eried.eucplanet.nav.offline.OfflineFiles::class,
+                com.eried.eucplanet.nav.offline.TileJobs::class,
                 com.eried.eucplanet.nav.offline.OfflineRouter.Engine::class,
+                com.eried.eucplanet.ui.settings.offline.OfflineDataPorts::class,
+                kotlinx.coroutines.flow.StateFlow::class,
+                okhttp3.OkHttpClient::class,
             ),
         )
     }
@@ -135,7 +149,8 @@ class KoinGraphTest {
             .mapNotNull { it.simpleName }
             .toSet()
 
-        val sources = listOf("src/main/java", "src/debug/java")
+        // The shared module's view models too: Android's Koin builds them.
+        val sources = listOf("src/main/java", "src/debug/java", "../shared/src/commonMain/kotlin")
             .flatMap { File(it).walkTopDown().filter { f -> f.extension == "kt" }.toList() }
             .filter { it.parentFile?.name != "di" }
             .associateWith { stripComments(it.readText()) }
@@ -155,5 +170,40 @@ class KoinGraphTest {
         assertTrue("only ${requested.size} requested types found", requested.size >= 50)
         val missing = requested.filterKeys { it !in defined }
         assertTrue("asked of Koin but not defined in any module: $missing", missing.isEmpty())
+    }
+
+    /**
+     * `singleOf(::X)` asks Koin for every constructor parameter, the optional
+     * and nullable ones too, but [verify] skips those. DropboxRepository's
+     * optional test transport passed verify and crashed the app at start.
+     */
+    @OptIn(KoinInternalApi::class)
+    @Test fun `constructor references get every parameter they ask for`() {
+        val koin = koinApplication { modules(appModules) }.koin
+        val definitions = koin.instanceRegistry.instances.values.map { it.beanDefinition }
+        val defined = definitions
+            .flatMap { listOf(it.primaryType) + it.secondaryTypes }
+            .toSet()
+        val byName = definitions.associateBy { it.primaryType.simpleName }
+
+        val referenced = File("src/main/java/com/eried/eucplanet/di")
+            .walkTopDown().filter { it.extension == "kt" }
+            .flatMap { f ->
+                Regex("\\b(?:singleOf|factoryOf|viewModelOf|workerOf)\\(::(\\w+)\\)")
+                    .findAll(stripComments(f.readText())).map { it.groupValues[1] }
+            }
+            .toSet()
+        assertTrue("only ${referenced.size} constructor references found", referenced.size >= 30)
+
+        val missing = mutableListOf<String>()
+        for (name in referenced) {
+            val ctor = byName[name]?.primaryType?.constructors?.singleOrNull() ?: continue
+            for (p in ctor.parameters) {
+                if (!p.isOptional && !p.type.isMarkedNullable) continue
+                val type = p.type.classifier as? kotlin.reflect.KClass<*> ?: continue
+                if (type !in defined) missing += "$name(${p.name}: ${type.simpleName})"
+            }
+        }
+        assertTrue("optional parameters Koin cannot provide: $missing", missing.isEmpty())
     }
 }

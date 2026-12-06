@@ -23,8 +23,8 @@
     <string name="watch_action_record_start">Perekaman dimulai</string>
     <string name="watch_action_record_stop">Perekaman dihentikan</string>
     <string name="watch_action_media_play">Putar / jeda</string>
-    <string name="watch_action_media_next">Trek berikutnya</string>
-    <string name="watch_action_media_prev">Trek sebelumnya</string>
+    <string name="watch_action_media_next">Lagu berikutnya</string>
+    <string name="watch_action_media_prev">Lagu sebelumnya</string>
     <string name="watch_action_music_start">Mulai musik</string>
     <string name="watch_action_media_pause">Jeda musik</string>
     <string name="watch_action_phone_volume_up">Volume naik</string>

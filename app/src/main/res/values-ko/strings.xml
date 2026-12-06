@@ -334,6 +334,7 @@
     <string name="voice_commands_title">음성 명령</string>
     <string name="voice_commands_enable_desc">음성으로 앱을 조작합니다. 대시보드의 음성 버튼을 길게 누르고 음성 명령 듣기를 선택하세요.</string>
     <string name="voice_commands_bind_desc">듣기를 Flic, 볼륨 버튼, 워치 또는 HUD에 지정할 수 있습니다.</string>
+    <string name="voice_commands_bind_desc_iphone">듣기를 Flic 또는 HUD에 지정할 수 있습니다.</string>
     <string name="voice_prompt_cue">듣기 시작 신호</string>
     <string name="voice_music_listening">듣는 동안 음악</string>
     <string name="voice_music_pause">일시정지</string>
@@ -489,6 +490,7 @@
     <string name="hud_server_port">포트</string>
     <string name="hud_hotspot_unknown_hint">HUD와 휴대전화가 같은 Wi-Fi 네트워크에 있는지 확인하세요. 휴대전화 핫스팟을 사용한다면 먼저 켜세요.</string>
     <string name="hud_hotspot_on_hint">휴대전화 핫스팟이 켜져 있습니다. HUD를 이 휴대전화의 Wi-Fi에 연결하면 링크가 활성화됩니다.</string>
+    <string name="hud_setup_hint_iphone">HUD와 iPhone을 같은 Wi-Fi에 연결하거나, HUD를 이 iPhone의 개인용 핫스팟에 연결하세요. iOS가 물으면 EUC Planet이 로컬 네트워크의 기기를 찾도록 허용하세요.</string>
     <string name="hud_overlay_subsection">커스텀 오버레이</string>
     <string name="hud_overlay_subsection_desc">오버레이 스튜디오 프리셋을 배경 없이 HUD 커스텀 오버레이 화면에 가져옵니다. 프리셋은 여기에 복사되므로 스튜디오에서 편집해도 다시 가져오기 전까지 HUD에 반영되지 않습니다.</string>
     <string name="hud_overlay_select_preset">프리셋 가져오기</string>
@@ -791,6 +793,7 @@
     <string name="welcome_tut_outro_buttons">추가 기능이 숨어 있는 버튼이 많습니다. 길게 눌러 보세요</string>
     <string name="welcome_tut_outro_alarms">설정 → %1$s에서 강력한 맞춤 알람 편집기를 살펴보세요</string>
     <string name="welcome_tut_outro_integrations">헬멧 HUD, Wear OS 워치, Flic 버튼, Garmin Connect IQ, 후방 레이더 등 연동 기능을 살펴보세요</string>
+    <string name="welcome_tut_outro_integrations_iphone">헬멧 HUD, Flic 버튼, 후방 레이더 연동 기능을 살펴보세요. 워치는 아직 iPhone에서 지원되지 않습니다</string>
     <string name="welcome_tut_share">설정 → %1$s에서 주행 기록을 백업하세요. %2$s에서 확인하거나 eucviewer.ried.no에서 백업을 분석할 수 있습니다.\n\n같은 섹션에서 eucstats.ried.no의 공개 리더보드에 참여할 수 있습니다</string>
     <string name="welcome_tut_outro_end">주행 중에는 앱을 보지 말고 도로에 집중하세요!</string>
     <string name="welcome_tut_speed">실시간 속도입니다. 설정 → %1$s에서 단위를 바꾸세요</string>
@@ -1269,6 +1272,7 @@
     <string name="alarm_repeat_help_many_instant">%1$s인 동안 측정값마다 다시 알립니다.</string>
     <string name="alarm_predict_help_now">%1$s 상태가 되는 즉시 알립니다.</string>
     <string name="alarm_predict_help_lead">최근 추세를 바탕으로 %2$s 상태가 되기 약 %1$s초 전에 알립니다.</string>
+    <string name="about_share_crash">크래시 로그 공유</string>
 
     <!-- About / crash logs -->
     <string name="about_thanks">크레딧</string>
@@ -2006,6 +2010,13 @@
     <string name="warnings_hud_blocked_body">다른 앱 위에 표시 권한이 해제되어 지도나 음악 앱 위에 오버레이가 나타나지 않습니다.</string>
     <string name="warnings_no_backup_title">주행 기록이 백업되지 않았습니다</string>
     <string name="warnings_no_backup_body">이 휴대전화에만 있습니다. 백업 폴더를 선택하면 휴대전화를 잃어버리거나 초기화해도 주행 기록이 사라지지 않습니다.</string>
+    <string name="warnings_location_always_title">위치가 ‘항상’이 아님</string>
+    <string name="warnings_location_always_body">앱이 백그라운드에 있을 때는 자동 기록이 경로를 남길 수 없습니다. 위치를 ‘항상’으로 허용하세요.</string>
+    <string name="warnings_bluetooth_denied_title">블루투스가 허용되지 않음</string>
+    <string name="warnings_bluetooth_denied_body">블루투스를 사용할 수 있을 때까지 EUC Planet이 휠에 연결할 수 없습니다. 탭해서 허용하세요.</string>
+    <string name="warnings_bluetooth_off_body">블루투스가 켜질 때까지 EUC Planet이 휠에 연결할 수 없습니다.</string>
+    <string name="warnings_perm_notifications_alerts_body">EUC Planet이 알림을 보낼 수 있을 때까지 충전 알림이 전달되지 않습니다. 탭해서 허용하세요.</string>
+    <string name="warnings_no_backup_dropbox_body">이 휴대전화에만 있습니다. Dropbox를 연결하면 휴대전화를 잃어버리거나 초기화해도 주행 기록이 사라지지 않습니다.</string>
     <string name="warnings_pip_blocked_title">화면 속 화면이 차단되었습니다</string>
     <string name="warnings_pip_blocked_body">Android에서 EUC Planet의 화면 속 화면을 거부하도록 설정되어 있어, 앱을 나가도 플로팅 창이 나타나지 않습니다.</string>
     <string name="online_rejoin_confirm">다시 참여</string>
@@ -2033,6 +2044,8 @@
     <string name="scan_bluetooth_off_body">휠을 검색하려면 블루투스를 켜세요.</string>
     <string name="scan_bluetooth_off_title">블루투스가 꺼져 있습니다</string>
     <string name="scan_enable_bluetooth">블루투스 켜기</string>
+    <string name="bluetooth_turn_on_control_center">제어 센터에서 블루투스를 켜세요</string>
+    <string name="platform_feature_not_yet">아직 iPhone에서 지원되지 않음</string>
     <string name="studio_cfg_radar_distance_labels">거리 레이블</string>
     <string name="studio_radar_none">레이더 없음</string>
     <string name="studio_radar_clear">안전</string>
@@ -2559,6 +2572,7 @@
     <string name="widget_standalone_slot">단독 버튼 %1$d</string>
         <string name="widget_customize">사용자 지정</string>
     <string name="widget_how_to_add">홈 화면을 길게 누르고 위젯을 탭한 뒤 EUC Planet을 고르세요.</string>
+    <string name="widget_how_to_add_iphone">홈 화면을 길게 누르고 편집, 위젯 추가를 차례로 탭한 뒤 EUC Planet을 고르세요.</string>
 <string name="trip_customize">사용자 지정</string>
     <string name="trip_trim">보기 범위 자르기</string>
     <string name="trip_trim_title">주행 보기 자르기</string>
