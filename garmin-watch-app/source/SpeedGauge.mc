@@ -77,13 +77,14 @@ module SpeedGauge {
 
         // Track arc (dark grey background).
         dc.setPenWidth(arcThickness);
-        dc.setColor(COLOR_TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Palette.fill(COLOR_TRACK), Graphics.COLOR_TRANSPARENT);
         dc.drawArc(cx, cy, arcRadius, ARC_DIR, START, END);
 
         // Thin safety band on the OUTSIDE of the arc. Three coloured
         // sections: safe (green) / warn (orange) / danger (red). Only drawn
-        // when the rider has the band enabled in phone settings.
-        if (showColorBand) {
+        // when the rider has the band enabled in phone settings. A 1-bit
+        // screen cannot tell the three apart, so it skips the band.
+        if (showColorBand && !Palette.isMono()) {
             var bandThickness = (arcThickness * 25) / 100;
             if (bandThickness < 2) { bandThickness = 2; }
             var bandRadius = arcRadius + ((arcThickness * 60) / 100) + (bandThickness / 2);
@@ -105,7 +106,7 @@ module SpeedGauge {
         // Speed arc on top of the track.
         if (frac > 0.005) {
             dc.setPenWidth(arcThickness);
-            dc.setColor(speedColor, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.fg(speedColor), Graphics.COLOR_TRANSPARENT);
             var speedEnd = wrapDeg(START - (SWEEP * frac).toNumber());
             dc.drawArc(cx, cy, arcRadius, ARC_DIR, START, speedEnd);
         }
@@ -178,7 +179,7 @@ module SpeedGauge {
         // a fixed point so the unit label can sit to its right at a
         // predictable X.
         var speedRightX = cx + (textW / 2);
-        dc.setColor(speedColor, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Palette.fg(speedColor), Graphics.COLOR_TRANSPARENT);
         dc.drawText(speedRightX, speedY,
                     speedFont, speedText,
                     Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -191,7 +192,7 @@ module SpeedGauge {
         if (showSpeedUnit) {
             var unitText = Units.speedUnitLabel(speedUnit);
             var unitFont = Graphics.FONT_XTINY;
-            dc.setColor(COLOR_DIM, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.fg(COLOR_DIM), Graphics.COLOR_TRANSPARENT);
             if (isSemiOctagon) {
                 // Stack the unit centered under the numeral. On the Instinct
                 // face the right-hand suffix ran into the arc, so this keeps

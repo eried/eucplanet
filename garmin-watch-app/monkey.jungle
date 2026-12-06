@@ -15,3 +15,17 @@ base.sourcePath = source
 # can be added later as `<deviceId>.resourcePath = resources;resources-<id>/`
 # if a target needs a different layout (round-large vs. round-small).
 base.resourcePath = resources
+
+# Palette variant (source/Palette.mc). Colour screens build the `color`
+# functions. The 1-bit (black and white) screens build the `mono` ones, so
+# the dial draws white on black there instead of colours that round to black.
+# Keep this list in step with the 1-bit devices in manifest.xml.
+base.excludeAnnotations = mono
+descentg1.excludeAnnotations = color
+instinct2.excludeAnnotations = color
+instinct2s.excludeAnnotations = color
+instinct2x.excludeAnnotations = color
+instinct3solar45mm.excludeAnnotations = color
+instinctcrossover.excludeAnnotations = color
+instincte40mm.excludeAnnotations = color
+instincte45mm.excludeAnnotations = color
