@@ -303,9 +303,9 @@ class EucPlanetView extends WatchUi.View {
         var h = dc.getHeight();
         var cx = w / 2;
         var pct = s.pwmPercent;
-        var color = pct >= 90 ? SpeedGauge.COLOR_DANGER
+        var color = Palette.fg(pct >= 90 ? SpeedGauge.COLOR_DANGER
                   : pct >= 70 ? SpeedGauge.COLOR_WARN
-                  : SpeedGauge.COLOR_SAFE;
+                  : SpeedGauge.COLOR_SAFE);
 
         var showBar = s.pwmDisplay.equals("BAR") || s.pwmDisplay.equals("BOTH");
         var showNum = s.pwmDisplay.equals("NUMBERS") || s.pwmDisplay.equals("BOTH");
@@ -338,7 +338,7 @@ class EucPlanetView extends WatchUi.View {
             }
             if (showBar) {
                 var barX = cx - (barW / 2);
-                dc.setColor(SpeedGauge.COLOR_TRACK, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(Palette.fill(SpeedGauge.COLOR_TRACK), Graphics.COLOR_TRANSPARENT);
                 dc.fillRoundedRectangle(barX, top, barW, barH, barH / 2);
                 var fillW = (barW * pct.toNumber()) / 100;
                 if (fillW > barW) { fillW = barW; }
@@ -364,7 +364,7 @@ class EucPlanetView extends WatchUi.View {
         var groupX = cx - (groupW / 2);
 
         if (showBar) {
-            dc.setColor(SpeedGauge.COLOR_TRACK, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.fill(SpeedGauge.COLOR_TRACK), Graphics.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(groupX, y, barW, barH, barH / 2);
             var fillW = (barW * pct.toNumber()) / 100;
             if (fillW > barW) { fillW = barW; }
@@ -399,9 +399,9 @@ class EucPlanetView extends WatchUi.View {
 
         var pct = s.pwmPercent;
         var connected = s.connected;
-        var color = pct >= 90 ? SpeedGauge.COLOR_DANGER
+        var color = Palette.fg(pct >= 90 ? SpeedGauge.COLOR_DANGER
                   : pct >= 70 ? SpeedGauge.COLOR_WARN
-                  : SpeedGauge.COLOR_SAFE;
+                  : SpeedGauge.COLOR_SAFE);
 
         // Follow the rider's PWM display choice, same vocabulary as the centre
         // badge: BAR -> ring only, NUMBERS -> number only, BOTH -> ring + number.
@@ -421,7 +421,7 @@ class EucPlanetView extends WatchUi.View {
         if (showBar) {
             // Track ring (outer disc minus inner disc), then the coloured fill
             // arc from the top, clockwise, proportional to PWM.
-            dc.setColor(SpeedGauge.COLOR_TRACK, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.fill(SpeedGauge.COLOR_TRACK), Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(cx, cy, outerR);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(cx, cy, innerR);
@@ -444,7 +444,7 @@ class EucPlanetView extends WatchUi.View {
             } else {
                 pctFont = s.prioritizePwm ? Graphics.FONT_TINY : Graphics.FONT_XTINY;
             }
-            dc.setColor(connected ? color : SpeedGauge.COLOR_DIM, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(connected ? color : Palette.fg(SpeedGauge.COLOR_DIM), Graphics.COLOR_TRANSPARENT);
             var label = connected ? pct.format("%d") : "--";
             dc.drawText(cx, cy, pctFont, label,
                         Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -474,10 +474,10 @@ class EucPlanetView extends WatchUi.View {
         var textH = Graphics.getFontHeight(font);
         var stackGap = 1;
         var blockH = iconH + stackGap + textH;
-        // Center the icon+text block vertically. On Instinct (semi-octagon) it
-        // sits a touch lower than round so it clears the stacked "km/h" above,
-        // but not so low that it runs into the horn/light buttons below.
-        var centerPct = _semiOctagon ? 65 : 64;
+        // Center the icon+text block vertically. On Instinct (semi-octagon)
+        // this clears the stacked "km/h" above because the buttons below sit
+        // lower and smaller there (drawHornLight).
+        var centerPct = 64;
         var blockTop = (h * centerPct) / 100 - (blockH / 2);
         var iconY = blockTop;
         var textY = blockTop + iconH + stackGap;
@@ -489,7 +489,7 @@ class EucPlanetView extends WatchUi.View {
             if (f[:icon] != null) {
                 dc.drawBitmap(cx - (iconW / 2), iconY, f[:icon]);
             }
-            dc.setColor(batteryColor(f[:pct]), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.fg(batteryColor(f[:pct])), Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, textY, font, pctText, Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
@@ -506,8 +506,10 @@ class EucPlanetView extends WatchUi.View {
     private function drawHornLight(dc as Graphics.Dc, s as WatchSnapshot, enabled as Lang.Boolean) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var btnY = (h * 84) / 100;
-        var btnR = (w * 10) / 100;
+        // Instinct: a little lower, so the battery numbers above keep clear
+        // of the button rings (both were hidden on 1-bit screens before).
+        var btnY = (h * (_semiOctagon ? 88 : 84)) / 100;
+        var btnR = (w * (_semiOctagon ? 9 : 10)) / 100;
         var leftX = (w * 36) / 100;
         var rightX = (w * 64) / 100;
 
@@ -548,8 +550,23 @@ class EucPlanetView extends WatchUi.View {
         // landed. Gloves mute the haptic and glare hides subtle changes.
         var pressed = _pressedSlot == slot;
         if (pressed) { bg = 0xFFFFFF; }
-        dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, r);
+        if (Palette.isMono() && !pressed) {
+            // 1-bit screen: the colour fills round to white and hide the white
+            // icon. Draw a black disc with a white ring instead: thin when
+            // usable, thick while the light is on, none while disabled.
+            var lit = click.equals("LIGHT_TOGGLE") && s.lightOn && enabled;
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y, r);
+            if (enabled) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(lit ? 4 : 2);
+                dc.drawCircle(x, y, r - (lit ? 2 : 1));
+                dc.setPenWidth(1);
+            }
+        } else {
+            dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y, r);
+        }
         if (icon != null && !pressed) {
             dc.drawBitmap(x - iconOffset, y - iconOffset, icon);
         } else {
