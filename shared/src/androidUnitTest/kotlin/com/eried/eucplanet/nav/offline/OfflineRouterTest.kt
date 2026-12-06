@@ -231,7 +231,7 @@ class OfflineRouterTest {
         // BRouter's cache kept the profile marked in use after such a run, so
         // the next route read it again: a first route that timed out in its
         // profile read made the second one read it too.
-        val profiles = File("../app/src/main/assets/brouter").absolutePath
+        val profiles = File("../app/src/main/assets/brouter").absoluteFile.invariantSeparatorsPath
         val req = OfflineRouter.Request("wheel", mapOf("avoid_unsafe" to "1"), null, wps.map { GeoPoint(it.lat, it.lng) })
         val stop = OfflineRouter.EngineStop().apply { stop() }
         assertNull(OfflineRouter.runBrouter(profiles, profiles, req, 1_000, stop))

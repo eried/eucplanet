@@ -45,7 +45,7 @@ class BrouterRealTileTest {
         File("../app/src/main/assets/brouter/wheel.brf").copyTo(File(profiles, "wheel.brf"), overwrite = true)
         File(dir, "lookups.dat").copyTo(File(profiles, "lookups.dat"), overwrite = true)
         val rc = RoutingContext().apply {
-            localFunction = File(profiles, "wheel.brf").absolutePath
+            localFunction = File(profiles, "wheel.brf").absoluteFile.invariantSeparatorsPath
             keyValues = hashMapOf("turnInstructionMode" to "9")
             memoryclass = 64
         }

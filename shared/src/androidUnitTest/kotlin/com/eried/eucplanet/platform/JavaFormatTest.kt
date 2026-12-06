@@ -9,9 +9,14 @@ class JavaFormatTest {
     private val us = java.util.Locale.US
     private val de = java.util.Locale.GERMANY
 
+    // %n is the host's line separator: "\n" on Android and iOS, "\r\n" when
+    // the tests run on Windows. JavaFormat prints the phones' "\n".
+    private fun jdk(locale: java.util.Locale, fmt: String, vararg args: Any?) =
+        java.lang.String.format(locale, fmt, *args).replace(java.lang.System.lineSeparator(), "\n")
+
     private fun check(fmt: String, vararg args: Any?) {
-        assertEquals("$fmt ${args.toList()}", java.lang.String.format(us, fmt, *args), JavaFormat.format(JavaFormat.Symbols.US, fmt, *args))
-        assertEquals("de $fmt ${args.toList()}", java.lang.String.format(de, fmt, *args), JavaFormat.format(JavaFormat.Symbols(',', '.'), fmt, *args))
+        assertEquals("$fmt ${args.toList()}", jdk(us, fmt, *args), JavaFormat.format(JavaFormat.Symbols.US, fmt, *args))
+        assertEquals("de $fmt ${args.toList()}", jdk(de, fmt, *args), JavaFormat.format(JavaFormat.Symbols(',', '.'), fmt, *args))
     }
 
     @Test

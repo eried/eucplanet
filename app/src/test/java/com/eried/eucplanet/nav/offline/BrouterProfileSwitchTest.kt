@@ -18,7 +18,7 @@ class BrouterProfileSwitchTest {
 
     private fun read(profile: String, params: Map<String, String>): Throwable? {
         val rc = RoutingContext().apply {
-            localFunction = File(profiles, "$profile.brf").absolutePath
+            localFunction = File(profiles, "$profile.brf").absoluteFile.invariantSeparatorsPath
             keyValues = HashMap(params + ("turnInstructionMode" to "9"))
             memoryclass = 64
         }
