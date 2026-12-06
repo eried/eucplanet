@@ -10,6 +10,7 @@ ride, this is the branch.
 ## Worked on
 
 - 0.27.0 (291) beta: everything below.
+- Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons (after 0.27.0).
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
 - Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
 - Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it. Version 0.1.2, for the other round Zepp OS 4 and 5 watches, is in Zepp's review.
@@ -46,6 +47,7 @@ ride, this is the branch.
 
 ## Please test
 
+- **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?
 - **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
