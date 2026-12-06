@@ -6,7 +6,6 @@ import java.util.TimeZone
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.play.publisher)
@@ -234,25 +233,10 @@ android {
     }
 }
 
-// Wear companion embedding: scoped to the release variant of the Play-Store
-// build and toggleable via -PembedWear=false. The wear module is a non-standalone
-// companion (com.google.android.wearable.standalone="false" in wear/AndroidManifest.xml),
-// so it has to ride inside the phone AAB for Google Play to auto-deliver it to a
-// paired Wear OS device. Debug builds and the GitHub-sideload APK don't need that
-// auto-delivery path, so we keep them slim (60 MB -> 20 MB phone APK).
-//
-// Note: `wearApp` is a legacy AGP DSL (Wear OS 1.x era). On our AGP (8.7.3) it
-// works silently with no deprecation warning. AGP 8.x through 8.13 keeps it.
-// **AGP 9.0.1 (January 2026) removes the DSL entirely** ("AGP 9.0 removes support
-// for embedding Wear OS apps, which is no longer supported in Play"), so any
-// upgrade to 9.x will break this build. See:
-//   https://developer.android.com/build/releases/agp-9-0-0-release-notes
-// Migration path when forced off 8.x: switch to Play Multi-APK delivery, drop
-// this line, ship `wear-release.aab` as a separate AAB on the same applicationId
-// to the Wear OS form-factor track in Play Console. Same end-user behaviour
-// (Play auto-installs the watch app on paired devices when the phone app
-// installs), just packaged as two AABs in one release instead of one embedded.
-val embedWear = (project.findProperty("embedWear") as? String)?.lowercase() != "false"
+// The Wear OS app is not embedded here any more: AGP 9 removed wearApp, and
+// Play no longer takes a watch app inside the phone bundle. It ships as its
+// own bundle (same applicationId) on the Wear OS form-factor track, see
+// wear/build.gradle.kts and .github/workflows/play-publish.yml.
 
 // Garmin Connect IQ Mobile SDK (talks to a paired Garmin watch / Edge running
 // the garmin-watch-app/ Monkey C companion). Pulled from Maven Central
@@ -277,9 +261,6 @@ android {
 }
 
 dependencies {
-    if (embedWear) {
-        "releaseWearApp"(project(":wear"))
-    }
     if (garminEnabled) {
         implementation(libs.garmin.ciq)
     }
@@ -485,7 +466,9 @@ tasks.withType<Test>().configureEach {
 
 // R.string ids for the strings :shared names (AndroidStrings).
 apply(from = "string-ids.gradle.kts")
-android.sourceSets.getByName("main").java.srcDir(layout.buildDirectory.dir("generated/stringIds"))
+// A plain directory in the kotlin set: AGP 9 refuses Providers in source sets,
+// and its built-in Kotlin compiles only the java dirs it owns, not added ones.
+android.sourceSets.getByName("main").kotlin.srcDir(layout.buildDirectory.dir("generated/stringIds").get().asFile)
 tasks.named("preBuild") { dependsOn("generateStringIds") }
 
 // kotlinOptions {} is an error since Kotlin 2.2; same JVM 17 target via compilerOptions.

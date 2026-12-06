@@ -7,12 +7,21 @@
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    // AGP 9 refuses com.android.library next to Kotlin Multiplatform.
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "com.eried.eucplanet.hud.protocol"
+        compileSdk = 36
+        // Pure data classes - no API surface that requires anything newer.
+        // Keep low so :hud (which targets Android 7 to cover aftermarket
+        // HUDs) can depend on us without lifting its own minSdk.
+        minSdk = 21
+        // The JVM tests, still in src/androidUnitTest (see sourceSets below).
+        withHostTest {}
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
@@ -35,25 +44,13 @@ kotlin {
             // Locks that hold on the iPhone too (@Synchronized does nothing there).
             implementation(libs.atomicfu)
         }
-        getByName("androidUnitTest").dependencies {
-            implementation(libs.junit)
+        // AGP 9 names the JVM test set androidHostTest; the files stay in
+        // src/androidUnitTest so merges from next-experimental line up.
+        getByName("androidHostTest") {
+            kotlin.srcDir("src/androidUnitTest/kotlin")
+            dependencies {
+                implementation(libs.junit)
+            }
         }
-    }
-}
-
-android {
-    namespace = "com.eried.eucplanet.hud.protocol"
-    compileSdk = 36
-
-    defaultConfig {
-        // Pure data classes - no API surface that requires anything newer.
-        // Keep low so :hud (which targets Android 7 to cover aftermarket
-        // HUDs) can depend on us without lifting its own minSdk.
-        minSdk = 21
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 }

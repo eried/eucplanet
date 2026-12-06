@@ -16,31 +16,23 @@ only works on a Play install.
 
 ## The watch app
 
-Two ways exist, and which one a build uses depends on the Android build tools
-of its branch.
+The watch app is its own bundle, `wear-release.aab`, under the phone's
+applicationId. AGP 9 cannot embed it in the phone bundle any more, so beta and
+production publish both: the phone to `beta` or `production`, the watch to the
+Wear OS form-factor track (`wear:beta` or `wear:production`), with the phone's
+release notes. Its version code is 100000 plus the phone's, so it rises with
+every release. Internal app sharing sends the phone bundle only.
 
-**Inside the phone bundle (this branch, AGP 8).** `:app:bundleRelease` embeds
-the Wear OS app in the phone bundle (`embedWear`, on by default, in
-`app/build.gradle.kts`). One upload to `beta` or `production` ships both: Play
-hands the watch app to a paired Wear OS watch from the phone bundle. Nothing
-goes to the Wear OS track. Check a bundle with
-`unzip -l app-release.aab | grep android_wear_micro_apk`: one line means the
-watch app is inside.
-
-**Its own bundle (AGP 9, the `agp-9` branch).** AGP 9 cannot embed the watch
-app any more. Each build then makes two bundles, the phone one and
-`wear-release.aab`, under the same applicationId and store listing. The
-workflow uploads both in one run: the phone to `beta` or `production`, the
-watch to the Wear OS form-factor track (`wear:beta` or `wear:production`), with
-the phone's release notes and a version code of 100000 plus the phone's. Play
-reviews the watch release on its own, under **Wear OS only** in the track's
-form-factor selector. The Wear OS track has to exist first (Play Console,
-**Test and release**, **Advanced settings**, **Form factors**, add **Wear OS**).
-0.26.0 (100289) went there by hand to prove a watch receives it before the
-switch.
-
-The watch and the phone talk only when both are signed with the same key, so
-test a release watch build against a release phone build (debug with debug).
+Before AGP 9 (0.26.x and earlier, built from branches still on AGP 8), the
+watch app rode inside the phone bundle (`embedWear`) and one phone upload
+shipped both; nothing went to the Wear OS track. A hotfix built from such a
+branch still works that way. Once this branch is merged up, every build uses
+the two bundles above. Review shows the watch release under **Wear OS only** in
+the track's form-factor selector. The Wear OS track has to exist first (Play
+Console, **Test and release**, **Advanced settings**, **Form factors**, add
+**Wear OS**). The watch and the phone talk only when both
+are signed with the same key, so test a release watch build against a release
+phone build.
 
 ## Running it
 
@@ -144,7 +136,7 @@ staged rollout to that share of users.
 
 ## One-time setup
 
-Two pieces, and they only have to be done once.
+These only have to be done once.
 
 ### 1. Keyless authentication (Workload Identity Federation)
 
@@ -197,7 +189,13 @@ The last one is only needed once you want the production destination. Leave it
 off while this is just for tester rounds: the workflow cannot reach production
 without it, which is a useful brake rather than a limitation.
 
-### 3. The production gate
+### 3. The Wear OS form factor
+
+Play Console, **Test and release**, **Advanced settings**, **Form factors**, add
+**Wear OS** once. Without it Play has no `wear:` tracks and the watch upload
+fails while the phone upload goes through.
+
+### 4. The production gate
 
 GitHub, repo **Settings**, **Environments**, open `production` (the first
 production run creates it), and add yourself under **Required reviewers**.

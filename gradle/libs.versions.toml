@@ -1,5 +1,5 @@
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
 coil = "2.7.0"
 ksp = "2.3.12"
@@ -37,7 +37,7 @@ okhttp = "4.12.0"
 kotlinxSerialization = "1.7.3"
 jmdns = "3.5.9"
 junit = "4.13.2"
-playPublisher = "3.12.1"
+playPublisher = "4.1.2"
 
 [libraries]
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
@@ -183,6 +183,8 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+# AGP 9 takes Kotlin Multiplatform only through its own library plugin.
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

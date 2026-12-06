@@ -4,7 +4,8 @@
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    // AGP 9 refuses com.android.library next to Kotlin Multiplatform.
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
@@ -13,7 +14,19 @@ plugins {
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "com.eried.eucplanet.shared"
+        compileSdk = 36
+        minSdk = 29
+        // Compose resources (the strings and art in composeResources) ship as
+        // Android assets, which this plugin leaves off unless asked.
+        androidResources { enable = true }
+        // The JVM tests, still in src/androidUnitTest (see sourceSets below).
+        withHostTest {
+            // Same as :app: logic under test crosses android.util.Log through
+            // the Log facade, and the stub android.jar throws by default.
+            isReturnDefaultValues = true
+        }
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
@@ -83,8 +96,12 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-        // The JVM tests moved from :app keep their JUnit 4 form.
-        getByName("androidUnitTest").dependencies {
+        // The JVM tests moved from :app keep their JUnit 4 form. AGP 9 names
+        // this set androidHostTest; the files stay in src/androidUnitTest so
+        // merges from next-experimental line up.
+        getByName("androidHostTest").kotlin.srcDir("src/androidUnitTest/kotlin")
+        getByName("androidHostTest").resources.srcDir("src/androidUnitTest/resources")
+        getByName("androidHostTest").dependencies {
             implementation(libs.junit)
             // AppSettingsArgLimitTest walks the constructor by reflection.
             implementation(kotlin("reflect"))
@@ -215,25 +232,6 @@ val testGrainDir = tasks.register("generateTestGrainDir") {
     }
 }
 kotlin.sourceSets.getByName("commonTest").kotlin.srcDir(testGrainDir)
-
-android {
-    namespace = "com.eried.eucplanet.shared"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 29
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    testOptions {
-        unitTests {
-            // Same as :app: logic under test crosses android.util.Log through
-            // the Log facade, and the stub android.jar throws by default.
-            isReturnDefaultValues = true
-        }
-    }
-}
+// AGP 9 lints the host tests too, and they compile that generated file.
+tasks.matching { it.name.contains("HostTest") && it.name.contains("Lint", ignoreCase = true) }
+    .configureEach { dependsOn(testGrainDir) }
