@@ -1,7 +1,8 @@
-- Crash fixes: a full phone no longer wipes alarms or closes the app; damaged settings start from defaults.
-- Lighter on the battery: half the dashboard drawing, slower GPS when parked or charging.
-- Trip summary: right battery, PWM and current when the wheel connects mid-trip; Begode current reads positive.
-- Engine sound: one clean pop when you let off sharply.
-- Crew pass: a plain approval screen.
-- Voice keeps speaking when the app is swiped away.
-- Faster backup checks, smaller download.
+- Wear OS: the watch app now comes from the Play Store on your watch.
+- Navigation: roundabouts say which exit, round trips guide you out and back.
+- Alarms buzz a Garmin; lights set from a watch or HUD stay on.
+- Shared Apple Maps and OpenStreetMap links land on the right place.
+- Better translations in many languages.
+- Status bar icons show with any theme.
+- Big GPX files load without freezing.
+- Many crash and reliability fixes.
