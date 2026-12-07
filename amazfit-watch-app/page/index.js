@@ -109,6 +109,34 @@ function fitSpeedAndUnit(L, speedText, size0, unitText, speedY) {
   }
 }
 
+// The battery values: their font and the distance between cell centres. The
+// outer values sit near the arc's ends, and "100%" or two digits plus "%"
+// reached into it. First the cells move closer together (never closer than
+// the values need), then the font shrinks, down to 70 %, until the outermost
+// value ends inside the arc's inner edge.
+function fitBatteryRow(L, texts, size0, cellStep, textTop) {
+  const innerR = L.arcRadius - L.arcThickness - 4
+  const n = texts.length
+  const minSize = Math.floor(size0 * 0.7)
+  let size = size0
+  for (;;) {
+    const top = textTop + Math.floor(size * 0.15)
+    const bottom = textTop + Math.floor(size * 0.95)
+    const d = Math.max(Math.abs(L.cy - top), Math.abs(bottom - L.cy))
+    const reach = d >= innerR ? 0 : Math.sqrt(innerR * innerR - d * d)
+    const tw = texts.map((t) => textWidth(t, size))
+    const half = (n - 1) / 2
+    const outerHalf = Math.max(tw[0], tw[n - 1]) / 2
+    let step = cellStep
+    if (n > 1) step = Math.min(cellStep, Math.floor((reach - outerHalf) / half))
+    let need = n === 1 ? 0 : 0
+    for (let k = 0; k + 1 < n; k++) need = Math.max(need, (tw[k] + tw[k + 1]) / 2 + 8)
+    const fits = n === 1 ? tw[0] / 2 <= reach : step >= need
+    if (fits || size <= minSize) return { size, step: Math.max(step, Math.ceil(need)) }
+    size = Math.max(minSize, Math.floor(size * 0.93))
+  }
+}
+
 function textWidth(text, size) {
   try {
     const r = getTextLayout(text, { text_size: size, text_width: 0, wrapped: 0 })
@@ -983,24 +1011,28 @@ Page(
       if (fields.length === 0) return
 
       const n = fields.length
-      const { fontSize, cellStep, iconSize, textH, blockTop } = this.batteryBlock(n)
-      const rowW = cellStep * n
-      const rowLeft = Math.floor(L.W / 2) - Math.floor(rowW / 2)
+      const { fontSize: size0, cellStep, iconSize, textH, blockTop } = this.batteryBlock(n)
+      // Only tag the unit when all three are shown (small values, and the
+      // icons alone are ambiguous). One or two read big, so the icon is
+      // enough.
+      const texts = fields.map((f) => String(Math.round(f.pct)) + (n === 3 ? '%' : ''))
+      // The outer values sit near the arc's ends: with "100%" or two-digit
+      // values plus "%", they reached into it. Shrink until the outermost
+      // text ends inside the arc's inner edge (and inside its own cell).
+      const textTop = blockTop + iconSize + 2
+      const { size: fontSize, step } = fitBatteryRow(L, texts, size0, cellStep, textTop)
 
       fields.forEach((f, idx) => {
-        const cxCell = rowLeft + Math.floor(cellStep / 2) + cellStep * idx
+        const cxCell = L.cx + Math.round((idx - (n - 1) / 2) * step)
         const cell = w.batt[f.i]
         cell.icon.setProperty(prop.MORE, { x: cxCell - Math.floor(iconSize / 2), y: blockTop })
         cell.text.setProperty(prop.MORE, {
-          x: cxCell - Math.floor(cellStep / 2),
+          x: cxCell - Math.floor(step / 2),
           y: blockTop + iconSize + 2,
-          w: cellStep,
+          w: step,
           h: textH,
           text_size: fontSize,
-          // Only tag the unit when all three are shown (small values, and the
-          // icons alone are ambiguous). One or two read big, so the icon is
-          // enough.
-          text: String(Math.round(f.pct)) + (n === 3 ? '%' : ''),
+          text: texts[idx],
           color: batteryColor(f.pct),
         })
         cell.icon.setProperty(prop.VISIBLE, true)
