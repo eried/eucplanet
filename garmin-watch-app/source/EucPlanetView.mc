@@ -332,7 +332,7 @@ class EucPlanetView extends WatchUi.View {
             if (showNum) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(cx, top, pctFont,
-                            pct.format("%d"),
+                            pct.format("%d") + "%",
                             Graphics.TEXT_JUSTIFY_CENTER);
                 top += pctH + gap;
             }
@@ -379,7 +379,7 @@ class EucPlanetView extends WatchUi.View {
             var justify = showBar ? Graphics.TEXT_JUSTIFY_LEFT : Graphics.TEXT_JUSTIFY_CENTER;
             var pctH = Graphics.getFontHeight(pctFont);
             dc.drawText(textX, y + (barH / 2) - (pctH / 2),
-                        pctFont, pct.format("%d"), justify);
+                        pctFont, pct.format("%d") + "%", justify);
         }
     }
 
