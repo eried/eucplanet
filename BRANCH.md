@@ -9,6 +9,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
 - Amazfit: the watch app is in the Zepp app's store for the round Zepp OS 4 and 5 watches (the Cheetah 2 Ultra still installs through developer mode); the README and setup guide say how to install it.
 - Amazfit Bip 6 and Active 2 Square: the watch app now runs on the square watches too, the dial centred on the screen. The Cheetah 2 Ultra was built under the wrong watch ids and never reached the store; it and the Balance 2 XT are fixed too. All four install through developer mode until the next store version.
+- Watches: the speed unit (km/h, mph, km/t) no longer runs into the arc on small dials or at three-digit speeds: it slides left, or the number gets a little smaller (Garmin, Amazfit, Wear OS). On the Instinct a three-digit speed stays clear of the top-right window.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
@@ -69,6 +70,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
 - **P6, V6:** tap Lock right after connecting.
 - **Amazfit Cheetah 2 Ultra, Balance 2 XT, Bip 6 or Active 2 Square:** ask for the install QR, then: does the dial fit your screen, and do horn and light work? Say the watch.
+- **Small watch (Forerunner 55, Venu Sq, Instinct, Bip 6) or a long unit (Thai, Ukrainian):** at speed, is the unit clear of the arc? Say the watch.
 - **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
 - **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?
 - **Any wheel:** anything acting differently from 0.25.1 is a bug.

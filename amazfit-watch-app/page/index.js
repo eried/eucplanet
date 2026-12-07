@@ -74,6 +74,41 @@ function batteryColor(pct) {
   return pct <= 15 ? COLOR_DANGER : pct <= 30 ? COLOR_WARN : COLOR_SAFE
 }
 
+const UNIT_GAP = 6
+
+// The unit sits to the right of the numeral: "28 km/h". Its spot used to be
+// fixed, and with three digits (or on a small dial) it could run into the
+// arc. So measure: the unit has to end inside the arc's inner edge at its own
+// height. If it does not, slide the pair left (at most until it is centred),
+// then shrink the numeral and measure again.
+function fitSpeedAndUnit(L, speedText, size0, unitText, speedY) {
+  const unitSize = L.sz(28)
+  const unitW = unitText ? Math.ceil(textWidth(unitText, unitSize)) : 0
+  let size = size0
+  let speedW = textWidth(speedText, size)
+  if (!unitText) return { size, shift: 0, speedW, unitW }
+  // A Zepp ARC paints its line inward from the box edge, so the inner edge
+  // is a whole line width in from arcRadius.
+  const innerR = L.arcRadius - L.arcThickness - 4
+  const reach = (top, bottom) => {
+    const d = Math.max(Math.abs(L.cy - top), Math.abs(bottom - L.cy))
+    return d >= innerR ? 0 : Math.floor(Math.sqrt(innerR * innerR - d * d))
+  }
+  const minSize = Math.floor(size0 * 0.5)
+  for (;;) {
+    const unitY = speedY + Math.floor(size * 0.18)
+    const unitReach = reach(unitY - Math.floor(unitSize * 0.45), unitY + Math.floor(unitSize * 0.45))
+    const numReach = reach(speedY - Math.floor(size * 0.38), speedY + Math.floor(size * 0.38))
+    const over = speedW / 2 + UNIT_GAP + unitW - unitReach
+    const maxShift = (UNIT_GAP + unitW) / 2
+    if (over <= 0) return { size, shift: 0, speedW, unitW }
+    if (over <= maxShift && speedW / 2 + over <= numReach) return { size, shift: Math.ceil(over), speedW, unitW }
+    if (size <= minSize) return { size, shift: Math.floor(maxShift), speedW, unitW }
+    size = Math.max(minSize, Math.floor(size * 0.9))
+    speedW = textWidth(speedText, size)
+  }
+}
+
 function textWidth(text, size) {
   try {
     const r = getTextLayout(text, { text_size: size, text_width: 0, wrapped: 0 })
@@ -736,10 +771,12 @@ Page(
       // Speed numeral + unit suffix. Prioritize PWM shrinks the speed so the
       // PWM block below becomes the focal element (Wear OS and Garmin parity).
       const speedText = String(Math.round(convertSpeedFromKmh(s.speedKmh, s.speedUnit)))
-      const speedSize = L.sz(s.prioritizePwm ? 56 : 120)
       const speedY = L.ys(33)
+      const unitText = speedUnitLabel(s.speedUnit)
+      const fit = fitSpeedAndUnit(L, speedText, L.sz(s.prioritizePwm ? 56 : 120), s.showSpeedUnit ? unitText : '', speedY)
+      const speedSize = fit.size
       w.speed.setProperty(prop.MORE, {
-        x: Math.floor(L.W * 0.1),
+        x: Math.floor(L.W * 0.1) - fit.shift,
         y: speedY - L.sz(70),
         w: Math.floor(L.W * 0.8),
         h: L.sz(140),
@@ -748,13 +785,12 @@ Page(
         color: speedColor,
       })
       if (s.showSpeedUnit) {
-        const tw = textWidth(speedText, speedSize)
         w.unit.setProperty(prop.MORE, {
-          x: L.cx + Math.floor(tw / 2) + 6,
+          x: L.cx + Math.floor(fit.speedW / 2) - fit.shift + UNIT_GAP,
           y: speedY + Math.floor(speedSize * 0.18) - L.sz(20),
-          w: 120,
+          w: fit.unitW + 8,
           h: L.sz(40),
-          text: speedUnitLabel(s.speedUnit),
+          text: unitText,
         })
         w.unit.setProperty(prop.VISIBLE, true)
       } else {
