@@ -83,7 +83,7 @@
     <string name="connection_connecting">Пошук…</string>
     <string name="connection_initializing">Ініціалізація…</string>
     <string name="connection_scanning">Пошук…</string>
-    <string name="connection_disconnected">Не підключено</string>
+    <string name="connection_disconnected">Відключено</string>
     <string name="connection">З\'єднання</string>
     <string name="settings">Налаштування</string>
     <string name="disconnect">Відключитися</string>

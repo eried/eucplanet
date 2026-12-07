@@ -849,7 +849,7 @@
     <string name="section_connection">Koneksi</string>
     <string name="auto_record_caption">Merekam perjalanan saat EUC terhubung.</string>
     <string name="auto_record_start_in_motion_caption">Mulai saat bergerak, berhenti otomatis setelah diam, mulai lagi saat Anda bergerak lagi.</string>
-    <string name="auto_record_stop_idle_seconds">Berhenti setelah diam selama</string>
+    <string name="auto_record_stop_idle_seconds">Berhenti jika diam</string>
     <string name="auto_record_mode_label">Rekam perjalanan otomatis</string>
     <string name="auto_record_mode_never">Tidak pernah</string>
     <string name="auto_record_mode_connected">Terhubung</string>

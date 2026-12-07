@@ -83,7 +83,7 @@
     <string name="connection_connecting">Aranıyor…</string>
     <string name="connection_initializing">Başlatılıyor…</string>
     <string name="connection_scanning">Taranıyor…</string>
-    <string name="connection_disconnected">Bağlantı kesildi</string>
+    <string name="connection_disconnected">Bağlı değil</string>
     <string name="connection">Bağlantı</string>
     <string name="settings">Ayarlar</string>
     <string name="disconnect">Bağlantıyı kes</string>
