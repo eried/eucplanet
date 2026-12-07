@@ -10,7 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -79,10 +82,27 @@ private fun DetailsScreenContent(
         val headerSp = (sw * 0.030f).coerceIn(11f, 13f).sp
         val speedSp = (sw * 0.060f).coerceIn(22f, 30f).sp
         val speedUnitSp = (sw * 0.030f).coerceIn(11f, 13f).sp
-        // Label / value widths grow with the new minimum font sizes so the
-        // longer labels ("Voltage", "Current") still fit on a single line.
-        val labelWidth = (sw * 0.22f).coerceIn(68f, 96f).dp
-        val valueWidth = (sw * 0.28f).coerceIn(84f, 114f).dp
+        // The label column is as wide as the longest label in the rider's
+        // language ("Drehmoment" wrapped on a TicWatch), up to what the row
+        // has room for. Past that, every label shrinks a little, never wraps.
+        val valueWidthF = (sw * 0.28f).coerceIn(84f, 114f)
+        val valueWidth = valueWidthF.dp
+        val labelTexts = DETAIL_LABELS.map { stringResource(it) }
+        val measurer = rememberTextMeasurer()
+        // The style Text draws with, so the measure matches what is shown.
+        val labelStyle = androidx.wear.compose.material.LocalTextStyle.current.merge(TextStyle(fontSize = labelSp))
+        val density = LocalDensity.current
+        val widestLabel = with(density) {
+            labelTexts.maxOf {
+                measurer.measure(it, labelStyle, softWrap = false, maxLines = 1)
+                    .size.width.toDp().value
+            }
+        } + 2f
+        val baseLabelWidth = (sw * 0.22f).coerceIn(68f, 96f)
+        val roomForLabel = maxOf(baseLabelWidth, minOf(sw * 0.40f, sw - 32f - 8f - valueWidthF))
+        val labelWidthF = widestLabel.coerceIn(baseLabelWidth, roomForLabel)
+        val labelWidth = labelWidthF.dp
+        val rowLabelSp = if (widestLabel > labelWidthF) labelSp * (labelWidthF / widestLabel) else labelSp
 
         // Hide all unit labels until the phone has actually told us which unit
         // system the rider uses; otherwise an mph user sees km/h on launch and
@@ -177,16 +197,29 @@ private fun DetailsScreenContent(
                 )
             }
             Spacer(Modifier.height(4.dp))
-            DetailRow(R.string.watch_voltage_label, if (live) "%.1f V".format(state.voltage) else DASH, labelSp, valueSp, labelWidth, valueWidth, cyanColor)
-            DetailRow(R.string.watch_current_label, if (live) "%.1f A".format(state.current) else DASH, labelSp, valueSp, labelWidth, valueWidth, cyanColor)
-            DetailRow(R.string.watch_power_label, if (live) "%.0f W".format(powerW) else DASH, labelSp, valueSp, labelWidth, valueWidth, cyanColor)
-            DetailRow(R.string.watch_pwm_label, if (live) "%.0f %%".format(state.pwmPercent) else DASH, labelSp, valueSp, labelWidth, valueWidth, pwmColor)
-            DetailRow(R.string.watch_temp_label, if (live) "%.0f %s".format(tempDisplay, tempUnit) else DASH, labelSp, valueSp, labelWidth, valueWidth, tempColor)
-            DetailRow(R.string.watch_torque_label, if (live) "%.1f".format(state.torque) else DASH, labelSp, valueSp, labelWidth, valueWidth, cyanColor)
-            DetailRow(R.string.watch_trip_label, if (live) "%.2f %s".format(tripDisplay, distUnit) else DASH, labelSp, valueSp, labelWidth, valueWidth, cyanColor)
+            DetailRow(R.string.watch_voltage_label, if (live) "%.1f V".format(state.voltage) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, cyanColor)
+            DetailRow(R.string.watch_current_label, if (live) "%.1f A".format(state.current) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, cyanColor)
+            DetailRow(R.string.watch_power_label, if (live) "%.0f W".format(powerW) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, cyanColor)
+            // Torque in the middle: its name is the longest in some languages
+            // ("Drehmoment"), and the middle rows are the widest on a round watch.
+            DetailRow(R.string.watch_torque_label, if (live) "%.1f".format(state.torque) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, cyanColor)
+            DetailRow(R.string.watch_temp_label, if (live) "%.0f %s".format(tempDisplay, tempUnit) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, tempColor)
+            DetailRow(R.string.watch_pwm_label, if (live) "%.0f %%".format(state.pwmPercent) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, pwmColor)
+            DetailRow(R.string.watch_trip_label, if (live) "%.2f %s".format(tripDisplay, distUnit) else DASH, rowLabelSp, valueSp, labelWidth, valueWidth, cyanColor)
         }
     }
 }
+
+/** The row labels, so the label column can be sized to the longest. */
+private val DETAIL_LABELS = listOf(
+    R.string.watch_voltage_label,
+    R.string.watch_current_label,
+    R.string.watch_power_label,
+    R.string.watch_torque_label,
+    R.string.watch_temp_label,
+    R.string.watch_pwm_label,
+    R.string.watch_trip_label,
+)
 
 @Composable
 private fun DetailRow(
@@ -211,6 +244,8 @@ private fun DetailRow(
             fontSize = labelSp,
             color = colors.textSecondary,
             textAlign = TextAlign.End,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.width(labelWidth)
         )
         Spacer(Modifier.width(8.dp))
