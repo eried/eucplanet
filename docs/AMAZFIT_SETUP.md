@@ -6,10 +6,12 @@ share the wire vocabulary, and can all be paired to the phone at the same
 time. This file walks through the developer setup, the simulator recipe, and
 how to get the app onto a real watch. Tested against the Amazfit T-Rex 3
 (Zepp OS 4, 480 x 480 round, API level 4.0). The build also targets the other
-round Zepp OS 4 and 5 watches: Balance, Balance 2, Balance 3, Balance Ultra,
+round Zepp OS 4 and 5 watches: Balance, Balance 2, Balance 2 XT, Balance 3, Balance Ultra,
 T-Rex 3 Pro, T-Rex Ultra 2, Cheetah 2 Pro and Ultra, Active 2 (round),
-Active 3 Premium and Active Max. The dial sizes itself from the screen width,
-so the 466 px models get the same layout, a little smaller.
+Active 3 Premium and Active Max, and the square Bip 6 and Active 2 Square
+(Zepp OS 5, 390 x 450). The dial sizes itself from the screen width, so the
+466 px models get the same layout, a little smaller; on the square screens it
+sits in the middle and the app name bar is hidden.
 
 ## Install
 
@@ -19,9 +21,9 @@ so the 466 px models get the same layout, a little smaller.
    on the watch.
 3. Open EUC Planet on the phone, then EUC Planet on the watch.
 
-The store lists every watch above except the Cheetah 2 Ultra. On the Cheetah
-2 Ultra, or to try a build that is not in the store yet, install it through
-developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
+The store lists every round watch above except the Cheetah 2 Ultra and the
+Balance 2 XT. On those, the Bip 6 and the Active 2 Square, or to try a build
+that is not in the store yet, install it through developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
 
 ## Architecture in 30 seconds
 
@@ -136,7 +138,7 @@ Simulator 2.1.2 quirks met on Windows, in case the device never starts:
 ### 5. Put it on a real watch
 
 Riders install the store version (see [Install](#install)). For the Cheetah
-2 Ultra, which the store does not list yet, or a build from a checkout, Zepp OS installs
+2 Ultra, Balance 2 XT, Bip 6 and Active 2 Square, which the store does not list yet, or a build from a checkout, Zepp OS installs
 unsigned mini programs through the Zepp app's Developer mode:
 
 1. On the phone, open the Zepp app, Profile, tap the Zepp logo seven times

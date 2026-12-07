@@ -1,4 +1,4 @@
-import { createWidget, widget, align, text_style, prop, getTextLayout } from '@zos/ui'
+import { createWidget, widget, align, text_style, prop, getTextLayout, setStatusBarVisible } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
 import { getSystemInfo } from '@zos/settings'
 import {
@@ -119,17 +119,31 @@ Page(
       const dim = Math.min(W, H)
       const cx = Math.floor(W / 2)
       const cy = Math.floor(H / 2)
+      // Square watches (Bip 6, Active 2 Square: 390 x 450) are taller than
+      // wide. The dial sits in a dim x dim box centred on the screen, rows are
+      // placed by that box, and the pixel sizes tuned on the 466 and 480 px
+      // round screens shrink with it. On a round screen oy is 0 and k is 1, so
+      // nothing moves there.
+      const oy = Math.floor((H - dim) / 2)
+      const k = Math.min(1, dim / 466)
+      const ys = (pct) => oy + Math.floor((dim * pct) / 100)
+      const sz = (px) => Math.round(px * k)
+      // A square watch draws the app name in a status bar over the top of the
+      // page; the dial needs the whole screen. Round watches have no bar.
+      if (H !== W) {
+        try { setStatusBarVisible(false) } catch (e) {}
+      }
       const arcThickness = Math.floor((dim * 6) / 100)
       const arcInset = Math.floor((dim * 5) / 100)
       const arcRadius = Math.floor(dim / 2) - arcThickness - arcInset
       const bandThickness = Math.max(2, Math.floor((arcThickness * 25) / 100))
       const bandRadius = arcRadius + Math.floor((arcThickness * 60) / 100) + Math.floor(bandThickness / 2)
-      const btnY = Math.floor((H * 86) / 100)
+      const btnY = ys(86)
       const btnR = Math.floor((W * 7) / 100)
       const leftX = Math.floor((W * 36) / 100)
       const rightX = Math.floor((W * 64) / 100)
       this.state.layout = {
-        W, H, dim, cx, cy, arcThickness, arcRadius, bandThickness, bandRadius,
+        W, H, dim, cx, cy, arcThickness, arcRadius, bandThickness, bandRadius, ys, sz,
         btn: { y: btnY, r: btnR, leftX, rightX },
       }
       const L = this.state.layout
@@ -138,13 +152,15 @@ Page(
       createWidget(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: COLOR_BG })
 
       // --- placeholders -------------------------------------------------
+      // Tall enough for three wrapped lines: "Can't reach EUC Planet." wraps
+      // on the narrower screens and lost its last line in a 120 px box.
       w.waiting = createWidget(widget.TEXT, {
         x: Math.floor(W * 0.1),
-        y: cy - 60,
+        y: cy - 90,
         w: Math.floor(W * 0.8),
-        h: 120,
+        h: 180,
         color: COLOR_WHITE,
-        text_size: 34,
+        text_size: sz(34),
         align_h: align.CENTER_H,
         align_v: align.CENTER_V,
         text_style: text_style.WRAP,
@@ -156,7 +172,7 @@ Page(
         w: Math.floor(W * 0.8),
         h: 60,
         color: COLOR_WHITE,
-        text_size: 34,
+        text_size: sz(34),
         align_h: align.CENTER_H,
         align_v: align.CENTER_V,
         text: 'Disconnected',
@@ -204,14 +220,14 @@ Page(
       w.gpsDotBg = createWidget(widget.CIRCLE, { center_x: cx, center_y: cy, radius: Math.floor(dotR * 1.45), color: COLOR_BG })
       w.gpsDot = createWidget(widget.CIRCLE, { center_x: cx, center_y: cy, radius: dotR, color: COLOR_WHITE })
 
-      const speedY = Math.floor((H * 33) / 100)
+      const speedY = ys(33)
       w.speed = createWidget(widget.TEXT, {
         x: Math.floor(W * 0.1),
-        y: speedY - 70,
+        y: speedY - sz(70),
         w: Math.floor(W * 0.8),
-        h: 140,
+        h: sz(140),
         color: COLOR_SAFE,
-        text_size: 120,
+        text_size: sz(120),
         align_h: align.CENTER_H,
         align_v: align.CENTER_V,
         text: '0',
@@ -222,7 +238,7 @@ Page(
         w: 120,
         h: 40,
         color: COLOR_DIM,
-        text_size: 28,
+        text_size: sz(28),
         align_h: align.LEFT,
         align_v: align.CENTER_V,
         text: 'km/h',
@@ -720,13 +736,13 @@ Page(
       // Speed numeral + unit suffix. Prioritize PWM shrinks the speed so the
       // PWM block below becomes the focal element (Wear OS and Garmin parity).
       const speedText = String(Math.round(convertSpeedFromKmh(s.speedKmh, s.speedUnit)))
-      const speedSize = s.prioritizePwm ? 56 : 120
-      const speedY = Math.floor((L.H * 33) / 100)
+      const speedSize = L.sz(s.prioritizePwm ? 56 : 120)
+      const speedY = L.ys(33)
       w.speed.setProperty(prop.MORE, {
         x: Math.floor(L.W * 0.1),
-        y: speedY - 70,
+        y: speedY - L.sz(70),
         w: Math.floor(L.W * 0.8),
-        h: 140,
+        h: L.sz(140),
         text: speedText,
         text_size: speedSize,
         color: speedColor,
@@ -735,9 +751,9 @@ Page(
         const tw = textWidth(speedText, speedSize)
         w.unit.setProperty(prop.MORE, {
           x: L.cx + Math.floor(tw / 2) + 6,
-          y: speedY + Math.floor(speedSize * 0.18) - 20,
+          y: speedY + Math.floor(speedSize * 0.18) - L.sz(20),
           w: 120,
-          h: 40,
+          h: L.sz(40),
           text: speedUnitLabel(s.speedUnit),
         })
         w.unit.setProperty(prop.VISIBLE, true)
@@ -853,11 +869,15 @@ Page(
       if (s.prioritizePwm) {
         // Number centred above a wide bar at the dial's vertical midpoint.
         const barW = Math.floor((L.W * 55) / 100)
-        const barH = Math.max(6, Math.floor((L.H * 4) / 100))
-        const numH = 40
+        const barH = Math.max(6, Math.floor((L.dim * 4) / 100))
+        const numH = L.sz(40)
         const gap = 2
         const totalH = (showNum ? numH : 0) + (showNum && showBar ? gap : 0) + (showBar ? barH : 0)
-        let top = Math.floor((L.H * 50) / 100) - Math.floor(totalH / 2)
+        let top = L.ys(50) - Math.floor(totalH / 2)
+        // The battery icons keep their 32 px size while everything else
+        // shrinks on a square screen, so the row starts higher there: keep
+        // the block clear of it. Round screens keep their tuned position.
+        if (L.H !== L.W) top = Math.min(top, this.batteryBlockTop(s) - 4 - totalH)
         if (showNum) {
           w.pwmText.setProperty(prop.MORE, {
             x: L.cx - 60,
@@ -865,7 +885,7 @@ Page(
             w: 120,
             h: numH,
             text: String(pct),
-            text_size: 34,
+            text_size: L.sz(34),
             color,
             align_h: align.CENTER_H,
           })
@@ -880,9 +900,9 @@ Page(
         }
       } else {
         // Thin bar with the percent hugging its right side, both at y = 50 %.
-        const y = Math.floor((L.H * 50) / 100)
+        const y = L.ys(50)
         const barW = Math.floor((L.W * 32) / 100)
-        const barH = Math.max(6, Math.floor((L.H * 18) / 1000))
+        const barH = Math.max(6, Math.floor((L.dim * 18) / 1000))
         const pctOffset = Math.floor((L.W * 3) / 100)
         const pctReserve = Math.floor((L.W * 14) / 100)
         const groupW = showBar && showNum ? barW + pctReserve : showBar ? barW : pctReserve
@@ -897,11 +917,11 @@ Page(
           const textX = showBar ? groupX + barW + pctOffset : L.cx - 60
           w.pwmText.setProperty(prop.MORE, {
             x: textX,
-            y: y + Math.floor(barH / 2) - 20,
+            y: y + Math.floor(barH / 2) - L.sz(20),
             w: 120,
-            h: 40,
+            h: L.sz(40),
             text: String(pct),
-            text_size: 24,
+            text_size: L.sz(24),
             color,
             align_h: showBar ? align.LEFT : align.CENTER_H,
           })
@@ -926,19 +946,10 @@ Page(
       })
       if (fields.length === 0) return
 
-      // Fewer cells read bigger. Three tiny values were unreadable on the wrist,
-      // so the percent now scales with how many the rider keeps: wheel-only
-      // fills the row, and hiding the phone / watch battery in Settings grows
-      // the wheel figure instead of leaving it small.
       const n = fields.length
-      const fontSize = n === 1 ? 56 : n === 2 ? 46 : 36
-      const cellStep = n === 1 ? 170 : n === 2 ? 128 : 96
+      const { fontSize, cellStep, iconSize, textH, blockTop } = this.batteryBlock(n)
       const rowW = cellStep * n
       const rowLeft = Math.floor(L.W / 2) - Math.floor(rowW / 2)
-      const iconSize = 32
-      const textH = fontSize + 8
-      const blockH = iconSize + 2 + textH
-      const blockTop = Math.floor((L.H * 64) / 100) - Math.floor(blockH / 2)
 
       fields.forEach((f, idx) => {
         const cxCell = rowLeft + Math.floor(cellStep / 2) + cellStep * idx
@@ -959,6 +970,32 @@ Page(
         cell.icon.setProperty(prop.VISIBLE, true)
         cell.text.setProperty(prop.VISIBLE, true)
       })
+    },
+
+    // Fewer cells read bigger. Three tiny values were unreadable on the wrist,
+    // so the percent scales with how many the rider keeps: wheel-only fills
+    // the row, and hiding the phone / watch battery in Settings grows the
+    // wheel figure instead of leaving it small.
+    batteryBlock(n) {
+      const L = this.state.layout
+      const fontSize = L.sz(n === 1 ? 56 : n === 2 ? 46 : 36)
+      const cellStep = L.sz(n === 1 ? 170 : n === 2 ? 128 : 96)
+      const iconSize = 32
+      const textH = fontSize + 8
+      const blockH = iconSize + 2 + textH
+      let blockTop = L.ys(64) - Math.floor(blockH / 2)
+      // On a square screen the icons (fixed 32 px) would touch the PWM line
+      // at y = 50 %; the screen is taller than the dial, so the row starts
+      // just below that line instead. Round screens keep their tuned spot.
+      if (L.H !== L.W) blockTop = Math.max(blockTop, L.ys(50) + L.sz(20) + 6)
+      return { fontSize, cellStep, iconSize, textH, blockTop }
+    },
+
+    // Top of the battery row for this frame's settings, or the screen bottom
+    // when every battery is hidden.
+    batteryBlockTop(s) {
+      const n = (s.showWheelBattery ? 1 : 0) + (s.showPhoneBattery ? 1 : 0) + (s.showWatchBattery ? 1 : 0)
+      return n === 0 ? this.state.layout.H : this.batteryBlock(n).blockTop
     },
 
     readWatchBattery() {

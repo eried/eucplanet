@@ -400,6 +400,7 @@ jobs:
           mkdir -p /tmp/out
           zab=$(ls dist/*.zab | head -1)
           test -n "$zab"
+          python3 ../tools/check-amazfit-zab.py "$zab" app.json
           cp "$zab" "/tmp/out/amazfit-${{ needs.meta.outputs.suffix }}.zab"
           ls -la /tmp/out
 

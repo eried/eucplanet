@@ -14,7 +14,8 @@ npx zeus build       # dist/*.zab
 
 Layout:
 
-- `app.json`: targets (round 480 px and round 466 px Zepp OS 4 and 5 watches),
+- `app.json`: targets (round 480 px and round 466 px Zepp OS 4 and 5 watches,
+  square 390 x 450 Bip 6 and Active 2 Square),
   pages, Side Service path.
 - `page/index.js`: the dial (port of `garmin-watch-app/source/EucPlanetView.mc`).
 - `app-side/index.js`: Side Service, relays polls to `http://127.0.0.1:28193`
