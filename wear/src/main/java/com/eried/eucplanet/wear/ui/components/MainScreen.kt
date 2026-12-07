@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Watch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -46,15 +47,22 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.LocalTextStyle
 import androidx.wear.compose.material.Text
 import com.eried.eucplanet.wear.R
 import com.eried.eucplanet.wear.ui.WatchNotifier
@@ -69,12 +77,15 @@ import com.eried.eucplanet.wear.ui.iconForAction
 import com.eried.eucplanet.wear.ui.labelForAction
 import com.eried.eucplanet.wear.ui.utils.DASH
 import com.eried.eucplanet.wear.ui.utils.LocalWatchColors
+import com.eried.eucplanet.wear.ui.utils.SpeedUnitFit
 import com.eried.eucplanet.wear.ui.utils.WatchColors
 import com.eried.eucplanet.wear.ui.utils.WatchTheme
 import com.eried.eucplanet.wear.ui.utils.WatchUnits
+import com.eried.eucplanet.wear.ui.utils.fitSpeedAndUnit
 import com.eried.eucplanet.wear.ui.utils.rememberSecondTick
 import com.eried.eucplanet.wear.ui.utils.speedBandColor
 import com.eried.eucplanet.wear.ui.utils.vibrate
+import kotlin.math.roundToInt
 
 @WatchLargeRoundPreview
 @WatchSmallRoundPreview
@@ -257,29 +268,77 @@ private fun MainScreenContent(
         // bar width so a 100% reading doesn't run into the number cluster on either side.
         val showingBothInline = showBar && showPwmNumber
         val barWidthShrink = if (showingBothInline) 0.66f else 1f
+        // Don't reveal a unit label until the phone has sent us its unit
+        // codes; otherwise a watch booted before the phone app would
+        // default to km/h and confuse an mph user. Once phoneSynced flips
+        // true, the unit re-appears (subject to the showSpeedUnit setting).
+        // Hide the unit also when phone is stale; without telemetry
+        // we can't be honest about the value, so the label would lie.
+        val showUnit = state.showSpeedUnit && state.phoneSynced && phoneAlive
+        val unitText = WatchUnits.speedUnit(LocalContext.current, state.speedUnit)
+        // Stale: a dash, so the rider sees "no signal" rather than a frozen
+        // number that might match their current speed by chance.
+        val speedText = if (phoneAlive)
+            "%.0f".format(WatchUnits.speed(animatedSpeed, state.speedUnit))
+        else DASH
+        val unitGap = 3.dp
+        val unitBottomPad = (sw * 0.05f).coerceIn(12f, 18f).dp
+        // Keep the unit inside the arc (fitSpeedAndUnit): three digits, a small
+        // watch or a long unit ("км/год", "กม./ชม.") ran into it. The row's
+        // centre is read back from layout; it stays put when the numeral's
+        // size changes, because the column stays centred.
+        val density = LocalDensity.current
+        val measurer = rememberTextMeasurer()
+        val baseStyle = LocalTextStyle.current
+        var colTopPx by remember { mutableFloatStateOf(Float.NaN) }
+        var rowCenterInColPx by remember { mutableFloatStateOf(Float.NaN) }
+        val fit = if (!showUnit || colTopPx.isNaN() || rowCenterInColPx.isNaN()) {
+            SpeedUnitFit(1f, 0f)
+        } else with(density) {
+            val unitSize = measurer.measure(
+                unitText,
+                baseStyle.merge(TextStyle(fontSize = unitSp, fontWeight = FontWeight.Medium))
+            ).size
+            // The full-bleed dial's arc runs at 42.5% of the short side, 5% thick.
+            fitSpeedAndUnit(
+                innerRadius = minOf(constraints.maxWidth, constraints.maxHeight) * 0.4f - 3.dp.toPx(),
+                rowCenterDy = colTopPx + rowCenterInColPx - constraints.maxHeight / 2f,
+                measure = { f ->
+                    measurer.measure(
+                        speedText,
+                        baseStyle.merge(TextStyle(fontSize = speedFontSp * f, fontWeight = FontWeight.Bold))
+                    ).size.let { it.width.toFloat() to it.height.toFloat() }
+                },
+                unitW = unitSize.width.toFloat(),
+                unitH = unitSize.height.toFloat(),
+                unitBottomPad = unitBottomPad.toPx(),
+                gap = unitGap.toPx(),
+            )
+        }
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(y = centerOffsetY),
+                .offset(y = centerOffsetY)
+                .onGloballyPositioned { colTopPx = it.positionInParent().y },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                // Don't reveal a unit label until the phone has sent us its unit
-                // codes; otherwise a watch booted before the phone app would
-                // default to km/h and confuse an mph user. Once phoneSynced flips
-                // true, the unit re-appears (subject to the showSpeedUnit setting).
-                // Hide the unit also when phone is stale; without telemetry
-                // we can't be honest about the value, so the label would lie.
-                val showUnit = state.showSpeedUnit && state.phoneSynced && phoneAlive
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier
+                    .offset { IntOffset(-fit.shiftPx.roundToInt(), 0) }
+                    .onGloballyPositioned {
+                        rowCenterInColPx = it.positionInParent().y + it.size.height / 2f
+                    }
+            ) {
                 if (showUnit) {
                     // Invisible mirror keeps the speed glyph centred.
                     Text(
-                        text = WatchUnits.speedUnit(LocalContext.current, state.speedUnit),
+                        text = unitText,
                         fontSize = unitSp,
                         color = Color.Transparent,
-                        modifier = Modifier.padding(bottom = (sw * 0.05f).coerceIn(12f, 18f).dp)
+                        modifier = Modifier.padding(bottom = unitBottomPad)
                     )
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(unitGap))
                 }
                 val useAccent = state.accentKey != "default"
                 // Band ON → band tier wins (even over custom accent; it's a safety signal).
@@ -295,24 +354,20 @@ private fun MainScreenContent(
                         colors
                     )
                 } else if (useAccent) accent else colors.gaugeFill
-                // Stale → dash so the rider sees "no signal" rather than a
-                // frozen number that might match their current speed by chance.
                 Text(
-                    text = if (phoneAlive)
-                        "%.0f".format(WatchUnits.speed(animatedSpeed, state.speedUnit))
-                    else DASH,
-                    fontSize = speedFontSp,
+                    text = speedText,
+                    fontSize = speedFontSp * fit.scale,
                     fontWeight = FontWeight.Bold,
                     color = if (phoneAlive) speedTextColor else colors.textDisabled
                 )
                 if (showUnit) {
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(unitGap))
                     Text(
-                        text = WatchUnits.speedUnit(LocalContext.current, state.speedUnit),
+                        text = unitText,
                         fontSize = unitSp,
                         fontWeight = FontWeight.Medium,
                         color = colors.textSecondary,
-                        modifier = Modifier.padding(bottom = (sw * 0.05f).coerceIn(12f, 18f).dp)
+                        modifier = Modifier.padding(bottom = unitBottomPad)
                     )
                 }
             }
