@@ -47,10 +47,13 @@ class AmazfitInbox {
      */
     fun offerVibrate(event: Map<String, Any>, nowMs: Long): Boolean {
         if (!hasPolledWithin(WATCH_PRESENT_MS, nowMs)) return false
-        val waiting = events.count { it[AmazfitKeys.KIND] == AmazfitKeys.KIND_VIBRATE }
-        if (waiting >= MAX_PENDING_VIBRATES) return false
-        events.add(event)
-        return true
+        // Under the lock: the HTTP workers drain while an alarm offers.
+        return synchronized(lock) {
+            val waiting = events.count { it[AmazfitKeys.KIND] == AmazfitKeys.KIND_VIBRATE }
+            if (waiting >= MAX_PENDING_VIBRATES) return@synchronized false
+            events.addLast(event)
+            true
+        }
     }
 
     private companion object {

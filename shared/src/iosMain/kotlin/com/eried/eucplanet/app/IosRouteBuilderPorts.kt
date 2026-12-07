@@ -6,12 +6,16 @@ import com.eried.eucplanet.platform.Log
 import com.eried.eucplanet.platform.toByteArray
 import com.eried.eucplanet.platform.toNSData
 import com.eried.eucplanet.ui.navigator.RouteBuilderPorts
+import com.eried.eucplanet.ui.navigator.RouteBuilderViewModel
 import com.eried.eucplanet.util.GpxData
 import com.eried.eucplanet.util.GpxText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import platform.Foundation.NSData
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSURL
@@ -57,10 +61,19 @@ internal class IosRouteBuilderPorts : RouteBuilderPorts {
     override fun servedTiles(): Set<String>? = IosAppGraph.offlineTiles.served()
 
     /** [file] is a file URL the Files picker handed over (a copy in the app's tmp). */
+    @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
     override fun readGpx(file: String): GpxData? {
         val url = fileUrl(file) ?: return null
         val access = url.startAccessingSecurityScopedResource()
         try {
+            // Refused past a size no ride produces, as on Android: a 20-50 MB
+            // recorded track froze the app and could run it out of memory.
+            val size = (NSFileManager.defaultManager.attributesOfItemAtPath(url.path ?: return null, null)
+                ?.get(NSFileSize) as? NSNumber)?.longLongValue ?: -1L
+            if (size > RouteBuilderViewModel.MAX_GPX_BYTES) {
+                Log.w("RouteBuilder", "GPX of $size bytes refused")
+                return null
+            }
             val bytes = NSData.dataWithContentsOfURL(url)?.toByteArray() ?: return null
             return GpxText.parse(bytes)
         } finally {

@@ -78,9 +78,16 @@ internal object IosAmazfit {
         )
     }
 
-    /** An alarm's buzz, queued for the watch's next poll (it cannot be pushed to). */
+    /**
+     * An alarm's buzz, queued for the watch's next poll (it cannot be pushed
+     * to), only while a watch polls and never more than two waiting, as
+     * Android's WatchVibrator.
+     */
     fun vibrate(durationMs: Int) {
-        inbox.enqueue(mapOf(AmazfitKeys.KIND to AmazfitKeys.KIND_VIBRATE, AmazfitKeys.VIBRATE_MS to durationMs.coerceIn(50, 5000)))
+        inbox.offerVibrate(
+            mapOf(AmazfitKeys.KIND to AmazfitKeys.KIND_VIBRATE, AmazfitKeys.VIBRATE_MS to durationMs.coerceIn(50, 5000)),
+            System.currentTimeMillis(),
+        )
     }
 
     private object Ports : AmazfitPorts {
