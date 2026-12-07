@@ -129,7 +129,9 @@ internal object IosWatchBridge {
             val known = WatchCommands.handle(
                 command,
                 horn = { IosAppGraph.wheel.sendHorn() },
-                toggleLight = { IosAppGraph.wheel.toggleLight() },
+                // The dashboard's light button path: auto-lights steps aside
+                // for the session instead of switching it straight back.
+                toggleLight = { IosAppGraph.actions.dispatchActionByName("LIGHT_TOGGLE") },
                 runAction = { IosAppGraph.actions.dispatchActionByName(it) },
                 note = { DiagnosticsLogger.note("watch input: $it") },
             )

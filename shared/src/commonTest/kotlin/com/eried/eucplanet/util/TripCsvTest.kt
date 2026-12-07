@@ -63,12 +63,12 @@ class TripCsvTest {
         var lat = 59.9
         var km = 1000f
         for (i in 0..3) {
-            rows += TripCsv.Quad("25.06.2026 15:30:%02d.000".format(i), lat, 10.7, km)
+            rows += TripCsv.Quad("25.06.2026 15:30:${i.toString().padStart(2, '0')}.000", lat, 10.7, km)
             km += 0.1f
         }
         for (i in 4..6) {
             lat += 0.0015
-            rows += TripCsv.Quad("25.06.2026 15:30:%02d.000".format(i), lat, 10.7, 0f)
+            rows += TripCsv.Quad("25.06.2026 15:30:${i.toString().padStart(2, '0')}.000", lat, 10.7, 0f)
         }
         val m = TripCsv.metricsFrom(rows)
         // 0.3 wheel km plus about 0.5 GPS km while disconnected (was 0.3 before).

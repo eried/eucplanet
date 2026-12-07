@@ -16,6 +16,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - Both phones: one navigation for both apps, and one layer over every screen (the turn cue, Service mode's overlay, notices and the voice line) and one Legal Mode Lockdown. On the iPhone a screen you leave for Settings is still there when you come back (the Studio keeps its replay, the trip list its selection), and Back after a charge alert or the crew pass returns where you were.
+- iPhone: on 0.27.0 with the review's fixes as Android: Stop All finishes the trip, the Amazfit buzz waits only while the watch app is open (no burst of old buzzes), the Apple Watch light button gives way to auto-lights as the dashboard's does, and a GPX file too big to plan with is refused instead of freezing the app.
 - iPhone: an Apple Watch app with the speed dial, battery, PWM, horn and light, and the alarms' buzz on the wrist, as the Wear OS app. Not in TestFlight yet.
 - iPhone: the Amazfit watch app works with the iPhone too (through the Zepp app), as on Android. Not tried with a real watch on an iPhone yet.
 - Both phones: the watch apps get their data from one shared piece of code (Wear OS on Android, Apple Watch on the iPhone).

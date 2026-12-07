@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import platform.CoreLocation.CLGeocoder
 import platform.CoreLocation.CLLocation
@@ -175,7 +176,12 @@ internal class IosDashboardPlatform(
      * wheel and, as Stop All on Android, clearing the trip meter.
      */
     override fun stopAllAndExit() {
-        runBlocking { tripMeter.resetAndPersist() }
+        runBlocking {
+            tripMeter.resetAndPersist()
+            // As WheelService.onDestroy on a Stop All: the trip gets its end
+            // time and distance now, capped so a stuck write cannot hang it.
+            if (IosTrips.recording.value) withTimeoutOrNull(3_000L) { IosTrips.stopRecording() }
+        }
         // The dashboard calls this on an IO thread; the wheel link and the
         // automations live on the main thread, so the rest runs there.
         dispatch_async(dispatch_get_main_queue()) {
