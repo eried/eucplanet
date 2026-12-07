@@ -42,6 +42,9 @@ class MainActivity : ComponentActivity() {
             WatchStateRepository.update(
                 WatchState(
                     connected = true,
+                    // The demo stands in for the phone, so its units count as
+                    // synced and the dial shows the unit label.
+                    phoneSynced = true,
                     wheelName = intent.getStringExtra("name") ?: "Demo wheel",
                     speedKmh = intent.getFloatExtra("speed", 28f),
                     batteryPercent = intent.getIntExtra("battery", 78),

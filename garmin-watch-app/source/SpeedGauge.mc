@@ -174,40 +174,112 @@ module SpeedGauge {
             speedY = cy - (arcRadius * 45) / 100;
         }
 
+        // The unit sits to the right of the numeral, baseline-aligned: "28 km/h".
+        // Its spot used to be fixed, and on a small dial (Forerunner 55) or with
+        // three digits it ran into the arc. So measure: the unit has to end
+        // inside the arc's inner edge at its own height. If it does not, slide
+        // the pair left (at most until the pair is centred), then step the
+        // numeral down a font size and measure again.
+        var unitText = showSpeedUnit ? Units.speedUnitLabel(speedUnit) : "";
+        var unitFont = Graphics.FONT_XTINY;
+        var unitW = showSpeedUnit ? dc.getTextWidthInPixels(unitText, unitFont) : 0;
+        var unitH = Graphics.getFontHeight(unitFont);
+        var gap = 4;
+        var shift = 0;
+        if (showSpeedUnit && !isSemiOctagon) {
+            var innerR = arcRadius - (arcThickness / 2) - 3;
+            var tiers = [Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM,
+                         Graphics.FONT_NUMBER_MILD, Graphics.FONT_SMALL];
+            var i = 0;
+            while (i < tiers.size() - 1 && tiers[i] != speedFont) { i++; }
+            while (true) {
+                var unitY = speedY + (fontH * 18) / 100 - 1;
+                var unitReach = halfChord(innerR, unitY - unitH / 2, unitY + unitH / 2, cy);
+                var numReach = halfChord(innerR, speedY - (fontH * 40) / 100, speedY + (fontH * 40) / 100, cy);
+                var over = (textW / 2) + gap + unitW - unitReach;
+                var maxShift = (gap + unitW) / 2;
+                if (over <= 0) { shift = 0; break; }
+                if (over <= maxShift && (textW / 2) + over <= numReach) { shift = over; break; }
+                if (i >= tiers.size() - 1) { shift = maxShift; break; }
+                i++;
+                speedFont = tiers[i];
+                textW = dc.getTextWidthInPixels(speedText, speedFont);
+                fontH = Graphics.getFontHeight(speedFont);
+            }
+        } else if (isSemiOctagon) {
+            // Instinct: the top-right window (EucPlanetView.drawPwmSubcircle,
+            // centre 82% w / 18% h) sits over the numeral's right end, and a
+            // three-digit speed lost its last digit under it. The lens frame
+            // around the window hides the display out to about 23% of the
+            // short side (40 px on the 176 px Instinct 2), well past the
+            // window itself. Slide the numeral left as far as the arc allows,
+            // then step the font down until it clears the frame.
+            var subCx = (w * 82) / 100;
+            var subCy = (h * 18) / 100;
+            var subR = (dim * 23) / 100;
+            var innerR = arcRadius - (arcThickness / 2) - 2;
+            var tiers = [Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD, Graphics.FONT_SMALL];
+            var i = 0;
+            while (true) {
+                var top = speedY - (fontH * 40) / 100;
+                var bottom = speedY + (fontH * 40) / 100;
+                var ny = subCy < top ? top : (subCy > bottom ? bottom : subCy);
+                var dy = subCy - ny;
+                var need = 0;
+                if (dy * dy < subR * subR) {
+                    var maxRight = subCx - Math.sqrt((subR * subR - dy * dy).toFloat()).toNumber();
+                    need = cx + (textW / 2) - maxRight;
+                }
+                var room = halfChord(innerR, top, bottom, cy) - (textW / 2);
+                if (need <= 0) { shift = 0; break; }
+                if (need <= room) { shift = need; break; }
+                if (i >= tiers.size() - 1) { shift = room > 0 ? room : 0; break; }
+                i++;
+                speedFont = tiers[i];
+                textW = dc.getTextWidthInPixels(speedText, speedFont);
+                fontH = Graphics.getFontHeight(speedFont);
+            }
+        }
+
         // Speed text drawn with top-aligned anchor (CIQ default) plus
-        // VCENTER for clean vertical centering. Anchor the right edge at
-        // a fixed point so the unit label can sit to its right at a
-        // predictable X.
-        var speedRightX = cx + (textW / 2);
+        // VCENTER for clean vertical centering. Anchor the right edge so the
+        // unit label can sit to its right.
+        var speedRightX = cx + (textW / 2) - shift;
         dc.setColor(Palette.fg(speedColor), Graphics.COLOR_TRANSPARENT);
         dc.drawText(speedRightX, speedY,
                     speedFont, speedText,
                     Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Unit label sits to the right of the speed numeral, with its
-        // baseline aligned to the speed's baseline (~25% below the
-        // speed center for FONT_NUMBER_HOT). Reads as a magazine-style
-        // suffix: "28 km/h", not a stacked block.
         // Skipped entirely when the rider has [showSpeedUnit] off.
         if (showSpeedUnit) {
-            var unitText = Units.speedUnitLabel(speedUnit);
-            var unitFont = Graphics.FONT_XTINY;
             dc.setColor(Palette.fg(COLOR_DIM), Graphics.COLOR_TRANSPARENT);
             if (isSemiOctagon) {
                 // Stack the unit centered under the numeral. On the Instinct
                 // face the right-hand suffix ran into the arc, so this keeps
                 // the big number centered and the unit fully clear of the dial.
-                var unitH = Graphics.getFontHeight(unitFont);
-                dc.drawText(cx, speedY + (fontH / 2) + (unitH / 2),
+                dc.drawText(cx - shift, speedY + (fontH / 2) + (unitH / 2),
                             unitFont, unitText,
                             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else {
-                dc.drawText(speedRightX + 4,
+                dc.drawText(speedRightX + gap,
                             speedY + (fontH * 18) / 100 - 1,
                             unitFont, unitText,
                             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
+    }
+
+    //! Half the width of the circle of radius [r] around [cy] across the band
+    //! from [top] to [bottom]: how far right of centre text in that band can
+    //! reach without crossing the circle. Uses the band edge farther from [cy].
+    function halfChord(r as Lang.Number, top as Lang.Number, bottom as Lang.Number, cy as Lang.Number) as Lang.Number {
+        var dTop = cy - top;
+        if (dTop < 0) { dTop = -dTop; }
+        var dBottom = bottom - cy;
+        if (dBottom < 0) { dBottom = -dBottom; }
+        var d = dTop > dBottom ? dTop : dBottom;
+        if (d >= r) { return 0; }
+        return Math.sqrt((r * r - d * d).toFloat()).toNumber();
     }
 
     function clamp01(value as Lang.Float, lo as Lang.Float, hi as Lang.Float) as Lang.Float {
