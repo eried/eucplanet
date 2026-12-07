@@ -14,6 +14,7 @@ ride, this is the branch.
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
 - Wear OS details page: long names like "Drehmoment" stay on one line; torque sits in the middle row, PWM below temperature.
 - Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
+- Text that was cut off or broke mid-word now fits: the Disconnected status (Hungarian, Dutch, Russian, Turkish, Ukrainian), the trip recording settings, the Units and dashboard view choices. A watch set to Norwegian bokmal shows Norwegian, not English.
 - Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it. Version 0.1.2, for the other round Zepp OS 4 and 5 watches, is in Zepp's review.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - Both phones: shared Apple Maps and OpenStreetMap links land on the right place (an OpenStreetMap link went to the wrong spot).
@@ -50,6 +51,7 @@ ride, this is the branch.
 
 - **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?
 - **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
+- **Norwegian Wear OS watch:** is the watch app in Norwegian now?
 - **Wear OS details page, round watch:** swipe to the second page in your language: does every name fit on one line? Say the watch.
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
