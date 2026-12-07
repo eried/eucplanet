@@ -75,7 +75,7 @@
     <string name="connection_connecting">Keresés…</string>
     <string name="connection_initializing">Inicializálás…</string>
     <string name="connection_scanning">Keresés…</string>
-    <string name="connection_disconnected">Lecsatlakoztatva</string>
+    <string name="connection_disconnected">Leválasztva</string>
     <string name="connection">Kapcsolat</string>
     <string name="settings">Beállítások</string>
     <string name="disconnect">Lecsatlakozás</string>
@@ -122,7 +122,7 @@
     <string name="dashboard_pool_tap_toast">Nyomd hosszan és húzd a fenti helyre</string>
     <string name="dashboard_stats_length">Statisztika</string>
     <string name="dashboard_view">Nézet</string>
-    <string name="dashboard_view_default">Alapértelmezett</string>
+    <string name="dashboard_view_default">Alap</string>
     <string name="dashboard_view_wide">Széles</string>
     <string name="dashboard_view_wide_menu">Széles (táblagépekhez)</string>
     <string name="dashboard_composite_template_label">TÖBB</string>
@@ -806,7 +806,7 @@
     <string name="auto_record_stop_idle_seconds">Leállítás tétlenség után</string>
     <string name="auto_record_mode_label">Menetrögzítés automatikus indítása</string>
     <string name="auto_record_mode_never">Soha</string>
-    <string name="auto_record_mode_connected">Csatlakozáskor</string>
+    <string name="auto_record_mode_connected">Csatlakozva</string>
     <string name="auto_record_mode_riding">Menet közben</string>
     <string name="auto_connect_on_start">Automatikus csatlakozás induláskor</string>
     <string name="wheel_name_display">Egykerekű neve</string>

@@ -868,7 +868,7 @@
     <string name="section_connection">Σύνδεση</string>
     <string name="auto_record_caption">Καταγράφει διαδρομή όταν το μονότροχο είναι συνδεδεμένο.</string>
     <string name="auto_record_start_in_motion_caption">Ξεκινά με την κίνηση, σταματά μετά από αδράνεια και ξαναρχίζει όταν κινηθείτε ξανά.</string>
-    <string name="auto_record_stop_idle_seconds">Διακοπή μετά από αδράνεια</string>
+    <string name="auto_record_stop_idle_seconds">Διακοπή σε αδράνεια</string>
     <string name="auto_record_mode_label">Αυτόματη εγγραφή διαδρομής</string>
     <string name="auto_record_mode_never">Ποτέ</string>
     <string name="auto_record_mode_connected">Με σύνδεση</string>
@@ -917,8 +917,8 @@
     <string name="back_button_action_stop">Διακοπή όλων</string>
     <string name="units_label">Μονάδες</string>
     <string name="units_metric">Μετρικό</string>
-    <string name="units_imperial">Αγγλοσαξονικό</string>
-    <string name="units_custom">Προσαρμοσμένο</string>
+    <string name="units_imperial">Ιμπέριαλ</string>
+    <string name="units_custom">Δικό μου</string>
     <string name="units_temperature">Θερμοκρασία</string>
     <string name="units_speed">Ταχύτητα</string>
     <string name="tpms_forget">Διαγραφή</string>

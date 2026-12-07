@@ -918,7 +918,7 @@
     <string name="units_label">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
-    <string name="units_custom">Personalizado</string>
+    <string name="units_custom">Próprio</string>
     <string name="units_temperature">Temperatura</string>
     <string name="units_speed">Velocidade</string>
     <string name="tpms_forget">Esquecer</string>

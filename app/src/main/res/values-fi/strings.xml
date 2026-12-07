@@ -803,10 +803,10 @@
     <string name="section_connection">Yhteys</string>
     <string name="auto_record_caption">Tallentaa matkan, kun yksipyöräinen on yhdistetty.</string>
     <string name="auto_record_start_in_motion_caption">Alkaa, kun lähdet liikkeelle, pysähtyy itsestään, kun seisot paikallaan, ja alkaa uudelleen, kun liikut taas.</string>
-    <string name="auto_record_stop_idle_seconds">Pysäytä paikallaanolon jälkeen</string>
+    <string name="auto_record_stop_idle_seconds">Lopeta tauon jälkeen</string>
     <string name="auto_record_mode_label">Matkan tallennuksen automaattikäynnistys</string>
     <string name="auto_record_mode_never">Ei koskaan</string>
-    <string name="auto_record_mode_connected">Yhdistettäessä</string>
+    <string name="auto_record_mode_connected">Yhteydessä</string>
     <string name="auto_record_mode_riding">Ajettaessa</string>
     <string name="auto_connect_on_start">Automaattiyhteys käynnistyksessä</string>
     <string name="wheel_name_display">Yksipyöräisen nimi</string>

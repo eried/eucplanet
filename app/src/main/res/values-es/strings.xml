@@ -136,7 +136,7 @@
     <string name="dashboard_pool_tap_toast">Mantén pulsado y arrastra a una casilla de arriba para usarlo</string>
     <string name="dashboard_stats_length">Estadísticas</string>
     <string name="dashboard_view">Vista</string>
-    <string name="dashboard_view_default">Predeterminada</string>
+    <string name="dashboard_view_default">Estándar</string>
     <string name="dashboard_view_wide">Amplia</string>
     <!-- Shown only in the expanded layout dropdown so riders know Wide is the tablet/3-column layout; the collapsed field stays just "Wide" so it fits. -->
     <string name="dashboard_view_wide_menu">Amplia (para tablets)</string>
@@ -667,7 +667,7 @@
     <string name="section_connection">Conexión</string>
     <string name="auto_record_caption">Graba un viaje cuando la rueda está conectada.</string>
     <string name="auto_record_start_in_motion_caption">Empieza al moverte, se detiene si paras un rato y vuelve a empezar cuando te mueves de nuevo.</string>
-    <string name="auto_record_stop_idle_seconds">Detener tras inactividad de</string>
+    <string name="auto_record_stop_idle_seconds">Parar tras pausa de</string>
     <string name="auto_connect_on_start">Conectar automáticamente al inicio</string>
     <string name="wheel_name_display">Nombre de la rueda</string>
     <string name="wheel_name_none">Ninguno</string>
@@ -683,7 +683,7 @@
     <string name="units_label">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
-    <string name="units_custom">Personalizado</string>
+    <string name="units_custom">Propio</string>
     <string name="units_temperature">Temperatura</string>
     <string name="units_speed">Velocidad</string>
     <string name="tpms_forget">Olvidar</string>

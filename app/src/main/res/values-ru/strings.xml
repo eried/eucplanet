@@ -83,7 +83,7 @@
     <string name="connection_connecting">Поиск…</string>
     <string name="connection_initializing">Инициализация…</string>
     <string name="connection_scanning">Сканирование…</string>
-    <string name="connection_disconnected">Не подключено</string>
+    <string name="connection_disconnected">Отключено</string>
     <string name="connection">Подключение</string>
     <string name="settings">Настройки</string>
     <string name="disconnect">Отключиться</string>
@@ -136,7 +136,7 @@
     <string name="dashboard_pool_tap_toast">Удерживайте и перетащите в ячейку выше, чтобы использовать</string>
     <string name="dashboard_stats_length">Статистика</string>
     <string name="dashboard_view">Вид</string>
-    <string name="dashboard_view_default">По умолчанию</string>
+    <string name="dashboard_view_default">Обычный</string>
     <string name="dashboard_view_wide">Широкий</string>
     <!-- Shown only in the expanded layout dropdown so riders know Wide is the tablet/3-column layout; the collapsed field stays just "Wide" so it fits. -->
     <string name="dashboard_view_wide_menu">Широкий (для планшетов)</string>
@@ -667,7 +667,7 @@
     <string name="section_connection">Подключение</string>
     <string name="auto_record_caption">Записывает поездку, когда моноколесо подключено.</string>
     <string name="auto_record_start_in_motion_caption">Запускается при движении, останавливается при простое и включается снова, когда вы поедете.</string>
-    <string name="auto_record_stop_idle_seconds">Остановка после простоя</string>
+    <string name="auto_record_stop_idle_seconds">Стоп после простоя</string>
     <string name="auto_connect_on_start">Автоматически подключаться</string>
     <string name="wheel_name_display">Название моноколеса</string>
     <string name="wheel_name_none">Нет</string>
@@ -681,7 +681,7 @@
     <string name="back_button_action_background">В фоне</string>
     <string name="back_button_action_stop">Завершить всё</string>
     <string name="units_label">Единицы</string>
-    <string name="units_metric">Метрические</string>
+    <string name="units_metric">Метрика</string>
     <string name="units_imperial">Имперские</string>
     <string name="units_custom">Свои</string>
     <string name="units_temperature">Температура</string>
