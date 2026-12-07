@@ -7,7 +7,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons.
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
 - Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
-- Amazfit: the watch app is in the Zepp app's store for the Balance and T-Rex 3; the README and setup guide say how to install it. Version 0.1.2, for the other round Zepp OS 4 and 5 watches, is in Zepp's review.
+- Amazfit: the watch app is in the Zepp app's store for the round Zepp OS 4 and 5 watches (the Cheetah 2 Ultra still installs through developer mode); the README and setup guide say how to install it.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
@@ -46,7 +46,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
 - **Your language (Russian, Ukrainian, Japanese, Portuguese, Bulgarian, Indonesian, Greek):** do the voice reports and the dashboard labels read naturally now? Say any line that still sounds off.
-- **Amazfit from the Zepp store:** on a Balance or T-Rex 3, install EUC Planet from the store in the Zepp app: does the dial show your wheel?
+- **Amazfit from the Zepp store:** on a round Amazfit (Zepp OS 4 or 5), install EUC Planet from the store in the Zepp app: does the dial show your wheel and fit your screen? Say the watch.
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
 - **Amazfit with an iPhone:** with EUC Planet open and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.
 - **Amazfit with Android:** does the dial still show your wheel as before?
@@ -67,7 +67,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Voice:** swipe the app away mid-ride: do alarms and announcements still speak?
 - **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
 - **P6, V6:** tap Lock right after connecting.
-- **Amazfit, not a T-Rex 3:** ask for the install QR, then: does the dial fit your screen? Say the watch.
+- **Amazfit Cheetah 2 Ultra:** ask for the install QR, then: does the dial fit your screen?
 - **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
 - **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?
 - **Any wheel:** anything acting differently from 0.25.1 is a bug.

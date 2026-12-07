@@ -19,9 +19,9 @@ so the 466 px models get the same layout, a little smaller.
    on the watch.
 3. Open EUC Planet on the phone, then EUC Planet on the watch.
 
-The store lists the Amazfit Balance and T-Rex 3. On another round Zepp OS 4
-or 5 watch, or to try a build that is not in the store yet, install it
-through developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
+The store lists every watch above except the Cheetah 2 Ultra. On the Cheetah
+2 Ultra, or to try a build that is not in the store yet, install it through
+developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
 
 ## Architecture in 30 seconds
 
@@ -135,8 +135,8 @@ Simulator 2.1.2 quirks met on Windows, in case the device never starts:
 
 ### 5. Put it on a real watch
 
-Riders install the store version (see [Install](#install)). For a watch
-the store does not list, or a build from a checkout, Zepp OS installs
+Riders install the store version (see [Install](#install)). For the Cheetah
+2 Ultra, which the store does not list yet, or a build from a checkout, Zepp OS installs
 unsigned mini programs through the Zepp app's Developer mode:
 
 1. On the phone, open the Zepp app, Profile, tap the Zepp logo seven times
