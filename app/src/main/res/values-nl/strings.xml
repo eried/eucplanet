@@ -83,7 +83,7 @@
     <string name="connection_connecting">Zoeken…</string>
     <string name="connection_initializing">Initialiseren…</string>
     <string name="connection_scanning">Scannen…</string>
-    <string name="connection_disconnected">Niet verbonden</string>
+    <string name="connection_disconnected">Verbroken</string>
     <string name="connection">Verbinding</string>
     <string name="settings">Instellingen</string>
     <string name="disconnect">Verbinding verbreken</string>
@@ -669,7 +669,7 @@
     <string name="section_connection">Verbinding</string>
     <string name="auto_record_caption">Neemt een rit op zodra het wiel verbonden is.</string>
     <string name="auto_record_start_in_motion_caption">Start bij beweging, stopt na stilstand, start opnieuw zodra je weer rijdt.</string>
-    <string name="auto_record_stop_idle_seconds">Stoppen na inactiviteit van</string>
+    <string name="auto_record_stop_idle_seconds">Stop na stilstand</string>
     <string name="auto_connect_on_start">Automatisch verbinden bij starten</string>
     <string name="wheel_name_display">Wielnaam</string>
     <string name="wheel_name_none">Geen</string>

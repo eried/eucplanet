@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EUC Planet</string>
+    <string name="watch_disconnected">Frakoblet</string>
+    <string name="watch_speed_unit">km/t</string>
+    <string name="watch_speed_unit_mph">mph</string>
+    <string name="watch_speed_unit_ms" translatable="false">m/s</string>
+    <string name="watch_speed_unit_kn" translatable="false">kn</string>
+    <string name="watch_voltage_label">Spenning</string>
+    <string name="watch_current_label">Strøm</string>
+    <string name="watch_pwm_label">PWM</string>
+    <string name="watch_pwm_prefix">"PWM: "</string>
+    <string name="watch_power_label">Effekt</string>
+    <string name="watch_temp_label">Temp</string>
+    <string name="watch_trip_label">Tur</string>
+    <string name="watch_torque_label">Moment</string>
+
+    <!-- Labels for hold-action triggers, shown in the watch's transient pill. Short so they fit. -->
+    <string name="watch_action_horn">Horn</string>
+    <string name="watch_action_light">Lys</string>
+    <string name="watch_action_lock">Lås hjul</string>
+    <string name="watch_action_safety">Lovlig modus</string>
+    <string name="watch_action_safety_on">Lovlig modus på</string>
+    <string name="watch_action_safety_off">Lovlig modus av</string>
+    <string name="watch_action_voice">Stemmerapport</string>
+    <string name="watch_action_record">Opptak</string>
+    <string name="watch_action_record_start">Opptak startet</string>
+    <string name="watch_action_record_stop">Opptak stoppet</string>
+    <string name="watch_action_media_play">Spill av / pause</string>
+    <string name="watch_action_media_next">Neste spor</string>
+    <string name="watch_action_media_prev">Forrige spor</string>
+    <string name="watch_action_music_start">Start musikk</string>
+    <string name="watch_action_media_pause">Pause musikk</string>
+    <string name="watch_action_phone_volume_up">Volum opp</string>
+    <string name="watch_action_phone_volume_down">Volum ned</string>
+    <string name="watch_action_phone_mute">Lyd av / på</string>
+    <string name="watch_action_phone_torch">Telefonens lommelykt</string>
+    <string name="watch_action_engine_sound">Motorlyd</string>
+    <string name="watch_action_long_press_hint">Hold inne for %1$s</string>
+    <string name="watch_map_phone_disconnected">Ingen telefon</string>
+    <string name="watch_map_gps_permission">Tillat GPS</string>
+    <string name="watch_map_gps_stale">GPS utdatert</string>
+    <string name="watch_map_route_loading">Laster rute</string>
+    <string name="watch_map_route_unavailable">Ingen rute</string>
+    <string name="watch_map_loading">Laster kart</string>
+    <string name="watch_map_unavailable">Ingen kart</string>
+    <string name="watch_map_zoom_in">Zoom inn</string>
+    <string name="watch_map_zoom_out">Zoom ut</string>
+    <string name="watch_map_open_phone">Åpne telefonappen</string>
+    <string name="watch_map_waiting_gps">Venter på GPS</string>
+    <string name="watch_map_pwm_value">%1$s%%</string>
+    <string name="watch_map_speed_value">%1$s %2$s</string>
+    <string name="watch_map_voltage_value">%1$s V</string>
+    <string name="watch_map_telemetry_description">PWM %1$s, fart %2$s, spenning %3$s.</string>
+</resources>

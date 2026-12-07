@@ -669,7 +669,7 @@
     <string name="section_connection">Verbindung</string>
     <string name="auto_record_caption">Zeichnet eine Fahrt auf, wenn das Wheel verbunden ist.</string>
     <string name="auto_record_start_in_motion_caption">Startet bei Bewegung, stoppt nach Stillstand, läuft bei der nächsten Fahrt wieder an.</string>
-    <string name="auto_record_stop_idle_seconds">Stoppen nach Stillstand von</string>
+    <string name="auto_record_stop_idle_seconds">Ende nach Stillstand</string>
     <string name="auto_connect_on_start">Beim Start verbinden</string>
     <string name="wheel_name_display">Wheel-Name</string>
     <string name="wheel_name_none">Keiner</string>
