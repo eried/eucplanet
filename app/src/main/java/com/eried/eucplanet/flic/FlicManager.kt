@@ -45,7 +45,22 @@ class FlicManager(
     private val _pairedButtons = MutableStateFlow<List<Flic2Button>>(emptyList())
     val pairedButtons: StateFlow<List<Flic2Button>> = _pairedButtons.asStateFlow()
 
+    /**
+     * Called from Application.onCreate. The Flic library opens (and on a first
+     * start creates) its button database on the calling thread, which held the
+     * first screen back by about half a second. Most riders have no Flic, and
+     * no button can be pressed before the screen is up, so the set-up waits
+     * until the main thread is idle after start-up. Every use of the library
+     * below is null-safe until then.
+     */
     fun initialize() {
+        Looper.myQueue().addIdleHandler {
+            initializeNow()
+            false
+        }
+    }
+
+    private fun initializeNow() {
         try {
             flic2Manager = Flic2Manager.initAndGetInstance(context, Handler(Looper.getMainLooper()))
             Log.i(TAG, "Flic2Manager initialized")
