@@ -230,8 +230,7 @@ the few things marked <sub>Android only</sub> above are not on the iPhone yet.
 On a Garmin watch or Edge, install the EUC Planet app straight from the
 [Connect IQ Store](https://apps.garmin.com/apps/14c2d086-fcb5-4042-bd5b-034519d18a71).
 On an Amazfit watch, open the store in the Zepp app on your phone and search for
-EUC Planet. It is listed for the round Zepp OS 4 and 5 watches; the Cheetah 2 Ultra,
-Balance 2 XT, Bip 6 and Active 2 Square install it through developer mode for now, see [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md#install).
+EUC Planet. Setup is in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md#install).
 
 Build from source:
 

@@ -7,8 +7,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons.
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
 - Languages: a review pass fixed grammar ("set your speed limits" in eight languages, spoken distances and temperature in Russian and Ukrainian), wrong meanings (Portuguese "wheel disconnected", Bulgarian watts, sleet), English left in Japanese, Danish, Indonesian and Greek, British spellings, and chip labels too long in Romanian and Bulgarian.
-- Amazfit: the watch app is in the Zepp app's store for the round Zepp OS 4 and 5 watches (the Cheetah 2 Ultra still installs through developer mode); the README and setup guide say how to install it.
-- Amazfit Bip 6 and Active 2 Square: the watch app now runs on the square watches too, the dial centred on the screen. The Cheetah 2 Ultra was built under the wrong watch ids and never reached the store; it and the Balance 2 XT are fixed too. All four install through developer mode until the next store version.
+- Amazfit: the watch app is in the Zepp app's store for the round Zepp OS 4 and 5 watches and the square Bip 6 and Active 2 Square; the README and setup guide say how to install it.
+- Amazfit Bip 6 and Active 2 Square: the watch app now runs on the square watches too, the dial centred on the screen. The Cheetah 2 Ultra was built under the wrong watch ids and never reached the store; it and the Balance 2 XT are fixed too. All four are in the store now.
 - Amazfit: the speed unit (km/h, mph) and the battery values ("26%", "100%") no longer run into the arc: they move inward, or get a little smaller, as on Garmin and Wear OS.
 - Watches: a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format: between the arc and the speed on round watches, in the top-right corner on square ones (Bip 6, Active 2 Square, Venu Sq). Not on the Instinct, whose lens window covers that space.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
@@ -72,7 +72,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Voice:** swipe the app away mid-ride: do alarms and announcements still speak?
 - **Helmet HUD, custom overlay:** does it show, and follow a change of preset?
 - **P6, V6:** tap Lock right after connecting.
-- **Amazfit Cheetah 2 Ultra, Balance 2 XT, Bip 6 or Active 2 Square:** ask for the install QR, then: does the dial fit your screen, and do horn and light work? Say the watch.
+- **Amazfit Cheetah 2 Ultra, Balance 2 XT, Bip 6 or Active 2 Square:** install it from the Zepp app's store, then: does the dial fit your screen, and do horn and light work? Say the watch.
 - **Amazfit:** at speed and with all three batteries shown, are the unit and the battery values clear of the arc? Say the watch.
 - **Full-screen trip map:** turn the phone sideways: does the map reach the edge on the camera side?
 - **"Settings were reset":** if you ever see it, tell us what happened before. Is the text right in your language?

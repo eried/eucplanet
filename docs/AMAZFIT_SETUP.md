@@ -21,9 +21,8 @@ sits in the middle and the app name bar is hidden.
    on the watch.
 3. Open EUC Planet on the phone, then EUC Planet on the watch.
 
-The store lists every round watch above except the Cheetah 2 Ultra and the
-Balance 2 XT. On those, the Bip 6 and the Active 2 Square, or to try a build
-that is not in the store yet, install it through developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
+The store lists every watch above. To try a build that is not in the store
+yet, install it through developer mode instead: see [Put it on a real watch](#5-put-it-on-a-real-watch).
 
 ## Architecture in 30 seconds
 
@@ -137,8 +136,8 @@ Simulator 2.1.2 quirks met on Windows, in case the device never starts:
 
 ### 5. Put it on a real watch
 
-Riders install the store version (see [Install](#install)). For the Cheetah
-2 Ultra, Balance 2 XT, Bip 6 and Active 2 Square, which the store does not list yet, or a build from a checkout, Zepp OS installs
+Riders install the store version (see [Install](#install)). For a build
+from a checkout, Zepp OS installs
 unsigned mini programs through the Zepp app's Developer mode:
 
 1. On the phone, open the Zepp app, Profile, tap the Zepp logo seven times
