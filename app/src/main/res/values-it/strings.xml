@@ -1391,10 +1391,11 @@
     <string name="voice_music_listening_desc">Il riconoscimento avviene sul telefono quando può, senza account. Le parole vengono confrontate con i comandi dell\'app.</string>
     <string name="voice_cue_beep">Bip</string>
     <string name="voice_cue_spoken">Voce</string>
-    <string name="voice_cue_off">No</string>
+    <string name="voice_cue_off">Spento</string>
     <string name="voice_cue_listening">Ti ascolto</string>
     <string name="voice_unknown_cue">Quando non capisce</string>
     <string name="voice_unknown_message">Messaggio</string>
+    <string name="voice_unknown_none">Niente</string>
     <string name="voice_recognition_language">Lingua dei comandi</string>
     <string name="voice_recognition_desc">La lingua in cui parli. Segue la voce se non ne scegli una.</string>
     <string name="voice_recognition_follow">Come la voce</string>

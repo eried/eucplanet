@@ -346,6 +346,7 @@
     <string name="voice_cue_listening">Jeg lytter</string>
     <string name="voice_unknown_cue">Når intet forstås</string>
     <string name="voice_unknown_message">Besked</string>
+    <string name="voice_unknown_none">Intet</string>
     <string name="voice_recognition_language">Kommandosprog</string>
     <string name="voice_recognition_desc">Det sprog, du siger kommandoerne på. Følger stemmen, medmindre du vælger et.</string>
     <string name="voice_recognition_follow">Samme som stemmen</string>

@@ -1359,6 +1359,7 @@
     <string name="voice_cue_listening">正在聆听</string>
     <string name="voice_unknown_cue">无法理解时</string>
     <string name="voice_unknown_message">消息</string>
+    <string name="voice_unknown_none">不提示</string>
     <string name="voice_recognition_language">指令语言</string>
     <string name="voice_recognition_desc">你说指令时使用的语言。未选择时与播报语音相同。</string>
     <string name="voice_recognition_follow">与语音相同</string>

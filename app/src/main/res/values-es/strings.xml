@@ -342,10 +342,11 @@
     <string name="voice_music_listening_desc">El reconocimiento se hace en el móvil cuando es posible, sin necesidad de cuenta. Las palabras se comparan con los comandos de la app.</string>
     <string name="voice_cue_beep">Pitido</string>
     <string name="voice_cue_spoken">Voz</string>
-    <string name="voice_cue_off">No</string>
+    <string name="voice_cue_off">Apagado</string>
     <string name="voice_cue_listening">Escuchando</string>
     <string name="voice_unknown_cue">Cuando no se entiende</string>
     <string name="voice_unknown_message">Mensaje</string>
+    <string name="voice_unknown_none">Nada</string>
     <string name="voice_recognition_language">Idioma de los comandos</string>
     <string name="voice_recognition_desc">El idioma en el que hablas. Sigue a la voz si no eliges otro.</string>
     <string name="voice_recognition_follow">Igual que la voz</string>
@@ -683,7 +684,7 @@
     <string name="units_label">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
-    <string name="units_custom">Propio</string>
+    <string name="units_custom">Mezcla</string>
     <string name="units_temperature">Temperatura</string>
     <string name="units_speed">Velocidad</string>
     <string name="tpms_forget">Olvidar</string>
@@ -1758,7 +1759,7 @@
     <string name="share_leave_first">Sal primero del grupo actual</string>
     <string name="share_join_title">Unirse al grupo</string>
     <string name="share_identity_anon">Anónimo</string>
-    <string name="share_identity_session">Personalizado</string>
+    <string name="share_identity_session">Apodo</string>
     <string name="share_identity_profile">Perfil</string>
     <string name="share_name_label">Nombre</string>
     <string name="share_start">Empezar a compartir</string>
@@ -2751,7 +2752,7 @@
     <string name="horn_section">Bocina</string>
     <string name="horn_mode_label">Modo</string>
     <string name="horn_mode_wheel">Estándar</string>
-    <string name="horn_mode_sound">Propio</string>
+    <string name="horn_mode_sound">Mi sonido</string>
     <string name="horn_mode_both">Mezcla</string>
     <string name="horn_mode_hint">Propio reproduce tu sonido en el móvil. Mezcla lo suma a la bocina de la rueda, para un altavoz externo. Si el móvil no puede reproducirlo, suena la bocina de la rueda.</string>
     <string name="horn_sound_current">Sonido: %1$s</string>

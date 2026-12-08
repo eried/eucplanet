@@ -342,10 +342,11 @@
     <string name="voice_music_listening_desc">Распознавание идёт на телефоне, когда возможно, без аккаунта. Слова сверяются с командами приложения.</string>
     <string name="voice_cue_beep">Сигнал</string>
     <string name="voice_cue_spoken">Голос</string>
-    <string name="voice_cue_off">Нет</string>
+    <string name="voice_cue_off">Выкл.</string>
     <string name="voice_cue_listening">Слушаю</string>
     <string name="voice_unknown_cue">Если не распознано</string>
     <string name="voice_unknown_message">Сообщение</string>
+    <string name="voice_unknown_none">Ничего</string>
     <string name="voice_recognition_language">Язык команд</string>
     <string name="voice_recognition_desc">Язык, на котором вы произносите команды. Если не выбран, совпадает с языком голоса.</string>
     <string name="voice_recognition_follow">Как у голоса</string>

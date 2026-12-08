@@ -335,6 +335,7 @@
     <string name="voice_cue_listening">Слушам</string>
     <string name="voice_unknown_cue">Когато не е разбрано</string>
     <string name="voice_unknown_message">Съобщение</string>
+    <string name="voice_unknown_none">Нищо</string>
     <string name="voice_recognition_language">Език на командите</string>
     <string name="voice_recognition_desc">Езикът, на който казвате командите. Следва гласа, освен ако не изберете друг.</string>
     <string name="voice_recognition_follow">Като гласа</string>
@@ -2749,7 +2750,7 @@
     <string name="horn_headphones_only">Само със слушалки или Bluetooth</string>
     <string name="horn_section">Клаксон</string>
     <string name="horn_mode_label">Режим</string>
-    <string name="horn_mode_wheel">По подразбиране</string>
+    <string name="horn_mode_wheel">Стандартен</string>
     <string name="horn_mode_sound">Персонален</string>
     <string name="horn_mode_both">Смесен</string>
     <string name="horn_mode_hint">Персонален пуска ваш собствен звук на телефона. Смесен го добавя към клаксона на моноколелото, за външен високоговорител. Ако телефонът не може да го пусне, вместо това звучи клаксонът на моноколелото.</string>

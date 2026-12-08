@@ -346,6 +346,7 @@
     <string name="voice_cue_listening">Słucham</string>
     <string name="voice_unknown_cue">Gdy nie zrozumie</string>
     <string name="voice_unknown_message">Komunikat</string>
+    <string name="voice_unknown_none">Nic</string>
     <string name="voice_recognition_language">Język poleceń</string>
     <string name="voice_recognition_desc">Język, w którym wypowiadasz polecenia. Domyślnie taki sam jak głos, chyba że wybierzesz inny.</string>
     <string name="voice_recognition_follow">Taki jak głos</string>

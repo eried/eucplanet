@@ -351,6 +351,7 @@
     <string name="voice_cue_listening">Listening</string>
     <string name="voice_unknown_cue">When not understood</string>
     <string name="voice_unknown_message">Message</string>
+    <string name="voice_unknown_none">Nothing</string>
     <string name="voice_recognition_language">Command language</string>
     <string name="voice_recognition_desc">The language you speak commands in. Follows the voice unless you pick one.</string>
     <string name="voice_recognition_follow">Same as voice</string>

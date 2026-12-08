@@ -311,6 +311,7 @@
     <string name="voice_cue_listening">Mendengarkan</string>
     <string name="voice_unknown_cue">Saat tidak dipahami</string>
     <string name="voice_unknown_message">Pesan</string>
+    <string name="voice_unknown_none">Tidak ada</string>
     <string name="voice_recognition_language">Bahasa perintah</string>
     <string name="voice_recognition_desc">Bahasa yang Anda gunakan untuk perintah. Mengikuti suara kecuali Anda memilih bahasa lain.</string>
     <string name="voice_recognition_follow">Sama dengan suara</string>

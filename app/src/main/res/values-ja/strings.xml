@@ -346,6 +346,7 @@
     <string name="voice_cue_listening">お話しください</string>
     <string name="voice_unknown_cue">認識できないとき</string>
     <string name="voice_unknown_message">メッセージ</string>
+    <string name="voice_unknown_none">なし</string>
     <string name="voice_recognition_language">コマンドの言語</string>
     <string name="voice_recognition_desc">コマンドを話す言語です。選ばなければ音声に合わせます。</string>
     <string name="voice_recognition_follow">音声と同じ</string>
@@ -829,8 +830,8 @@
     <string name="engine_gearbox_four">4速</string>
     <string name="engine_gearbox_six">6速</string>
     <string name="engine_idle_label">停止中</string>
-    <string name="engine_idle_always">常にアイドリング</string>
-    <string name="engine_idle_fade">フェードアウト</string>
+    <string name="engine_idle_always">常時アイドル</string>
+    <string name="engine_idle_fade">フェード</string>
     <string name="engine_idle_moving">走行中のみ</string>
     <string name="engine_decel_label">減速特性</string>
     <string name="engine_decel_smooth">スムーズ</string>

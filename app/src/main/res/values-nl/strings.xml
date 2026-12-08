@@ -346,6 +346,7 @@
     <string name="voice_cue_listening">Ik luister</string>
     <string name="voice_unknown_cue">Als iets niet begrepen is</string>
     <string name="voice_unknown_message">Bericht</string>
+    <string name="voice_unknown_none">Niets</string>
     <string name="voice_recognition_language">Taal van de opdrachten</string>
     <string name="voice_recognition_desc">De taal waarin je opdrachten uitspreekt. Volgt de stem tenzij je er een kiest.</string>
     <string name="voice_recognition_follow">Zelfde als stem</string>

@@ -311,6 +311,7 @@
     <string name="voice_cue_listening">Đang nghe</string>
     <string name="voice_unknown_cue">Khi không hiểu</string>
     <string name="voice_unknown_message">Câu nói</string>
+    <string name="voice_unknown_none">Không có</string>
     <string name="voice_recognition_language">Ngôn ngữ lệnh</string>
     <string name="voice_recognition_desc">Ngôn ngữ bạn dùng để ra lệnh. Theo ngôn ngữ giọng đọc trừ khi bạn chọn khác.</string>
     <string name="voice_recognition_follow">Giống giọng đọc</string>

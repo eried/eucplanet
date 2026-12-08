@@ -310,6 +310,7 @@
     <string name="voice_cue_listening">Ascult</string>
     <string name="voice_unknown_cue">Când nu înțelege</string>
     <string name="voice_unknown_message">Mesaj</string>
+    <string name="voice_unknown_none">Nimic</string>
     <string name="voice_recognition_language">Limba comenzilor</string>
     <string name="voice_recognition_desc">Limba în care vorbești. Urmează vocea dacă nu alegi una.</string>
     <string name="voice_recognition_follow">La fel ca vocea</string>

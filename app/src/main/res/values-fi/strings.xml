@@ -310,6 +310,7 @@
     <string name="voice_cue_listening">Kuuntelen</string>
     <string name="voice_unknown_cue">Kun ei ymmärretä</string>
     <string name="voice_unknown_message">Viesti</string>
+    <string name="voice_unknown_none">Ei mitään</string>
     <string name="voice_recognition_language">Komentojen kieli</string>
     <string name="voice_recognition_desc">Kieli, jolla puhut. Seuraa ääntä, ellet valitse muuta.</string>
     <string name="voice_recognition_follow">Sama kuin ääni</string>
@@ -1040,7 +1041,7 @@
     <string name="engine_gearbox_four">4-vaihteinen</string>
     <string name="engine_gearbox_six">6-vaihteinen</string>
     <string name="engine_idle_label">Pysäköitynä</string>
-    <string name="engine_idle_always">Aina joutokäynnillä</string>
+    <string name="engine_idle_always">Joutokäynti</string>
     <string name="engine_idle_fade">Häivytä pois</string>
     <string name="engine_idle_moving">Vain liikkeessä</string>
     <string name="engine_decel_label">Hidastuksen luonne</string>
@@ -2636,7 +2637,7 @@
     <string name="engo_window_sixteenth">Kuudestoistaosa</string>
     <string name="engo_font">Numerofontti</string>
     <string name="engo_font_pixel">Pikseli</string>
-    <string name="engo_font_digital">Digitaalinen</string>
+    <string name="engo_font_digital">Digitaali</string>
     <string name="engo_font_bold">Lihava</string>
     <string name="engo_digital_ghost">Näytä sammuneet segmentit</string>
     <string name="engo_turn_always">Tämä asettelu näyttää aina seuraavan käännöksen.</string>

@@ -7223,7 +7223,7 @@ private fun VoiceTab(
             options = listOf(
                 com.eried.eucplanet.data.model.VoiceCommandSettings.UNKNOWN_MESSAGE to stringResource(R.string.voice_unknown_message),
                 com.eried.eucplanet.data.model.VoiceCommandSettings.UNKNOWN_BEEP to stringResource(R.string.voice_cue_beep),
-                com.eried.eucplanet.data.model.VoiceCommandSettings.UNKNOWN_NONE to stringResource(R.string.voice_cue_off),
+                com.eried.eucplanet.data.model.VoiceCommandSettings.UNKNOWN_NONE to stringResource(R.string.voice_unknown_none),
             ),
             current = settings.voiceCommands.unknownCue,
             onChange = { viewModel.updateVoiceUnknownCue(it, unknownSample) },

@@ -306,10 +306,11 @@
     <string name="voice_music_listening_desc">A felismerés a telefonon fut, amikor lehet, fiók nélkül. A szavakat az alkalmazás parancsaival veti össze.</string>
     <string name="voice_cue_beep">Sípszó</string>
     <string name="voice_cue_spoken">Hang</string>
-    <string name="voice_cue_off">Nincs</string>
+    <string name="voice_cue_off">Ki</string>
     <string name="voice_cue_listening">Figyelek</string>
     <string name="voice_unknown_cue">Ha nem érti</string>
     <string name="voice_unknown_message">Üzenet</string>
+    <string name="voice_unknown_none">Semmi</string>
     <string name="voice_recognition_language">Parancsok nyelve</string>
     <string name="voice_recognition_desc">A nyelv, amelyen beszélsz. A hangot követi, ha nem választasz.</string>
     <string name="voice_recognition_follow">Mint a hang</string>

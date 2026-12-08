@@ -306,10 +306,11 @@
     <string name="voice_music_listening_desc">Rozpoznávání běží v telefonu, kdykoli to jde, bez účtu. Slova se porovnají s příkazy aplikace.</string>
     <string name="voice_cue_beep">Pípnutí</string>
     <string name="voice_cue_spoken">Hlas</string>
-    <string name="voice_cue_off">Ne</string>
+    <string name="voice_cue_off">Vyp.</string>
     <string name="voice_cue_listening">Poslouchám</string>
     <string name="voice_unknown_cue">Když nerozumí</string>
     <string name="voice_unknown_message">Zpráva</string>
+    <string name="voice_unknown_none">Nic</string>
     <string name="voice_recognition_language">Jazyk příkazů</string>
     <string name="voice_recognition_desc">Jazyk, kterým mluvíte. Pokud ho nevyberete, použije se jazyk hlasu.</string>
     <string name="voice_recognition_follow">Stejně jako hlas</string>
