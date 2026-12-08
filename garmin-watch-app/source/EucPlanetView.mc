@@ -59,6 +59,8 @@ class EucPlanetView extends WatchUi.View {
     //! round sub-screen in the top-right. Detected once in onLayout; drives the
     //! Instinct dial path (PWM in the sub-circle, compact speed clear of it).
     private var _semiOctagon as Lang.Boolean = false;
+    //! Battery icon size (px); the bitmaps are 24x24.
+    const BATT_ICON = 24;
 
     function initialize() {
         View.initialize();
@@ -328,6 +330,8 @@ class EucPlanetView extends WatchUi.View {
                        + (showNum && showBar ? gap : 0)
                        + (showBar ? barH : 0);
             var top = (h * 50) / 100 - (totalH / 2);
+            var floorY = pwmFloor(h, s);
+            if (top + totalH > floorY) { top = floorY - totalH; }
 
             if (showNum) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
@@ -359,6 +363,18 @@ class EucPlanetView extends WatchUi.View {
         var pctFont = Graphics.FONT_XTINY;
         var pctOffset = (w * 3) / 100;
         var pctWReserve = (w * 14) / 100;
+
+        // The number is centred on the thin bar, so its digits hang below it.
+        // On small screens (Forerunner 55) they landed on the battery icons:
+        // lift the row until the digits' baseline and the bar both end above
+        // the icons.
+        var pctFontH = Graphics.getFontHeight(pctFont);
+        var digitsBottom = showNum
+            ? (barH / 2) - (pctFontH / 2) + Graphics.getFontAscent(pctFont)
+            : 0;
+        var rowBottom = digitsBottom > barH ? digitsBottom : barH;
+        var floorY = pwmFloor(h, s);
+        if (y + rowBottom > floorY) { y = floorY - rowBottom; }
 
         var groupW = showBar && showNum ? (barW + pctWReserve) : (showBar ? barW : pctWReserve);
         var groupX = cx - (groupW / 2);
@@ -456,6 +472,22 @@ class EucPlanetView extends WatchUi.View {
     //! per cell than the side-by-side layout, so on narrower watches the
     //! values stop crowding the safety band and each other. The block
     //! centers vertically around y=64%.
+    //! Top of the battery block (icons), shared by the row and the PWM
+    //! badge above it so the two can't overlap.
+    private function batteryBlockTop(h as Lang.Number) as Lang.Number {
+        var blockH = BATT_ICON + 1 + Graphics.getFontHeight(Graphics.FONT_XTINY);
+        return (h * 64) / 100 - (blockH / 2);
+    }
+
+    //! Lowest y the PWM badge may reach: 3 px above the battery icons, or
+    //! unlimited when no battery is shown.
+    private function pwmFloor(h as Lang.Number, s as WatchSnapshot) as Lang.Number {
+        if (!s.showWheelBattery && !s.showPhoneBattery && !s.showWatchBattery) {
+            return h;
+        }
+        return batteryBlockTop(h) - 3;
+    }
+
     private function drawBatteryRow(dc as Graphics.Dc, s as WatchSnapshot) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -469,16 +501,13 @@ class EucPlanetView extends WatchUi.View {
         var rowLeft = (w / 2) - (rowW / 2);
         var step = rowW / fields.size();
         var font = Graphics.FONT_XTINY;
-        var iconW = 24;
-        var iconH = 24;
-        var textH = Graphics.getFontHeight(font);
+        var iconW = BATT_ICON;
+        var iconH = BATT_ICON;
         var stackGap = 1;
-        var blockH = iconH + stackGap + textH;
-        // Center the icon+text block vertically. On Instinct (semi-octagon)
-        // this clears the stacked "km/h" above because the buttons below sit
-        // lower and smaller there (drawHornLight).
-        var centerPct = 64;
-        var blockTop = (h * centerPct) / 100 - (blockH / 2);
+        // Center the icon+text block vertically around 64%. On Instinct
+        // (semi-octagon) this clears the stacked "km/h" above because the
+        // buttons below sit lower and smaller there (drawHornLight).
+        var blockTop = batteryBlockTop(h);
         var iconY = blockTop;
         var textY = blockTop + iconH + stackGap;
 
