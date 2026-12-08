@@ -18,6 +18,7 @@ import com.eried.eucplanet.service.VoiceOption
 import com.eried.eucplanet.ui.dashboard.DashboardAutomation
 import com.eried.eucplanet.ui.dashboard.DashboardSync
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 // What SettingsViewModel needs from the rest of the app, one small interface
@@ -101,8 +102,18 @@ interface WatchLinks {
     val amazfitDevices: StateFlow<List<String>>
     val amazfitRateHz: StateFlow<Double>
     val amazfitLastSuccessAtMs: StateFlow<Long>
+    /**
+     * Names of the paired Garmin watches whose dial can't show the clock
+     * (the Instinct), as each watch app reported at launch.
+     */
+    val garminClockUnsupported: StateFlow<Set<String>>
+        get() = NO_NAMES
     /** Wakes the watch app on every transport that can. */
     fun pingWatchesToWake()
+
+    companion object {
+        val NO_NAMES: StateFlow<Set<String>> = MutableStateFlow(emptySet())
+    }
 }
 
 /** The engine sound preview (EngineSoundEngine). */

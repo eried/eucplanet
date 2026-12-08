@@ -584,6 +584,7 @@
     <string name="watch_show_speed_unit_desc">Zeigt das Einheitenkürzel neben der großen Geschwindigkeitszahl.</string>
     <string name="watch_show_clock">Uhrzeit</string>
     <string name="watch_show_clock_desc">Zeigt die Uhrzeit auf der Uhr, im 12- oder 24-Stunden-Format der Uhr.</string>
+    <string name="watch_clock_unavailable">Nicht verfügbar auf %1$s</string>
     <string name="watch_prioritize_pwm">PWM priorisieren</string>
     <string name="watch_prioritize_pwm_desc">Zeigt PWM-Balken und -Zahl größer als die Geschwindigkeit.</string>
     <string name="watch_dial_rotation">Zifferblatt-Drehung</string>

@@ -158,6 +158,14 @@ class GarminBridge(
     val pairedDevices: kotlinx.coroutines.flow.StateFlow<List<String>> = _pairedDevices
 
     /**
+     * Names of paired watches whose dial can't draw the clock (the Instinct's
+     * lens window covers its spot). Each watch app says so in the info line it
+     * sends at launch; Settings shows "Not available on <name>" under Clock.
+     */
+    private val _clockUnsupported = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    val clockUnsupported: kotlinx.coroutines.flow.StateFlow<Set<String>> = _clockUnsupported
+
+    /**
      * Send-side delivery rate in Hz per device, sampled once a second and
      * exponentially smoothed (alpha 0.25), so the Settings UI shows ~1 Hz
      * on the CIQ transport (which the SDK rate-caps near 1 Hz regardless
@@ -364,6 +372,7 @@ class GarminBridge(
             lastAckedSeq.clear()
             watchSupportsSeq.clear()
             _pairedDevices.value = emptyList()
+            _clockUnsupported.value = emptySet()
             runCatching { connectIQ.shutdown(context) }
         } catch (e: Exception) {
             Log.w(TAG, "transport reset (shutdown) failed", e)
@@ -502,6 +511,14 @@ class GarminBridge(
                 val info = cmd.removePrefix(GarminControl.WATCH_INFO_PREFIX)
                 Log.i(TAG, "Garmin watch info: $info")
                 com.eried.eucplanet.diagnostics.DiagnosticsLogger.info("garmin: $info")
+                val name = device.friendlyName ?: "Garmin device"
+                // Missing field (an older watch app) counts as able to show it.
+                _clockUnsupported.value =
+                    if (com.eried.eucplanet.watch.WatchInfo.clockSupported(info) == false) {
+                        _clockUnsupported.value + name
+                    } else {
+                        _clockUnsupported.value - name
+                    }
                 // The watch sends its info immediately on start, so treat
                 // this as the first "Live" signal too, saves the user
                 // staring at "Idle" for the first 5 s while the heartbeat

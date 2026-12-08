@@ -7385,6 +7385,16 @@ private fun WatchTab(
                 checked = settings.watchShowClock,
                 onCheckedChange = { viewModel.updateWatchShowClock(it) }
             )
+            // A watch whose dial has no spot for the clock (the Instinct's lens
+            // window) says so at launch; the switch stays on for the others.
+            val noClockOn = com.eried.eucplanet.watch.WatchInfo.clockUnavailableNames(pairedSurfaces)
+            if (noClockOn.isNotEmpty()) {
+                Text(
+                    stringResource(Res.string.watch_clock_unavailable, noClockOn.joinToString(", ")),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.textSecondary,
+                )
+            }
 
             // Dial rotation is Wear-OS-only: the Connect IQ Dc API has no
             // native transform matrix, so a rotated dial would need an

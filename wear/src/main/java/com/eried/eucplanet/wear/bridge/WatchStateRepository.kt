@@ -146,6 +146,8 @@ object WatchStateRepository {
                     append(" (")
                     append(com.eried.eucplanet.wear.BuildConfig.VERSION_CODE)
                     append(')')
+                    // Every Wear OS dial has room for the clock.
+                    append("|clock=1")
                 }
                 val nodeClient = Wearable.getNodeClient(context)
                 val nodes = Tasks.await(nodeClient.connectedNodes)
