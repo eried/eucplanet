@@ -583,7 +583,7 @@
     <string name="watch_show_speed_unit">속도 단위 표시</string>
     <string name="watch_show_speed_unit_desc">큰 속도 숫자 옆에 단위 레이블을 표시합니다.</string>
     <string name="watch_show_clock">시계</string>
-    <string name="watch_show_clock_desc">워치의 12/24시간 형식으로 시간을 표시합니다.</string>
+    <string name="watch_show_clock_desc">지원되는 워치에서 시간을 표시합니다.</string>
     <string name="watch_prioritize_pwm">PWM 우선 표시</string>
     <string name="watch_prioritize_pwm_desc">PWM 바와 숫자를 속도보다 크게 표시합니다.</string>
     <string name="watch_dial_rotation">다이얼 회전</string>

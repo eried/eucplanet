@@ -583,7 +583,7 @@
     <string name="watch_show_speed_unit">Snelheidseenheid</string>
     <string name="watch_show_speed_unit_desc">Toont het eenheidslabel naast het grote snelheidsgetal.</string>
     <string name="watch_show_clock">Klok</string>
-    <string name="watch_show_clock_desc">Toont de tijd op het horloge, in de eigen 12- of 24-uursnotatie.</string>
+    <string name="watch_show_clock_desc">Toont de tijd op het horloge, op ondersteunde horloges.</string>
     <string name="watch_prioritize_pwm">PWM voorrang geven</string>
     <string name="watch_prioritize_pwm_desc">Maakt de PWM-balk en het getal groter dan de snelheid.</string>
     <string name="watch_dial_rotation">Wijzerplaatrotatie</string>

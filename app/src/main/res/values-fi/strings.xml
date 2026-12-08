@@ -724,7 +724,7 @@
     <string name="watch_show_speed_unit">Nopeusyksikön teksti</string>
     <string name="watch_show_speed_unit_desc">Näyttää yksikkötekstin ison nopeusluvun vieressä.</string>
     <string name="watch_show_clock">Kello</string>
-    <string name="watch_show_clock_desc">Näyttää kellonajan kellossa sen omassa 12 tai 24 tunnin muodossa.</string>
+    <string name="watch_show_clock_desc">Näyttää kellonajan kellossa tuetuissa malleissa.</string>
     <string name="watch_prioritize_pwm">Priorisoi PWM</string>
     <string name="watch_prioritize_pwm_desc">Tekee PWM-palkista ja -luvusta nopeutta suuremmat.</string>
     <string name="watch_dial_rotation">Kellotaulun kierto</string>

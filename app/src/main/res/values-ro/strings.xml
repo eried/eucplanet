@@ -724,7 +724,7 @@
     <string name="watch_show_speed_unit">Eticheta unității de viteză</string>
     <string name="watch_show_speed_unit_desc">Arată eticheta unității lângă numărul mare al vitezei.</string>
     <string name="watch_show_clock">Ceas</string>
-    <string name="watch_show_clock_desc">Afișează ora pe ceas, în formatul său de 12 sau 24 de ore.</string>
+    <string name="watch_show_clock_desc">Afișează ora pe ceas, pe modelele compatibile.</string>
     <string name="watch_prioritize_pwm">Prioritizează PWM</string>
     <string name="watch_prioritize_pwm_desc">Face bara și numărul PWM mai mari decât viteza.</string>
     <string name="watch_dial_rotation">Rotirea cadranului</string>

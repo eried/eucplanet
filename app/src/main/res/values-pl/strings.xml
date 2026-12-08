@@ -583,7 +583,7 @@
     <string name="watch_show_speed_unit">Etykieta jednostki prędkości</string>
     <string name="watch_show_speed_unit_desc">Pokazuje jednostkę obok dużej liczby z prędkością.</string>
     <string name="watch_show_clock">Zegar</string>
-    <string name="watch_show_clock_desc">Pokazuje godzinę na zegarku w jego formacie 12- lub 24-godzinnym.</string>
+    <string name="watch_show_clock_desc">Pokazuje godzinę na zegarku, na obsługiwanych modelach.</string>
     <string name="watch_prioritize_pwm">Priorytet PWM</string>
     <string name="watch_prioritize_pwm_desc">Pasek i wartość PWM są większe niż prędkość.</string>
     <string name="watch_dial_rotation">Obrót tarczy</string>

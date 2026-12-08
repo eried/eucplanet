@@ -674,7 +674,7 @@
     <string name="watch_show_speed_unit">Etikett for fartsenhet</string>
     <string name="watch_show_speed_unit_desc">Vis enhetsetiketten ved siden av det store fartstallet.</string>
     <string name="watch_show_clock">Klokke</string>
-    <string name="watch_show_clock_desc">Viser klokkeslettet på klokken, i klokkens eget 12- eller 24-timersformat.</string>
+    <string name="watch_show_clock_desc">Viser klokkeslettet på klokken, på støttede klokker.</string>
     <string name="watch_prioritize_pwm">Prioriter PWM</string>
     <string name="watch_prioritize_pwm_desc">Gjør PWM-stolpen og -tallet større enn farten.</string>
     <string name="watch_dial_rotation">Urskiverotasjon</string>

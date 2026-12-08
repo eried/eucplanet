@@ -785,7 +785,7 @@
     <string name="watch_show_speed_unit">Unidade da velocidade</string>
     <string name="watch_show_speed_unit_desc">Mostra a unidade ao lado do número grande da velocidade.</string>
     <string name="watch_show_clock">Hora</string>
-    <string name="watch_show_clock_desc">Mostra a hora no relógio, no formato de 12 ou 24 horas do próprio relógio.</string>
+    <string name="watch_show_clock_desc">Mostra a hora no relógio, nos modelos compatíveis.</string>
     <string name="watch_prioritize_pwm">Dar prioridade ao PWM</string>
     <string name="watch_prioritize_pwm_desc">Torna a barra e o número do PWM maiores do que a velocidade.</string>
     <string name="watch_dial_rotation">Rotação do mostrador</string>

@@ -583,7 +583,7 @@
     <string name="watch_show_speed_unit">Hız birimi etiketi</string>
     <string name="watch_show_speed_unit_desc">Büyük hız rakamının yanında birim etiketini gösterir.</string>
     <string name="watch_show_clock">Saat</string>
-    <string name="watch_show_clock_desc">Saati, saatin kendi 12 veya 24 saat biçiminde gösterir.</string>
+    <string name="watch_show_clock_desc">Desteklenen saatlerde saati gösterir.</string>
     <string name="watch_prioritize_pwm">PWM\'ye öncelik ver</string>
     <string name="watch_prioritize_pwm_desc">PWM çubuğunu ve rakamını hızdan büyük gösterir.</string>
     <string name="watch_dial_rotation">Kadran döndürme</string>

@@ -724,7 +724,7 @@
     <string name="watch_show_speed_unit">Sebesség mértékegysége</string>
     <string name="watch_show_speed_unit_desc">Mutassa a mértékegységet a nagy sebességszám mellett.</string>
     <string name="watch_show_clock">Óra</string>
-    <string name="watch_show_clock_desc">Megjeleníti az időt az órán, annak 12 vagy 24 órás formátumában.</string>
+    <string name="watch_show_clock_desc">Megjeleníti az időt az órán, a támogatott modelleken.</string>
     <string name="watch_prioritize_pwm">PWM előtérbe helyezése</string>
     <string name="watch_prioritize_pwm_desc">A PWM-sáv és a PWM-szám nagyobb lesz, mint a sebesség.</string>
     <string name="watch_dial_rotation">Számlap forgatása</string>

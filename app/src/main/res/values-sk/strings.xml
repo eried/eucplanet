@@ -801,7 +801,7 @@
     <string name="watch_show_speed_unit">Jednotka rýchlosti</string>
     <string name="watch_show_speed_unit_desc">Zobrazí jednotku vedľa veľkého čísla rýchlosti.</string>
     <string name="watch_show_clock">Čas</string>
-    <string name="watch_show_clock_desc">Zobrazí čas na hodinkách v ich formáte 12 alebo 24 hodín.</string>
+    <string name="watch_show_clock_desc">Zobrazí čas na hodinkách, na podporovaných modeloch.</string>
     <string name="watch_prioritize_pwm">Uprednostniť PWM</string>
     <string name="watch_prioritize_pwm_desc">Pruh a číslo PWM budú väčšie ako rýchlosť.</string>
     <string name="watch_dial_rotation">Otočenie ciferníka</string>
