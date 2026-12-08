@@ -582,6 +582,8 @@
     <string name="watch_pwm_both">兩者皆顯示</string>
     <string name="watch_show_speed_unit">速度單位標籤</string>
     <string name="watch_show_speed_unit_desc">在大大的速度數字旁顯示單位標籤。</string>
+    <string name="watch_show_clock">時鐘</string>
+    <string name="watch_show_clock_desc">在手錶上顯示時間，使用手錶本身的 12 或 24 小時制。</string>
     <string name="watch_prioritize_pwm">優先顯示 PWM</string>
     <string name="watch_prioritize_pwm_desc">讓 PWM 長條和數字比速度更大。</string>
     <string name="watch_dial_rotation">錶盤旋轉</string>

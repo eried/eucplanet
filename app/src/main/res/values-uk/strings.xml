@@ -582,6 +582,8 @@
     <string name="watch_pwm_both">Обидва</string>
     <string name="watch_show_speed_unit">Підпис одиниць швидкості</string>
     <string name="watch_show_speed_unit_desc">Показувати підпис одиниць поруч із великим числом швидкості.</string>
+    <string name="watch_show_clock">Час</string>
+    <string name="watch_show_clock_desc">Показувати час на годиннику в його форматі 12 або 24 години.</string>
     <string name="watch_prioritize_pwm">Пріоритет PWM</string>
     <string name="watch_prioritize_pwm_desc">Показувати смугу й число PWM більшими за швидкість.</string>
     <string name="watch_dial_rotation">Обертання циферблата</string>

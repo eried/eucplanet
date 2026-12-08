@@ -150,6 +150,7 @@ single source of truth is `SettingsRepository`. Bridges read these fields:
 | `watchShowWatchBattery`      | Watch's own battery dot                         |
 | `watchPwmDisplay`            | `"BAR"` / `"NUMBERS"` / `"BOTH"`                |
 | `watchShowSpeedUnit`         | Unit label under the speed number               |
+| `watchShowClock`             | Time on the dial, in the watch's 12/24 h format |
 | `watchPrioritizePwm`         | Bigger PWM, smaller speed font                  |
 | `watchDialRotationDeg`       | Tilt the dial -90..+90°                         |
 | `watchStem1Click` / `Hold`   | Programmable button bindings (FlicAction names) |

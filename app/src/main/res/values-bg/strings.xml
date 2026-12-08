@@ -800,6 +800,8 @@
     <string name="watch_pwm_both">И двете</string>
     <string name="watch_show_speed_unit">Мерна единица за скорост</string>
     <string name="watch_show_speed_unit_desc">Показва мерната единица до голямото число на скоростта.</string>
+    <string name="watch_show_clock">Час</string>
+    <string name="watch_show_clock_desc">Показва часа на часовника в неговия формат 12 или 24 часа.</string>
     <string name="watch_prioritize_pwm">Приоритет на PWM</string>
     <string name="watch_prioritize_pwm_desc">Лентата и числото на PWM са по-големи от скоростта.</string>
     <string name="watch_dial_rotation">Завъртане на циферблата</string>

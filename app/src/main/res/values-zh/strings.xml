@@ -656,6 +656,8 @@
     <string name="watch_show_phone_battery">显示手机电量</string>
     <string name="watch_show_speed_unit">速度单位标签</string>
     <string name="watch_show_speed_unit_desc">在大号速度数字旁显示单位标签。</string>
+    <string name="watch_show_clock">时钟</string>
+    <string name="watch_show_clock_desc">在手表上显示时间，使用手表自己的 12 或 24 小时制。</string>
     <string name="watch_prioritize_pwm">优先显示 PWM</string>
     <string name="watch_prioritize_pwm_desc">让 PWM 条和数字比速度更大。</string>
     <string name="watch_dial_rotation">表盘旋转</string>

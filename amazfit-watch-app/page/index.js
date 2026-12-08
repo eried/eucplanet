@@ -1,6 +1,6 @@
 import { createWidget, widget, align, text_style, prop, getTextLayout, setStatusBarVisible } from '@zos/ui'
 import { getDeviceInfo } from '@zos/device'
-import { getSystemInfo } from '@zos/settings'
+import { getSystemInfo, getTimeFormat, TIME_FORMAT_12 } from '@zos/settings'
 import {
   setPageBrightTime,
   pauseDropWristScreenOff,
@@ -14,6 +14,7 @@ import {
   VIBRATOR_SCENE_DURATION,
   VIBRATOR_SCENE_DURATION_LONG,
   Battery,
+  Time,
 } from '@zos/sensor'
 import { exit } from '@zos/router'
 import { localStorage } from '@zos/storage'
@@ -307,6 +308,51 @@ Page(
         text: 'km/h',
       })
 
+      // --- clock: the watch's own time, shown when the rider turns it on ---
+      // Round: centred between the arc's top and the speed digits. Below the
+      // arc's inner edge (a Zepp ARC paints inward, so that edge is a whole
+      // line width in) at the clock's own half width, and above the digits'
+      // tops (about 36% of the numeral size above speedY); digits are about
+      // 72% of the text size tall, kept 4 px clear on each side.
+      // Square: there is too little room under the arc, so the clock goes in
+      // the top-right corner, clear of the dial's outer band and of the
+      // screen's rounded corner (86 px on the 390 x 450 watches; Zepp does
+      // not report it, so it is taken as 22% of the width).
+      const clockBox = (() => {
+        if (H !== W) {
+          const cornerR = Math.floor(W * 0.22)
+          const m = cornerR - Math.floor((cornerR - 4) / Math.SQRT2)
+          const outerR = bandRadius + Math.ceil(bandThickness / 2) + 4
+          for (let size = sz(34); size >= sz(20); size -= 2) {
+            const tw = textWidth('00:00', size) + 4
+            const x0 = W - m - tw
+            const y1 = m + Math.ceil(size * 0.86)
+            const nx = Math.max(x0, cx) - cx
+            const ny = y1 - cy
+            if (nx * nx + ny * ny >= outerR * outerR) {
+              return { x: x0 - 6, y: m - 4, w: tw + 6, h: size + 8, size, alignH: align.RIGHT }
+            }
+          }
+          return null
+        }
+        const halfW = Math.ceil(textWidth('00:00', sz(24)) / 2) + 2
+        const innerR = arcRadius - arcThickness - 3
+        const top = cy - Math.floor(Math.sqrt(innerR * innerR - halfW * halfW))
+        const bottom = speedY - Math.floor(sz(120) * 0.37) - 1
+        const size = Math.min(sz(24), Math.floor((bottom - top - 8) / 0.72))
+        if (size < sz(16)) return null
+        const mid = Math.floor((top + bottom) / 2)
+        const h = size + 8
+        return { x: cx - halfW - 10, y: mid - Math.floor(h / 2), w: halfW * 2 + 20, h, size, alignH: align.CENTER_H }
+      })()
+      w.clock = clockBox ? createWidget(widget.TEXT, {
+        x: clockBox.x, y: clockBox.y, w: clockBox.w, h: clockBox.h,
+        color: COLOR_WHITE, text_size: clockBox.size, align_h: clockBox.alignH, align_v: align.CENTER_V,
+        text: '',
+      }) : null
+      try { this.state.time = new Time() } catch (e) {}
+      this.updateClock()
+
       // --- PWM badge (bar + percent) ----------------------------------------
       w.pwmTrack = createWidget(widget.FILL_RECT, { x: cx, y: cy, w: 10, h: 8, radius: 4, color: COLOR_TRACK })
       w.pwmFill = createWidget(widget.FILL_RECT, { x: cx, y: cy, w: 0, h: 8, radius: 4, color: COLOR_SAFE })
@@ -471,6 +517,7 @@ Page(
         w.hornCircle, w.hornIcon, w.horn, w.lightCircle, w.lightIcon, w.light,
       ]
       w.batt.forEach((b) => this.dialWidgets.push(b.icon, b.text))
+      if (w.clock) this.dialWidgets.push(w.clock)
       this.navWidgets = [w.navRing, w.navDisc, w.navArrow, w.navArrived, w.navDistance]
       this.detailWidgets = [w.detHeader, w.detSpeed, w.detSpeedUnit]
       w.detail.forEach((d) => this.detailWidgets.push(d.label, d.value))
@@ -609,7 +656,29 @@ Page(
       }
     },
 
+    // The watch's own time in its own 12/24 h format, or nothing when the
+    // rider has the clock off (the widget stays empty, so the dial is as before).
+    updateClock() {
+      const w = this.state.w
+      if (!w || !w.clock) return
+      const t = this.state.time
+      const s = this.state.s
+      let text = ''
+      if (t && s && s.showClock) {
+        let twelve = false
+        try { twelve = getTimeFormat() === TIME_FORMAT_12 } catch (e) {}
+        let h = t.getHours()
+        if (twelve) h = h % 12 === 0 ? 12 : h % 12
+        text = (twelve ? String(h) : String(h).padStart(2, '0')) + ':' + String(t.getMinutes()).padStart(2, '0')
+      }
+      if (text !== this.state.clockText) {
+        this.state.clockText = text
+        w.clock.setProperty(prop.TEXT, text)
+      }
+    },
+
     onTick() {
+      this.updateClock()
       const st = this.state
       const now = Date.now()
       // Keepalive for the Side Service loop, and a re-kick when frames stop
@@ -748,6 +817,7 @@ Page(
     applyState(s) {
       const L = this.state.layout
       const w = this.state.w
+      this.updateClock()
       w.waiting.setProperty(prop.VISIBLE, false)
       w.disconnected.setProperty(prop.VISIBLE, false)
       this.showDial(true)

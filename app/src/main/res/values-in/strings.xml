@@ -765,6 +765,8 @@
     <string name="watch_pwm_both">Keduanya</string>
     <string name="watch_show_speed_unit">Label satuan kecepatan</string>
     <string name="watch_show_speed_unit_desc">Tampilkan label satuan di samping angka kecepatan besar.</string>
+    <string name="watch_show_clock">Jam</string>
+    <string name="watch_show_clock_desc">Tampilkan waktu di jam tangan, dalam format 12 atau 24 jam miliknya.</string>
     <string name="watch_prioritize_pwm">Utamakan PWM</string>
     <string name="watch_prioritize_pwm_desc">Buat bilah dan angka PWM lebih besar dari kecepatan.</string>
     <string name="watch_dial_rotation">Rotasi tampilan</string>

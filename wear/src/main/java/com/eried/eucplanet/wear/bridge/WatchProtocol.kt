@@ -77,6 +77,8 @@ object WatchKeys {
     /** "BAR" / "NUMBERS" / "BOTH". */
     const val OPT_PWM_DISPLAY = "wpd"
     const val OPT_SHOW_SPEED_UNIT = "wsu"
+    /** Show the time on the dial (the watch's own 12/24 h format). */
+    const val OPT_SHOW_CLOCK = "wclk"
     /** When true, the dial enlarges PWM at the expense of the speed font. */
     const val OPT_PRIORITIZE_PWM = "wpp"
     /** Virtual rotation of the first watch screen, in degrees (-90..+90, step 5). */
@@ -219,6 +221,7 @@ data class WatchState(
     val showWatchBattery: Boolean = true,
     val pwmDisplay: String = "BOTH",
     val showSpeedUnit: Boolean = true,
+    val showClock: Boolean = false,
     val prioritizePwm: Boolean = false,
     val dialRotationDeg: Int = 0,
     /**

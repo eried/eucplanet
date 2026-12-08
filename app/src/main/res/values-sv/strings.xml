@@ -582,6 +582,8 @@
     <string name="watch_pwm_both">Båda</string>
     <string name="watch_show_speed_unit">Hastighetsenhet</string>
     <string name="watch_show_speed_unit_desc">Visa enheten bredvid den stora hastighetssiffran.</string>
+    <string name="watch_show_clock">Klocka</string>
+    <string name="watch_show_clock_desc">Visar tiden på klockan i dess eget 12- eller 24-timmarsformat.</string>
     <string name="watch_prioritize_pwm">Prioritera PWM</string>
     <string name="watch_prioritize_pwm_desc">Gör PWM-stapeln och siffran större än hastigheten.</string>
     <string name="watch_dial_rotation">Urtavlans rotation</string>

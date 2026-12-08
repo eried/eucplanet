@@ -14,6 +14,15 @@ module SpeedGauge {
     const COLOR_WARN = 0xFFB400;
     const COLOR_DANGER = 0xE74C3C;
 
+    //! Where the last draw put the dial (centre, the arc's inner edge, the
+    //! outer edge of the colour band) and the numeral's top, so the view can
+    //! fit the clock around them.
+    var lastCx as Lang.Number = 0;
+    var lastCy as Lang.Number = 0;
+    var lastOuterR as Lang.Number = 0;
+    var lastInnerR as Lang.Number = 0;
+    var lastNumTop as Lang.Number = 0;
+
     //! Draws the gauge centered on the Dc. Speed text + unit are drawn last
     //! so they win over the arc.
     //! Older CIQ runtimes (3.1.6 era, Fenix 5/5s/5x) cap method arity
@@ -245,6 +254,16 @@ module SpeedGauge {
         // VCENTER for clean vertical centering. Anchor the right edge so the
         // unit label can sit to its right.
         var speedRightX = cx + (textW / 2) - shift;
+        lastCx = cx;
+        lastCy = cy;
+        lastInnerR = arcRadius - arcThickness / 2;
+        var bandT = (arcThickness * 25) / 100;
+        if (bandT < 2) { bandT = 2; }
+        lastOuterR = arcRadius + ((arcThickness * 60) / 100) + bandT;
+        // VCENTER centres the font box on speedY. The digits start about a
+        // descent below the box top (measured: Forerunner 965 and 55); the
+        // Venu Sq 2's number font runs 7 px taller, so allow 3/4 of it.
+        lastNumTop = speedY - fontH / 2 + (Graphics.getFontDescent(speedFont) * 3) / 4;
         dc.setColor(Palette.fg(speedColor), Graphics.COLOR_TRANSPARENT);
         dc.drawText(speedRightX, speedY,
                     speedFont, speedText,

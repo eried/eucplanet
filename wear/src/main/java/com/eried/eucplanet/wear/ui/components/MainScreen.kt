@@ -315,6 +315,66 @@ private fun MainScreenContent(
                 gap = unitGap.toPx(),
             )
         }
+        // The watch's own time (its own 12/24 h setting) when the rider turns
+        // the clock on: centred between the arc's inner edge (at the clock's
+        // half width) and the digits' tops. A fixed top padding put it on the
+        // arc's stroke.
+        val clockCtx = LocalContext.current
+        val is24 = android.text.format.DateFormat.is24HourFormat(clockCtx)
+        val clockText = remember(System.currentTimeMillis() / 60_000L, is24, nowMs) {
+            java.text.SimpleDateFormat(if (is24) "HH:mm" else "h:mm", java.util.Locale.getDefault())
+                .format(java.util.Date())
+        }
+        val clockMaxSp = (12f * k).sp
+        val clockPlace: Pair<androidx.compose.ui.unit.TextUnit, Int>? =
+            if (!state.showClock || colTopPx.isNaN() || rowCenterInColPx.isNaN()) null else with(density) {
+                // Glyph bounds come from the font itself (Paint), against each
+                // Text's first baseline: fixed ratios of the font size put the
+                // clock on the arc on the 384 px emulator.
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                val bounds = android.graphics.Rect()
+                val speedSize = speedFontSp * fit.scale
+                val speedLayout = measurer.measure(
+                    speedText, baseStyle.merge(TextStyle(fontSize = speedSize, fontWeight = FontWeight.Bold))
+                )
+                paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+                paint.textSize = speedSize.toPx()
+                paint.getTextBounds(speedText, 0, speedText.length, bounds)
+                // The speed is the row's tallest item, so the row's centre is its box's centre.
+                val speedBoxTop = colTopPx + rowCenterInColPx - speedLayout.size.height / 2f
+                val digitTop = speedBoxTop + speedLayout.firstBaseline + bounds.top
+                // The arc's inner edge (measured on the 384 px emulator).
+                val r = minOf(constraints.maxWidth, constraints.maxHeight) * 0.4f
+                paint.typeface = android.graphics.Typeface.DEFAULT
+                var sp = clockMaxSp.value
+                var place: Pair<androidx.compose.ui.unit.TextUnit, Int>? = null
+                // Shrink until it fits with 4 px clear above and below; under
+                // 7 sp it can't be read, so it's left out.
+                while (place == null && sp >= 7f) {
+                    val size = sp.sp
+                    val layout = measurer.measure(clockText, baseStyle.merge(TextStyle(fontSize = size)))
+                    paint.textSize = size.toPx()
+                    paint.getTextBounds(clockText, 0, clockText.length, bounds)
+                    val half = layout.size.width / 2f
+                    val arcEdge = constraints.maxHeight / 2f - kotlin.math.sqrt(r * r - half * half)
+                    if (bounds.height() + 8f <= digitTop - arcEdge) {
+                        val glyphMid = (arcEdge + digitTop) / 2f
+                        val boxTop = glyphMid - (layout.firstBaseline + (bounds.top + bounds.bottom) / 2f)
+                        place = size to boxTop.roundToInt()
+                    }
+                    sp -= 0.5f
+                }
+                place
+            }
+        if (clockPlace != null) {
+            Text(
+                text = clockText,
+                color = colors.textPrimary,
+                fontSize = clockPlace.first,
+                modifier = Modifier.align(Alignment.TopCenter).offset { IntOffset(0, clockPlace.second) }
+            )
+        }
+
         Column(
             modifier = Modifier
                 .align(Alignment.Center)

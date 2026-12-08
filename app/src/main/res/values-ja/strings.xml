@@ -582,6 +582,8 @@
     <string name="watch_pwm_both">両方</string>
     <string name="watch_show_speed_unit">速度単位ラベル</string>
     <string name="watch_show_speed_unit_desc">大きな速度表示の横に単位を表示します。</string>
+    <string name="watch_show_clock">時計</string>
+    <string name="watch_show_clock_desc">ウォッチ本体の 12/24 時間表示に合わせて時刻を表示します。</string>
     <string name="watch_prioritize_pwm">PWM を優先</string>
     <string name="watch_prioritize_pwm_desc">PWM のバーと数値を速度より大きく表示します。</string>
     <string name="watch_dial_rotation">ダイヤル回転</string>

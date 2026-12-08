@@ -513,6 +513,8 @@ data class AppSettings(
     /** "BAR", "NUMBERS", or "BOTH". */
     val watchPwmDisplay: String = "BOTH",
     val watchShowSpeedUnit: Boolean = true,
+    /** Show the time on the watch dial, in the watch's own 12/24 h format. */
+    val watchShowClock: Boolean = false,
     val watchEnableGpsSpeed: Boolean = false,
     /**
      * When true the watch dial inverts the size hierarchy on its first screen:

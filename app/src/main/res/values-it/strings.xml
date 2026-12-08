@@ -173,6 +173,8 @@
     <string name="watch_pwm_both">Entrambi</string>
     <string name="watch_show_speed_unit">Etichetta unità di velocità</string>
     <string name="watch_show_speed_unit_desc">Mostra l\'unità accanto al grande numero della velocità.</string>
+    <string name="watch_show_clock">Ora</string>
+    <string name="watch_show_clock_desc">Mostra l\'ora sull\'orologio, nel suo formato a 12 o 24 ore.</string>
     <string name="watch_prioritize_pwm">Priorità al PWM</string>
     <string name="watch_prioritize_pwm_desc">Rende la barra e il numero PWM più grandi della velocità.</string>
     <string name="watch_dial_rotation">Rotazione del quadrante</string>

@@ -829,6 +829,8 @@
     <string name="watch_pwm_both">Both</string>
     <string name="watch_show_speed_unit">Speed unit label</string>
     <string name="watch_show_speed_unit_desc">Show the unit label next to the big speed number.</string>
+    <string name="watch_show_clock">Clock</string>
+    <string name="watch_show_clock_desc">Show the time on the watch, in its own 12 or 24 hour format.</string>
     <string name="watch_prioritize_pwm">Prioritize PWM</string>
     <string name="watch_prioritize_pwm_desc">Make the PWM bar and number larger than the speed.</string>
     <string name="watch_dial_rotation">Dial rotation</string>

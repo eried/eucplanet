@@ -765,6 +765,8 @@
     <string name="watch_pwm_both">ทั้งสองแบบ</string>
     <string name="watch_show_speed_unit">ป้ายหน่วยความเร็ว</string>
     <string name="watch_show_speed_unit_desc">แสดงหน่วยข้างตัวเลขความเร็วขนาดใหญ่</string>
+    <string name="watch_show_clock">นาฬิกา</string>
+    <string name="watch_show_clock_desc">แสดงเวลาบนนาฬิกา ตามรูปแบบ 12 หรือ 24 ชั่วโมงของนาฬิกา</string>
     <string name="watch_prioritize_pwm">เน้น PWM</string>
     <string name="watch_prioritize_pwm_desc">ทำให้แถบและตัวเลข PWM ใหญ่กว่าความเร็ว</string>
     <string name="watch_dial_rotation">การหมุนหน้าปัด</string>

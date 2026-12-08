@@ -765,6 +765,8 @@
     <string name="watch_pwm_both">Cả hai</string>
     <string name="watch_show_speed_unit">Nhãn đơn vị tốc độ</string>
     <string name="watch_show_speed_unit_desc">Hiện nhãn đơn vị cạnh con số tốc độ lớn.</string>
+    <string name="watch_show_clock">Đồng hồ</string>
+    <string name="watch_show_clock_desc">Hiện giờ trên đồng hồ, theo định dạng 12 hoặc 24 giờ của đồng hồ.</string>
     <string name="watch_prioritize_pwm">Ưu tiên PWM</string>
     <string name="watch_prioritize_pwm_desc">Hiện thanh và số PWM lớn hơn tốc độ.</string>
     <string name="watch_dial_rotation">Xoay mặt đồng hồ</string>

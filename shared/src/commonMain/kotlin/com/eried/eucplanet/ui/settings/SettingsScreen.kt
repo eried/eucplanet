@@ -7379,6 +7379,13 @@ private fun WatchTab(
                 onCheckedChange = { viewModel.updateWatchShowSpeedUnit(it) }
             )
 
+            SwitchSettingWithDesc(
+                label = stringResource(Res.string.watch_show_clock),
+                description = stringResource(Res.string.watch_show_clock_desc),
+                checked = settings.watchShowClock,
+                onCheckedChange = { viewModel.updateWatchShowClock(it) }
+            )
+
             // Dial rotation is Wear-OS-only: the Connect IQ Dc API has no
             // native transform matrix, so a rotated dial would need an
             // offscreen-bitmap-and-rotate path on Garmin that we haven't

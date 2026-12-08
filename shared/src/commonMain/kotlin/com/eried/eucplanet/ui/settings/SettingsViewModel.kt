@@ -834,6 +834,7 @@ class SettingsViewModel(
     fun updateWatchShowWatchBattery(v: Boolean) = update { copy(watchShowWatchBattery = v) }
     fun updateWatchPwmDisplay(v: String) = update { copy(watchPwmDisplay = v) }
     fun updateWatchShowSpeedUnit(v: Boolean) = update { copy(watchShowSpeedUnit = v) }
+    fun updateWatchShowClock(v: Boolean) = update { copy(watchShowClock = v) }
     fun updateWatchPrioritizePwm(v: Boolean) = update { copy(watchPrioritizePwm = v) }
     fun updateWatchDialRotationDeg(v: Int) = update { copy(watchDialRotationDeg = v.coerceIn(-90, 90)) }
     fun updateWatchStem1Click(action: String) = update { copy(watchStem1Click = action) }

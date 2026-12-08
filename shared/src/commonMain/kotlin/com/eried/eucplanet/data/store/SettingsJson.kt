@@ -339,6 +339,7 @@ object SettingsJson {
         put("watchShowWatchBattery", s.watchShowWatchBattery)
         put("watchPwmDisplay", s.watchPwmDisplay)
         put("watchShowSpeedUnit", s.watchShowSpeedUnit)
+        put("watchShowClock", s.watchShowClock)
         put("watchEnableGpsSpeed", s.watchEnableGpsSpeed)
         put("watchStem1Click", s.watchStem1Click)
         put("watchStem1Hold", s.watchStem1Hold)
@@ -815,6 +816,7 @@ object SettingsJson {
         watchShowWatchBattery = j.optBoolean("watchShowWatchBattery", base.watchShowWatchBattery),
         watchPwmDisplay = j.optString("watchPwmDisplay", base.watchPwmDisplay),
         watchShowSpeedUnit = j.optBoolean("watchShowSpeedUnit", base.watchShowSpeedUnit),
+        watchShowClock = j.optBoolean("watchShowClock", base.watchShowClock),
         watchEnableGpsSpeed = j.optBoolean("watchEnableGpsSpeed", base.watchEnableGpsSpeed),
         watchStem1Click = j.optString("watchStem1Click", base.watchStem1Click),
         watchStem1Hold = j.optString("watchStem1Hold", base.watchStem1Hold),

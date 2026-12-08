@@ -784,6 +784,8 @@
     <string name="watch_pwm_both">Και τα δύο</string>
     <string name="watch_show_speed_unit">Μονάδα ταχύτητας</string>
     <string name="watch_show_speed_unit_desc">Εμφανίζει τη μονάδα δίπλα στον μεγάλο αριθμό ταχύτητας.</string>
+    <string name="watch_show_clock">Ώρα</string>
+    <string name="watch_show_clock_desc">Εμφανίζει την ώρα στο ρολόι, στη δική του μορφή 12 ή 24 ωρών.</string>
     <string name="watch_prioritize_pwm">Προτεραιότητα στο PWM</string>
     <string name="watch_prioritize_pwm_desc">Η μπάρα και ο αριθμός PWM γίνονται μεγαλύτερα από την ταχύτητα.</string>
     <string name="watch_dial_rotation">Περιστροφή καντράν</string>

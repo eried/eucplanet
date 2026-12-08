@@ -61,6 +61,8 @@ class EucPlanetView extends WatchUi.View {
     private var _semiOctagon as Lang.Boolean = false;
     //! Battery icon size (px); the bitmaps are 24x24.
     const BATT_ICON = 24;
+    //! Venu Sq and other rectangular screens: the clock goes in a corner.
+    private var _rectangle as Lang.Boolean = false;
 
     function initialize() {
         View.initialize();
@@ -71,6 +73,8 @@ class EucPlanetView extends WatchUi.View {
         // top-right sub-circle. Detect once so the per-frame draw can branch.
         _semiOctagon =
             (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON);
+        _rectangle =
+            (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE);
         // Cache bitmap resources so the per-frame redraw doesn't keep
         // re-resolving the resource handle.
         _iconHorn = WatchUi.loadResource(Rez.Drawables.IconHorn);
@@ -129,6 +133,7 @@ class EucPlanetView extends WatchUi.View {
             "wwb" => true,
             "wpd" => "BOTH",
             "wsu" => true,
+            "wclk" => false,
             "wpp" => false,
             "wrot" => 0,
             "wgb" => true,
@@ -239,6 +244,9 @@ class EucPlanetView extends WatchUi.View {
         // Main dial. Drawn regardless of wheel-connection state; the
         // wheel telemetry naturally zeros out when disconnected.
         SpeedGauge.draw(dc, s, _semiOctagon);
+        if (s.showClock && !_semiOctagon) {
+            drawClock(dc);
+        }
 
         // Order matters: PWM under speed, battery row under PWM, horn/light
         // at the bottom. All in the inner safe area so they don't clip the
@@ -258,6 +266,64 @@ class EucPlanetView extends WatchUi.View {
         if (s.navActive) {
             drawNavOverlay(dc, s);
         }
+    }
+
+    //! The watch's own time, in its own 12/24 h setting, when the rider
+    //! turns the clock on. Round screens: centred between the arc's top and
+    //! the speed digits, left out when there's no room. Rectangular screens
+    //! (Venu Sq): too little room under the arc, so it goes in the top-right
+    //! corner, clear of the dial's outer band and the rounded screen corner.
+    //! The Instinct's lens window covers that space, so the caller skips it.
+    private function drawClock(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var t = System.getClockTime();
+        var hr = t.hour;
+        var txt;
+        if (System.getDeviceSettings().is24Hour) {
+            txt = hr.format("%02d") + ":" + t.min.format("%02d");
+        } else {
+            hr = hr % 12;
+            if (hr == 0) { hr = 12; }
+            txt = hr.format("%d") + ":" + t.min.format("%02d");
+        }
+        dc.setColor(Palette.fg(Graphics.COLOR_WHITE), Graphics.COLOR_TRANSPARENT);
+
+        if (_rectangle) {
+            // Garmin doesn't report the corner radius; the Venu Sq 2's is
+            // about 12% of the width. m keeps the box's top-right point 3 px
+            // inside that rounded corner.
+            var cornerR = (w * 12) / 100;
+            var m = cornerR - ((cornerR - 3) * 707) / 1000;
+            var outerR = SpeedGauge.lastOuterR + 4;
+            var fonts = [Graphics.FONT_TINY, Graphics.FONT_XTINY];
+            for (var i = 0; i < fonts.size(); i += 1) {
+                var f = fonts[i];
+                var x0 = w - m - dc.getTextWidthInPixels(txt, f);
+                var y1 = m + Graphics.getFontHeight(f);
+                // The box's point nearest the dial centre must clear the dial.
+                var nx = (x0 > SpeedGauge.lastCx ? x0 : SpeedGauge.lastCx) - SpeedGauge.lastCx;
+                var ny = y1 - SpeedGauge.lastCy;
+                if (nx * nx + ny * ny >= outerR * outerR) {
+                    dc.drawText(w - m, m, f, txt, Graphics.TEXT_JUSTIFY_RIGHT);
+                    return;
+                }
+            }
+            return;
+        }
+
+        // Centre it between the arc's inner edge (at the clock's half width)
+        // and the numeral's top; a fixed 20% height touched the digits on
+        // the 454 px Forerunner 965.
+        var font = Graphics.FONT_XTINY;
+        var halfW = dc.getTextWidthInPixels(txt, font) / 2 + 2;
+        var r = SpeedGauge.lastInnerR - 2;
+        var top = SpeedGauge.lastCy - Math.sqrt((r * r - halfW * halfW).toFloat()).toNumber();
+        // No room: leave it out rather than touch the arc or the speed.
+        var glyphH = Graphics.getFontAscent(font) - Graphics.getFontDescent(font);
+        if (SpeedGauge.lastNumTop - top < glyphH + 6) { return; }
+        var y = (top + SpeedGauge.lastNumTop) / 2;
+        dc.drawText(w / 2, y, font, txt,
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     //! Center-aligned text with line-break support. CIQ's drawText doesn't

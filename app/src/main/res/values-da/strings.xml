@@ -582,6 +582,8 @@
     <string name="watch_pwm_both">Begge</string>
     <string name="watch_show_speed_unit">Fartenhed</string>
     <string name="watch_show_speed_unit_desc">Vis enheden ved siden af det store farttal.</string>
+    <string name="watch_show_clock">Ur</string>
+    <string name="watch_show_clock_desc">Viser klokkeslættet på uret i urets eget 12- eller 24-timers format.</string>
     <string name="watch_prioritize_pwm">Prioritér PWM</string>
     <string name="watch_prioritize_pwm_desc">Gør PWM-bjælken og -tallet større end farten.</string>
     <string name="watch_dial_rotation">Urskivens rotation</string>

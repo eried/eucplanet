@@ -45,6 +45,7 @@ internal object GarminKeys {
     const val OPT_SHOW_WATCH_BATT = "wwb"
     const val OPT_PWM_DISPLAY = "wpd"
     const val OPT_SHOW_SPEED_UNIT = "wsu"
+    const val OPT_SHOW_CLOCK = "wclk"
     const val OPT_PRIORITIZE_PWM = "wpp"
     const val OPT_DIAL_ROTATION = "wrot"
     const val OPT_GAUGE_BAND = "wgb"
