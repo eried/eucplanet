@@ -343,10 +343,11 @@
     <string name="voice_music_listening_desc">La reconnaissance se fait sur le téléphone quand c\'est possible, sans compte. Les mots sont comparés aux commandes de l\'application.</string>
     <string name="voice_cue_beep">Bip</string>
     <string name="voice_cue_spoken">Voix</string>
-    <string name="voice_cue_off">Aucun</string>
+    <string name="voice_cue_off">Désactivé</string>
     <string name="voice_cue_listening">Je vous écoute</string>
     <string name="voice_unknown_cue">Quand rien ne correspond</string>
     <string name="voice_unknown_message">Message</string>
+    <string name="voice_unknown_none">Rien</string>
     <string name="voice_recognition_language">Langue des commandes</string>
     <string name="voice_recognition_desc">La langue dans laquelle vous parlez. Suit la voix si vous ne choisissez rien.</string>
     <string name="voice_recognition_follow">Comme la voix</string>

@@ -347,6 +347,7 @@
     <string name="voice_cue_listening">듣고 있습니다</string>
     <string name="voice_unknown_cue">이해하지 못했을 때</string>
     <string name="voice_unknown_message">메시지</string>
+    <string name="voice_unknown_none">없음</string>
     <string name="voice_recognition_language">명령 언어</string>
     <string name="voice_recognition_desc">명령을 말할 때 쓰는 언어입니다. 따로 선택하지 않으면 음성 언어를 따릅니다.</string>
     <string name="voice_recognition_follow">음성과 동일</string>

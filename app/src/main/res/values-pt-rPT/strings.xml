@@ -326,6 +326,7 @@
     <string name="voice_cue_listening">A ouvir</string>
     <string name="voice_unknown_cue">Quando não percebe</string>
     <string name="voice_unknown_message">Mensagem</string>
+    <string name="voice_unknown_none">Nada</string>
     <string name="voice_recognition_language">Idioma dos comandos</string>
     <string name="voice_recognition_desc">O idioma em que diz os comandos. Segue a voz, a não ser que escolha um.</string>
     <string name="voice_recognition_follow">Igual à voz</string>
@@ -924,7 +925,7 @@
     <string name="units_label">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
-    <string name="units_custom">Próprio</string>
+    <string name="units_custom">Misto</string>
     <string name="units_temperature">Temperatura</string>
     <string name="units_speed">Velocidade</string>
     <string name="tpms_forget">Esquecer</string>
@@ -2431,7 +2432,7 @@
     <string name="share_leave_first">Saia primeiro do grupo atual</string>
     <string name="share_join_title">Entrar no grupo</string>
     <string name="share_identity_anon">Anónimo</string>
-    <string name="share_identity_session">Personalizado</string>
+    <string name="share_identity_session">Alcunha</string>
     <string name="share_identity_profile">Perfil</string>
     <string name="share_name_label">Nome</string>
     <string name="share_start">Começar a partilhar</string>
@@ -2688,7 +2689,7 @@
     <string name="horn_section">Buzina</string>
     <string name="horn_mode_label">Modo</string>
     <string name="horn_mode_wheel">Predefinido</string>
-    <string name="horn_mode_sound">Personalizado</string>
+    <string name="horn_mode_sound">Meu som</string>
     <string name="horn_mode_both">Misto</string>
     <string name="horn_mode_hint">Personalizado toca o seu próprio som no telemóvel. Misto junta-o à buzina da roda, para um altifalante externo. Se o telemóvel não o conseguir tocar, soa a buzina da roda.</string>
     <string name="horn_sound_current">Som: %1$s</string>

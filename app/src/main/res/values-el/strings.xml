@@ -326,6 +326,7 @@
     <string name="voice_cue_listening">Ακούω</string>
     <string name="voice_unknown_cue">Όταν δεν γίνεται κατανοητό</string>
     <string name="voice_unknown_message">Μήνυμα</string>
+    <string name="voice_unknown_none">Τίποτα</string>
     <string name="voice_recognition_language">Γλώσσα εντολών</string>
     <string name="voice_recognition_desc">Η γλώσσα στην οποία λέτε τις εντολές. Ακολουθεί τη φωνή, εκτός αν επιλέξετε άλλη.</string>
     <string name="voice_recognition_follow">Ίδια με τη φωνή</string>
@@ -2686,7 +2687,7 @@
     <string name="horn_section">Κόρνα</string>
     <string name="horn_mode_label">Λειτουργία</string>
     <string name="horn_mode_wheel">Προεπιλογή</string>
-    <string name="horn_mode_sound">Προσαρμοσμένη</string>
+    <string name="horn_mode_sound">Δικός μου</string>
     <string name="horn_mode_both">Μίξη</string>
     <string name="horn_mode_hint">Η Προσαρμοσμένη παίζει τον δικό σας ήχο στο τηλέφωνο. Η Μίξη τον προσθέτει στην κόρνα του μονότροχου, για εξωτερικό ηχείο. Αν το τηλέφωνο δεν μπορεί να τον παίξει, ακούγεται η κόρνα του μονότροχου.</string>
     <string name="horn_sound_current">Ήχος: %1$s</string>

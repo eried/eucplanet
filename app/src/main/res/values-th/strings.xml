@@ -312,6 +312,7 @@
     <string name="voice_cue_listening">กำลังฟัง</string>
     <string name="voice_unknown_cue">เมื่อฟังไม่เข้าใจ</string>
     <string name="voice_unknown_message">ข้อความ</string>
+    <string name="voice_unknown_none">ไม่มี</string>
     <string name="voice_recognition_language">ภาษาของคำสั่ง</string>
     <string name="voice_recognition_desc">ภาษาที่คุณใช้พูดคำสั่ง จะใช้ตามภาษาเสียงพูดหากคุณไม่ได้เลือก</string>
     <string name="voice_recognition_follow">เหมือนเสียงพูด</string>
