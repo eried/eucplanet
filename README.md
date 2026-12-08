@@ -230,8 +230,7 @@ the few things marked <sub>Android only</sub> above are not on the iPhone yet.
 On a Garmin watch or Edge, install the EUC Planet app straight from the
 [Connect IQ Store](https://apps.garmin.com/apps/14c2d086-fcb5-4042-bd5b-034519d18a71).
 On an Amazfit watch, open the store in the Zepp app on your phone and search for
-EUC Planet. The store lists the Balance and T-Rex 3; any other round Zepp OS 4 or 5
-watch installs it through developer mode, see [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md#install).
+EUC Planet. Setup is in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md#install).
 
 Build from source:
 
