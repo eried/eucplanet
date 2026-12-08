@@ -1375,6 +1375,7 @@
     <string name="voice_cue_listening">Jeg lytter</string>
     <string name="voice_unknown_cue">Når jeg ikke forstår</string>
     <string name="voice_unknown_message">Melding</string>
+    <string name="voice_unknown_none">Ingenting</string>
     <string name="voice_recognition_language">Kommandospråk</string>
     <string name="voice_recognition_desc">Språket du gir kommandoer på. Følger stemmen med mindre du velger et annet.</string>
     <string name="voice_recognition_follow">Samme som stemmen</string>

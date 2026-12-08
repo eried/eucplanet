@@ -343,10 +343,11 @@
     <string name="voice_music_listening_desc">Tanıma mümkün olduğunda telefonda çalışır, hesap gerekmez. Sözcükler uygulamanın komutlarıyla eşleştirilir.</string>
     <string name="voice_cue_beep">Bip</string>
     <string name="voice_cue_spoken">Ses</string>
-    <string name="voice_cue_off">Yok</string>
+    <string name="voice_cue_off">Kapalı</string>
     <string name="voice_cue_listening">Dinliyorum</string>
     <string name="voice_unknown_cue">Anlaşılmadığında</string>
     <string name="voice_unknown_message">Mesaj</string>
+    <string name="voice_unknown_none">Hiçbir şey</string>
     <string name="voice_recognition_language">Komut dili</string>
     <string name="voice_recognition_desc">Komutları söylediğiniz dil. Seçmezseniz sesin diliyle aynı olur.</string>
     <string name="voice_recognition_follow">Sesle aynı</string>
@@ -834,7 +835,7 @@
     <string name="engine_idle_label">Park halinde</string>
     <string name="engine_idle_always">Her zaman rölantide</string>
     <string name="engine_idle_fade">Giderek kıs</string>
-    <string name="engine_idle_moving">Yalnızca hareket ederken</string>
+    <string name="engine_idle_moving">Sadece sürüşte</string>
     <string name="engine_decel_label">Yavaşlama karakteri</string>
     <string name="engine_decel_smooth">Yumuşak</string>
     <string name="engine_decel_standard">Standart</string>

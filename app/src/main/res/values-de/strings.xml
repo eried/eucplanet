@@ -347,6 +347,7 @@
     <string name="voice_cue_listening">Ich höre zu</string>
     <string name="voice_unknown_cue">Wenn nicht verstanden</string>
     <string name="voice_unknown_message">Meldung</string>
+    <string name="voice_unknown_none">Nichts</string>
     <string name="voice_recognition_language">Sprache der Befehle</string>
     <string name="voice_recognition_desc">Die Sprache, in der du sprichst. Folgt der Stimme, wenn du keine wählst.</string>
     <string name="voice_recognition_follow">Wie die Stimme</string>

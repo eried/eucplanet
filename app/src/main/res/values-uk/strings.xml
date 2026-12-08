@@ -346,7 +346,8 @@
     <string name="voice_cue_off">Вимк</string>
     <string name="voice_cue_listening">Слухаю</string>
     <string name="voice_unknown_cue">Коли не зрозуміло</string>
-    <string name="voice_unknown_message">Повідомлення</string>
+    <string name="voice_unknown_message">Фраза</string>
+    <string name="voice_unknown_none">Нічого</string>
     <string name="voice_recognition_language">Мова команд</string>
     <string name="voice_recognition_desc">Мова, якою ви вимовляєте команди. Якщо не вибрано, збігається з мовою голосу.</string>
     <string name="voice_recognition_follow">Як у голосу</string>

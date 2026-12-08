@@ -336,6 +336,7 @@
     <string name="voice_cue_listening">Počúvam</string>
     <string name="voice_unknown_cue">Keď nerozumie</string>
     <string name="voice_unknown_message">Správa</string>
+    <string name="voice_unknown_none">Nič</string>
     <string name="voice_recognition_language">Jazyk príkazov</string>
     <string name="voice_recognition_desc">Jazyk, v ktorom hovoríte príkazy. Riadi sa hlasom, ak nevyberiete iný.</string>
     <string name="voice_recognition_follow">Ako hlas</string>

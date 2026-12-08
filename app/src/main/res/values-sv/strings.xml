@@ -347,6 +347,7 @@
     <string name="voice_cue_listening">Jag lyssnar</string>
     <string name="voice_unknown_cue">När inget uppfattas</string>
     <string name="voice_unknown_message">Meddelande</string>
+    <string name="voice_unknown_none">Inget</string>
     <string name="voice_recognition_language">Språk för kommandon</string>
     <string name="voice_recognition_desc">Språket du säger kommandon på. Följer rösten om du inte väljer ett.</string>
     <string name="voice_recognition_follow">Samma som rösten</string>

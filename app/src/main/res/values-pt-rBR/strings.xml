@@ -347,6 +347,7 @@
     <string name="voice_cue_listening">Ouvindo</string>
     <string name="voice_unknown_cue">Quando não entende</string>
     <string name="voice_unknown_message">Mensagem</string>
+    <string name="voice_unknown_none">Nada</string>
     <string name="voice_recognition_language">Idioma dos comandos</string>
     <string name="voice_recognition_desc">O idioma em que você fala. Segue a voz se nenhum for escolhido.</string>
     <string name="voice_recognition_follow">Igual à voz</string>
@@ -685,7 +686,7 @@
     <string name="units_label">Unidades</string>
     <string name="units_metric">Métrico</string>
     <string name="units_imperial">Imperial</string>
-    <string name="units_custom">Próprio</string>
+    <string name="units_custom">Misto</string>
     <string name="units_temperature">Temperatura</string>
     <string name="units_speed">Velocidade</string>
     <string name="tpms_forget">Esquecer</string>
@@ -2772,7 +2773,7 @@
     <string name="horn_section">Buzina</string>
     <string name="horn_mode_label">Modo</string>
     <string name="horn_mode_wheel">Padrão</string>
-    <string name="horn_mode_sound">Próprio</string>
+    <string name="horn_mode_sound">Meu som</string>
     <string name="horn_mode_both">Mistura</string>
     <string name="horn_mode_hint">Próprio toca o seu som no celular. Mistura toca junto com a buzina da roda, para um alto-falante externo. Se o celular não conseguir tocar, a buzina da roda toca no lugar.</string>
     <string name="horn_sound_current">Som: %1$s</string>
