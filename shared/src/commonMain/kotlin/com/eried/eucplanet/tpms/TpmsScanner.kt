@@ -289,6 +289,11 @@ class TpmsScanner(
                     ?: LyTpmsDecoder.pressureKpa(id, raw, result.address)
             }
         }
+        // The "BR" caps say who they are by name and service, not company id.
+        if (PechamTpmsDecoder.isSensor(result)) {
+            isKnownSensor = true
+            if (decoded == null) decoded = PechamTpmsDecoder.pressureKpa(result)
+        }
         val svc = HashMap<String, String>()
         result.serviceData.forEach { (uuid, bytes) -> svc[uuid] = bytes.toHex() }
         // Advertised service UUIDs, which carry no payload of their own but
@@ -369,6 +374,10 @@ class TpmsScanner(
                         tpms.submitPairedState(address, LyTpmsDecoder.state(id, raw, address))
                         break
                     }
+                }
+                PechamTpmsDecoder.temperatureC(result)?.let { t ->
+                    tpms.submitPairedTemp(address, t)
+                    tpms.submitPairedVolts(address, PechamTpmsDecoder.batteryVolts(result))
                 }
             }
             // Found it, so stop looking. Flic ends its scan on pair, and a
