@@ -68,7 +68,9 @@ internal object IosWatchBridge {
         while (true) {
             val settings = IosAppGraph.settings.currentOrLoad()
             val every = WatchWire.publishIntervalMsFor(settings.watchUpdateRate)
-            if (!s.paired || !s.watchAppInstalled) {
+            // Reachable means the watch app is open: the simulator can say
+            // "not installed" for a watch app it runs.
+            if (!s.paired || (!s.watchAppInstalled && !s.reachable)) {
                 lastConnected = null
                 delay(5_000)
                 continue
@@ -113,7 +115,7 @@ internal object IosWatchBridge {
                     s.sendMessage(message, replyHandler = null, errorHandler = null)
                 }
                 // The context is what the watch finds when it opens; iOS paces it, so not every tick.
-                if (!s.reachable || now - lastContext >= WatchWire.IDLE_PUBLISH_INTERVAL_MS) {
+                if (s.watchAppInstalled && (!s.reachable || now - lastContext >= WatchWire.IDLE_PUBLISH_INTERVAL_MS)) {
                     lastContext = now
                     s.updateApplicationContext(message, error = null)
                 }
@@ -146,6 +148,14 @@ internal object IosWatchBridge {
         }
 
         override fun sessionDidBecomeInactive(session: WCSession) = Unit
+
+        override fun sessionWatchStateDidChange(session: WCSession) {
+            Log.i(TAG, "watch state paired=${session.paired} installed=${session.watchAppInstalled}")
+        }
+
+        override fun sessionReachabilityDidChange(session: WCSession) {
+            Log.i(TAG, "reachable=${session.reachable}")
+        }
 
         // A watch switch: activate again for the new one.
         override fun sessionDidDeactivate(session: WCSession) = session.activateSession()
