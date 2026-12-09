@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Θερμ.";
 "watch_trip_label" = "Διαδρομή";
+"watch_voltage_label" = "Τάση";
+"watch_current_label" = "Ρεύμα";
+"watch_power_label" = "Ισχύς";
+"watch_torque_label" = "Ροπή";

@@ -1,22 +1,87 @@
 import SwiftUI
 import WatchKit
 
-/// The dial, then the buttons and details a swipe down, as the Wear OS
-/// app's main screen and details page.
+/// The Wear OS app's screens on the Apple Watch (wear/.../ui/components):
+/// the dial (MainScreen: speed gauge, PWM, batteries, horn and light), the
+/// details page a swipe down (DetailsScreen), and the navigation turn over
+/// both while a route runs. Same colours, thresholds and switches.
 struct WatchRootView: View {
     @ObservedObject var model: WatchModel
 
     var body: some View {
-        TabView {
-            DialView(model: model)
-            ControlsView(model: model)
+        ZStack {
+            TabView {
+                DialView(model: model)
+                DetailsView(model: model)
+            }
+            .tabViewStyle(.verticalPage)
+            if model.navShowing {
+                NavView(model: model)
+                    .transition(.opacity)
+            }
         }
-        .tabViewStyle(.verticalPage)
+        .animation(.easeInOut(duration: 0.25), value: model.navShowing)
     }
 }
 
-private extension WatchModel {
-    var accent: Color { Color(argbHex: string(WatchWire.accent)) ?? Color(red: 0.15, green: 0.78, blue: 0.85) }
+/// The phone's theme on the watch, as the Wear OS app's WatchColors: the
+/// phone packs it into "thm" (ThemeAccent.packForWatch), in this order;
+/// a missing or bad field keeps the Wear OS default.
+struct WatchPalette {
+    var background = Color.black
+    var text = Color.white
+    var track = Color(rgb: 0x2A2A2A)
+    var fill = Color(rgb: 0x66BB6A)
+    var warn = Color(rgb: 0xFFA726)
+    var danger = Color(rgb: 0xEF5350)
+    var battery = Color(rgb: 0x66BB6A)
+    var batteryLow = Color(rgb: 0xE53935)
+    var secondary = Color(rgb: 0x9AA0A6)
+    var disabled = Color(rgb: 0x606060)
+    var onAccent = Color.black
+    var gpsExternal = Color(rgb: 0xAB47BC)
+    var gpsPhone = Color(rgb: 0x4FC3F7)
+    var accent = Color(rgb: 0x26C6DA)
+
+    init() {}
+
+    init(packed: String) {
+        let f = packed.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        func c(_ i: Int, _ fallback: Color) -> Color {
+            i < f.count ? (Color(argbHex: f[i]) ?? fallback) : fallback
+        }
+        let d = WatchPalette()
+        // watchOS draws its clock and page dots in white, whatever the app's
+        // background: a light phone theme keeps the dark ground, its track
+        // and its greys, and still lends its accent and gauge colours.
+        let bg = c(0, d.background)
+        if bg.isLight {
+            onAccent = c(12, d.onAccent)
+        } else {
+            background = bg
+            text = c(9, d.text)
+            track = c(3, d.track)
+            secondary = c(10, d.secondary)
+            disabled = c(11, d.disabled)
+            onAccent = c(12, d.onAccent)
+        }
+        fill = c(4, d.fill)
+        warn = c(5, d.warn)
+        danger = c(6, d.danger)
+        battery = c(7, d.battery)
+        batteryLow = c(8, d.batteryLow)
+        gpsExternal = c(14, d.gpsExternal)
+        gpsPhone = c(15, d.gpsPhone)
+        accent = c(16, d.accent)
+    }
+}
+
+extension WatchModel {
+    var palette: WatchPalette { WatchPalette(packed: string(WatchWire.theme)) }
+
+    /// The phone's theme accent (its primary colour).
+    var customAccent: Color? { Color(argbHex: string(WatchWire.accent)) }
+    var accent: Color { customAccent ?? palette.accent }
 
     /// The phone sends km/h; the rider's unit converts it here, as on Wear OS.
     var speedFactor: Double {
@@ -36,66 +101,262 @@ private extension WatchModel {
         default: return String(localized: "watch_speed_unit")
         }
     }
+
+    var navShowing: Bool { phoneHere && bool(WatchWire.navActive) }
+
+    /// The speed band's colour at this share of the gauge, as SpeedGauge:
+    /// with the band on its tiers win, else the custom accent, else green.
+    func speedColor(_ fraction: Double) -> Color {
+        if bool(WatchWire.gaugeBand, true) {
+            let orange = min(max(intOr(WatchWire.gaugeOrange, 65), 5), 95)
+            let red = min(max(intOr(WatchWire.gaugeRed, 85), orange + 4), 95)
+            if fraction * 100 >= Double(red) { return palette.danger }
+            if fraction * 100 >= Double(orange) { return palette.warn }
+            return palette.fill
+        }
+        return customAccent ?? palette.fill
+    }
+
+    /// PWM's colour: orange from 60 %, red from 80 %, as the phone dashboard.
+    func pwmColor(_ pwm: Double) -> Color {
+        if pwm >= 80 { return palette.danger }
+        if pwm >= 60 { return palette.warn }
+        return customAccent ?? palette.fill
+    }
+
+    func intOr(_ key: String, _ fallback: Int) -> Int {
+        (state[key] as? NSNumber)?.intValue ?? fallback
+    }
 }
+
+// MARK: - Dial
 
 struct DialView: View {
     @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
 
     var body: some View {
-        let connected = model.wheelConnected
-        let speed = model.float(WatchWire.speed) * model.speedFactor
-        let maxSpeed = max(model.float(WatchWire.maxSpeed) * model.speedFactor, 1)
-        let fraction = connected ? min(max(speed / maxSpeed, 0), 1) : 0
         GeometryReader { geo in
-            let size = min(geo.size.width, geo.size.height)
+            let w = geo.size.width
+            let h = geo.size.height
+            let dim = min(w, h)
+            let live = model.wheelConnected
+            let kmh = live ? model.float(WatchWire.speed) : 0
+            let maxKmh = max(model.float(WatchWire.maxSpeed), 1)
+            let fraction = min(max(kmh / maxKmh, 0), 1)
+            let gps = model.state[WatchWire.gpsSpeed] as? NSNumber
             ZStack {
-                Gauge270(fraction: 1, color: .gray.opacity(0.25), width: size * 0.07)
-                Gauge270(fraction: fraction, color: gaugeColor(fraction), width: size * 0.07)
-                VStack(spacing: 0) {
-                    // No dial clock for the phone's Clock switch ("wclk"):
-                    // watchOS shows the time in every app's top corner.
-                    Text(header)
-                        .font(.system(size: size * 0.08, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Text(connected ? String(Int(speed.rounded())) : "--")
-                        .font(.system(size: size * 0.36, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(connected ? model.accent : .secondary)
-                        .minimumScaleFactor(0.5)
-                    if model.bool(WatchWire.showSpeedUnit, true) {
-                        Text(model.speedUnitLabel)
-                            .font(.system(size: size * 0.08))
-                            .foregroundStyle(.secondary)
-                    }
-                    // The batteries as on Wear OS: the wheel's while it is
-                    // connected, the phone's while it is sending, the watch's own.
-                    HStack(spacing: size * 0.04) {
-                        if connected && model.bool(WatchWire.showWheelBattery, true) {
-                            Label("\(Int(model.float(WatchWire.battery)))%", systemImage: "battery.75percent")
-                        }
-                        // Below 0 the phone does not know its level (no battery, as on the simulator).
-                        if model.phoneHere && model.bool(WatchWire.showPhoneBattery, true) && model.float(WatchWire.phoneBattery) >= 0 {
-                            Label("\(Int(model.float(WatchWire.phoneBattery)))%", systemImage: "iphone")
-                        }
-                        if model.bool(WatchWire.showWatchBattery, true), let pct = watchBatteryPercent {
-                            Label("\(pct)%", systemImage: "applewatch")
-                        }
-                    }
-                    .font(.system(size: size * 0.07, weight: .semibold))
-                    .labelStyle(.titleAndIcon)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.top, size * 0.02)
-                    if connected {
-                        Text("\(String(localized: "watch_pwm_label")) \(Int(model.float(WatchWire.pwm)))%")
-                            .font(.system(size: size * 0.08, weight: .semibold))
+                SpeedArc(
+                    pal: model.palette,
+                    fraction: fraction,
+                    color: model.phoneHere ? model.speedColor(fraction) : pal.disabled,
+                    showBand: model.bool(WatchWire.gaugeBand, true),
+                    orangePct: model.intOr(WatchWire.gaugeOrange, 65),
+                    redPct: model.intOr(WatchWire.gaugeRed, 85),
+                    gpsFraction: gps.map { min(max($0.doubleValue / maxKmh, 0), 1) },
+                    gpsColor: model.string(WatchWire.gpsSource) == "EXTERNAL" ? pal.gpsExternal : pal.gpsPhone
+                )
+                .frame(width: dim, height: dim)
+                .position(x: w / 2, y: h / 2)
+
+                VStack(spacing: dim * 0.012) {
+                    SpeedReadout(model: model, kmh: kmh, fraction: fraction, live: live, dim: dim)
+                    PwmRow(model: model, live: live, dim: dim)
+                    BatteryRow(model: model, live: live, dim: dim)
+                    if !live {
+                        Text(model.phoneHere
+                             ? String(localized: "watch_disconnected")
+                             : String(localized: "watch_map_phone_disconnected"))
+                            .font(.system(size: dim * 0.065, weight: .medium))
+                            .foregroundStyle(pal.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                     }
                 }
+                .frame(width: dim * 0.78)
+                .position(x: w / 2, y: h / 2 - dim * 0.05)
+
+                ActionButtons(model: model, dim: dim)
+                    .position(x: w / 2, y: h / 2 + dim * 0.36)
             }
-            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .padding(4)
+        .background(pal.background)
+        .ignoresSafeArea()
+    }
+}
+
+/// The 260 degree gauge of the Wear OS dial: track, the speed arc, the thin
+/// colour band outside it, the ticks and the GPS speed dot.
+struct SpeedArc: View {
+    let pal: WatchPalette
+    let fraction: Double
+    let color: Color
+    let showBand: Bool
+    let orangePct: Int
+    let redPct: Int
+    let gpsFraction: Double?
+    let gpsColor: Color
+
+    private let start = 140.0
+    private let sweep = 260.0
+
+    var body: some View {
+        Canvas { ctx, size in
+            let dim = min(size.width, size.height)
+            let thick = dim * 0.05
+            let radius = dim / 2 - thick - dim * 0.025
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+
+            func arc(_ r: CGFloat, _ from: Double, _ length: Double) -> Path {
+                var p = Path()
+                p.addArc(center: c, radius: r, startAngle: .degrees(from), endAngle: .degrees(from + length), clockwise: false)
+                return p
+            }
+            func point(_ r: CGFloat, _ deg: Double) -> CGPoint {
+                let a = deg * .pi / 180
+                return CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+            }
+
+            ctx.stroke(arc(radius, start, sweep), with: .color(pal.track),
+                       style: StrokeStyle(lineWidth: thick, lineCap: .round))
+            if showBand {
+                let band = thick * 0.35
+                let bandR = radius + thick * 0.55 + band * 0.5
+                let o = min(max(Double(orangePct) / 100, 0.05), 0.95)
+                let r = min(max(Double(redPct) / 100, o + 0.04), 0.95)
+                let style = StrokeStyle(lineWidth: band, lineCap: .butt)
+                ctx.stroke(arc(bandR, start, sweep * o), with: .color(pal.fill.opacity(0.65)), style: style)
+                ctx.stroke(arc(bandR, start + sweep * o, sweep * (r - o)), with: .color(pal.warn.opacity(0.65)), style: style)
+                ctx.stroke(arc(bandR, start + sweep * r, sweep * (1 - r)), with: .color(pal.danger.opacity(0.65)), style: style)
+            }
+            if fraction * sweep > 0.5 {
+                ctx.stroke(arc(radius, start, sweep * fraction), with: .color(color),
+                           style: StrokeStyle(lineWidth: thick, lineCap: .round))
+            }
+            if let g = gpsFraction {
+                let p = point(radius, start + sweep * g)
+                let dot = thick * 0.45
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - dot * 1.45, y: p.y - dot * 1.45, width: dot * 2.9, height: dot * 2.9)), with: .color(.black))
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - dot, y: p.y - dot, width: dot * 2, height: dot * 2)), with: .color(gpsColor))
+            }
+            for i in stride(from: 0, through: 24, by: 4) {
+                let deg = start + sweep * Double(i) / 24
+                let major = i % 8 == 0
+                var tick = Path()
+                tick.move(to: point(radius + thick * 0.1, deg))
+                tick.addLine(to: point(radius + thick * 0.7, deg))
+                ctx.stroke(tick, with: .color(pal.secondary.opacity(major ? 1 : 0.35)), lineWidth: major ? 1.5 : 0.8)
+            }
+        }
+    }
+}
+
+/// The speed with its unit to the right; an invisible copy of the unit on
+/// the left keeps the digits centred, as on Wear OS.
+struct SpeedReadout: View {
+    @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
+    let kmh: Double
+    let fraction: Double
+    let live: Bool
+    let dim: CGFloat
+
+    var body: some View {
+        let prioritize = model.bool(WatchWire.prioritizePwm)
+        let size = dim * (prioritize ? 0.17 : 0.27)
+        let showUnit = model.bool(WatchWire.showSpeedUnit, true)
+        let unit = Text(model.speedUnitLabel)
+            .font(.system(size: dim * 0.07, weight: .medium))
+            .padding(.bottom, size * 0.14)
+        HStack(alignment: .lastTextBaseline, spacing: dim * 0.015) {
+            if showUnit { unit.hidden() }
+            Text(live ? String(Int((kmh * model.speedFactor).rounded())) : "--")
+                .font(.system(size: size, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(model.phoneHere ? model.speedColor(fraction) : pal.disabled)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if showUnit { unit.foregroundStyle(pal.secondary) }
+        }
+    }
+}
+
+/// PWM as a bar, a number or both (Settings, Watch, PWM indicator).
+struct PwmRow: View {
+    @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
+    let live: Bool
+    let dim: CGFloat
+
+    var body: some View {
+        let mode = model.string(WatchWire.pwmDisplay)
+        let showBar = mode != "NUMBERS"
+        let showNumber = mode != "BAR"
+        let prioritize = model.bool(WatchWire.prioritizePwm)
+        let pwm = live ? model.float(WatchWire.pwm) : 0
+        let color = live ? model.pwmColor(pwm) : pal.disabled
+        HStack(spacing: dim * 0.03) {
+            if showBar {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(pal.track)
+                        Capsule().fill(color).frame(width: g.size.width * min(max(pwm / 100, 0), 1))
+                    }
+                }
+                .frame(width: dim * (showNumber ? 0.42 : 0.56), height: dim * (prioritize ? 0.05 : 0.032))
+            }
+            if showNumber {
+                Text(live ? "\(Int(pwm.rounded()))%" : "--%")
+                    .font(.system(size: dim * (prioritize ? 0.16 : 0.075), weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(color)
+            }
+        }
+    }
+}
+
+/// The wheel's, the phone's and the watch's batteries, each behind its switch.
+struct BatteryRow: View {
+    @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
+    let live: Bool
+    let dim: CGFloat
+
+    var body: some View {
+        let font = Font.system(size: dim * 0.075, weight: .semibold)
+        HStack(spacing: dim * 0.045) {
+            if live && model.bool(WatchWire.showWheelBattery, true) {
+                item(Int(model.float(WatchWire.battery))) { WheelGlyph().frame(width: dim * 0.07, height: dim * 0.07) }
+            }
+            // Below 0 the phone does not know its level (no battery, as on the simulator).
+            if model.phoneHere && model.bool(WatchWire.showPhoneBattery, true) && model.float(WatchWire.phoneBattery) >= 0 {
+                item(Int(model.float(WatchWire.phoneBattery))) { Image(systemName: "iphone") }
+            }
+            if model.bool(WatchWire.showWatchBattery, true), let pct = watchBatteryPercent {
+                item(pct) { Image(systemName: "applewatch") }
+            }
+        }
+        .font(font)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func item<Icon: View>(_ pct: Int, @ViewBuilder icon: () -> Icon) -> some View {
+        let color = tint(pct)
+        return HStack(spacing: dim * 0.015) {
+            icon()
+            Text("\(pct)")
+        }
+        .foregroundStyle(color)
+    }
+
+    /// Wear OS's batteryTint: red under 15 %, orange under 30 %.
+    func tint(_ pct: Int) -> Color {
+        if pct <= 0 { return pal.disabled }
+        if pct < 15 { return pal.batteryLow }
+        if pct < 30 { return pal.warn }
+        return pal.battery
     }
 
     /// The watch's own battery, read again with each second's tick; nil when watchOS does not know it.
@@ -106,82 +367,138 @@ struct DialView: View {
         let level = device.batteryLevel
         return level < 0 ? nil : Int((level * 100).rounded())
     }
-
-    private var header: String {
-        if !model.phoneHere { return String(localized: "watch_map_phone_disconnected") }
-        if !model.wheelConnected { return String(localized: "watch_disconnected") }
-        return model.string(WatchWire.wheelName)
-    }
-
-    /// The phone dashboard's band: orange then red past the rider's thresholds, when it is on.
-    private func gaugeColor(_ fraction: Double) -> Color {
-        guard model.bool(WatchWire.gaugeBand, true) else { return model.accent }
-        let pct = fraction * 100
-        if pct >= model.float(WatchWire.gaugeRed) && model.float(WatchWire.gaugeRed) > 0 { return .red }
-        if pct >= model.float(WatchWire.gaugeOrange) && model.float(WatchWire.gaugeOrange) > 0 { return .orange }
-        return model.accent
-    }
 }
 
-/// A 270 degree arc open at the bottom, filled to [fraction].
-struct Gauge270: View {
-    let fraction: Double
-    let color: Color
-    let width: CGFloat
-
+/// A small wheel: the tyre, its hub and the handle on top (Wear OS's WheelIcon).
+struct WheelGlyph: View {
     var body: some View {
-        Circle()
-            .trim(from: 0, to: 0.75 * fraction)
-            .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
-            .rotationEffect(.degrees(135))
-            .padding(width / 2)
+        Canvas { ctx, size in
+            let d = min(size.width, size.height)
+            let tyre = CGRect(x: (size.width - d * 0.78) / 2, y: d * 0.2, width: d * 0.78, height: d * 0.78)
+            ctx.stroke(Path(ellipseIn: tyre.insetBy(dx: d * 0.07, dy: d * 0.07)), with: .foreground, lineWidth: d * 0.14)
+            ctx.fill(Path(ellipseIn: CGRect(x: tyre.midX - d * 0.09, y: tyre.midY - d * 0.09, width: d * 0.18, height: d * 0.18)), with: .foreground)
+            ctx.fill(Path(roundedRect: CGRect(x: tyre.midX - d * 0.2, y: 0, width: d * 0.4, height: d * 0.14), cornerRadius: d * 0.07), with: .foreground)
+        }
     }
 }
 
-struct ControlsView: View {
+/// Horn and light on the dial, as the Wear OS dial's two round buttons.
+struct ActionButtons: View {
     @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
+    let dim: CGFloat
 
     var body: some View {
         let enabled = model.wheelConnected
-        ScrollView {
-            VStack(spacing: 8) {
-                HStack(spacing: 8) {
-                    Button { model.send(WatchCommand.horn) } label: {
-                        Label(String(localized: "watch_action_horn"), systemImage: "megaphone.fill")
-                    }
-                    Button {
-                        model.send(model.bool(WatchWire.lightOn) ? WatchCommand.lightOff : WatchCommand.lightOn)
-                    } label: {
-                        Label(String(localized: "watch_action_light"),
-                              systemImage: model.bool(WatchWire.lightOn) ? "lightbulb.fill" : "lightbulb")
-                    }
-                    .tint(model.bool(WatchWire.lightOn) ? model.accent : nil)
-                }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .disabled(!enabled)
-                if enabled {
-                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 4) {
-                        row("V", String(format: "%.1f", model.float(WatchWire.voltage)))
-                        row("A", String(format: "%.1f", model.float(WatchWire.current)))
-                        row(String(localized: "watch_temp_label"), temperature)
-                        row(String(localized: "watch_trip_label"), trip)
-                    }
-                    .font(.footnote)
-                }
+        let lightOn = model.bool(WatchWire.lightOn)
+        HStack(spacing: dim * 0.07) {
+            RoundAction(icon: "megaphone.fill", fill: model.accent, ink: pal.onAccent, size: dim * 0.2) {
+                model.send(WatchCommand.horn)
             }
+            .accessibilityLabel(String(localized: "watch_action_horn"))
+            RoundAction(icon: lightOn ? "flashlight.on.fill" : "flashlight.off.fill",
+                        fill: lightOn ? model.accent : pal.track,
+                        ink: lightOn ? pal.onAccent : pal.secondary,
+                        size: dim * 0.2) {
+                model.send(lightOn ? WatchCommand.lightOff : WatchCommand.lightOn)
+            }
+            .accessibilityLabel(String(localized: "watch_action_light"))
         }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+    }
+}
+
+struct RoundAction: View {
+    let icon: String
+    let fill: Color
+    let ink: Color
+    let size: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: size * 0.4, weight: .semibold))
+                .foregroundStyle(ink)
+                .frame(width: size, height: size)
+                .background(Circle().fill(fill))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Details
+
+/// The Wear OS details page: the wheel and its speed, then the live values.
+struct DetailsView: View {
+    @ObservedObject var model: WatchModel
+    private var pal: WatchPalette { model.palette }
+
+    var body: some View {
+        let live = model.wheelConnected
+        let v = model.float(WatchWire.voltage)
+        let a = model.float(WatchWire.current)
+        let pwm = model.float(WatchWire.pwm)
+        let tempC = model.float(WatchWire.temp)
+        let value = model.customAccent ?? pal.accent
+        let speedFraction = min(max(model.float(WatchWire.speed) / max(model.float(WatchWire.maxSpeed), 1), 0), 1)
+        ScrollView {
+            VStack(spacing: 6) {
+                Text(live ? model.string(WatchWire.wheelName) : String(localized: "watch_disconnected"))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(pal.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                HStack(alignment: .lastTextBaseline, spacing: 4) {
+                    Text(live ? String(Int((model.float(WatchWire.speed) * model.speedFactor).rounded())) : "--")
+                        .font(.system(size: 26, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(live ? model.speedColor(speedFraction) : pal.disabled)
+                    Text(model.speedUnitLabel)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(pal.secondary)
+                }
+                Grid(horizontalSpacing: 8, verticalSpacing: 3) {
+                    row("watch_voltage_label", live ? String(format: "%.1f V", v) : "--", value)
+                    row("watch_current_label", live ? String(format: "%.1f A", a) : "--", value)
+                    row("watch_power_label", live ? String(format: "%.0f W", v * a) : "--", value)
+                    row("watch_torque_label", live ? String(format: "%.1f", model.float(WatchWire.torque)) : "--", value)
+                    row("watch_temp_label", live ? temperature(tempC) : "--", live ? tempColor(tempC) : pal.fill)
+                    row("watch_pwm_label", live ? String(format: "%.0f %%", pwm) : "--", live ? model.pwmColor(pwm) : pal.fill)
+                    row("watch_trip_label", live ? trip : "--", value)
+                }
+                .font(.system(size: 14))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .background(pal.background.ignoresSafeArea())
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
+    private func row(_ key: String.LocalizationValue, _ text: String, _ color: Color) -> some View {
         GridRow {
-            Text(label).foregroundStyle(.secondary)
-            Text(value).monospacedDigit()
+            Text(String(localized: key))
+                .foregroundStyle(pal.secondary)
+                .gridColumnAlignment(.trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(text)
+                .foregroundStyle(color)
+                .monospacedDigit()
+                .gridColumnAlignment(.leading)
+                .lineLimit(1)
         }
     }
 
-    private var temperature: String {
-        let c = model.float(WatchWire.temp)
+    /// Wear OS's temperature tiers: orange over 45 °C, red over 60 °C.
+    private func tempColor(_ c: Double) -> Color {
+        if let accent = model.customAccent { return accent }
+        if c > 60 { return pal.danger }
+        if c > 45 { return pal.warn }
+        return pal.fill
+    }
+
+    private func temperature(_ c: Double) -> String {
         switch model.string(WatchWire.unitTemp) {
         case "F": return String(format: "%.0f °F", c * 9 / 5 + 32)
         case "K": return String(format: "%.0f K", c + 273.15)
@@ -192,11 +509,70 @@ struct ControlsView: View {
     private var trip: String {
         let km = model.float(WatchWire.tripKm)
         switch model.string(WatchWire.unitDistance) {
-        case "mi": return String(format: "%.1f mi", km * 0.621371)
+        case "mi": return String(format: "%.2f mi", km * 0.621371)
         case "m": return String(format: "%.0f m", km * 1000)
         case "ft": return String(format: "%.0f ft", km * 3280.84)
-        default: return String(format: "%.1f km", km)
+        default: return String(format: "%.2f km", km)
         }
+    }
+}
+
+// MARK: - Navigation
+
+/// The phone's turn cue on the wrist (Wear OS's navigation overlay): the
+/// arrow turned to the next manoeuvre, its instruction and the distance,
+/// or the flag once arrived.
+struct NavView: View {
+    @ObservedObject var model: WatchModel
+
+    var body: some View {
+        GeometryReader { geo in
+            let dim = min(geo.size.width, geo.size.height)
+            let arrived = model.bool(WatchWire.navArrived)
+            VStack(spacing: dim * 0.04) {
+                Group {
+                    if arrived {
+                        Image(systemName: "flag.fill")
+                            .font(.system(size: dim * 0.3))
+                    } else {
+                        NavArrow()
+                            .frame(width: dim * 0.32, height: dim * 0.36)
+                            .rotationEffect(.degrees(model.float(WatchWire.navAngle)))
+                    }
+                }
+                .foregroundStyle(model.accent)
+                .frame(height: dim * 0.4)
+                Text(model.string(WatchWire.navPrimary))
+                    .font(.system(size: dim * 0.09, weight: .bold))
+                    .foregroundStyle(model.palette.text)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                if !arrived {
+                    Text(model.string(WatchWire.navDistance))
+                        .font(.system(size: dim * 0.13, weight: .bold))
+                        .foregroundStyle(model.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .background(model.palette.background)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// The navigation arrowhead: a point on top, a notch in the base.
+struct NavArrow: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.midX, y: r.maxY - r.height * 0.18))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
     }
 }
 
@@ -212,5 +588,20 @@ extension Color {
                   green: Double((v >> 8) & 0xFF) / 255,
                   blue: Double(v & 0xFF) / 255,
                   opacity: a)
+    }
+
+    /// True for a light colour (relative luminance over one half).
+    var isLight: Bool {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
+    }
+
+    init(rgb: UInt32) {
+        self.init(.sRGB,
+                  red: Double((rgb >> 16) & 0xFF) / 255,
+                  green: Double((rgb >> 8) & 0xFF) / 255,
+                  blue: Double(rgb & 0xFF) / 255,
+                  opacity: 1)
     }
 }

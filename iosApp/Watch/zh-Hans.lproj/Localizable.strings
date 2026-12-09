@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "温度";
 "watch_trip_label" = "行程";
+"watch_voltage_label" = "电压";
+"watch_current_label" = "电流";
+"watch_power_label" = "功率";
+"watch_torque_label" = "扭矩";

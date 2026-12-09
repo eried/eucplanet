@@ -25,7 +25,27 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
         // Re-evaluates the "no phone" window once a second.
         ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             self?.now = Date()
+            self?.scriptedSnapshot()
         }
+    }
+
+    /// SIMCTL_CHILD_EUC_WATCH_NAV="angle|instruction|distance" (or "arrived|text")
+    /// shows that turn cue as if the phone sent it, for scripted runs on the
+    /// watch simulator, where the phone link comes and goes. Never on a watch.
+    private func scriptedSnapshot() {
+        #if targetEnvironment(simulator)
+        guard let nav = ProcessInfo.processInfo.environment["EUC_WATCH_NAV"] else { return }
+        let parts = nav.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        let arrived = parts.first == "arrived"
+        var snap = state
+        snap[WatchWire.navActive] = true
+        snap[WatchWire.navArrived] = arrived
+        snap[WatchWire.navAngle] = arrived ? 0 : (Double(parts.first ?? "") ?? 0)
+        snap[WatchWire.navPrimary] = parts.count > 1 ? parts[1] : ""
+        snap[WatchWire.navDistance] = parts.count > 2 ? parts[2] : ""
+        state = snap
+        lastUpdate = Date()
+        #endif
     }
 
     var phoneHere: Bool {

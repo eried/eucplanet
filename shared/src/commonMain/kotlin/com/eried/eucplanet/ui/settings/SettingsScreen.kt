@@ -7163,9 +7163,9 @@ private fun WatchTab(
     val hasGarminPaired by viewModel.hasGarminPaired.collectAsStateWithLifecycle()
     val hasAmazfitPaired by viewModel.hasAmazfitPaired.collectAsStateWithLifecycle()
     val hasAppleWatch by viewModel.hasAppleWatchPaired.collectAsStateWithLifecycle()
-    // "Not on Apple Watch" badge for the rows its dial does not draw (it
-    // shows speed, the three batteries, PWM and the speed unit; watchOS
-    // shows the time). Only on the iPhone, while its watch app is there.
+    // "Not on Apple Watch" badge for the rows it has no use for: it cannot
+    // be stopped from the phone, and watchOS shows the time. Only on the
+    // iPhone, while its watch app is there.
     val appleBadge: (@Composable () -> Unit)? = if (hasAppleWatch) {
         { com.eried.eucplanet.ui.theme.PlatformUnsupportedTextBadge("APPLE WATCH") }
     } else null
@@ -7257,8 +7257,7 @@ private fun WatchTab(
             label = stringResource(Res.string.watch_show_navigation),
             description = stringResource(Res.string.watch_show_navigation_desc),
             checked = settings.watchShowNavigation,
-            onCheckedChange = { viewModel.updateWatchShowNavigation(it) },
-            badge = appleBadge
+            onCheckedChange = { viewModel.updateWatchShowNavigation(it) }
         )
         if (hasWearOs || settings.watchMap.enabled) {
             SwitchSettingWithDesc(
@@ -7378,8 +7377,7 @@ private fun WatchTab(
                 label = stringResource(Res.string.watch_prioritize_pwm),
                 description = stringResource(Res.string.watch_prioritize_pwm_desc),
                 checked = settings.watchPrioritizePwm,
-                onCheckedChange = { viewModel.updateWatchPrioritizePwm(it) },
-                badge = appleBadge
+                onCheckedChange = { viewModel.updateWatchPrioritizePwm(it) }
             )
 
             SwitchSettingWithDesc(
