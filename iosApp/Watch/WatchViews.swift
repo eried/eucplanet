@@ -51,6 +51,8 @@ struct DialView: View {
                 Gauge270(fraction: 1, color: .gray.opacity(0.25), width: size * 0.07)
                 Gauge270(fraction: fraction, color: gaugeColor(fraction), width: size * 0.07)
                 VStack(spacing: 0) {
+                    // No dial clock for the phone's Clock switch ("wclk"):
+                    // watchOS shows the time in every app's top corner.
                     Text(header)
                         .font(.system(size: size * 0.08, weight: .medium))
                         .foregroundStyle(.secondary)
