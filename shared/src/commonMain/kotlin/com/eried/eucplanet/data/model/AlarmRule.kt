@@ -226,6 +226,16 @@ enum class AlarmMetric(
         "kPa",
         defaultComparator = AlarmComparator.LESS_THAN,
     ),
+    /**
+     * Battery percent of the valve cap speaking for the tyre. Watched from
+     * below, like the GPS box's. Skipped while no cap says (a wheel's own
+     * relayed sensor never does).
+     */
+    TPMS_BATTERY(
+        Res.string.alarm_metric_tpms_battery_short, "%",
+        Res.string.alarm_metric_tpms_battery,
+        defaultComparator = AlarmComparator.LESS_THAN,
+    ),
     /** Energy spent this ride, for a rider who plans by Wh rather than percent. */
     WH_CONSUMED(Res.string.alarm_metric_wh_consumed, "Wh"),
     /**

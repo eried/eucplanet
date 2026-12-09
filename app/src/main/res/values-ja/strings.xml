@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">バッテリー温度</string>
     <string name="metric_chip_tire_pressure">タイヤ空気圧</string>
     <string name="metric_chip_tire_pressure_tile">タイヤ</string>
+    <string name="metric_chip_tpms_battery">タイヤセンサー電池</string>
+    <string name="metric_chip_tpms_battery_tile">タイヤ電池</string>
     <string name="metric_desc_tire_pressure">自分のセンサー、またはホイールが中継するセンサーのタイヤ空気圧。</string>
+    <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池。止まる前に交換できます。</string>
     <string name="studio_metric_tire_pressure">タイヤ空気圧</string>
+    <string name="studio_metric_tpms_battery">タイヤセンサー電池</string>
     <string name="metric_chip_trip_time">トリップ時間</string>
     <string name="metric_chip_trip_max_speed">トリップ最高速</string>
     <string name="metric_chip_avg_trip_speed">平均速度</string>
@@ -1017,6 +1021,8 @@
     <string name="alarm_metric_battery">バッテリー</string>
     <string name="alarm_metric_temperature">温度</string>
     <string name="alarm_metric_tire_pressure">タイヤ空気圧</string>
+    <string name="alarm_metric_tpms_battery">タイヤセンサー電池</string>
+    <string name="alarm_metric_tpms_battery_short">タイヤ電池</string>
     <string name="alarm_metric_bt_rssi">Bluetooth 電波</string>
     <string name="alarm_metric_lateral_g">横 G</string>
     <string name="alarm_metric_g_force">G フォース</string>

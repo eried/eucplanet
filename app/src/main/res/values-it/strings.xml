@@ -439,6 +439,8 @@
     <string name="alarm_metric_battery">Batteria</string>
     <string name="alarm_metric_temperature">Temperatura</string>
     <string name="alarm_metric_tire_pressure">Pressione gomma</string>
+    <string name="alarm_metric_tpms_battery">Batteria sensore gomma</string>
+    <string name="alarm_metric_tpms_battery_short">Bat gomma</string>
     <string name="alarm_metric_bt_rssi">Segnale Bluetooth</string>
     <string name="alarm_metric_lateral_g">G laterale</string>
     <string name="alarm_metric_g_force">Forza G</string>
@@ -1577,8 +1579,12 @@
     <string name="metric_chip_battery_temp">Temperatura batteria</string>
     <string name="metric_chip_tire_pressure">Pressione gomma</string>
     <string name="metric_chip_tire_pressure_tile">Gomma</string>
+    <string name="metric_chip_tpms_battery">Batteria sensore gomma</string>
+    <string name="metric_chip_tpms_battery_tile">Bat gomma</string>
     <string name="metric_desc_tire_pressure">Pressione della gomma, dal tuo sensore o da uno che la ruota ritrasmette.</string>
+    <string name="metric_desc_tpms_battery">Batteria del sensore di pressione della gomma, per cambiarla prima che smetta di trasmettere.</string>
     <string name="studio_metric_tire_pressure">Pressione gomma</string>
+    <string name="studio_metric_tpms_battery">Batteria sensore gomma</string>
     <string name="metric_chip_bt_rssi">Segnale BT</string>
     <string name="metric_chip_controller_temp">Temperatura centralina</string>
     <string name="metric_chip_current">Ampere</string>

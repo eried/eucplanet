@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Temperatura da bateria</string>
     <string name="metric_chip_tire_pressure">Pressão do pneu</string>
     <string name="metric_chip_tire_pressure_tile">Pneu</string>
+    <string name="metric_chip_tpms_battery">Bateria do sensor do pneu</string>
+    <string name="metric_chip_tpms_battery_tile">Bat. pneu</string>
     <string name="metric_desc_tire_pressure">Pressão do pneu, vinda do seu sensor ou de um que a roda repassa.</string>
+    <string name="metric_desc_tpms_battery">Bateria do sensor de pressão do pneu, para trocar a pilha antes que ele pare de enviar.</string>
     <string name="studio_metric_tire_pressure">Pressão do pneu</string>
+    <string name="studio_metric_tpms_battery">Bateria do sensor do pneu</string>
     <string name="metric_chip_trip_time">Tempo de viagem</string>
     <string name="metric_chip_trip_max_speed">Pico da viagem</string>
     <string name="metric_chip_avg_trip_speed">Vel. média</string>
@@ -1022,6 +1026,8 @@
     <string name="alarm_metric_battery">Bateria</string>
     <string name="alarm_metric_temperature">Temperatura</string>
     <string name="alarm_metric_tire_pressure">Pressão do pneu</string>
+    <string name="alarm_metric_tpms_battery">Bateria do sensor do pneu</string>
+    <string name="alarm_metric_tpms_battery_short">Bat. pneu</string>
     <string name="alarm_metric_bt_rssi">Sinal Bluetooth</string>
     <string name="alarm_metric_lateral_g">G lateral</string>
     <string name="alarm_metric_g_force">Força G</string>

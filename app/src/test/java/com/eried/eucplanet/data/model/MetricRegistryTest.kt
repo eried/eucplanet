@@ -34,7 +34,7 @@ class MetricRegistryTest {
             battery1Percent = 71.5f, battery2Percent = 73.2f, pwm = 41.2f, torque = 22.5f,
             phaseCurrent = 64.1f, temperatures = listOf(48.5f, 42.25f, 31f), maxTemperature = 48.5f,
             tripDistance = 12.345f, totalDistance = 4321.987f, pitchAngle = 2.35f, rollAngle = -1.2f,
-            latitude = 59.91, longitude = 10.75, externalGpsBatteryPercent = 88,
+            latitude = 59.91, longitude = 10.75, externalGpsBatteryPercent = 88, tpmsBatteryPercent = 64,
             externalGpsSpeedKmh = 32.1f, gpsSpeedKmh = 31.9f, gpsAltitudeM = 123.4f, tripMeterKm = 5.5f,
             gForce = 1.12f, accelX = 0.21f, accelY = 0.1f, forwardGFromSpeed = 0.08f,
             batteryPower = 1800, motorPower = 1650, whConsumed = 245.6f, whRegen = 12.3f,
@@ -189,6 +189,7 @@ class MetricRegistryTest {
         "WHEEL_ALARM_SPEED" to { it.wheelAlarmSpeedKmh.takeIf { v -> v >= 0f } },
         "BT_RSSI" to { it.rssiDbm.toFloat().takeIf { v -> v != 0f } },
         "EXTERNAL_GPS_BATTERY" to { it.externalGpsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
+        "TPMS_BATTERY" to { it.tpmsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
     )
 
     /** WheelRepository.EXTRA_HISTORY_METRICS before the registry. */
@@ -212,6 +213,7 @@ class MetricRegistryTest {
         "CONTROLLER_TEMP" to { it.temperatures.getOrNull(1)?.takeIf { t -> MetricSanity.isPlausibleTempC(t) } },
         "BATTERY_TEMP" to { it.temperatures.getOrNull(2)?.takeIf { t -> MetricSanity.isPlausibleTempC(t) } },
         "TIRE_PRESSURE" to { w -> w.tirePressureKpa.takeIf { w.hasTirePressure } },
+        "TPMS_BATTERY" to { it.tpmsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
         "BT_RSSI" to { it.rssiDbm.takeIf { r -> r != 0 }?.toFloat() },
         "WH_PER_KM" to { it.whPerKmRecent.takeIf { v -> !v.isNaN() } },
         "RANGE_ESTIMATE" to { it.rangeKmEstimate.takeIf { v -> !v.isNaN() } },
@@ -233,6 +235,7 @@ class MetricRegistryTest {
                 AlarmMetric.WH_CONSUMED -> data.whConsumed
                 AlarmMetric.WH_PER_KM -> data.whPerKmRecent.takeIf { !it.isNaN() }
                 AlarmMetric.TIRE_PRESSURE -> AlarmLogic.tirePressureForAlarm(data)
+                AlarmMetric.TPMS_BATTERY -> data.tpmsBatteryPercent.toFloat().takeIf { it >= 0f }
                 AlarmMetric.MOTOR_TEMP -> data.temperatures.getOrNull(0)
                     ?.takeIf { MetricSanity.isPlausibleTempC(it) }
                 AlarmMetric.CONTROLLER_TEMP -> data.temperatures.getOrNull(1)

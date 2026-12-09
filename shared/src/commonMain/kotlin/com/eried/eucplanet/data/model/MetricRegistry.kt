@@ -228,6 +228,9 @@ object MetricRegistry {
         // and the studio read the field regardless (readRaw).
         MetricDef("TIRE_PRESSURE", unit = MetricUnitKind.PRESSURE, source = MetricSource.TPMS,
             absence = MetricAbsence.NO_TIRE_SENSOR, raw = { it.tirePressureKpa }),
+        // The cap's battery; -1 while no cap says.
+        MetricDef("TPMS_BATTERY", unit = MetricUnitKind.PERCENT, source = MetricSource.TPMS,
+            absence = MetricAbsence.NEGATIVE, raw = { it.tpmsBatteryPercent.toFloat() }),
 
         // ---- Phone IMU ----
 

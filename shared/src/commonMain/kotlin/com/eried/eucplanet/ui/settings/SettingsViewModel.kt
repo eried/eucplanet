@@ -85,7 +85,9 @@ val KNOWN_DASHBOARD_METRICS = listOf(
     "LAT_LONG", "WHEEL_MAX_SPEED", "WHEEL_ALARM_SPEED", "PC_MODE", "LIGHT_ON",
     // TPMS tire pressure (InMotion P6). Appended (not inserted) so existing
     // per-slot restore indices don't shift.
-    "TIRE_PRESSURE"
+    "TIRE_PRESSURE",
+    // The tyre cap's battery, appended for the same reason.
+    "TPMS_BATTERY"
 )
 
 /**

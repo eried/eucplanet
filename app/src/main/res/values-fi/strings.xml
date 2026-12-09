@@ -224,7 +224,10 @@
     <string name="metric_chip_battery_temp">Akun lämpötila</string>
     <string name="metric_chip_tire_pressure">Rengaspaine</string>
     <string name="metric_chip_tire_pressure_tile">Rengas</string>
+    <string name="metric_chip_tpms_battery">Rengasanturin paristo</string>
+    <string name="metric_chip_tpms_battery_tile">Rengas paristo</string>
     <string name="metric_desc_tire_pressure">Renkaan paine omasta anturistasi tai yksipyöräisen välittämänä.</string>
+    <string name="metric_desc_tpms_battery">Rengaspaineanturin paristo, jotta vaihdat sen ennen kuin anturi hiljenee.</string>
     <string name="metric_chip_trip_time">Matka-aika</string>
     <string name="metric_chip_trip_max_speed">Matkan maksimi</string>
     <string name="metric_chip_avg_trip_speed">Keskinopeus</string>
@@ -1220,6 +1223,8 @@
     <string name="alarm_metric_battery">Akku</string>
     <string name="alarm_metric_temperature">Lämpötila</string>
     <string name="alarm_metric_tire_pressure">Rengaspaine</string>
+    <string name="alarm_metric_tpms_battery">Rengasanturin paristo</string>
+    <string name="alarm_metric_tpms_battery_short">Rengas paristo</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signaali</string>
     <string name="alarm_metric_lateral_g">Sivuttais-G</string>
     <string name="alarm_metric_g_force">G-voima</string>
@@ -1963,6 +1968,7 @@
     <string name="studio_metric_gps_speed">GPS-nopeus</string>
     <string name="studio_metric_gps_altitude">Korkeus</string>
     <string name="studio_metric_tire_pressure">Rengaspaine</string>
+    <string name="studio_metric_tpms_battery">Rengasanturin paristo</string>
     <string name="studio_metric_gps">GPS-koordinaatit</string>
     <string name="nav_open">Avaa navigointi</string>
     <string name="nav_title">Reittisuunnittelu</string>

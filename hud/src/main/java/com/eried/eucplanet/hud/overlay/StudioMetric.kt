@@ -64,6 +64,7 @@ enum class StudioMetric(
     EXTERNAL_GPS_BATTERY("EXT_GPS_BATTERY", "Ext GPS battery", StudioMetricKind.PLAIN, "%", 0, 100f, { it.externalGpsBatteryPercent.toFloat() }),
     EXTERNAL_GPS_SPEED("EXT_GPS_SPEED", "Ext GPS speed", StudioMetricKind.SPEED, "", 1, 60f, { it.externalGpsSpeedKmh.coerceAtLeast(0f) }),
     TIRE_PRESSURE("TIRE_PRESSURE", "Tire pressure", StudioMetricKind.PRESSURE, "", 1, 50f, { it.tirePressureKpa }),
+    TPMS_BATTERY("TPMS_BATTERY", "TPMS battery", StudioMetricKind.PLAIN, "%", 0, 100f, { it.tpmsBatteryPercent.toFloat() }),
     GPS_SPEED("GPS_SPEED", "GPS speed", StudioMetricKind.SPEED, "", 1, 60f, { it.gpsSpeedKmh.coerceAtLeast(0f) }),
     // Metres, or feet for a rider on miles. NaN means no fix yet and reads
     // as 0, the same stand-in as Consumption and Range.
@@ -175,6 +176,7 @@ fun StudioMetric.displayName(): String = when (this) {
     StudioMetric.EXTERNAL_GPS_BATTERY -> "Ext GPS bat"
     StudioMetric.EXTERNAL_GPS_SPEED -> "Ext GPS spd"
     StudioMetric.TIRE_PRESSURE -> "Tire"
+    StudioMetric.TPMS_BATTERY -> "Tire bat"
     StudioMetric.GPS_SPEED -> "GPS spd"
     StudioMetric.GPS_ALTITUDE -> "Altitude"
     StudioMetric.GPS -> "GPS coord"

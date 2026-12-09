@@ -19,7 +19,7 @@ object EngoDemoSource {
         "CURRENT" to 18.5f, "PHASE_CURRENT" to 112f, "MOTOR_POWER" to 1850f, "BATTERY_POWER" to 1780f,
         "TEMPERATURE" to 41f, "MOTOR_TEMP" to 58f, "CONTROLLER_TEMP" to 47f, "BATTERY_TEMP" to 33f,
         "TRIP" to 23.4f, "RANGE_ESTIMATE" to 64f, "WH_PER_KM" to 21f, "TORQUE" to 38f,
-        "PITCH" to 2.1f, "ROLL" to -1.5f, "TIRE_PRESSURE" to 220f, "GPS_ALTITUDE" to 112f,
+        "PITCH" to 2.1f, "ROLL" to -1.5f, "TIRE_PRESSURE" to 220f, "TPMS_BATTERY" to 85f, "GPS_ALTITUDE" to 112f,
         "PHONE_BATTERY" to 64f,
     )
 

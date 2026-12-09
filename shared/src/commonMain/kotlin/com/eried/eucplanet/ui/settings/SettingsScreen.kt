@@ -5734,7 +5734,7 @@ private fun metricPlaceholderValue(
         "mil" -> "0 Wh/mil"
         else -> "0 Wh/km"
     }
-    "PHONE_BATTERY", "EXTERNAL_GPS_BATTERY" -> "0%"
+    "PHONE_BATTERY", "EXTERNAL_GPS_BATTERY", "TPMS_BATTERY" -> "0%"
     "GPS_ALTITUDE" -> "0 " + com.eried.eucplanet.util.Units.effectiveAltitudeUnit(s)
     "GPS_HEADING" -> "0°"
     "GPS_ACCURACY" -> "0 " + com.eried.eucplanet.util.Units.effectiveAltitudeUnit(s)

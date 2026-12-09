@@ -225,7 +225,10 @@
     <string name="metric_chip_battery_temp">Nhiệt độ pin</string>
     <string name="metric_chip_tire_pressure">Áp suất lốp</string>
     <string name="metric_chip_tire_pressure_tile">Lốp</string>
+    <string name="metric_chip_tpms_battery">Pin cảm biến lốp</string>
+    <string name="metric_chip_tpms_battery_tile">Pin lốp</string>
     <string name="metric_desc_tire_pressure">Áp suất lốp từ cảm biến riêng của bạn hoặc do xe chuyển tiếp.</string>
+    <string name="metric_desc_tpms_battery">Pin của cảm biến áp suất lốp, để thay trước khi nó ngừng gửi.</string>
     <string name="metric_chip_trip_time">Thời gian chuyến</string>
     <string name="metric_chip_trip_max_speed">Tối đa chuyến</string>
     <string name="metric_chip_avg_trip_speed">Tốc độ TB</string>
@@ -1261,6 +1264,8 @@
     <string name="alarm_metric_battery">Pin</string>
     <string name="alarm_metric_temperature">Nhiệt độ</string>
     <string name="alarm_metric_tire_pressure">Áp suất lốp</string>
+    <string name="alarm_metric_tpms_battery">Pin cảm biến lốp</string>
+    <string name="alarm_metric_tpms_battery_short">Pin lốp</string>
     <string name="alarm_metric_bt_rssi">Tín hiệu Bluetooth</string>
     <string name="alarm_metric_lateral_g">G ngang</string>
     <string name="alarm_metric_g_force">Lực G</string>
@@ -2038,6 +2043,7 @@
     <string name="studio_metric_gps_speed">Tốc độ GPS</string>
     <string name="studio_metric_gps_altitude">Độ cao</string>
     <string name="studio_metric_tire_pressure">Áp suất lốp</string>
+    <string name="studio_metric_tpms_battery">Pin cảm biến lốp</string>
     <string name="studio_metric_gps">Tọa độ GPS</string>
     <string name="nav_open">Mở dẫn đường</string>
     <string name="nav_title">Lập lộ trình</string>

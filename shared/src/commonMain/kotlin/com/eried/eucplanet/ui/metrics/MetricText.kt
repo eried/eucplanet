@@ -162,6 +162,7 @@ object MetricText {
                 Units.formatPressure(
                     wheelData.tirePressureKpa, pressureUnit)
             else placeholder
+            "TPMS_BATTERY" -> if (wheelData.tpmsBatteryPercent >= 0) "${wheelData.tpmsBatteryPercent}%" else placeholder
             "PHONE_BATTERY" -> if (i.phoneBatteryPct in 0..100) "${i.phoneBatteryPct}%" else placeholder
             "EXTERNAL_GPS_BATTERY" -> i.externalGpsBatteryPct?.let { "$it%" } ?: placeholder
             "GPS_ALTITUDE" -> i.gpsAltitudeM?.let { alt ->

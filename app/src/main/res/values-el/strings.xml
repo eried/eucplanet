@@ -236,7 +236,10 @@
     <string name="metric_chip_battery_temp">Θερμοκρασία μπαταρίας</string>
     <string name="metric_chip_tire_pressure">Πίεση ελαστικού</string>
     <string name="metric_chip_tire_pressure_tile">Ελαστικό</string>
+    <string name="metric_chip_tpms_battery">Μπαταρία αισθητήρα ελαστικού</string>
+    <string name="metric_chip_tpms_battery_tile">Μπατ ελαστ.</string>
     <string name="metric_desc_tire_pressure">Πίεση ελαστικού από δικό σας αισθητήρα ή από αισθητήρα που μεταδίδει το μονότροχο.</string>
+    <string name="metric_desc_tpms_battery">Η μπαταρία του αισθητήρα πίεσης ελαστικού, για να την αλλάξετε πριν σωπάσει.</string>
     <string name="metric_chip_trip_time">Χρόνος διαδρομής</string>
     <string name="metric_chip_trip_max_speed">Μέγιστη διαδρομής</string>
     <string name="metric_chip_avg_trip_speed">Μέση ταχύτητα</string>
@@ -1293,6 +1296,8 @@
     <string name="alarm_metric_battery">Μπαταρία</string>
     <string name="alarm_metric_temperature">Θερμοκρασία</string>
     <string name="alarm_metric_tire_pressure">Πίεση ελαστικού</string>
+    <string name="alarm_metric_tpms_battery">Μπαταρία αισθητήρα ελαστικού</string>
+    <string name="alarm_metric_tpms_battery_short">Μπατ ελαστ.</string>
     <string name="alarm_metric_bt_rssi">Σήμα Bluetooth</string>
     <string name="alarm_metric_lateral_g">Πλευρική G</string>
     <string name="alarm_metric_g_force">Δύναμη G</string>
@@ -2114,6 +2119,7 @@
     <string name="studio_metric_gps_speed">Ταχύτητα GPS</string>
     <string name="studio_metric_gps_altitude">Υψόμετρο</string>
     <string name="studio_metric_tire_pressure">Πίεση ελαστικού</string>
+    <string name="studio_metric_tpms_battery">Μπαταρία αισθητήρα ελαστικού</string>
     <string name="studio_metric_gps">Συντεταγμένες GPS</string>
 
     <string name="nav_open">Άνοιγμα πλοηγού</string>

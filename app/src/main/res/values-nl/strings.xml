@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Accutemperatuur</string>
     <string name="metric_chip_tire_pressure">Bandenspanning</string>
     <string name="metric_chip_tire_pressure_tile">Band</string>
+    <string name="metric_chip_tpms_battery">Batterij bandensensor</string>
+    <string name="metric_chip_tpms_battery_tile">Band-bat</string>
     <string name="metric_desc_tire_pressure">Bandenspanning van je eigen sensor of een die het wiel doorgeeft.</string>
+    <string name="metric_desc_tpms_battery">Batterij van je bandenspanningssensor, zodat je de cel vervangt voordat hij stil valt.</string>
     <string name="studio_metric_tire_pressure">Bandenspanning</string>
+    <string name="studio_metric_tpms_battery">Batterij bandensensor</string>
     <string name="metric_chip_trip_time">Rittijd</string>
     <string name="metric_chip_trip_max_speed">Rit max</string>
     <string name="metric_chip_avg_trip_speed">Gem. snelheid</string>
@@ -1021,6 +1025,8 @@
     <string name="alarm_metric_battery">Accu</string>
     <string name="alarm_metric_temperature">Temperatuur</string>
     <string name="alarm_metric_tire_pressure">Bandenspanning</string>
+    <string name="alarm_metric_tpms_battery">Batterij bandensensor</string>
+    <string name="alarm_metric_tpms_battery_short">Band-bat</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signaal</string>
     <string name="alarm_metric_lateral_g">Zijwaartse G</string>
     <string name="alarm_metric_g_force">G-kracht</string>

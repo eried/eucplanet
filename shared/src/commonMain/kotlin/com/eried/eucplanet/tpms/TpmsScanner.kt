@@ -375,6 +375,13 @@ class TpmsScanner(
                         break
                     }
                 }
+                // ZEEPIN caps send their battery as a percent of their own.
+                for ((id, raw) in result.manufacturer) {
+                    val pct = ZeepinTpmsDecoder.batteryPercent(id, raw) ?: continue
+                    tpms.submitPairedTemp(address, ZeepinTpmsDecoder.temperatureC(id, raw))
+                    tpms.submitPairedPercent(address, pct)
+                    break
+                }
                 PechamTpmsDecoder.temperatureC(result)?.let { t ->
                     tpms.submitPairedTemp(address, t)
                     tpms.submitPairedVolts(address, PechamTpmsDecoder.batteryVolts(result))

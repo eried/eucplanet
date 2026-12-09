@@ -146,6 +146,11 @@ data class WheelData(
      * sensor was bought to catch.
      */
     val hasTirePressure: Boolean = false,
+    /**
+     * Battery 0..100 of the cap speaking for the tyre, or -1 when there is
+     * none or it does not say (a wheel's own relayed sensor never does).
+     */
+    val tpmsBatteryPercent: Int = -1,
     val pcMode: Int = -1,  // 0=lock, 1=drive, 2=shutdown, 3=idle (-1=unknown/no telemetry yet)
     /**
      * Lock state as the wheel reports it in its own telemetry, or null when the
