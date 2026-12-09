@@ -437,9 +437,11 @@
     <string name="section_watch_device">Perangkat</string>
     <string name="watch_paired_none">Belum ada jam tangan dipasangkan</string>
     <string name="watch_paired_none_desc">Instal aplikasi pendamping EUC Planet di jam tangan Wear OS, Garmin, atau Amazfit untuk mulai menerima tampilan di sini.</string>
+    <string name="watch_paired_none_desc_ios">Instal aplikasi pendamping EUC Planet di jam tangan Apple Watch atau Amazfit untuk mulai menerima tampilan di sini.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktif</string>
     <string name="watch_paired_idle">Siaga</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

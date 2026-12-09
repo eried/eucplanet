@@ -14,6 +14,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import platform.Foundation.NSError
 import platform.WatchConnectivity.WCSession
@@ -37,6 +40,20 @@ internal object IosWatchBridge {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
+
+    private val _watches = MutableStateFlow<List<String>>(emptyList())
+
+    /**
+     * The Apple Watch while it has the watch app (or the app is open), for
+     * the Watch settings' device card. WatchConnectivity gives no watch name,
+     * so the card reads "Apple Watch" over "watchOS".
+     */
+    val watches: StateFlow<List<String>> = _watches.asStateFlow()
+
+    private fun refresh(s: WCSession) {
+        val here = s.paired && (s.watchAppInstalled || s.reachable)
+        _watches.value = if (here) listOf("Apple Watch") else emptyList()
+    }
     private val session: WCSession? by lazy { if (WCSession.isSupported()) WCSession.defaultSession else null }
 
     /** Held here: the session keeps its delegate weakly. */
@@ -145,16 +162,19 @@ internal object IosWatchBridge {
         override fun session(session: WCSession, activationDidCompleteWithState: WCSessionActivationState, error: NSError?) {
             Log.i(TAG, "session active=$activationDidCompleteWithState paired=${session.paired} installed=${session.watchAppInstalled}" +
                 (error?.let { " error=${it.localizedDescription}" } ?: ""))
+            refresh(session)
         }
 
         override fun sessionDidBecomeInactive(session: WCSession) = Unit
 
         override fun sessionWatchStateDidChange(session: WCSession) {
             Log.i(TAG, "watch state paired=${session.paired} installed=${session.watchAppInstalled}")
+            refresh(session)
         }
 
         override fun sessionReachabilityDidChange(session: WCSession) {
             Log.i(TAG, "reachable=${session.reachable}")
+            refresh(session)
         }
 
         // A watch switch: activate again for the new one.

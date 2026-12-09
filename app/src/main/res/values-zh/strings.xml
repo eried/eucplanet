@@ -1690,9 +1690,11 @@
     <string name="section_watch_device">设备</string>
     <string name="watch_paired_none">未配对手表</string>
     <string name="watch_paired_none_desc">在 Wear OS、Garmin 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
+    <string name="watch_paired_none_desc_ios">在 Apple Watch 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">实时</string>
     <string name="watch_paired_idle">空闲</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

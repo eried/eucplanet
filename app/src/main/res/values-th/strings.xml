@@ -437,9 +437,11 @@
     <string name="section_watch_device">อุปกรณ์</string>
     <string name="watch_paired_none">ยังไม่ได้จับคู่นาฬิกา</string>
     <string name="watch_paired_none_desc">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Wear OS, Garmin หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
+    <string name="watch_paired_none_desc_ios">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Apple Watch หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ใช้งานอยู่</string>
     <string name="watch_paired_idle">พักอยู่</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

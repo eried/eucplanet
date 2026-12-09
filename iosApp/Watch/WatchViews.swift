@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 /// The dial, then the buttons and details a swipe down, as the Wear OS
 /// app's main screen and details page.
@@ -67,22 +68,43 @@ struct DialView: View {
                             .font(.system(size: size * 0.08))
                             .foregroundStyle(.secondary)
                     }
-                    if connected {
-                        HStack(spacing: size * 0.06) {
-                            if model.bool(WatchWire.showWheelBattery, true) {
-                                Label("\(Int(model.float(WatchWire.battery)))%", systemImage: "battery.75percent")
-                            }
-                            Text("\(String(localized: "watch_pwm_label")) \(Int(model.float(WatchWire.pwm)))%")
+                    // The batteries as on Wear OS: the wheel's while it is
+                    // connected, the phone's while it is sending, the watch's own.
+                    HStack(spacing: size * 0.04) {
+                        if connected && model.bool(WatchWire.showWheelBattery, true) {
+                            Label("\(Int(model.float(WatchWire.battery)))%", systemImage: "battery.75percent")
                         }
-                        .font(.system(size: size * 0.08, weight: .semibold))
-                        .labelStyle(.titleAndIcon)
-                        .padding(.top, size * 0.02)
+                        // Below 0 the phone does not know its level (no battery, as on the simulator).
+                        if model.phoneHere && model.bool(WatchWire.showPhoneBattery, true) && model.float(WatchWire.phoneBattery) >= 0 {
+                            Label("\(Int(model.float(WatchWire.phoneBattery)))%", systemImage: "iphone")
+                        }
+                        if model.bool(WatchWire.showWatchBattery, true), let pct = watchBatteryPercent {
+                            Label("\(pct)%", systemImage: "applewatch")
+                        }
+                    }
+                    .font(.system(size: size * 0.07, weight: .semibold))
+                    .labelStyle(.titleAndIcon)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, size * 0.02)
+                    if connected {
+                        Text("\(String(localized: "watch_pwm_label")) \(Int(model.float(WatchWire.pwm)))%")
+                            .font(.system(size: size * 0.08, weight: .semibold))
                     }
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .padding(4)
+    }
+
+    /// The watch's own battery, read again with each second's tick; nil when watchOS does not know it.
+    private var watchBatteryPercent: Int? {
+        _ = model.now
+        let device = WKInterfaceDevice.current()
+        device.isBatteryMonitoringEnabled = true
+        let level = device.batteryLevel
+        return level < 0 ? nil : Int((level * 100).rounded())
     }
 
     private var header: String {

@@ -33,6 +33,9 @@ interface SettingsHost {
     /** Starts pairing a Crew device (the phone camera scanning its QR code). */
     fun openCrewsPairing()
 
+    /** The phone's watches are the Apple Watch and Amazfit (the iPhone), not Wear OS, Garmin and Amazfit. */
+    val appleWatchPhone: Boolean get() = false
+
     /** The volume keys can be bound to actions. */
     val supportsVolumeKeys: Boolean
 

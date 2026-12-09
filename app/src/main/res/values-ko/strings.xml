@@ -474,9 +474,11 @@
     <string name="section_watch_device">기기</string>
     <string name="watch_paired_none">페어링된 워치 없음</string>
     <string name="watch_paired_none_desc">Wear OS, Garmin 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">라이브</string>
     <string name="watch_paired_idle">대기</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

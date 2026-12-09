@@ -533,7 +533,7 @@ object IosAppGraph {
         tripRepository = IosTrips,
         syncManager = IosSettingsSync,
         automationManager = automation,
-        watches = NoWatches,
+        watches = IosWatchLinks,
         engineSoundEngine = IosEngineSoundPreview(engineSound),
         cheatState = cheats,
         hud = com.eried.eucplanet.ui.settings.SinkHudSettingsLink(hudSink, overlayPresets),

@@ -436,9 +436,11 @@
     <string name="section_watch_device">Eszközök</string>
     <string name="watch_paired_none">Nincs párosított óra</string>
     <string name="watch_paired_none_desc">Telepítsd az EUC Planet kísérőalkalmazást egy Wear OS, Garmin vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
+    <string name="watch_paired_none_desc_ios">Telepítsd az EUC Planet kísérőalkalmazást egy Apple Watch vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Élő</string>
     <string name="watch_paired_idle">Tétlen</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

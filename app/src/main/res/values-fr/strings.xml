@@ -474,9 +474,11 @@
     <string name="section_watch_device">Appareils</string>
     <string name="watch_paired_none">Aucune montre associée</string>
     <string name="watch_paired_none_desc">Installez l\'application compagnon EUC Planet sur une montre Wear OS, Garmin ou Amazfit pour recevoir le cadran ici.</string>
+    <string name="watch_paired_none_desc_ios">Installez l\'application compagnon EUC Planet sur une montre Apple Watch ou Amazfit pour recevoir le cadran ici.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">En direct</string>
     <string name="watch_paired_idle">Inactif</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

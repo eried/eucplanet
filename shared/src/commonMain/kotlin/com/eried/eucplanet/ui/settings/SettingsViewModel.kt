@@ -219,7 +219,8 @@ class SettingsViewModel(
             watches.garminLastSuccessAtMs,
             watches.amazfitDevices,
             watches.amazfitRateHz,
-            watches.amazfitLastSuccessAtMs
+            watches.amazfitLastSuccessAtMs,
+            watches.appleWatches
         ) { args ->
             @Suppress("UNCHECKED_CAST") val wear = args[0] as List<String>
             @Suppress("UNCHECKED_CAST") val garmin = args[1] as List<String>
@@ -229,6 +230,7 @@ class SettingsViewModel(
             @Suppress("UNCHECKED_CAST") val amazfit = args[5] as List<String>
             val amazfitHz = args[6] as Double
             val lastAmazfitMs = args[7] as Long
+            @Suppress("UNCHECKED_CAST") val apple = args[8] as List<String>
             val wearHz = settings?.let { wearRateHzFor(it.watchUpdateRate) } ?: 5.0
             // "Active" = the watch acked within its live window. Reading
             // the timestamp (not the rolling rate) avoids the 0/1/0/1
@@ -252,6 +254,13 @@ class SettingsViewModel(
                 }
                 amazfit.forEach { name ->
                     add(PairedSurface(PairedSurface.Kind.AMAZFIT, name, amazfitActive, amazfitHz))
+                }
+                // Listed only while the watch app is there, at IosWatchBridge's pace.
+                val appleHz = 1000.0 / com.eried.eucplanet.watch.WatchWire.publishIntervalMsFor(
+                    settings?.watchUpdateRate ?: "NORMAL"
+                )
+                apple.forEach { name ->
+                    add(PairedSurface(PairedSurface.Kind.APPLE_WATCH, name, true, appleHz))
                 }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -287,6 +296,13 @@ class SettingsViewModel(
      *  rate) and to badge the ones it cannot do (auto-start, dial rotation). */
     val hasAmazfitPaired: StateFlow<Boolean> =
         watches.amazfitDevices
+            .map { it.isNotEmpty() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    /** True on the iPhone while a paired Apple Watch has the watch app. The
+     *  Watch tab shows the rows its dial honours and badges the rest. */
+    val hasAppleWatchPaired: StateFlow<Boolean> =
+        watches.appleWatches
             .map { it.isNotEmpty() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 

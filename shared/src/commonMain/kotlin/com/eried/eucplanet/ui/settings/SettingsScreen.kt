@@ -7162,6 +7162,13 @@ private fun WatchTab(
     val hasHardwareButtons by viewModel.hasHardwareButtonCapableWatch.collectAsStateWithLifecycle()
     val hasGarminPaired by viewModel.hasGarminPaired.collectAsStateWithLifecycle()
     val hasAmazfitPaired by viewModel.hasAmazfitPaired.collectAsStateWithLifecycle()
+    val hasAppleWatch by viewModel.hasAppleWatchPaired.collectAsStateWithLifecycle()
+    // "Not on Apple Watch" badge for the rows its dial does not draw (it
+    // shows speed, the three batteries, PWM and the speed unit; watchOS
+    // shows the time). Only on the iPhone, while its watch app is there.
+    val appleBadge: (@Composable () -> Unit)? = if (hasAppleWatch) {
+        { com.eried.eucplanet.ui.theme.PlatformUnsupportedTextBadge("APPLE WATCH") }
+    } else null
     // "Not on Amazfit" badge: the Zepp OS dial cannot be launched from the
     // phone and cannot rotate. Shown only while an Amazfit is polling.
     val amazfitBadge: (@Composable () -> Unit)? = if (hasAmazfitPaired) {
@@ -7219,7 +7226,8 @@ private fun WatchTab(
             label = stringResource(Res.string.watch_close_on_exit),
             description = stringResource(Res.string.watch_close_on_exit_desc),
             checked = settings.watchCloseOnExit,
-            onCheckedChange = { viewModel.updateWatchCloseOnExit(it) }
+            onCheckedChange = { viewModel.updateWatchCloseOnExit(it) },
+            badge = appleBadge
         )
 
         // Display controls screen wake behavior and what the watch shows.
@@ -7249,7 +7257,8 @@ private fun WatchTab(
             label = stringResource(Res.string.watch_show_navigation),
             description = stringResource(Res.string.watch_show_navigation_desc),
             checked = settings.watchShowNavigation,
-            onCheckedChange = { viewModel.updateWatchShowNavigation(it) }
+            onCheckedChange = { viewModel.updateWatchShowNavigation(it) },
+            badge = appleBadge
         )
         if (hasWearOs || settings.watchMap.enabled) {
             SwitchSettingWithDesc(
@@ -7291,8 +7300,8 @@ private fun WatchTab(
             // Update rate does not apply to Garmin: the Connect IQ Mobile SDK
             // enforces its own rate cap on the Garmin transport regardless
             // of what we set here, so the choice would be misleading on a
-            // Garmin-only setup. Shown when a Wear OS or Amazfit watch is paired.
-            if (hasWearOs || hasAmazfitPaired) {
+            // Garmin-only setup. Shown when a Wear OS, Amazfit or Apple Watch is paired.
+            if (hasWearOs || hasAmazfitPaired || hasAppleWatch) {
                 val gb = garminBadge
                 val gbTrailing: (@Composable RowScope.() -> Unit)? =
                     if (gb != null) {
@@ -7369,7 +7378,8 @@ private fun WatchTab(
                 label = stringResource(Res.string.watch_prioritize_pwm),
                 description = stringResource(Res.string.watch_prioritize_pwm_desc),
                 checked = settings.watchPrioritizePwm,
-                onCheckedChange = { viewModel.updateWatchPrioritizePwm(it) }
+                onCheckedChange = { viewModel.updateWatchPrioritizePwm(it) },
+                badge = appleBadge
             )
 
             SwitchSettingWithDesc(
@@ -7383,7 +7393,8 @@ private fun WatchTab(
                 label = stringResource(Res.string.watch_show_clock),
                 description = stringResource(Res.string.watch_show_clock_desc),
                 checked = settings.watchShowClock,
-                onCheckedChange = { viewModel.updateWatchShowClock(it) }
+                onCheckedChange = { viewModel.updateWatchShowClock(it) },
+                badge = appleBadge
             )
 
             // Dial rotation is Wear-OS-only: the Connect IQ Dc API has no
@@ -10379,6 +10390,7 @@ private fun DeviceCard(
                     com.eried.eucplanet.data.model.PairedSurface.Kind.WEAR_OS -> Icons.Outlined.WatchOutlined
                     com.eried.eucplanet.data.model.PairedSurface.Kind.GARMIN -> Icons.Default.Watch
                     com.eried.eucplanet.data.model.PairedSurface.Kind.AMAZFIT -> Icons.Default.Watch
+                    com.eried.eucplanet.data.model.PairedSurface.Kind.APPLE_WATCH -> Icons.Default.Watch
                 },
                 contentDescription = null,
                 modifier = Modifier.size(22.dp)
@@ -10482,7 +10494,10 @@ private fun EmptyDevicePill() {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    stringResource(Res.string.watch_paired_none_desc),
+                    stringResource(
+                        if (LocalSettingsHost.current.appleWatchPhone) Res.string.watch_paired_none_desc_ios
+                        else Res.string.watch_paired_none_desc
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -10500,6 +10515,8 @@ private fun surfaceKindLabel(kind: com.eried.eucplanet.data.model.PairedSurface.
             stringResource(Res.string.watch_paired_kind_garmin)
         com.eried.eucplanet.data.model.PairedSurface.Kind.AMAZFIT ->
             stringResource(Res.string.watch_paired_kind_amazfit)
+        com.eried.eucplanet.data.model.PairedSurface.Kind.APPLE_WATCH ->
+            stringResource(Res.string.watch_paired_kind_apple)
     }
 
 // --- HUD section (lives inside the Integration tab) ---

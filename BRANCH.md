@@ -19,7 +19,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: opened with no storage left, it says so and waits for room instead of showing empty lists, as Android does.
 - Both phones: one navigation for both apps, and one layer over every screen (the turn cue, Service mode's overlay, notices and the voice line) and one Legal Mode Lockdown. On the iPhone a screen you leave for Settings is still there when you come back (the Studio keeps its replay, the trip list its selection), and Back after a charge alert or the crew pass returns where you were.
 - iPhone: on 0.27.0 with the review's fixes as Android: Stop All finishes the trip, the Amazfit buzz waits only while the watch app is open (no burst of old buzzes), the Apple Watch light button gives way to auto-lights as the dashboard's does, and a GPX file too big to plan with is refused instead of freezing the app.
-- iPhone: an Apple Watch app with the speed dial, battery, PWM, horn and light, and the alarms' buzz on the wrist, as the Wear OS app. Now in TestFlight: it installs on your watch with the iPhone app. The Clock switch is not needed there, since the Apple Watch shows the time in its corner.
+- iPhone: an Apple Watch app with the speed dial, the wheel, phone and watch batteries, PWM, horn and light, and the alarms' buzz on the wrist, as the Wear OS app. Now in TestFlight: it installs on your watch with the iPhone app. The Clock switch is not needed there, since the Apple Watch shows the time in its corner.
+- iPhone: Settings, Watch is there now, as on Android: the paired Apple Watch or Amazfit with its Live state, update rate, batteries, speed unit and buttons. Rows the Apple Watch does not use are marked APPLE WATCH.
 - iPhone: the Amazfit watch app works with the iPhone too (through the Zepp app), as on Android. Not tried with a real watch on an iPhone yet.
 - Both phones: the watch apps get their data from one shared piece of code (Wear OS on Android, Apple Watch on the iPhone).
 - iPhone: an alarm's vibration lasts the length you set (100 ms to 2 s), as on Android, instead of one fixed buzz.
@@ -56,6 +57,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Amazfit from the Zepp store:** on a round Amazfit (Zepp OS 4 or 5), install EUC Planet from the store in the Zepp app: does the dial show your wheel and fit your screen? Say the watch.
 - **Ride code now shared with the iPhone:** connect, record a trip, use voice reports, a group ride and offline maps as usual. Anything different from 0.26.0 (a dropped connection, a trip with missing rows or distance, a voice report that repeats or stays silent) is a bug: say the wheel and what happened.
 - **Apple Watch:** with EUC Planet open on the iPhone and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.
+- **iPhone Settings, Watch:** with the Apple Watch or Amazfit app open, does the watch show under Devices as Live, and does changing the update rate or speed unit change the dial?
 - **Amazfit with an iPhone:** with EUC Planet open and a wheel connected, open EUC Planet on the watch: does the dial show your wheel, and do horn and light work? Say the watch.
 - **Amazfit with Android:** does the dial still show your wheel as before?
 - **Wear OS watch:** connect a wheel: does the dial show speed, battery and PWM as before? Do horn, light and your stem buttons still work?

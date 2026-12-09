@@ -463,9 +463,11 @@
     <string name="section_watch_device">Zariadenia</string>
     <string name="watch_paired_none">Žiadne spárované hodinky</string>
     <string name="watch_paired_none_desc">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Wear OS, Garmin alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
+    <string name="watch_paired_none_desc_ios">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Apple Watch alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktívne</string>
     <string name="watch_paired_idle">Nečinné</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

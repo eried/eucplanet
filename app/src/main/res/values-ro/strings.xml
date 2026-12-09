@@ -436,9 +436,11 @@
     <string name="section_watch_device">Dispozitive</string>
     <string name="watch_paired_none">Niciun ceas asociat</string>
     <string name="watch_paired_none_desc">Instalează aplicația companion EUC Planet pe un ceas Wear OS, Garmin sau Amazfit ca să primești cadranul aici.</string>
+    <string name="watch_paired_none_desc_ios">Instalează aplicația companion EUC Planet pe un ceas Apple Watch sau Amazfit ca să primești cadranul aici.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">În direct</string>
     <string name="watch_paired_idle">Inactiv</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

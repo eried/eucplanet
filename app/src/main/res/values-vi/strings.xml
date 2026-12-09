@@ -437,9 +437,11 @@
     <string name="section_watch_device">Thiết bị</string>
     <string name="watch_paired_none">Chưa ghép nối đồng hồ</string>
     <string name="watch_paired_none_desc">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Wear OS, Garmin hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
+    <string name="watch_paired_none_desc_ios">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Apple Watch hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Trực tiếp</string>
     <string name="watch_paired_idle">Chờ</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

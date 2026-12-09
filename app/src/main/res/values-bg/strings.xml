@@ -463,9 +463,11 @@
     <string name="section_watch_device">Устройства</string>
     <string name="watch_paired_none">Няма сдвоени часовници</string>
     <string name="watch_paired_none_desc">Инсталирайте приложението EUC Planet на часовник с Wear OS, Garmin или Amazfit, за да започнете да получавате данни тук.</string>
+    <string name="watch_paired_none_desc_ios">Инсталирайте приложението EUC Planet на Apple Watch или часовник Amazfit, за да започнете да получавате данни тук.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Активен</string>
     <string name="watch_paired_idle">Неактивен</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

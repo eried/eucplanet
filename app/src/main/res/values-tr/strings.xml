@@ -474,9 +474,11 @@
     <string name="section_watch_device">Cihazlar</string>
     <string name="watch_paired_none">Eşleştirilmiş saat yok</string>
     <string name="watch_paired_none_desc">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Wear OS, Garmin veya Amazfit saate yükleyin.</string>
+    <string name="watch_paired_none_desc_ios">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Apple Watch veya Amazfit saate yükleyin.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Canlı</string>
     <string name="watch_paired_idle">Beklemede</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

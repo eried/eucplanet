@@ -24,6 +24,8 @@ enum WatchWire {
     static let gaugeOrange = "wgo"
     static let gaugeRed = "wgr"
     static let showWheelBattery = "wsb"
+    static let showPhoneBattery = "wpb"
+    static let showWatchBattery = "wwb"
     static let showSpeedUnit = "wsu"
     static let hapticOnAction = "hap"
     static let timestamp = "ts"
