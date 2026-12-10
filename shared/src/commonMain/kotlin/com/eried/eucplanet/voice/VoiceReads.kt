@@ -45,6 +45,8 @@ val VOICE_READS: List<Pair<String, Boolean>> = listOf(
     // 0 dBm is "not read yet".
     "BT_RSSI" to true,
     "EXTERNAL_GPS_BATTERY" to true,
+    // -1 while no tyre cap says.
+    "TPMS_BATTERY" to true,
 )
 
 /**

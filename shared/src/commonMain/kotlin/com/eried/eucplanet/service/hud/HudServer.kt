@@ -1115,6 +1115,7 @@ class HudServer(
             whPerKm = wd.whPerKmRecent,
             rangeKm = wd.rangeKmEstimate,
             tirePressureKpa = wd.tirePressureKpa,
+            tpmsBatteryPercent = wd.tpmsBatteryPercent,
             wheelRollDeg = wd.rollAngle,
             wheelPitchDeg = wd.pitchAngle,
             customOverlayJson = s.hudCustomOverlayJson,

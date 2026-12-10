@@ -59,6 +59,8 @@ data class WheelData(
     val tripMeterKm: Float = -1f,
     /** Tire pressure in kPa from a bound TPMS sensor (InMotion P6), 0 when none. */
     val tirePressureKpa: Float = 0f,
+    /** Battery 0..100 of the tyre cap, -1 when none. Fed from HudState.tpmsBatteryPercent. */
+    val tpmsBatteryPercent: Int = -1,
     /** Phone IMU acceleration magnitude in g, 0 for trips recorded before this. */
     val gForce: Float = 0f,
     /** Phone IMU lateral acceleration in g (+right). 0 for trips recorded before this. */

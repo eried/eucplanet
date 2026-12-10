@@ -4,6 +4,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- Tyre sensors: the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real cap.
+- Tyre sensor battery: the cap row shows volts and a percent (2.88 V (100%)), and "Tire sensor battery" is a new dashboard tile, alarm metric, Studio and HUD item. The percent uses the same 100/75/50/25 steps as the ITPMS app, measured by Klaus on a lab power supply.
 - Faster start: the first screen comes up sooner when you open the app (Flic buttons and the voice get ready just after it, not before).
 - Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons.
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
@@ -47,6 +49,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
+- **BR and ZEEPIN cap owners:** does the battery percent on the cap row match the cap's own app? Say the app and both numbers.
 - **Opening the app:** swipe it away, then open it: does it come up faster than before? Is anything missing right after start (Flic presses, the first voice report, the wheel reconnecting)?
 - **Clock on the watch (Garmin, Amazfit, Wear OS):** turn on Settings, Watch, Clock: does the time show on the dial without touching the arc or the speed, and match the watch's 12 or 24 hour setting? Say the watch.
 - **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?

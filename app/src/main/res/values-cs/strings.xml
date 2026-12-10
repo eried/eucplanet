@@ -224,7 +224,10 @@
     <string name="metric_chip_battery_temp">Teplota baterie</string>
     <string name="metric_chip_tire_pressure">Tlak v pneumatice</string>
     <string name="metric_chip_tire_pressure_tile">Pneu</string>
+    <string name="metric_chip_tpms_battery">Baterie snímače pneu</string>
+    <string name="metric_chip_tpms_battery_tile">Bat pneu</string>
     <string name="metric_desc_tire_pressure">Tlak v pneumatice z vlastního senzoru nebo z toho, který přeposílá monokolo.</string>
+    <string name="metric_desc_tpms_battery">Baterie snímače tlaku v pneumatice, abyste článek vyměnili dřív, než ztichne.</string>
     <string name="metric_chip_trip_time">Čas jízdy</string>
     <string name="metric_chip_trip_max_speed">Max jízdy</string>
     <string name="metric_chip_avg_trip_speed">Prům. rychlost</string>
@@ -1222,6 +1225,8 @@
     <string name="alarm_metric_battery">Baterie</string>
     <string name="alarm_metric_temperature">Teplota</string>
     <string name="alarm_metric_tire_pressure">Tlak v pneumatice</string>
+    <string name="alarm_metric_tpms_battery">Baterie snímače pneu</string>
+    <string name="alarm_metric_tpms_battery_short">Bat pneu</string>
     <string name="alarm_metric_bt_rssi">Signál Bluetooth</string>
     <string name="alarm_metric_lateral_g">Boční přetížení</string>
     <string name="alarm_metric_g_force">Přetížení</string>
@@ -1965,6 +1970,7 @@
     <string name="studio_metric_gps_speed">Rychlost GPS</string>
     <string name="studio_metric_gps_altitude">Nadmořská výška</string>
     <string name="studio_metric_tire_pressure">Tlak v pneumatice</string>
+    <string name="studio_metric_tpms_battery">Baterie snímače pneu</string>
     <string name="studio_metric_gps">Souřadnice GPS</string>
     <string name="nav_open">Otevřít navigaci</string>
     <string name="nav_title">Tvorba trasy</string>

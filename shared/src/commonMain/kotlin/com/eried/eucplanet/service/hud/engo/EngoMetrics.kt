@@ -54,6 +54,7 @@ object EngoMetrics {
         "PITCH" to Tag("PIT") { "PITCH" },
         "ROLL" to Tag("ROL") { "ROLL" },
         "TIRE_PRESSURE" to Tag("TYR") { "TYRE" },
+        "TPMS_BATTERY" to Tag("TYB") { "TYRE %" },
         "GPS_ALTITUDE" to Tag("ALT") { "ALT" },
         "PHONE_BATTERY" to Tag("PHN") { "PHONE %" },
     )

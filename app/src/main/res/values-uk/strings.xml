@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Температура батареї</string>
     <string name="metric_chip_tire_pressure">Тиск у шині</string>
     <string name="metric_chip_tire_pressure_tile">Шина</string>
+    <string name="metric_chip_tpms_battery">Батарея датчика шини</string>
+    <string name="metric_chip_tpms_battery_tile">Бат. шини</string>
     <string name="metric_desc_tire_pressure">Тиск у шині з вашого датчика або з того, який передає колесо.</string>
+    <string name="metric_desc_tpms_battery">Батарея датчика тиску в шині, щоб замінити елемент, поки він не замовк.</string>
     <string name="studio_metric_tire_pressure">Тиск у шині</string>
+    <string name="studio_metric_tpms_battery">Батарея датчика шини</string>
     <string name="metric_chip_trip_time">Час поїздки</string>
     <string name="metric_chip_trip_max_speed">Макс. за поїздку</string>
     <string name="metric_chip_avg_trip_speed">Сер. швидкість</string>
@@ -1023,6 +1027,8 @@
     <string name="alarm_metric_battery">Заряд</string>
     <string name="alarm_metric_temperature">Температура</string>
     <string name="alarm_metric_tire_pressure">Тиск у шині</string>
+    <string name="alarm_metric_tpms_battery">Батарея датчика шини</string>
+    <string name="alarm_metric_tpms_battery_short">Бат. шини</string>
     <string name="alarm_metric_bt_rssi">Сигнал Bluetooth</string>
     <string name="alarm_metric_lateral_g">Бічне перевантаження</string>
     <string name="alarm_metric_g_force">Перевантаження</string>

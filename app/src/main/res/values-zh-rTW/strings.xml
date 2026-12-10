@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">電池溫度</string>
     <string name="metric_chip_tire_pressure">胎壓</string>
     <string name="metric_chip_tire_pressure_tile">胎壓</string>
+    <string name="metric_chip_tpms_battery">胎壓感測器電池</string>
+    <string name="metric_chip_tpms_battery_tile">胎壓電池</string>
     <string name="metric_desc_tire_pressure">胎壓數值，來自你自己的感測器，或由獨輪車轉傳。</string>
+    <string name="metric_desc_tpms_battery">胎壓感測器的電池，在它停止發送前更換。</string>
     <string name="studio_metric_tire_pressure">胎壓</string>
+    <string name="studio_metric_tpms_battery">胎壓感測器電池</string>
     <string name="metric_chip_trip_time">行程時間</string>
     <string name="metric_chip_trip_max_speed">行程最高速</string>
     <string name="metric_chip_avg_trip_speed">平均速度</string>
@@ -1017,6 +1021,8 @@
     <string name="alarm_metric_battery">電池</string>
     <string name="alarm_metric_temperature">溫度</string>
     <string name="alarm_metric_tire_pressure">胎壓</string>
+    <string name="alarm_metric_tpms_battery">胎壓感測器電池</string>
+    <string name="alarm_metric_tpms_battery_short">胎壓電池</string>
     <string name="alarm_metric_bt_rssi">藍牙訊號</string>
     <string name="alarm_metric_lateral_g">側向 G</string>
     <string name="alarm_metric_g_force">G 力</string>

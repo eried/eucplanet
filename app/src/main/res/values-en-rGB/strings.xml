@@ -253,7 +253,10 @@
     <string name="metric_chip_battery_temp">Battery temperature</string>
     <string name="metric_chip_tire_pressure">Tyre pressure</string>
     <string name="metric_chip_tire_pressure_tile">Tyre</string>
+    <string name="metric_chip_tpms_battery">Tyre sensor battery</string>
+    <string name="metric_chip_tpms_battery_tile">Tyre battery</string>
     <string name="metric_desc_tire_pressure">Tyre pressure from your own sensor or one the wheel relays.</string>
+    <string name="metric_desc_tpms_battery">Battery of your tyre pressure cap, so you can change the cell before it goes quiet.</string>
     <string name="metric_chip_trip_time">Trip time</string>
     <string name="metric_chip_trip_max_speed">Trip max</string>
     <string name="metric_chip_avg_trip_speed">Avg speed</string>
@@ -1360,6 +1363,8 @@
     <string name="alarm_metric_battery">Battery</string>
     <string name="alarm_metric_temperature">Temperature</string>
     <string name="alarm_metric_tire_pressure">Tyre pressure</string>
+    <string name="alarm_metric_tpms_battery">Tyre sensor battery</string>
+    <string name="alarm_metric_tpms_battery_short">Tyre battery</string>
     <string name="alarm_metric_bt_rssi">Bluetooth signal</string>
     <string name="alarm_metric_lateral_g">Lateral g</string>
     <string name="alarm_metric_g_force">G-force</string>
@@ -2243,6 +2248,7 @@
     <string name="studio_metric_gps_speed">GPS speed</string>
     <string name="studio_metric_gps_altitude">Altitude</string>
     <string name="studio_metric_tire_pressure">Tyre pressure</string>
+    <string name="studio_metric_tpms_battery">Tyre sensor battery</string>
     <string name="studio_metric_gps">GPS coordinates</string>
 
     <!-- Navigator -->

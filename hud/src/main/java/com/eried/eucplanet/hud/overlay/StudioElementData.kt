@@ -90,6 +90,7 @@ data class StudioElementData(
                 rangeKmEstimate = hud.rangeKm,
                 tripMeterKm = hud.tripMeterKm,
                 tirePressureKpa = hud.tirePressureKpa,
+                tpmsBatteryPercent = hud.tpmsBatteryPercent,
                 lightOn = hud.lightOn,
                 timestamp = hud.timestampMs.takeIf { it > 0L } ?: System.currentTimeMillis()
             )

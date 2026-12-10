@@ -40,6 +40,9 @@ import org.koin.core.component.get
  *     engo_fake_pair=true remembers made-up ENGO glasses (switched off, so
  *     nothing dials them) and false forgets them, so the glasses' page
  *     settings can be seen and screenshotted with no glasses.
+ *     tpms_cap="AA:BB:CC:DD:EE:FF,kpa,volts" pairs a made-up tyre cap and
+ *     gives it one reading (volts, or "75%" for a cap that sends a percent),
+ *     so the tyre rows, tiles and alarms can be seen with no cap.
  *   - SURVEY_IMPORT_SQUARE: copy /data/local/tmp/<file> (a .rd5 or .pmtiles
  *     square, made readable with chmod 644) into the offline folder, which
  *     adb cannot write as the app.
@@ -113,6 +116,13 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     private fun set(context: Context, intent: Intent) {
+        intent.getStringExtra(EXTRA_TPMS_CAP)?.split(",")?.takeIf { it.size == 3 }?.let { (address, kpa, battery) ->
+            val tpms = get<com.eried.eucplanet.tpms.TpmsRepository>()
+            tpms.submitPaired(kpa.toFloat(), address)
+            if (battery.endsWith("%")) tpms.submitPairedPercent(address, battery.dropLast(1).toInt())
+            else tpms.submitPairedVolts(address, battery.toFloat())
+            Log.i(TAG, "SURVEY_SET tpms cap $address $kpa kPa $battery")
+        }
         // A built-in overlay preset by name ("Default", "Race"...) for the HUD
         // Custom overlay screens, read from the app's own assets.
         val overlayName = intent.getStringExtra(EXTRA_HUD_OVERLAY)
@@ -303,6 +313,7 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
         const val EXTRA_ENGINE = "engine"
         const val EXTRA_HUD_OVERLAY = "hud_overlay"
         const val EXTRA_ENGO_FAKE_PAIR = "engo_fake_pair"
+        const val EXTRA_TPMS_CAP = "tpms_cap"
 
         const val EXTRA_METRIC_ORDER = "metric_order"
         const val EXTRA_METRIC_STATS = "metric_stats"

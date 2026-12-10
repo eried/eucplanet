@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Akkutemperatur</string>
     <string name="metric_chip_tire_pressure">Reifendruck</string>
     <string name="metric_chip_tire_pressure_tile">Reifen</string>
+    <string name="metric_chip_tpms_battery">Reifensensor-Akku</string>
+    <string name="metric_chip_tpms_battery_tile">Reifen-Akku</string>
     <string name="metric_desc_tire_pressure">Reifendruck von deinem eigenen Sensor oder einem, den das Wheel weitergibt.</string>
+    <string name="metric_desc_tpms_battery">Batterie deines Reifendrucksensors, damit du die Zelle wechselst, bevor er verstummt.</string>
     <string name="studio_metric_tire_pressure">Reifendruck</string>
+    <string name="studio_metric_tpms_battery">Reifensensor-Akku</string>
     <string name="metric_chip_trip_time">Fahrtzeit</string>
     <string name="metric_chip_trip_max_speed">Fahrt-Max.</string>
     <string name="metric_chip_avg_trip_speed">Ø Geschw.</string>
@@ -1017,6 +1021,8 @@
     <string name="alarm_metric_battery">Akku</string>
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Reifendruck</string>
+    <string name="alarm_metric_tpms_battery">Reifensensor-Akku</string>
+    <string name="alarm_metric_tpms_battery_short">Reifen-Akku</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-Signal</string>
     <string name="alarm_metric_lateral_g">Querbeschleunigung</string>
     <string name="alarm_metric_g_force">G-Kraft</string>

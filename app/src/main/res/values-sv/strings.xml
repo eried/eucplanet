@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Batteritemperatur</string>
     <string name="metric_chip_tire_pressure">Däcktryck</string>
     <string name="metric_chip_tire_pressure_tile">Däck</string>
+    <string name="metric_chip_tpms_battery">Däcksensorns batteri</string>
+    <string name="metric_chip_tpms_battery_tile">Däck-bat</string>
     <string name="metric_desc_tire_pressure">Däcktryck från din egen sensor eller en som hjulet skickar vidare.</string>
+    <string name="metric_desc_tpms_battery">Batteriet i däcktryckssensorn, så att du byter cellen innan den tystnar.</string>
     <string name="studio_metric_tire_pressure">Däcktryck</string>
+    <string name="studio_metric_tpms_battery">Däcksensorns batteri</string>
     <string name="metric_chip_trip_time">Turtid</string>
     <string name="metric_chip_trip_max_speed">Turmax</string>
     <string name="metric_chip_avg_trip_speed">Snittfart</string>
@@ -1017,6 +1021,8 @@
     <string name="alarm_metric_battery">Batteri</string>
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Däcktryck</string>
+    <string name="alarm_metric_tpms_battery">Däcksensorns batteri</string>
+    <string name="alarm_metric_tpms_battery_short">Däck-bat</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signal</string>
     <string name="alarm_metric_lateral_g">Sido-g</string>
     <string name="alarm_metric_g_force">G-kraft</string>

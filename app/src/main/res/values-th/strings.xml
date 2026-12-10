@@ -225,7 +225,10 @@
     <string name="metric_chip_battery_temp">อุณหภูมิแบตเตอรี่</string>
     <string name="metric_chip_tire_pressure">ความดันยาง</string>
     <string name="metric_chip_tire_pressure_tile">ยาง</string>
+    <string name="metric_chip_tpms_battery">แบตเซ็นเซอร์ยาง</string>
+    <string name="metric_chip_tpms_battery_tile">แบตยาง</string>
     <string name="metric_desc_tire_pressure">ความดันยางจากเซนเซอร์ของคุณเองหรือจากที่ล้อส่งต่อมา</string>
+    <string name="metric_desc_tpms_battery">แบตเตอรี่ของเซ็นเซอร์ลมยาง เปลี่ยนได้ก่อนที่มันจะหยุดส่ง</string>
     <string name="metric_chip_trip_time">เวลาทริป</string>
     <string name="metric_chip_trip_max_speed">สูงสุดในทริป</string>
     <string name="metric_chip_avg_trip_speed">ความเร็วเฉลี่ย</string>
@@ -1261,6 +1264,8 @@
     <string name="alarm_metric_battery">แบตเตอรี่</string>
     <string name="alarm_metric_temperature">อุณหภูมิ</string>
     <string name="alarm_metric_tire_pressure">ความดันยาง</string>
+    <string name="alarm_metric_tpms_battery">แบตเซ็นเซอร์ยาง</string>
+    <string name="alarm_metric_tpms_battery_short">แบตยาง</string>
     <string name="alarm_metric_bt_rssi">สัญญาณบลูทูธ</string>
     <string name="alarm_metric_lateral_g">G ด้านข้าง</string>
     <string name="alarm_metric_g_force">แรง G</string>
@@ -2038,6 +2043,7 @@
     <string name="studio_metric_gps_speed">ความเร็ว GPS</string>
     <string name="studio_metric_gps_altitude">ความสูง</string>
     <string name="studio_metric_tire_pressure">ความดันยาง</string>
+    <string name="studio_metric_tpms_battery">แบตเซ็นเซอร์ยาง</string>
     <string name="studio_metric_gps">พิกัด GPS</string>
     <string name="nav_open">เปิดตัวนำทาง</string>
     <string name="nav_title">สร้างเส้นทาง</string>

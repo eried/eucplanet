@@ -391,7 +391,8 @@ private fun metricAccent(metric: AlarmMetric): androidx.compose.ui.graphics.Colo
     // Altitude shares the position accent: both are "where you are" readings,
     // and the palette has no altitude token to reuse.
     AlarmMetric.GPS_ALTITUDE -> MaterialTheme.appColors.metricPosition
-    AlarmMetric.EXTERNAL_GPS_BATTERY -> MaterialTheme.appColors.statusGood
+    AlarmMetric.EXTERNAL_GPS_BATTERY,
+    AlarmMetric.TPMS_BATTERY -> MaterialTheme.appColors.statusGood
     // Energy readings share the battery accent: all three are the same
     // question, how much is left and how fast it is going.
     AlarmMetric.WH_CONSUMED,

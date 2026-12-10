@@ -140,6 +140,9 @@ data class HudState(
      *  renders such an element as SPEED, so the minor bump is what lets the phone
      *  flag "update your HUD" instead of silently showing the wrong metric.) */
     val tirePressureKpa: Float = 0f,
+    /** Battery 0..100 of the tyre cap speaking for the tyre, -1 when none says.
+     *  Wired in protocol minor 29 with the TPMS_BATTERY overlay metric key. */
+    val tpmsBatteryPercent: Int = -1,
     /** Running trip-meter distance in km: the connect-scoped car odometer that
      *  counts while a wheel is connected and persists across restarts. -1 when the
      *  phone isn't sending it. Wired in protocol minor 13; older HUDs default it
@@ -389,8 +392,11 @@ data class HudState(
          *    as a safeguard) and is told "same as before" in between. An older
          *    HUD still gets it in every frame; an older phone never sets the
          *    flag, so a new HUD reads its frames as before.
+         * 29: [HudState.tpmsBatteryPercent] AND the TPMS_BATTERY custom-overlay
+         *    metric key. An older HUD ignores the field and renders such an
+         *    element as SPEED, so the bump surfaces the "update your HUD" hint.
          */
-        const val PROTOCOL_MINOR: Int = 28
+        const val PROTOCOL_MINOR: Int = 29
 
         /** Legacy alias. New code should read [PROTOCOL_MAJOR] / [PROTOCOL_MINOR]. */
         @Deprecated(

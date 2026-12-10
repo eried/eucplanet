@@ -41,7 +41,7 @@ object MetricValueFormat {
     "BATTERY", "BATTERY_ENVELOPE" -> "${raw.toInt()}%"
     // Round to match the live LOAD tile (which uses %.0f), not truncate.
     "LOAD" -> "%.0f%%".format(raw)
-    "BATTERY_1", "BATTERY_2", "PHONE_BATTERY", "EXTERNAL_GPS_BATTERY" -> "%.0f%%".format(raw)
+    "BATTERY_1", "BATTERY_2", "PHONE_BATTERY", "EXTERNAL_GPS_BATTERY", "TPMS_BATTERY" -> "%.0f%%".format(raw)
     // Temp buffers store raw °C; convert to the rider's unit like the tile.
     // Round (not toInt) and carry the °C/°F label so it reads like the tile.
     "TEMPERATURE", "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP" ->

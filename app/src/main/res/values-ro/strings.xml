@@ -224,7 +224,10 @@
     <string name="metric_chip_battery_temp">Temperatura bateriei</string>
     <string name="metric_chip_tire_pressure">Presiunea în anvelopă</string>
     <string name="metric_chip_tire_pressure_tile">Anvelopă</string>
+    <string name="metric_chip_tpms_battery">Bateria senzorului de anvelopă</string>
+    <string name="metric_chip_tpms_battery_tile">Bat anvelopă</string>
     <string name="metric_desc_tire_pressure">Presiunea în anvelopă, citită de la senzorul tău sau transmisă de monociclu.</string>
+    <string name="metric_desc_tpms_battery">Bateria senzorului de presiune din anvelopă, ca să o schimbați înainte să tacă.</string>
     <string name="metric_chip_trip_time">Durata cursei</string>
     <string name="metric_chip_trip_max_speed">Maximul cursei</string>
     <string name="metric_chip_avg_trip_speed">Viteză medie</string>
@@ -1221,6 +1224,8 @@
     <string name="alarm_metric_battery">Baterie</string>
     <string name="alarm_metric_temperature">Temperatură</string>
     <string name="alarm_metric_tire_pressure">Presiunea în anvelopă</string>
+    <string name="alarm_metric_tpms_battery">Bateria senzorului de anvelopă</string>
+    <string name="alarm_metric_tpms_battery_short">Bat anvelopă</string>
     <string name="alarm_metric_bt_rssi">Semnal Bluetooth</string>
     <string name="alarm_metric_lateral_g">G lateral</string>
     <string name="alarm_metric_g_force">Forța G</string>
@@ -1964,6 +1969,7 @@
     <string name="studio_metric_gps_speed">Viteză GPS</string>
     <string name="studio_metric_gps_altitude">Altitudine</string>
     <string name="studio_metric_tire_pressure">Presiunea în anvelopă</string>
+    <string name="studio_metric_tpms_battery">Bateria senzorului de anvelopă</string>
     <string name="studio_metric_gps">Coordonate GPS</string>
     <string name="nav_open">Deschide navigatorul</string>
     <string name="nav_title">Planificator de trasee</string>

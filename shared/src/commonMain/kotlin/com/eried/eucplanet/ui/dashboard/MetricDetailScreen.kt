@@ -387,7 +387,9 @@ private fun MetricDetailBody(
     // GPS / phone / external-GPS metrics aren't on WheelData, so their live
     // value comes from the latest history sample, not rawCurrentValueFor.
     val isSourceDerived = key == "GPS_SPEED" || key == "GPS_ALTITUDE" ||
-        key == "GPS_ACCURACY" || key == "PHONE_BATTERY" || key == "EXTERNAL_GPS_BATTERY"
+        key == "GPS_ACCURACY" || key == "PHONE_BATTERY" || key == "EXTERNAL_GPS_BATTERY" ||
+        // -1 while no cap says; the latest sample is the honest number.
+        key == "TPMS_BATTERY"
 
     fun convert(v: Float): Float = when {
         isTempMetric -> com.eried.eucplanet.util.Units.temperature(v, tempUnit)

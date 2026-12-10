@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Temperatura baterii</string>
     <string name="metric_chip_tire_pressure">Ciśnienie w oponie</string>
     <string name="metric_chip_tire_pressure_tile">Opona</string>
+    <string name="metric_chip_tpms_battery">Bateria czujnika opony</string>
+    <string name="metric_chip_tpms_battery_tile">Bat. opony</string>
     <string name="metric_desc_tire_pressure">Ciśnienie w oponie z Twojego czujnika lub przekazane przez koło.</string>
+    <string name="metric_desc_tpms_battery">Bateria czujnika ciśnienia w oponie, aby wymienić ogniwo, zanim czujnik ucichnie.</string>
     <string name="studio_metric_tire_pressure">Ciśnienie w oponie</string>
+    <string name="studio_metric_tpms_battery">Bateria czujnika opony</string>
     <string name="metric_chip_trip_time">Czas przejazdu</string>
     <string name="metric_chip_trip_max_speed">Maks. przejazdu</string>
     <string name="metric_chip_avg_trip_speed">Śr. prędkość</string>
@@ -1023,6 +1027,8 @@
     <string name="alarm_metric_battery">Bateria</string>
     <string name="alarm_metric_temperature">Temperatura</string>
     <string name="alarm_metric_tire_pressure">Ciśnienie w oponie</string>
+    <string name="alarm_metric_tpms_battery">Bateria czujnika opony</string>
+    <string name="alarm_metric_tpms_battery_short">Bat. opony</string>
     <string name="alarm_metric_bt_rssi">Sygnał Bluetooth</string>
     <string name="alarm_metric_lateral_g">Boczne g</string>
     <string name="alarm_metric_g_force">Siła g</string>

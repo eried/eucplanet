@@ -89,6 +89,8 @@ object AlarmWheelPass {
                 // Null while nothing measures the tyre (skips the rule),
                 // 0 kPa when a cap says the tyre is flat. See AlarmLogic.
                 AlarmMetric.TIRE_PRESSURE -> AlarmLogic.tirePressureForAlarm(data)
+                // -1 while no cap says, which skips the rule.
+                AlarmMetric.TPMS_BATTERY -> wheelRead(m, data)
                 // The same plausibility filter the tiles and the history use,
                 // so an alarm never fires on a sensor a wheel does not have or
                 // on the placeholder a family sends when it has nothing. Null
