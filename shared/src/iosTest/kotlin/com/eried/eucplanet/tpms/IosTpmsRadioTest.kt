@@ -1,7 +1,10 @@
 package com.eried.eucplanet.tpms
 
+import com.eried.eucplanet.platform.Locale
+import com.eried.eucplanet.platform.format
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -74,5 +77,35 @@ class IosTpmsRadioTest {
         assertEquals(false, listeners.remove(heard))
         listeners.hear(tpmsAdvertOf(uuid, null, -60, lyBlob))
         assertTrue(heard.adverts.isEmpty())
+    }
+
+    /** A captured "BR" cap (Pecham): 7 bytes of manufacturer data, service 27A5 as CoreBluetooth spells it. */
+    private val brBlob = bytes("101B0F026AB017")
+    private val brService = "000027a5-0000-1000-8000-00805f9b34fb"
+
+    @Test fun aBrCapKeepsThePeripheralIdAndDecodes() {
+        // No MAC in its payload, so the id is the per-phone UUID, not Android's MAC.
+        val advert = tpmsAdvertOf(uuid, "BR", -60, brBlob, serviceUuids = listOf(brService))
+        assertEquals(uuid, advert.address)
+        assertTrue(PechamTpmsDecoder.isSensor(advert))
+        assertEquals(326.1f, PechamTpmsDecoder.pressureKpa(advert)!!, absoluteTolerance = 0.1f)
+        assertEquals(15f, PechamTpmsDecoder.temperatureC(advert))
+        assertEquals(2.7f, PechamTpmsDecoder.batteryVolts(advert)!!, absoluteTolerance = 0.001f)
+        assertEquals(75, TpmsBattery.percentOf(PechamTpmsDecoder.batteryVolts(advert)))
+    }
+
+    @Test fun behindTheAppOnlyTheBrServiceIsScanned() {
+        assertNull(tpmsScanServices(inBackground = false))
+        val behind = tpmsScanServices(inBackground = true)!!
+        assertEquals(listOf("27A5"), behind)
+        // What the decoder then sees from that scan still counts as its service.
+        val advert = tpmsAdvertOf(uuid, "BR", -60, brBlob, serviceUuids = listOf(brService))
+        assertTrue(PechamTpmsDecoder.isSensor(advert))
+    }
+
+    @Test fun theCapRowPrintsVoltsWithThePercentOnTheIphone() {
+        // TpmsSection's text, through the iPhone's own String.format.
+        assertEquals("2.88 V (100%)", "%.2f V (%d%%)".format(Locale.US, 2.88f, TpmsBattery.percentOf(2.88f)))
+        assertEquals("2.80 V (75%)", "%.2f V (%d%%)".format(Locale.US, 2.80f, TpmsBattery.percentOf(2.80f)))
     }
 }

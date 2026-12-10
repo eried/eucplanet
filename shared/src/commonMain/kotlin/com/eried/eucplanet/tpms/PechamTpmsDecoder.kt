@@ -22,7 +22,8 @@ package com.eried.eucplanet.tpms
 object PechamTpmsDecoder {
 
     private const val NAME = "BR"
-    private const val SERVICE = "27a5"
+    /** The 16-bit service these caps advertise, also what an iPhone scans for behind the app. */
+    const val SERVICE = "27a5"
     private const val PAYLOAD_LEN = 5
     private const val KPA_PER_PSI = 6.894757f
 
