@@ -253,7 +253,10 @@
     <string name="metric_chip_battery_temp">Battery temperature</string>
     <string name="metric_chip_tire_pressure">Tyre pressure</string>
     <string name="metric_chip_tire_pressure_tile">Tyre</string>
+    <string name="metric_chip_tpms_battery">Tyre sensor battery</string>
+    <string name="metric_chip_tpms_battery_tile">Tyre battery</string>
     <string name="metric_desc_tire_pressure">Tyre pressure from your own sensor or one the wheel relays.</string>
+    <string name="metric_desc_tpms_battery">Battery of your tyre pressure cap, so you can change the cell before it goes quiet.</string>
     <string name="metric_chip_trip_time">Trip time</string>
     <string name="metric_chip_trip_max_speed">Trip max</string>
     <string name="metric_chip_avg_trip_speed">Avg speed</string>
@@ -479,9 +482,11 @@
     <string name="section_watch_device">Devices</string>
     <string name="watch_paired_none">No watches paired</string>
     <string name="watch_paired_none_desc">Install the EUC Planet companion app on a Wear OS, Garmin or Amazfit watch to start receiving the dial here.</string>
+    <string name="watch_paired_none_desc_ios">Install the EUC Planet companion app on an Apple Watch or Amazfit watch to start receiving the dial here.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
     <string name="watch_paired_idle">Idle</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -830,6 +835,8 @@
     <string name="watch_pwm_both">Both</string>
     <string name="watch_show_speed_unit">Speed unit label</string>
     <string name="watch_show_speed_unit_desc">Show the unit label next to the big speed number.</string>
+    <string name="watch_show_clock">Clock</string>
+    <string name="watch_show_clock_desc">Show the time on the watch, on supported watches.</string>
     <string name="watch_prioritize_pwm">Prioritise PWM</string>
     <string name="watch_prioritize_pwm_desc">Make the PWM bar and number larger than the speed.</string>
     <string name="watch_dial_rotation">Dial rotation</string>
@@ -1356,6 +1363,8 @@
     <string name="alarm_metric_battery">Battery</string>
     <string name="alarm_metric_temperature">Temperature</string>
     <string name="alarm_metric_tire_pressure">Tyre pressure</string>
+    <string name="alarm_metric_tpms_battery">Tyre sensor battery</string>
+    <string name="alarm_metric_tpms_battery_short">Tyre battery</string>
     <string name="alarm_metric_bt_rssi">Bluetooth signal</string>
     <string name="alarm_metric_lateral_g">Lateral g</string>
     <string name="alarm_metric_g_force">G-force</string>
@@ -2239,6 +2248,7 @@
     <string name="studio_metric_gps_speed">GPS speed</string>
     <string name="studio_metric_gps_altitude">Altitude</string>
     <string name="studio_metric_tire_pressure">Tyre pressure</string>
+    <string name="studio_metric_tpms_battery">Tyre sensor battery</string>
     <string name="studio_metric_gps">GPS coordinates</string>
 
     <!-- Navigator -->

@@ -36,6 +36,7 @@
 		ED0000000000000000000814 /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000804 /* WatchWire.swift */; };
 		ED0000000000000000000815 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000806 /* Assets.xcassets */; };
 		ED0000000000000000000816 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000807 /* Localizable.strings */; };
+		ED0000000000000000000B01 /* EucPlanetWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000800 /* EucPlanetWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,6 +54,13 @@
 			remoteGlobalIDString = ED0000000000000000000605;
 			remoteInfo = EucPlanetShare;
 		};
+		ED0000000000000000000B02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ED0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ED0000000000000000000809;
+			remoteInfo = EucPlanetWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -66,6 +74,17 @@
 				ED0000000000000000000610 /* EucPlanetShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ED0000000000000000000B03 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				ED0000000000000000000B01 /* EucPlanetWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -316,6 +335,7 @@
 				ED0000000000000000000009 /* Frameworks */,
 				ED0000000000000000000022 /* Resources */,
 				ED0000000000000000000043 /* Embed Foundation Extensions */,
+				ED0000000000000000000B03 /* Embed Watch Content */,
 				ED00000000000000000000A0 /* Stamp version */,
 			);
 			buildRules = (
@@ -323,6 +343,7 @@
 			dependencies = (
 				ED0000000000000000000044 /* PBXTargetDependency */,
 				ED000000000000000000060E /* PBXTargetDependency */,
+				ED0000000000000000000B04 /* PBXTargetDependency */,
 			);
 			name = EucPlanet;
 			packageProductDependencies = (
@@ -660,6 +681,11 @@
 			isa = PBXTargetDependency;
 			target = ED0000000000000000000605 /* EucPlanetShare */;
 			targetProxy = ED000000000000000000060D /* PBXContainerItemProxy */;
+		};
+		ED0000000000000000000B04 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ED0000000000000000000809 /* EucPlanetWatch */;
+			targetProxy = ED0000000000000000000B02 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 

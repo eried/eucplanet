@@ -129,7 +129,7 @@ and Amazfit, and a [MotoEye or any Android helmet HUD](https://eucplanet.ried.no
 - **Amazfit (Zepp OS)**: speed gauge, PWM, your batteries, horn and light
   remotes, the next turn and the physical buttons. Tested on the T-Rex 3, built
   for the other round Zepp OS 4 and 5 watches too (Balance, T-Rex 3 Pro, Active 2
-  and more). In the Zepp app's store; setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
+  and more) and the square Bip 6 and Active 2 Square. In the Zepp app's store; setup in [docs/AMAZFIT_SETUP.md](docs/AMAZFIT_SETUP.md).
 - **Helmet HUD**: the dashboard mirrors to a MotoEye E6 or any Android HUD over
   local WiFi, with a Map + Nav screen that puts the route arrow over a moving map.
   The phone updates the HUD app for you after the first install.
@@ -296,7 +296,7 @@ Thanks to the people and projects that helped, kept in sync with the app (tap ve
 | [Amoenus](https://github.com/Amoenus) | NOSFET Aeon alarm-speed mapping and headlight level readback, decoded from his own BLE captures and contributed with tests and protocol notes. The first code contributed from outside. |
 | [Reimus](https://github.com/Reimus) | Sherman Max compatibility |
 | [ZiraiMode](https://github.com/ZiraiMode) | The Wear OS map: tile streaming from the phone and the watch-side drawing, tested on a Galaxy Watch 5 Pro with a Lynx S |
-| Klaus | InMotion V6 testing: tilt-back and the bigger watch layout, on a TicWatch 3 Pro and a Fenix 5S |
+| Klaus | InMotion V6 testing: tilt-back and the bigger watch layout, on a TicWatch 3 Pro and a Fenix 5S. TPMS research: a valve cap on a lab power supply, which confirmed the battery reading and gave us the percent steps its own app shows |
 | Ilya Shkolnik | Advice and help. Maintains DarknessBot. |
 | [InMotion](https://inmotion-store.com/product/inmotion-v14/) | For making a great V14 |
 | [WheelLog community](https://github.com/Wheellog/wheellog.android) | Open-source (GPLv3) reverse-engineering of the EUC BLE protocols, used as the reference for every wheel adapter (KingSong, Begode, Veteran, Ninebot, InMotion). No WheelLog code is reused. |

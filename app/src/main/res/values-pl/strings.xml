@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Temperatura baterii</string>
     <string name="metric_chip_tire_pressure">Ciśnienie w oponie</string>
     <string name="metric_chip_tire_pressure_tile">Opona</string>
+    <string name="metric_chip_tpms_battery">Bateria czujnika opony</string>
+    <string name="metric_chip_tpms_battery_tile">Bat. opony</string>
     <string name="metric_desc_tire_pressure">Ciśnienie w oponie z Twojego czujnika lub przekazane przez koło.</string>
+    <string name="metric_desc_tpms_battery">Bateria czujnika ciśnienia w oponie, aby wymienić ogniwo, zanim czujnik ucichnie.</string>
     <string name="studio_metric_tire_pressure">Ciśnienie w oponie</string>
+    <string name="studio_metric_tpms_battery">Bateria czujnika opony</string>
     <string name="metric_chip_trip_time">Czas przejazdu</string>
     <string name="metric_chip_trip_max_speed">Maks. przejazdu</string>
     <string name="metric_chip_avg_trip_speed">Śr. prędkość</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Urządzenia</string>
     <string name="watch_paired_none">Brak sparowanych zegarków</string>
     <string name="watch_paired_none_desc">Zainstaluj aplikację EUC Planet na zegarku Wear OS, Garmin lub Amazfit, a zegarek pojawi się tutaj.</string>
+    <string name="watch_paired_none_desc_ios">Zainstaluj aplikację EUC Planet na zegarku Apple Watch lub Amazfit, a zegarek pojawi się tutaj.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Na żywo</string>
     <string name="watch_paired_idle">Nieaktywny</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">Oba</string>
     <string name="watch_show_speed_unit">Etykieta jednostki prędkości</string>
     <string name="watch_show_speed_unit_desc">Pokazuje jednostkę obok dużej liczby z prędkością.</string>
+    <string name="watch_show_clock">Zegar</string>
+    <string name="watch_show_clock_desc">Pokazuje godzinę na zegarku, na obsługiwanych modelach.</string>
     <string name="watch_prioritize_pwm">Priorytet PWM</string>
     <string name="watch_prioritize_pwm_desc">Pasek i wartość PWM są większe niż prędkość.</string>
     <string name="watch_dial_rotation">Obrót tarczy</string>
@@ -1019,6 +1027,8 @@
     <string name="alarm_metric_battery">Bateria</string>
     <string name="alarm_metric_temperature">Temperatura</string>
     <string name="alarm_metric_tire_pressure">Ciśnienie w oponie</string>
+    <string name="alarm_metric_tpms_battery">Bateria czujnika opony</string>
+    <string name="alarm_metric_tpms_battery_short">Bat. opony</string>
     <string name="alarm_metric_bt_rssi">Sygnał Bluetooth</string>
     <string name="alarm_metric_lateral_g">Boczne g</string>
     <string name="alarm_metric_g_force">Siła g</string>

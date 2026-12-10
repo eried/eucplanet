@@ -101,7 +101,15 @@ fun TpmsSection(viewModel: TpmsViewModel) {
                     // state used to replace the other two, which threw away
                     // facts to make room for a word.
                     listOfNotNull(
-                        sensor.volts?.let { "%.2f V".format(it) },
+                        // Volts as the cap sends them, the percent beside
+                        // them; a cap that sends only a percent shows that.
+                        when {
+                            sensor.volts != null && sensor.batteryPercent != null ->
+                                "%.2f V (%d%%)".format(sensor.volts, sensor.batteryPercent)
+                            sensor.volts != null -> "%.2f V".format(sensor.volts)
+                            sensor.batteryPercent != null -> "%d%%".format(sensor.batteryPercent)
+                            else -> null
+                        },
                         sensor.tempC?.let { formatTemp(it, tempUnit) },
                         when (sensor.state) {
                             LyTpmsDecoder.State.LEAKAGE -> stringResource(Res.string.tpms_state_leaking)

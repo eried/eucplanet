@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Batteritemperatur</string>
     <string name="metric_chip_tire_pressure">Däcktryck</string>
     <string name="metric_chip_tire_pressure_tile">Däck</string>
+    <string name="metric_chip_tpms_battery">Däcksensorns batteri</string>
+    <string name="metric_chip_tpms_battery_tile">Däck-bat</string>
     <string name="metric_desc_tire_pressure">Däcktryck från din egen sensor eller en som hjulet skickar vidare.</string>
+    <string name="metric_desc_tpms_battery">Batteriet i däcktryckssensorn, så att du byter cellen innan den tystnar.</string>
     <string name="studio_metric_tire_pressure">Däcktryck</string>
+    <string name="studio_metric_tpms_battery">Däcksensorns batteri</string>
     <string name="metric_chip_trip_time">Turtid</string>
     <string name="metric_chip_trip_max_speed">Turmax</string>
     <string name="metric_chip_avg_trip_speed">Snittfart</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Enheter</string>
     <string name="watch_paired_none">Inga klockor parkopplade</string>
     <string name="watch_paired_none_desc">Installera EUC Planet-appen på en Wear OS-, Garmin- eller Amazfit-klocka för att börja ta emot urtavlan här.</string>
+    <string name="watch_paired_none_desc_ios">Installera EUC Planet-appen på en Apple Watch- eller Amazfit-klocka för att börja ta emot urtavlan här.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
     <string name="watch_paired_idle">Inaktiv</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">Båda</string>
     <string name="watch_show_speed_unit">Hastighetsenhet</string>
     <string name="watch_show_speed_unit_desc">Visa enheten bredvid den stora hastighetssiffran.</string>
+    <string name="watch_show_clock">Klocka</string>
+    <string name="watch_show_clock_desc">Visar tiden på klockan, på klockor som stöds.</string>
     <string name="watch_prioritize_pwm">Prioritera PWM</string>
     <string name="watch_prioritize_pwm_desc">Gör PWM-stapeln och siffran större än hastigheten.</string>
     <string name="watch_dial_rotation">Urtavlans rotation</string>
@@ -1013,6 +1021,8 @@
     <string name="alarm_metric_battery">Batteri</string>
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Däcktryck</string>
+    <string name="alarm_metric_tpms_battery">Däcksensorns batteri</string>
+    <string name="alarm_metric_tpms_battery_short">Däck-bat</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signal</string>
     <string name="alarm_metric_lateral_g">Sido-g</string>
     <string name="alarm_metric_g_force">G-kraft</string>

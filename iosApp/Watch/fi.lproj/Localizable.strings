@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Lämpö";
 "watch_trip_label" = "Matka";
+"watch_voltage_label" = "Jännite";
+"watch_current_label" = "Virta";
+"watch_power_label" = "Teho";
+"watch_torque_label" = "Vääntö";

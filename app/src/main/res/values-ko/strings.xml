@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">배터리 온도</string>
     <string name="metric_chip_tire_pressure">타이어 공기압</string>
     <string name="metric_chip_tire_pressure_tile">타이어</string>
+    <string name="metric_chip_tpms_battery">타이어 센서 배터리</string>
+    <string name="metric_chip_tpms_battery_tile">타이어 배터리</string>
     <string name="metric_desc_tire_pressure">직접 연결한 센서나 휠이 중계하는 센서의 타이어 공기압입니다.</string>
+    <string name="metric_desc_tpms_battery">타이어 공기압 센서의 배터리. 꺼지기 전에 교체할 수 있습니다.</string>
     <string name="studio_metric_tire_pressure">타이어 공기압</string>
+    <string name="studio_metric_tpms_battery">타이어 센서 배터리</string>
     <string name="metric_chip_trip_time">트립 시간</string>
     <string name="metric_chip_trip_max_speed">트립 최고속</string>
     <string name="metric_chip_avg_trip_speed">평균 속도</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">기기</string>
     <string name="watch_paired_none">페어링된 워치 없음</string>
     <string name="watch_paired_none_desc">Wear OS, Garmin 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">라이브</string>
     <string name="watch_paired_idle">대기</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">둘 다</string>
     <string name="watch_show_speed_unit">속도 단위 표시</string>
     <string name="watch_show_speed_unit_desc">큰 속도 숫자 옆에 단위 레이블을 표시합니다.</string>
+    <string name="watch_show_clock">시계</string>
+    <string name="watch_show_clock_desc">지원되는 워치에서 시간을 표시합니다.</string>
     <string name="watch_prioritize_pwm">PWM 우선 표시</string>
     <string name="watch_prioritize_pwm_desc">PWM 바와 숫자를 속도보다 크게 표시합니다.</string>
     <string name="watch_dial_rotation">다이얼 회전</string>
@@ -1013,6 +1021,8 @@
     <string name="alarm_metric_battery">배터리</string>
     <string name="alarm_metric_temperature">온도</string>
     <string name="alarm_metric_tire_pressure">타이어 공기압</string>
+    <string name="alarm_metric_tpms_battery">타이어 센서 배터리</string>
+    <string name="alarm_metric_tpms_battery_short">타이어 배터리</string>
     <string name="alarm_metric_bt_rssi">블루투스 신호</string>
     <string name="alarm_metric_lateral_g">횡방향 G</string>
     <string name="alarm_metric_g_force">G-포스</string>

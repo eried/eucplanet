@@ -73,6 +73,7 @@ object AmazfitSnapshot {
             put(AmazfitKeys.OPT_SHOW_WATCH_BATT, settings.watchShowWatchBattery)
             put(AmazfitKeys.OPT_PWM_DISPLAY, settings.watchPwmDisplay)
             put(AmazfitKeys.OPT_SHOW_SPEED_UNIT, settings.watchShowSpeedUnit)
+            put(AmazfitKeys.OPT_SHOW_CLOCK, settings.watchShowClock)
             put(AmazfitKeys.OPT_PRIORITIZE_PWM, settings.watchPrioritizePwm)
             put(AmazfitKeys.OPT_DIAL_ROTATION, settings.watchDialRotationDeg)
             put(AmazfitKeys.OPT_GAUGE_BAND, settings.showGaugeColorBand)
@@ -109,7 +110,7 @@ object AmazfitSnapshot {
     val WATCH_KEYS: List<String> = listOf(
         "k", "c", "n", "s", "b", "b2", "v", "i", "p", "t", "tr", "tq", "l", "ms", "ch", "cl",
         "us", "ud", "ut", "im", "ac",
-        "wko", "wsb", "wpb", "wwb", "wpd", "wsu", "wpp", "wrot", "wgb", "wgo", "wgr", "wce",
+        "wko", "wsb", "wpb", "wwb", "wpd", "wsu", "wclk", "wpp", "wrot", "wgb", "wgo", "wgr", "wce",
         "s1c", "s1h", "s2c", "s2h", "s3c", "b1c", "b1h", "b2c", "b2h", "hap", "dg",
         "gs", "gsr", "na", "ng", "np", "nd", "nar",
         "pi", "ev", "ts"

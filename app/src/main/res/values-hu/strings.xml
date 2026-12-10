@@ -224,7 +224,10 @@
     <string name="metric_chip_battery_temp">Akkumulátor hőmérséklete</string>
     <string name="metric_chip_tire_pressure">Guminyomás</string>
     <string name="metric_chip_tire_pressure_tile">Gumi</string>
+    <string name="metric_chip_tpms_battery">Gumiszenzor elem</string>
+    <string name="metric_chip_tpms_battery_tile">Gumi elem</string>
     <string name="metric_desc_tire_pressure">Guminyomás a saját érzékelődből, vagy abból, amit az egykerekű továbbít.</string>
+    <string name="metric_desc_tpms_battery">A guminyomás-érzékelő eleme, hogy kicseréld, mielőtt elhallgat.</string>
     <string name="metric_chip_trip_time">Menetidő</string>
     <string name="metric_chip_trip_max_speed">Menet maximuma</string>
     <string name="metric_chip_avg_trip_speed">Átlagsebesség</string>
@@ -436,9 +439,11 @@
     <string name="section_watch_device">Eszközök</string>
     <string name="watch_paired_none">Nincs párosított óra</string>
     <string name="watch_paired_none_desc">Telepítsd az EUC Planet kísérőalkalmazást egy Wear OS, Garmin vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
+    <string name="watch_paired_none_desc_ios">Telepítsd az EUC Planet kísérőalkalmazást egy Apple Watch vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Élő</string>
     <string name="watch_paired_idle">Tétlen</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -724,6 +729,8 @@
     <string name="watch_pwm_both">Mindkettő</string>
     <string name="watch_show_speed_unit">Sebesség mértékegysége</string>
     <string name="watch_show_speed_unit_desc">Mutassa a mértékegységet a nagy sebességszám mellett.</string>
+    <string name="watch_show_clock">Óra</string>
+    <string name="watch_show_clock_desc">Megjeleníti az időt az órán, a támogatott modelleken.</string>
     <string name="watch_prioritize_pwm">PWM előtérbe helyezése</string>
     <string name="watch_prioritize_pwm_desc">A PWM-sáv és a PWM-szám nagyobb lesz, mint a sebesség.</string>
     <string name="watch_dial_rotation">Számlap forgatása</string>
@@ -1216,6 +1223,8 @@
     <string name="alarm_metric_battery">Akkumulátor</string>
     <string name="alarm_metric_temperature">Hőmérséklet</string>
     <string name="alarm_metric_tire_pressure">Guminyomás</string>
+    <string name="alarm_metric_tpms_battery">Gumiszenzor elem</string>
+    <string name="alarm_metric_tpms_battery_short">Gumi elem</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-jel</string>
     <string name="alarm_metric_lateral_g">Oldalirányú G</string>
     <string name="alarm_metric_g_force">G-erő</string>
@@ -1959,6 +1968,7 @@
     <string name="studio_metric_gps_speed">GPS-sebesség</string>
     <string name="studio_metric_gps_altitude">Magasság</string>
     <string name="studio_metric_tire_pressure">Guminyomás</string>
+    <string name="studio_metric_tpms_battery">Gumiszenzor elem</string>
     <string name="studio_metric_gps">GPS-koordináták</string>
     <string name="nav_open">Navigáció megnyitása</string>
     <string name="nav_title">Útvonaltervező</string>

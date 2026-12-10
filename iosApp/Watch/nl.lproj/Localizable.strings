@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Temp";
 "watch_trip_label" = "Rit";
+"watch_voltage_label" = "Spanning";
+"watch_current_label" = "Stroom";
+"watch_power_label" = "Vermogen";
+"watch_torque_label" = "Koppel";

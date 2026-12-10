@@ -5,8 +5,8 @@
     "appName": "EUC Planet",
     "appType": "app",
     "version": {
-      "code": 3,
-      "name": "0.1.2"
+      "code": 4,
+      "name": "0.1.3"
     },
     "icon": "icon.png",
     "vender": "eried",
@@ -87,6 +87,18 @@
           "deviceSource": 9568515
         },
         {
+          "name": "balance-2-xt",
+          "deviceSource": 10486016
+        },
+        {
+          "name": "balance-2-xt",
+          "deviceSource": 10486017
+        },
+        {
+          "name": "balance-2-xt",
+          "deviceSource": 10486019
+        },
+        {
           "name": "balance-3",
           "deviceSource": 11141376
         },
@@ -132,11 +144,11 @@
         },
         {
           "name": "cheetah-2-ultra",
-          "deviceSource": 9961728
+          "deviceSource": 9978112
         },
         {
           "name": "cheetah-2-ultra",
-          "deviceSource": 9961729
+          "deviceSource": 9978113
         },
         {
           "name": "active-max",
@@ -219,6 +231,10 @@
           "deviceSource": 10092807
         },
         {
+          "name": "active-2-round",
+          "deviceSource": 10617091
+        },
+        {
           "name": "active-3-premium",
           "deviceSource": 10944768
         },
@@ -248,6 +264,70 @@
         }
       ],
       "designWidth": 480
+    },
+    "square-390": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "secondary-widget": {
+          "widgets": [
+            {
+              "path": "secondary-widget/index",
+              "icon": "icon.png",
+              "name": "EUC Planet",
+              "runtime": {
+                "type": "js"
+              },
+              "preview": "preview.png"
+            }
+          ]
+        }
+      },
+      "platforms": [
+        {
+          "name": "bip-6",
+          "deviceSource": 9765120
+        },
+        {
+          "name": "bip-6",
+          "deviceSource": 9765121
+        },
+        {
+          "name": "bip-6",
+          "deviceSource": 10158337
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 9830656
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 9830657
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 9830659
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 10223872
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 10223873
+        },
+        {
+          "name": "active-2-square",
+          "deviceSource": 10223875
+        }
+      ],
+      "designWidth": 390
     }
   },
   "i18n": {

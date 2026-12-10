@@ -137,7 +137,6 @@ class VoiceService(
         if (tts != null) return
         tts = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.US
                 tts?.setOnUtteranceProgressListener(utteranceListener)
                 // Route TTS output through the same attributes we use to request focus,
                 // so ducking/pausing other audio is consistent with where TTS actually plays.
@@ -149,7 +148,13 @@ class VoiceService(
                 // and go out in order once the lists are in.
                 val engine = tts ?: return@TextToSpeech
                 scope.launch {
-                    val loaded = withContext(Dispatchers.Default) { loadAvailableVoices(engine) }
+                    // The language is a binder call too (about a quarter second at
+                    // start-up), so it is set here with the voice lists, before
+                    // anything is spoken: lines wait in pendingBeforeReady.
+                    val loaded = withContext(Dispatchers.Default) {
+                        engine.language = Locale.US
+                        loadAvailableVoices(engine)
+                    }
                     // Shut down (or replaced) while loading: this engine's lists
                     // must not land on the next one.
                     if (tts !== engine) return@launch

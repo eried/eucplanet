@@ -77,7 +77,7 @@ class MetricTextTest {
             forwardGFromSpeed = 0.1f, motorPower = 850,
             whConsumed = 120f, whRegen = 8f, whPerKmRecent = 18f, rangeKmEstimate = 42f,
             dynamicSpeedLimit = 50f, dynamicCurrentLimit = 80f, autoOffSeconds = 300,
-            batteryEnvelope = 67f, tirePressureKpa = 250f, hasTirePressure = true,
+            batteryEnvelope = 67f, tirePressureKpa = 250f, hasTirePressure = true, tpmsBatteryPercent = 80,
             pcMode = 1, wheelMaxSpeedKmh = 60f, wheelAlarmSpeedKmh = 50f, rssiDbm = -60,
         )
         val i = inputs().copy(wheel = full, externalGpsBatteryPct = 88)

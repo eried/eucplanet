@@ -245,7 +245,10 @@
     <string name="metric_chip_battery_temp">Температура на батерията</string>
     <string name="metric_chip_tire_pressure">Налягане в гумата</string>
     <string name="metric_chip_tire_pressure_tile">Гума</string>
+    <string name="metric_chip_tpms_battery">Батерия на датчика на гумата</string>
+    <string name="metric_chip_tpms_battery_tile">Бат. гума</string>
     <string name="metric_desc_tire_pressure">Налягане в гумата от ваш сензор или от такъв, чиито данни предава моноколелото.</string>
+    <string name="metric_desc_tpms_battery">Батерията на датчика за налягане в гумата, за да смените елемента, преди да замлъкне.</string>
     <string name="metric_chip_trip_time">Време на пътуване</string>
     <string name="metric_chip_trip_max_speed">Макс. пътуване</string>
     <string name="metric_chip_avg_trip_speed">Ср. скорост</string>
@@ -463,9 +466,11 @@
     <string name="section_watch_device">Устройства</string>
     <string name="watch_paired_none">Няма сдвоени часовници</string>
     <string name="watch_paired_none_desc">Инсталирайте приложението EUC Planet на часовник с Wear OS, Garmin или Amazfit, за да започнете да получавате данни тук.</string>
+    <string name="watch_paired_none_desc_ios">Инсталирайте приложението EUC Planet на Apple Watch или часовник Amazfit, за да започнете да получавате данни тук.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Активен</string>
     <string name="watch_paired_idle">Неактивен</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -801,6 +806,8 @@
     <string name="watch_pwm_both">И двете</string>
     <string name="watch_show_speed_unit">Мерна единица за скорост</string>
     <string name="watch_show_speed_unit_desc">Показва мерната единица до голямото число на скоростта.</string>
+    <string name="watch_show_clock">Час</string>
+    <string name="watch_show_clock_desc">Показва часа на часовника, на поддържаните модели.</string>
     <string name="watch_prioritize_pwm">Приоритет на PWM</string>
     <string name="watch_prioritize_pwm_desc">Лентата и числото на PWM са по-големи от скоростта.</string>
     <string name="watch_dial_rotation">Завъртане на циферблата</string>
@@ -1317,6 +1324,8 @@
     <string name="alarm_metric_battery">Батерия</string>
     <string name="alarm_metric_temperature">Температура</string>
     <string name="alarm_metric_tire_pressure">Налягане в гумата</string>
+    <string name="alarm_metric_tpms_battery">Батерия на датчика на гумата</string>
+    <string name="alarm_metric_tpms_battery_short">Бат. гума</string>
     <string name="alarm_metric_bt_rssi">Bluetooth сигнал</string>
     <string name="alarm_metric_lateral_g">Странично G</string>
     <string name="alarm_metric_g_force">G-сила</string>
@@ -2181,6 +2190,7 @@
     <string name="studio_metric_gps_speed">GPS скорост</string>
     <string name="studio_metric_gps_altitude">Надморска височина</string>
     <string name="studio_metric_tire_pressure">Налягане в гумата</string>
+    <string name="studio_metric_tpms_battery">Батерия на датчика на гумата</string>
     <string name="studio_metric_gps">GPS координати</string>
 
     <!-- Navigator -->

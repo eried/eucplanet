@@ -46,8 +46,10 @@ EOF
 set -- -allowProvisioningUpdates -authenticationKeyPath "$KEY" \
   -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
-# The release link of the Kotlin framework needs more heap than a debug build.
-export EUC_GRADLE_ARGS="${EUC_GRADLE_ARGS:--Dorg.gradle.jvmargs=-Xmx6g}"
+# The release link of the Kotlin framework needs more heap than a debug build:
+# its devirtualization pass outgrew 6 GB at 0.27.0 (3486). On an 8 GB Mac
+# 8 GB works, slowly, from compressed memory.
+export EUC_GRADLE_ARGS="${EUC_GRADLE_ARGS:--Dorg.gradle.jvmargs=-Xmx8g}"
 sh gradlew --stop >/dev/null
 
 echo "Archiving $VERSION ($BUILD) for team $TEAM"

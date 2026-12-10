@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Температура батареї</string>
     <string name="metric_chip_tire_pressure">Тиск у шині</string>
     <string name="metric_chip_tire_pressure_tile">Шина</string>
+    <string name="metric_chip_tpms_battery">Батарея датчика шини</string>
+    <string name="metric_chip_tpms_battery_tile">Бат. шини</string>
     <string name="metric_desc_tire_pressure">Тиск у шині з вашого датчика або з того, який передає колесо.</string>
+    <string name="metric_desc_tpms_battery">Батарея датчика тиску в шині, щоб замінити елемент, поки він не замовк.</string>
     <string name="studio_metric_tire_pressure">Тиск у шині</string>
+    <string name="studio_metric_tpms_battery">Батарея датчика шини</string>
     <string name="metric_chip_trip_time">Час поїздки</string>
     <string name="metric_chip_trip_max_speed">Макс. за поїздку</string>
     <string name="metric_chip_avg_trip_speed">Сер. швидкість</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Пристрої</string>
     <string name="watch_paired_none">Немає з\'єднаних годинників</string>
     <string name="watch_paired_none_desc">Установіть застосунок-компаньйон EUC Planet на годинник Wear OS, Garmin або Amazfit, щоб отримувати циферблат тут.</string>
+    <string name="watch_paired_none_desc_ios">Установіть застосунок-компаньйон EUC Planet на годинник Apple Watch або Amazfit, щоб отримувати циферблат тут.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Наживо</string>
     <string name="watch_paired_idle">Неактивний</string>
     <string name="watch_paired_rate_hz">%1$.1f Гц</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">Обидва</string>
     <string name="watch_show_speed_unit">Підпис одиниць швидкості</string>
     <string name="watch_show_speed_unit_desc">Показувати підпис одиниць поруч із великим числом швидкості.</string>
+    <string name="watch_show_clock">Час</string>
+    <string name="watch_show_clock_desc">Показувати час на годиннику, на підтримуваних моделях.</string>
     <string name="watch_prioritize_pwm">Пріоритет PWM</string>
     <string name="watch_prioritize_pwm_desc">Показувати смугу й число PWM більшими за швидкість.</string>
     <string name="watch_dial_rotation">Обертання циферблата</string>
@@ -1019,6 +1027,8 @@
     <string name="alarm_metric_battery">Заряд</string>
     <string name="alarm_metric_temperature">Температура</string>
     <string name="alarm_metric_tire_pressure">Тиск у шині</string>
+    <string name="alarm_metric_tpms_battery">Батарея датчика шини</string>
+    <string name="alarm_metric_tpms_battery_short">Бат. шини</string>
     <string name="alarm_metric_bt_rssi">Сигнал Bluetooth</string>
     <string name="alarm_metric_lateral_g">Бічне перевантаження</string>
     <string name="alarm_metric_g_force">Перевантаження</string>

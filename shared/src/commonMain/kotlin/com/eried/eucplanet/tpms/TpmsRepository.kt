@@ -93,6 +93,8 @@ class TpmsRepository(
         val kpa: Float? = null,
         val tempC: Float? = null,
         val volts: Float? = null,
+        /** Battery 0..100: the cap's own, or worked out from [volts] by [TpmsBattery]. */
+        val batteryPercent: Int? = null,
         /** What the cap says it is doing; only leakage and inflation matter. */
         val state: LyTpmsDecoder.State? = null,
         val atMs: Long = 0L,
@@ -136,11 +138,35 @@ class TpmsRepository(
     }
 
     fun submitPairedVolts(address: String, volts: Float?) {
-        if (volts != null) mutate(address) { it.copy(volts = volts) }
+        if (volts == null) return
+        mutate(address) { it.copy(volts = volts, batteryPercent = TpmsBattery.percentOf(volts)) }
+        republishBattery()
+    }
+
+    /** A cap that sends its battery as a percent rather than volts. */
+    fun submitPairedPercent(address: String, percent: Int?) {
+        if (percent == null) return
+        mutate(address) { it.copy(batteryPercent = percent) }
+        republishBattery()
     }
 
     fun submitPairedState(address: String, state: LyTpmsDecoder.State?) {
         if (state != null) mutate(address) { it.copy(state = state) }
+    }
+
+    /**
+     * Puts the active cap's battery on the published reading.
+     *
+     * The battery arrives just after the pressure in the same packet, so
+     * without this it would wait for the next pressure. Which sensor is
+     * active is not looked at again here; that stays [recompute]'s job.
+     */
+    private fun republishBattery() {
+        val cur = _current.value ?: return
+        val address = _activeAddress.value ?: return
+        if (cur.source != TpmsSource.PAIRED) return
+        val pct = _sensors.value.firstOrNull { it.address == address }?.batteryPercent
+        if (pct != cur.batteryPercent) _current.value = cur.copy(batteryPercent = pct)
     }
 
     /** Convenience for the surfaces that only want a number; 0 when silent. */
@@ -239,7 +265,7 @@ class TpmsRepository(
             active.source == TpmsSource.WHEEL -> wheelReading
             active.address == null -> pairedReading
             else -> _sensors.value.firstOrNull { it.address == active.address }
-                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs) } }
+                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent) } }
         }
         _current.value = picked
         _pressureKpa.value = picked?.kpa ?: 0f

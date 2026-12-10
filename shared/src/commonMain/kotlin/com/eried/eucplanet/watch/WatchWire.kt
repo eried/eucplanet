@@ -47,6 +47,7 @@ object WatchWire {
     const val OPT_SHOW_WATCH_BATT = "wwb"
     const val OPT_PWM_DISPLAY = "wpd"
     const val OPT_SHOW_SPEED_UNIT = "wsu"
+    const val OPT_SHOW_CLOCK = "wclk"
     const val OPT_PRIORITIZE_PWM = "wpp"
     const val OPT_DIAL_ROTATION = "wrot"
     const val OPT_GAUGE_BAND = "wgb"
@@ -151,6 +152,7 @@ object WatchWire {
             OPT_SHOW_WATCH_BATT to settings.watchShowWatchBattery,
             OPT_PWM_DISPLAY to settings.watchPwmDisplay,
             OPT_SHOW_SPEED_UNIT to settings.watchShowSpeedUnit,
+            OPT_SHOW_CLOCK to settings.watchShowClock,
             OPT_PRIORITIZE_PWM to settings.watchPrioritizePwm,
             OPT_DIAL_ROTATION to settings.watchDialRotationDeg,
             OPT_GAUGE_BAND to settings.showGaugeColorBand,

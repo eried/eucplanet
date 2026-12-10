@@ -46,6 +46,7 @@ module Keys {
     const OPT_SHOW_WATCH_BATT = "wwb";
     const OPT_PWM_DISPLAY = "wpd";
     const OPT_SHOW_SPEED_UNIT = "wsu";
+    const OPT_SHOW_CLOCK = "wclk";
     const OPT_PRIORITIZE_PWM = "wpp";
     const OPT_DIAL_ROTATION = "wrot";
     const OPT_GAUGE_BAND = "wgb";
@@ -135,6 +136,7 @@ class WatchSnapshot {
     public var showWatchBattery as Lang.Boolean = true;
     public var pwmDisplay as Lang.String = "BOTH";
     public var showSpeedUnit as Lang.Boolean = true;
+    public var showClock as Lang.Boolean = false;
     public var prioritizePwm as Lang.Boolean = false;
     public var dialRotationDeg as Lang.Number = 0;
     public var showGaugeBand as Lang.Boolean = false;
@@ -218,6 +220,7 @@ module WatchState {
         s.showWatchBattery = boolean(dict, Keys.OPT_SHOW_WATCH_BATT, true);
         s.pwmDisplay = string(dict, Keys.OPT_PWM_DISPLAY, "BOTH");
         s.showSpeedUnit = boolean(dict, Keys.OPT_SHOW_SPEED_UNIT, true);
+        s.showClock = boolean(dict, Keys.OPT_SHOW_CLOCK, false);
         s.prioritizePwm = boolean(dict, Keys.OPT_PRIORITIZE_PWM, false);
         s.dialRotationDeg = number(dict, Keys.OPT_DIAL_ROTATION, 0);
         s.showGaugeBand = boolean(dict, Keys.OPT_GAUGE_BAND, false);

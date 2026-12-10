@@ -178,6 +178,8 @@ val EXTRA_HISTORY_METRICS: List<Pair<String, (com.eried.eucplanet.data.model.Whe
         // sensor stops recording a flat line at zero - and a cap reporting 0 kPa
         // on a flat tyre IS recorded, because that is a reading.
         "TIRE_PRESSURE",
+        // The cap's battery percent; null (skip) while no cap says.
+        "TPMS_BATTERY",
         // BLE link RSSI in dBm; null (skip) until the first read so 0 doesn't skew stats.
         "BT_RSSI",
         // Ride efficiency and range, both computed over the rider's rolling window
@@ -819,16 +821,20 @@ class WheelRepository(
             tpmsRepository.current.collect { reading ->
                 val kpa = reading?.kpa ?: 0f
                 val has = reading != null
+                val battery = reading?.batteryPercent ?: -1
                 val current = _wheelData.value
                 // Only when it actually moved. A wheel relaying its own sensor
                 // submits on every frame, so without this the frame the parser
                 // just published would be read, copied and written back ten
                 // times a second for no change at all - and each of those is a
                 // chance to write back a frame that has since been replaced.
-                if (current.tirePressureKpa != kpa || current.hasTirePressure != has) {
+                if (current.tirePressureKpa != kpa || current.hasTirePressure != has ||
+                    current.tpmsBatteryPercent != battery
+                ) {
                     _wheelData.value = current.copy(
                         tirePressureKpa = kpa,
                         hasTirePressure = has,
+                        tpmsBatteryPercent = battery,
                     )
                 }
             }
@@ -2341,6 +2347,7 @@ class WheelRepository(
                     // thing and an alarm has to be able to tell them apart.
                     tirePressureKpa = tyre?.kpa ?: 0f,
                     hasTirePressure = tyre != null,
+                    tpmsBatteryPercent = tyre?.batteryPercent ?: -1,
                     // Link RSSI comes from the GATT layer, not the wheel frame;
                     // fold in the latest read (keep the last value between reads).
                     rssiDbm = bleManager.rssiDbm.value ?: previous.rssiDbm,

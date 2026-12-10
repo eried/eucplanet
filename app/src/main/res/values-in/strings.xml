@@ -225,7 +225,10 @@
     <string name="metric_chip_battery_temp">Suhu baterai</string>
     <string name="metric_chip_tire_pressure">Tekanan ban</string>
     <string name="metric_chip_tire_pressure_tile">Ban</string>
+    <string name="metric_chip_tpms_battery">Baterai sensor ban</string>
+    <string name="metric_chip_tpms_battery_tile">Bat ban</string>
     <string name="metric_desc_tire_pressure">Tekanan ban dari sensor Anda sendiri atau yang diteruskan EUC.</string>
+    <string name="metric_desc_tpms_battery">Baterai sensor tekanan ban, agar sel bisa diganti sebelum sensor berhenti mengirim.</string>
     <string name="metric_chip_trip_time">Waktu trip</string>
     <string name="metric_chip_trip_max_speed">Maks trip</string>
     <string name="metric_chip_avg_trip_speed">Kec. rata-rata</string>
@@ -437,9 +440,11 @@
     <string name="section_watch_device">Perangkat</string>
     <string name="watch_paired_none">Belum ada jam tangan dipasangkan</string>
     <string name="watch_paired_none_desc">Instal aplikasi pendamping EUC Planet di jam tangan Wear OS, Garmin, atau Amazfit untuk mulai menerima tampilan di sini.</string>
+    <string name="watch_paired_none_desc_ios">Instal aplikasi pendamping EUC Planet di jam tangan Apple Watch atau Amazfit untuk mulai menerima tampilan di sini.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktif</string>
     <string name="watch_paired_idle">Siaga</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -766,6 +771,8 @@
     <string name="watch_pwm_both">Keduanya</string>
     <string name="watch_show_speed_unit">Label satuan kecepatan</string>
     <string name="watch_show_speed_unit_desc">Tampilkan label satuan di samping angka kecepatan besar.</string>
+    <string name="watch_show_clock">Jam</string>
+    <string name="watch_show_clock_desc">Tampilkan waktu di jam tangan, pada jam tangan yang didukung.</string>
     <string name="watch_prioritize_pwm">Utamakan PWM</string>
     <string name="watch_prioritize_pwm_desc">Buat bilah dan angka PWM lebih besar dari kecepatan.</string>
     <string name="watch_dial_rotation">Rotasi tampilan</string>
@@ -1257,6 +1264,8 @@
     <string name="alarm_metric_battery">Baterai</string>
     <string name="alarm_metric_temperature">Suhu</string>
     <string name="alarm_metric_tire_pressure">Tekanan ban</string>
+    <string name="alarm_metric_tpms_battery">Baterai sensor ban</string>
+    <string name="alarm_metric_tpms_battery_short">Bat ban</string>
     <string name="alarm_metric_bt_rssi">Sinyal Bluetooth</string>
     <string name="alarm_metric_lateral_g">G lateral</string>
     <string name="alarm_metric_g_force">Gaya G</string>
@@ -2034,6 +2043,7 @@
     <string name="studio_metric_gps_speed">Kecepatan GPS</string>
     <string name="studio_metric_gps_altitude">Ketinggian</string>
     <string name="studio_metric_tire_pressure">Tekanan ban</string>
+    <string name="studio_metric_tpms_battery">Baterai sensor ban</string>
     <string name="studio_metric_gps">Koordinat GPS</string>
     <string name="nav_open">Buka navigator</string>
     <string name="nav_title">Perencana rute</string>

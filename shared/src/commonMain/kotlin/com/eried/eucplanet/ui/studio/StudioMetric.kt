@@ -72,6 +72,7 @@ enum class StudioMetric(
     EXTERNAL_GPS_BATTERY("EXT_GPS_BATTERY", "Ext GPS battery", StudioMetricKind.PLAIN, "%", 0, 100f, { it.externalGpsBatteryPercent.toFloat() }),
     EXTERNAL_GPS_SPEED("EXT_GPS_SPEED", "Ext GPS speed", StudioMetricKind.SPEED, "", 1, 60f, { it.externalGpsSpeedKmh.coerceAtLeast(0f) }),
     TIRE_PRESSURE("TIRE_PRESSURE", "Tire pressure", StudioMetricKind.PRESSURE, "", 1, 50f, { it.tirePressureKpa }),
+    TPMS_BATTERY("TPMS_BATTERY", "TPMS battery", StudioMetricKind.PLAIN, "%", 0, 100f, { it.tpmsBatteryPercent.toFloat() }),
     GPS_SPEED("GPS_SPEED", "GPS speed", StudioMetricKind.SPEED, "", 1, 60f, { it.gpsSpeedKmh.coerceAtLeast(0f) }),
     // Altitude has its own kind: metres, or feet for a rider on miles, the way
     // the dashboard tile does. NaN means no fix yet and reads as 0, the same
@@ -194,6 +195,7 @@ fun StudioMetric.displayName(): String = when (this) {
     StudioMetric.EXTERNAL_GPS_BATTERY -> stringResource(Res.string.studio_metric_external_gps_battery)
     StudioMetric.EXTERNAL_GPS_SPEED -> stringResource(Res.string.studio_metric_external_gps_speed)
     StudioMetric.TIRE_PRESSURE -> stringResource(Res.string.studio_metric_tire_pressure)
+    StudioMetric.TPMS_BATTERY -> stringResource(Res.string.studio_metric_tpms_battery)
     StudioMetric.GPS_SPEED -> stringResource(Res.string.studio_metric_gps_speed)
     StudioMetric.GPS_ALTITUDE -> stringResource(Res.string.studio_metric_gps_altitude)
     StudioMetric.GPS -> stringResource(Res.string.studio_metric_gps)

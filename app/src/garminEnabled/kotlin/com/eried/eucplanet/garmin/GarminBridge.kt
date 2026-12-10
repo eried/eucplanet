@@ -789,6 +789,7 @@ class GarminBridge(
             put(GarminKeys.OPT_SHOW_WATCH_BATT, settings.watchShowWatchBattery)
             put(GarminKeys.OPT_PWM_DISPLAY, settings.watchPwmDisplay)
             put(GarminKeys.OPT_SHOW_SPEED_UNIT, settings.watchShowSpeedUnit)
+            put(GarminKeys.OPT_SHOW_CLOCK, settings.watchShowClock)
             put(GarminKeys.OPT_PRIORITIZE_PWM, settings.watchPrioritizePwm)
             put(GarminKeys.OPT_DIAL_ROTATION, settings.watchDialRotationDeg)
             put(GarminKeys.OPT_GAUGE_BAND, settings.showGaugeColorBand)

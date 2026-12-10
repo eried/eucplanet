@@ -30,7 +30,8 @@ data class PairedSurface(
      */
     val updateRateHz: Double = 0.0
 ) {
-    enum class Kind { WEAR_OS, GARMIN, AMAZFIT }
+    /** APPLE_WATCH only on the iPhone (IosWatchBridge). */
+    enum class Kind { WEAR_OS, GARMIN, AMAZFIT, APPLE_WATCH }
 
     companion object {
         /**

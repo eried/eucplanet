@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Temperatura da bateria</string>
     <string name="metric_chip_tire_pressure">Pressão do pneu</string>
     <string name="metric_chip_tire_pressure_tile">Pneu</string>
+    <string name="metric_chip_tpms_battery">Bateria do sensor do pneu</string>
+    <string name="metric_chip_tpms_battery_tile">Bat. pneu</string>
     <string name="metric_desc_tire_pressure">Pressão do pneu, vinda do seu sensor ou de um que a roda repassa.</string>
+    <string name="metric_desc_tpms_battery">Bateria do sensor de pressão do pneu, para trocar a pilha antes que ele pare de enviar.</string>
     <string name="studio_metric_tire_pressure">Pressão do pneu</string>
+    <string name="studio_metric_tpms_battery">Bateria do sensor do pneu</string>
     <string name="metric_chip_trip_time">Tempo de viagem</string>
     <string name="metric_chip_trip_max_speed">Pico da viagem</string>
     <string name="metric_chip_avg_trip_speed">Vel. média</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Dispositivos</string>
     <string name="watch_paired_none">Nenhum relógio pareado</string>
     <string name="watch_paired_none_desc">Instale o app complementar EUC Planet em um relógio Wear OS, Garmin ou Amazfit para começar a receber o mostrador aqui.</string>
+    <string name="watch_paired_none_desc_ios">Instale o app complementar EUC Planet em um relógio Apple Watch ou Amazfit para começar a receber o mostrador aqui.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Ao vivo</string>
     <string name="watch_paired_idle">Inativo</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">Ambos</string>
     <string name="watch_show_speed_unit">Rótulo da unidade de velocidade</string>
     <string name="watch_show_speed_unit_desc">Mostra o rótulo da unidade ao lado do número grande de velocidade.</string>
+    <string name="watch_show_clock">Hora</string>
+    <string name="watch_show_clock_desc">Mostra a hora no relógio, nos modelos compatíveis.</string>
     <string name="watch_prioritize_pwm">Priorizar PWM</string>
     <string name="watch_prioritize_pwm_desc">Faz a barra e o número de PWM ficarem maiores que a velocidade.</string>
     <string name="watch_dial_rotation">Rotação do mostrador</string>
@@ -1018,6 +1026,8 @@
     <string name="alarm_metric_battery">Bateria</string>
     <string name="alarm_metric_temperature">Temperatura</string>
     <string name="alarm_metric_tire_pressure">Pressão do pneu</string>
+    <string name="alarm_metric_tpms_battery">Bateria do sensor do pneu</string>
+    <string name="alarm_metric_tpms_battery_short">Bat. pneu</string>
     <string name="alarm_metric_bt_rssi">Sinal Bluetooth</string>
     <string name="alarm_metric_lateral_g">G lateral</string>
     <string name="alarm_metric_g_force">Força G</string>

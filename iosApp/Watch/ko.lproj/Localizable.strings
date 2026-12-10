@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "온도";
 "watch_trip_label" = "트립";
+"watch_voltage_label" = "전압";
+"watch_current_label" = "전류";
+"watch_power_label" = "출력";
+"watch_torque_label" = "토크";

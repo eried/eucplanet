@@ -544,6 +544,8 @@
     <string name="alarm_metric_battery">Batteri</string>
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Dekktrykk</string>
+    <string name="alarm_metric_tpms_battery">Batteri i dekksensor</string>
+    <string name="alarm_metric_tpms_battery_short">Dekk-bat</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signal</string>
     <string name="alarm_metric_lateral_g">Sideveis G</string>
     <string name="alarm_metric_g_force">G-kraft</string>
@@ -673,6 +675,8 @@
     <string name="watch_show_phone_battery">Vis telefonens batteri</string>
     <string name="watch_show_speed_unit">Etikett for fartsenhet</string>
     <string name="watch_show_speed_unit_desc">Vis enhetsetiketten ved siden av det store fartstallet.</string>
+    <string name="watch_show_clock">Klokke</string>
+    <string name="watch_show_clock_desc">Viser klokkeslettet på klokken, på støttede klokker.</string>
     <string name="watch_prioritize_pwm">Prioriter PWM</string>
     <string name="watch_prioritize_pwm_desc">Gjør PWM-stolpen og -tallet større enn farten.</string>
     <string name="watch_dial_rotation">Urskiverotasjon</string>
@@ -1556,8 +1560,12 @@
     <string name="metric_chip_battery_temp">Batteritemperatur</string>
     <string name="metric_chip_tire_pressure">Dekktrykk</string>
     <string name="metric_chip_tire_pressure_tile">Dekk</string>
+    <string name="metric_chip_tpms_battery">Batteri i dekksensor</string>
+    <string name="metric_chip_tpms_battery_tile">Dekk-bat</string>
     <string name="metric_desc_tire_pressure">Dekktrykk fra din egen sensor eller fra en som hjulet sender videre.</string>
+    <string name="metric_desc_tpms_battery">Batteriet i dekktrykksensoren, så du kan bytte cellen før den blir stille.</string>
     <string name="studio_metric_tire_pressure">Dekktrykk</string>
+    <string name="studio_metric_tpms_battery">Batteri i dekksensor</string>
     <string name="metric_chip_bt_rssi">BT-signal</string>
     <string name="metric_chip_controller_temp">Kontrollertemperatur</string>
     <string name="metric_chip_current">Strøm</string>
@@ -1705,9 +1713,11 @@
     <string name="section_watch_device">Enheter</string>
     <string name="watch_paired_none">Ingen klokker tilkoblet</string>
     <string name="watch_paired_none_desc">Installer EUC Planet-følgeappen på en Wear OS-, Garmin- eller Amazfit-klokke, så dukker den opp her.</string>
+    <string name="watch_paired_none_desc_ios">Installer EUC Planet-følgeappen på en Apple Watch- eller Amazfit-klokke, så dukker den opp her.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktiv</string>
     <string name="watch_paired_idle">Inaktiv</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>

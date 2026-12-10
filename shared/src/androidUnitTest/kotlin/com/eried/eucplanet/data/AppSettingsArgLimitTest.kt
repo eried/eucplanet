@@ -71,10 +71,12 @@ class AppSettingsArgLimitTest {
         // beside the other three unit fields; 252 the ENGO glasses HUD group,
         // nested as EngoHudSettings; 250 the HUD map style, contrast and
         // brightness nested with the new HUD autostart flag as
-        // HudDisplaySettings. That leaves FIVE slots. Keep nesting: the next
-        // group goes in one slot, not one per field, and the volume key
-        // fields are the first candidates to nest when it is needed.
-        val expectedSlots = 250
+        // HudDisplaySettings; 251 watchShowClock, a single flag beside the
+        // other watch dial toggles. That leaves FOUR slots. Keep nesting: the
+        // next group goes in one slot, not one per field, and the volume key
+        // fields and the watch dial toggles are the first candidates to nest
+        // when it is needed.
+        val expectedSlots = 251
         assertEquals(
             "AppSettings slot usage changed. Prefer nesting a group of fields over " +
                 "spending headroom, and update this number deliberately.",

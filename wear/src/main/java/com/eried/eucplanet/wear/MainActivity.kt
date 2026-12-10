@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     showGaugeBand = intent.getBooleanExtra("band", false),
                     pwmDisplay = intent.getStringExtra("pwmDisplay") ?: "BOTH",
                     showSpeedUnit = intent.getBooleanExtra("showSpeedUnit", true),
+                    showClock = intent.getBooleanExtra("showClock", false),
                     showWheelBattery = intent.getBooleanExtra("showWheelBatt", true),
                     showPhoneBattery = intent.getBooleanExtra("showPhoneBatt", true),
                     showWatchBattery = intent.getBooleanExtra("showWatchBatt", true),

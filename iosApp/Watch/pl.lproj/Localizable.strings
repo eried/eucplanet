@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Temp.";
 "watch_trip_label" = "Dystans";
+"watch_voltage_label" = "Napięcie";
+"watch_current_label" = "Prąd";
+"watch_power_label" = "Moc";
+"watch_torque_label" = "Moment";

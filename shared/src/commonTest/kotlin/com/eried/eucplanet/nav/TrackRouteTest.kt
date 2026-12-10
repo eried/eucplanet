@@ -135,7 +135,7 @@ class TrackRouteTest {
     }
 
     @Test
-    fun `a routed out-and-back follows the way back, and its end is not its start`() {
+    fun `a routed out-and-back follows the way back and its end is not its start`() {
         // Home, 600 m north to a cafe, and back down the same road: what a
         // router returns for Home, Cafe, Home. Routed legs now use the same
         // ordered progress as tracks.
@@ -163,7 +163,7 @@ class TrackRouteTest {
     }
 
     @Test
-    fun `at the start of a short loop the rider is at the start, though its end is a bit nearer`() {
+    fun `at the start of a short loop the rider is at the start though its end is a bit nearer`() {
         // A router snaps one stop to two spots: the line starts 30 m east of
         // home and ends 20 m west of it. Both passes are well inside the
         // look-ahead of a 1.2 km loop; the end used to win and said "arrived".

@@ -71,6 +71,19 @@ class LyTpmsDecoderTest {
         assertEquals(3.01f, volts(flat)!!, absoluteTolerance = 0.001f)
     }
 
+    @Test fun `a lab supply on the cap reads back what was set`() {
+        // Klaus's cap 318EE8 on a bench supply at 3.3, 3.0, 2.8, 2.6 and 2.3 V,
+        // one packet from each step of his capture.
+        val cap = "31:8E:E8:11:11:11"
+        fun v(hex: String) = LyTpmsDecoder.batteryVolts(LyTpmsDecoder.COMPANY_ID, bytes(hex), cap)!!
+        assertEquals(3.30f, v("D00050010A76000F28111111E88E31"), absoluteTolerance = 0.001f)
+        assertEquals(3.00f, v("B20050010AC3000528111111E88E31"), absoluteTolerance = 0.001f)
+        assertEquals(2.80f, v("9E0050010ABB00D928111111E88E31"), absoluteTolerance = 0.001f)
+        assertEquals(2.60f, v("8A0050010A81005D28111111E88E31"), absoluteTolerance = 0.001f)
+        assertEquals(2.29f, v("6B7F50020A87000B28111111E88E31"), absoluteTolerance = 0.001f)
+        assertEquals("318EE8", LyTpmsDecoder.sensorId(LyTpmsDecoder.COMPANY_ID, bytes("D00050010A76000F28111111E88E31"), cap))
+    }
+
     @Test fun `the sensor id is its own three bytes - printed backwards`() {
         // The same characters the rider sees in the app they bought it with.
         assertEquals("5B611B", LyTpmsDecoder.sensorId(LyTpmsDecoder.COMPANY_ID, bytes(flat), address))

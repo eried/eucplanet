@@ -127,6 +127,7 @@ class WatchBridgeService : WearableListenerService() {
                 showWatchBattery = map.getBoolean(WatchKeys.OPT_SHOW_WATCH_BATT, true),
                 pwmDisplay = map.getString(WatchKeys.OPT_PWM_DISPLAY, "BOTH") ?: "BOTH",
                 showSpeedUnit = map.getBoolean(WatchKeys.OPT_SHOW_SPEED_UNIT, true),
+                showClock = map.getBoolean(WatchKeys.OPT_SHOW_CLOCK, false),
                 prioritizePwm = map.getBoolean(WatchKeys.OPT_PRIORITIZE_PWM, false),
                 dialRotationDeg = map.getInt(WatchKeys.OPT_DIAL_ROTATION, 0),
                 showGaugeBand = map.getBoolean(WatchKeys.OPT_GAUGE_BAND, false),

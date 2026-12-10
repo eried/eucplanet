@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Accutemperatuur</string>
     <string name="metric_chip_tire_pressure">Bandenspanning</string>
     <string name="metric_chip_tire_pressure_tile">Band</string>
+    <string name="metric_chip_tpms_battery">Batterij bandensensor</string>
+    <string name="metric_chip_tpms_battery_tile">Band-bat</string>
     <string name="metric_desc_tire_pressure">Bandenspanning van je eigen sensor of een die het wiel doorgeeft.</string>
+    <string name="metric_desc_tpms_battery">Batterij van je bandenspanningssensor, zodat je de cel vervangt voordat hij stil valt.</string>
     <string name="studio_metric_tire_pressure">Bandenspanning</string>
+    <string name="studio_metric_tpms_battery">Batterij bandensensor</string>
     <string name="metric_chip_trip_time">Rittijd</string>
     <string name="metric_chip_trip_max_speed">Rit max</string>
     <string name="metric_chip_avg_trip_speed">Gem. snelheid</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Apparaten</string>
     <string name="watch_paired_none">Geen horloges gekoppeld</string>
     <string name="watch_paired_none_desc">Installeer de EUC Planet-app op een Wear OS-, Garmin- of Amazfit-horloge om hier de wijzerplaat te ontvangen.</string>
+    <string name="watch_paired_none_desc_ios">Installeer de EUC Planet-app op een Apple Watch- of Amazfit-horloge om hier de wijzerplaat te ontvangen.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
     <string name="watch_paired_idle">Inactief</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">Beide</string>
     <string name="watch_show_speed_unit">Snelheidseenheid</string>
     <string name="watch_show_speed_unit_desc">Toont het eenheidslabel naast het grote snelheidsgetal.</string>
+    <string name="watch_show_clock">Klok</string>
+    <string name="watch_show_clock_desc">Toont de tijd op het horloge, op ondersteunde horloges.</string>
     <string name="watch_prioritize_pwm">PWM voorrang geven</string>
     <string name="watch_prioritize_pwm_desc">Maakt de PWM-balk en het getal groter dan de snelheid.</string>
     <string name="watch_dial_rotation">Wijzerplaatrotatie</string>
@@ -1017,6 +1025,8 @@
     <string name="alarm_metric_battery">Accu</string>
     <string name="alarm_metric_temperature">Temperatuur</string>
     <string name="alarm_metric_tire_pressure">Bandenspanning</string>
+    <string name="alarm_metric_tpms_battery">Batterij bandensensor</string>
+    <string name="alarm_metric_tpms_battery_short">Band-bat</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signaal</string>
     <string name="alarm_metric_lateral_g">Zijwaartse G</string>
     <string name="alarm_metric_g_force">G-kracht</string>

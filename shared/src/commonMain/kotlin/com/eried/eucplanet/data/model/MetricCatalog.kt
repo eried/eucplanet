@@ -308,6 +308,13 @@ object MetricCatalog {
             sparkline = SparklineStyle.SMOOTH_LINE,
             supportsStats = true
         ),
+        MetricSpec(
+            key = "TPMS_BATTERY",
+            labelRes = Res.string.metric_chip_tpms_battery,
+            descriptionRes = Res.string.metric_desc_tpms_battery,
+            accent = AccentGreen,
+            sparkline = SparklineStyle.AREA
+        ),
 
         // ---- Derived trip aggregates ----
         MetricSpec(

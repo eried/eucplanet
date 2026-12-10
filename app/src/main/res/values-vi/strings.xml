@@ -225,7 +225,10 @@
     <string name="metric_chip_battery_temp">Nhiệt độ pin</string>
     <string name="metric_chip_tire_pressure">Áp suất lốp</string>
     <string name="metric_chip_tire_pressure_tile">Lốp</string>
+    <string name="metric_chip_tpms_battery">Pin cảm biến lốp</string>
+    <string name="metric_chip_tpms_battery_tile">Pin lốp</string>
     <string name="metric_desc_tire_pressure">Áp suất lốp từ cảm biến riêng của bạn hoặc do xe chuyển tiếp.</string>
+    <string name="metric_desc_tpms_battery">Pin của cảm biến áp suất lốp, để thay trước khi nó ngừng gửi.</string>
     <string name="metric_chip_trip_time">Thời gian chuyến</string>
     <string name="metric_chip_trip_max_speed">Tối đa chuyến</string>
     <string name="metric_chip_avg_trip_speed">Tốc độ TB</string>
@@ -437,9 +440,11 @@
     <string name="section_watch_device">Thiết bị</string>
     <string name="watch_paired_none">Chưa ghép nối đồng hồ</string>
     <string name="watch_paired_none_desc">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Wear OS, Garmin hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
+    <string name="watch_paired_none_desc_ios">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Apple Watch hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Trực tiếp</string>
     <string name="watch_paired_idle">Chờ</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -766,6 +771,8 @@
     <string name="watch_pwm_both">Cả hai</string>
     <string name="watch_show_speed_unit">Nhãn đơn vị tốc độ</string>
     <string name="watch_show_speed_unit_desc">Hiện nhãn đơn vị cạnh con số tốc độ lớn.</string>
+    <string name="watch_show_clock">Đồng hồ</string>
+    <string name="watch_show_clock_desc">Hiện giờ trên đồng hồ, trên các mẫu được hỗ trợ.</string>
     <string name="watch_prioritize_pwm">Ưu tiên PWM</string>
     <string name="watch_prioritize_pwm_desc">Hiện thanh và số PWM lớn hơn tốc độ.</string>
     <string name="watch_dial_rotation">Xoay mặt đồng hồ</string>
@@ -1257,6 +1264,8 @@
     <string name="alarm_metric_battery">Pin</string>
     <string name="alarm_metric_temperature">Nhiệt độ</string>
     <string name="alarm_metric_tire_pressure">Áp suất lốp</string>
+    <string name="alarm_metric_tpms_battery">Pin cảm biến lốp</string>
+    <string name="alarm_metric_tpms_battery_short">Pin lốp</string>
     <string name="alarm_metric_bt_rssi">Tín hiệu Bluetooth</string>
     <string name="alarm_metric_lateral_g">G ngang</string>
     <string name="alarm_metric_g_force">Lực G</string>
@@ -2034,6 +2043,7 @@
     <string name="studio_metric_gps_speed">Tốc độ GPS</string>
     <string name="studio_metric_gps_altitude">Độ cao</string>
     <string name="studio_metric_tire_pressure">Áp suất lốp</string>
+    <string name="studio_metric_tpms_battery">Pin cảm biến lốp</string>
     <string name="studio_metric_gps">Tọa độ GPS</string>
     <string name="nav_open">Mở dẫn đường</string>
     <string name="nav_title">Lập lộ trình</string>

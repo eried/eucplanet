@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Nhiệt độ";
 "watch_trip_label" = "Quãng đường";
+"watch_voltage_label" = "Điện áp";
+"watch_current_label" = "Dòng điện";
+"watch_power_label" = "Công suất";
+"watch_torque_label" = "Mô-men";

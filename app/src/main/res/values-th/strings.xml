@@ -225,7 +225,10 @@
     <string name="metric_chip_battery_temp">อุณหภูมิแบตเตอรี่</string>
     <string name="metric_chip_tire_pressure">ความดันยาง</string>
     <string name="metric_chip_tire_pressure_tile">ยาง</string>
+    <string name="metric_chip_tpms_battery">แบตเซ็นเซอร์ยาง</string>
+    <string name="metric_chip_tpms_battery_tile">แบตยาง</string>
     <string name="metric_desc_tire_pressure">ความดันยางจากเซนเซอร์ของคุณเองหรือจากที่ล้อส่งต่อมา</string>
+    <string name="metric_desc_tpms_battery">แบตเตอรี่ของเซ็นเซอร์ลมยาง เปลี่ยนได้ก่อนที่มันจะหยุดส่ง</string>
     <string name="metric_chip_trip_time">เวลาทริป</string>
     <string name="metric_chip_trip_max_speed">สูงสุดในทริป</string>
     <string name="metric_chip_avg_trip_speed">ความเร็วเฉลี่ย</string>
@@ -437,9 +440,11 @@
     <string name="section_watch_device">อุปกรณ์</string>
     <string name="watch_paired_none">ยังไม่ได้จับคู่นาฬิกา</string>
     <string name="watch_paired_none_desc">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Wear OS, Garmin หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
+    <string name="watch_paired_none_desc_ios">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Apple Watch หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ใช้งานอยู่</string>
     <string name="watch_paired_idle">พักอยู่</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -766,6 +771,8 @@
     <string name="watch_pwm_both">ทั้งสองแบบ</string>
     <string name="watch_show_speed_unit">ป้ายหน่วยความเร็ว</string>
     <string name="watch_show_speed_unit_desc">แสดงหน่วยข้างตัวเลขความเร็วขนาดใหญ่</string>
+    <string name="watch_show_clock">นาฬิกา</string>
+    <string name="watch_show_clock_desc">แสดงเวลาบนนาฬิกาที่รองรับ</string>
     <string name="watch_prioritize_pwm">เน้น PWM</string>
     <string name="watch_prioritize_pwm_desc">ทำให้แถบและตัวเลข PWM ใหญ่กว่าความเร็ว</string>
     <string name="watch_dial_rotation">การหมุนหน้าปัด</string>
@@ -1257,6 +1264,8 @@
     <string name="alarm_metric_battery">แบตเตอรี่</string>
     <string name="alarm_metric_temperature">อุณหภูมิ</string>
     <string name="alarm_metric_tire_pressure">ความดันยาง</string>
+    <string name="alarm_metric_tpms_battery">แบตเซ็นเซอร์ยาง</string>
+    <string name="alarm_metric_tpms_battery_short">แบตยาง</string>
     <string name="alarm_metric_bt_rssi">สัญญาณบลูทูธ</string>
     <string name="alarm_metric_lateral_g">G ด้านข้าง</string>
     <string name="alarm_metric_g_force">แรง G</string>
@@ -2034,6 +2043,7 @@
     <string name="studio_metric_gps_speed">ความเร็ว GPS</string>
     <string name="studio_metric_gps_altitude">ความสูง</string>
     <string name="studio_metric_tire_pressure">ความดันยาง</string>
+    <string name="studio_metric_tpms_battery">แบตเซ็นเซอร์ยาง</string>
     <string name="studio_metric_gps">พิกัด GPS</string>
     <string name="nav_open">เปิดตัวนำทาง</string>
     <string name="nav_title">สร้างเส้นทาง</string>

@@ -10,6 +10,8 @@ KEYS = [
     "watch_disconnected", "watch_map_phone_disconnected", "watch_speed_unit",
     "watch_speed_unit_mph", "watch_action_horn", "watch_action_light",
     "watch_pwm_label", "watch_temp_label", "watch_trip_label",
+    "watch_voltage_label", "watch_current_label", "watch_power_label",
+    "watch_torque_label",
 ]
 # Android resource folder -> iOS lproj (the app's own lproj set).
 LPROJ = {

@@ -18,6 +18,7 @@ import com.eried.eucplanet.service.VoiceOption
 import com.eried.eucplanet.ui.dashboard.DashboardAutomation
 import com.eried.eucplanet.ui.dashboard.DashboardSync
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 // What SettingsViewModel needs from the rest of the app, one small interface
@@ -101,9 +102,13 @@ interface WatchLinks {
     val amazfitDevices: StateFlow<List<String>>
     val amazfitRateHz: StateFlow<Double>
     val amazfitLastSuccessAtMs: StateFlow<Long>
+    /** The Apple Watch with the watch app, on the iPhone; none on Android. */
+    val appleWatches: StateFlow<List<String>> get() = NO_APPLE_WATCH
     /** Wakes the watch app on every transport that can. */
     fun pingWatchesToWake()
 }
+
+private val NO_APPLE_WATCH: StateFlow<List<String>> = MutableStateFlow(emptyList())
 
 /** The engine sound preview (EngineSoundEngine). */
 interface EngineSoundPreview {

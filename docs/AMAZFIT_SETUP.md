@@ -6,10 +6,12 @@ share the wire vocabulary, and can all be paired to the phone at the same
 time. This file walks through the developer setup, the simulator recipe, and
 how to get the app onto a real watch. Tested against the Amazfit T-Rex 3
 (Zepp OS 4, 480 x 480 round, API level 4.0). The build also targets the other
-round Zepp OS 4 and 5 watches: Balance, Balance 2, Balance 3, Balance Ultra,
+round Zepp OS 4 and 5 watches: Balance, Balance 2, Balance 2 XT, Balance 3, Balance Ultra,
 T-Rex 3 Pro, T-Rex Ultra 2, Cheetah 2 Pro and Ultra, Active 2 (round),
-Active 3 Premium and Active Max. The dial sizes itself from the screen width,
-so the 466 px models get the same layout, a little smaller.
+Active 3 Premium and Active Max, and the square Bip 6 and Active 2 Square
+(Zepp OS 5, 390 x 450). The dial sizes itself from the screen width, so the
+466 px models get the same layout, a little smaller; on the square screens it
+sits in the middle and the app name bar is hidden.
 
 ## Install
 

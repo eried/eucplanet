@@ -68,10 +68,12 @@ internal object IosSettingsHost : SettingsHost {
     // iOS gives apps no access to the volume buttons.
     override val supportsVolumeKeys = false
 
-    // The watches have no iPhone side planned yet. The external sensors are
-    // coming: their section shows muted with a "not yet" tap
-    // (platform/PlatformFeatures.ios.kt).
-    override val hiddenSections = setOf("watch")
+    // Every section shows: the Watch tab carries the Apple Watch and Amazfit
+    // rows (its Wear OS and Garmin-only rows stay hidden, as they follow
+    // the paired watches).
+    override val hiddenSections = emptySet<String>()
+
+    override val appleWatchPhone = true
 
     // Pause and Play/Pause work through the audio session (IosMedia); no app
     // can start another app's music or skip its tracks.

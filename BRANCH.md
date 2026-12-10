@@ -9,7 +9,13 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.27.0 (291) beta: everything below.
+- 0.28.0 (292) beta: everything below.
+- Tyre sensors (0.28.0): the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real BR cap.
+- Tyre sensor battery (0.28.0): the cap row shows volts and a percent (2.88 V (100%)), and "Tire battery" is a new dashboard tile, alarm metric, Studio and HUD item. The percent uses the same 100/75/50/25 steps as the ITPMS app, measured by Klaus on a lab power supply.
+- Faster start (0.28.0): the first screen comes up sooner (Flic buttons and the voice get ready just after it, not before).
+- Watches (0.28.0): a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format. Not on the Instinct, whose lens window covers that space.
+- Watches (0.28.0): PWM shows its % on Amazfit and Garmin, as on Wear OS; on Garmin the PWM number stays clear of the battery icons. On Amazfit the speed unit and the battery values stay inside the arc.
+- Amazfit (0.28.0): the square Bip 6 and Active 2 Square run the watch app, dial centred; the Cheetah 2 Ultra and Balance 2 XT ids are fixed.
 - Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons (after 0.27.0).
 - Wear OS: the watch app is its own download from Play (the Play Store on the watch), no longer inside the phone app. Built with AGP 9 and Gradle 9.6; phone, watch and HUD behave the same.
 - Wear OS details page: long names like "Drehmoment" stay on one line; torque sits in the middle row, PWM below temperature.
@@ -51,6 +57,10 @@ ride, this is the branch.
 
 ## Please test
 
+- **Tyre cap owners (BR / SYTPMS, Wicarlink, ZEEPIN):** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery percent match its own app? Say the app and both numbers.
+- **Opening the app:** swipe it away, then open it: does it come up faster? Is anything missing right after start (Flic presses, the first voice report, the wheel reconnecting)?
+- **Clock on the watch (Garmin, Amazfit, Wear OS):** turn on Settings, Watch, Clock: does the time show on the dial without touching the arc or the speed? Say the watch.
+- **Amazfit Bip 6, Active 2 Square, Cheetah 2 Ultra or Balance 2 XT:** install it from the Zepp app's store: does the dial fit your screen? Say the watch.
 - **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?
 - **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
 - **Norwegian Wear OS watch:** is the watch app in Norwegian now?

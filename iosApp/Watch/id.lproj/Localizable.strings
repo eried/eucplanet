@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Suhu";
 "watch_trip_label" = "Trip";
+"watch_voltage_label" = "Tegangan";
+"watch_current_label" = "Arus";
+"watch_power_label" = "Daya";
+"watch_torque_label" = "Torsi";

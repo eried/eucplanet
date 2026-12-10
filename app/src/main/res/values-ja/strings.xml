@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">バッテリー温度</string>
     <string name="metric_chip_tire_pressure">タイヤ空気圧</string>
     <string name="metric_chip_tire_pressure_tile">タイヤ</string>
+    <string name="metric_chip_tpms_battery">タイヤセンサー電池</string>
+    <string name="metric_chip_tpms_battery_tile">タイヤ電池</string>
     <string name="metric_desc_tire_pressure">自分のセンサー、またはホイールが中継するセンサーのタイヤ空気圧。</string>
+    <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池。止まる前に交換できます。</string>
     <string name="studio_metric_tire_pressure">タイヤ空気圧</string>
+    <string name="studio_metric_tpms_battery">タイヤセンサー電池</string>
     <string name="metric_chip_trip_time">トリップ時間</string>
     <string name="metric_chip_trip_max_speed">トリップ最高速</string>
     <string name="metric_chip_avg_trip_speed">平均速度</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">デバイス</string>
     <string name="watch_paired_none">ペアリング済みのウォッチはありません</string>
     <string name="watch_paired_none_desc">Wear OS、Garmin、Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch または Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ライブ</string>
     <string name="watch_paired_idle">アイドル</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">両方</string>
     <string name="watch_show_speed_unit">速度単位ラベル</string>
     <string name="watch_show_speed_unit_desc">大きな速度表示の横に単位を表示します。</string>
+    <string name="watch_show_clock">時計</string>
+    <string name="watch_show_clock_desc">対応するウォッチで時刻を表示します。</string>
     <string name="watch_prioritize_pwm">PWM を優先</string>
     <string name="watch_prioritize_pwm_desc">PWM のバーと数値を速度より大きく表示します。</string>
     <string name="watch_dial_rotation">ダイヤル回転</string>
@@ -1013,6 +1021,8 @@
     <string name="alarm_metric_battery">バッテリー</string>
     <string name="alarm_metric_temperature">温度</string>
     <string name="alarm_metric_tire_pressure">タイヤ空気圧</string>
+    <string name="alarm_metric_tpms_battery">タイヤセンサー電池</string>
+    <string name="alarm_metric_tpms_battery_short">タイヤ電池</string>
     <string name="alarm_metric_bt_rssi">Bluetooth 電波</string>
     <string name="alarm_metric_lateral_g">横 G</string>
     <string name="alarm_metric_g_force">G フォース</string>

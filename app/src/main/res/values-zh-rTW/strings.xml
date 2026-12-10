@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">電池溫度</string>
     <string name="metric_chip_tire_pressure">胎壓</string>
     <string name="metric_chip_tire_pressure_tile">胎壓</string>
+    <string name="metric_chip_tpms_battery">胎壓感測器電池</string>
+    <string name="metric_chip_tpms_battery_tile">胎壓電池</string>
     <string name="metric_desc_tire_pressure">胎壓數值，來自你自己的感測器，或由獨輪車轉傳。</string>
+    <string name="metric_desc_tpms_battery">胎壓感測器的電池，在它停止發送前更換。</string>
     <string name="studio_metric_tire_pressure">胎壓</string>
+    <string name="studio_metric_tpms_battery">胎壓感測器電池</string>
     <string name="metric_chip_trip_time">行程時間</string>
     <string name="metric_chip_trip_max_speed">行程最高速</string>
     <string name="metric_chip_avg_trip_speed">平均速度</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">裝置</string>
     <string name="watch_paired_none">尚未配對手錶</string>
     <string name="watch_paired_none_desc">在 Wear OS、Garmin 或 Amazfit 手錶上安裝 EUC Planet 手錶版應用程式，即可在這裡收到錶盤。</string>
+    <string name="watch_paired_none_desc_ios">在 Apple Watch 或 Amazfit 手錶上安裝 EUC Planet 手錶版應用程式，即可在這裡收到錶盤。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">即時</string>
     <string name="watch_paired_idle">閒置</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">兩者皆顯示</string>
     <string name="watch_show_speed_unit">速度單位標籤</string>
     <string name="watch_show_speed_unit_desc">在大大的速度數字旁顯示單位標籤。</string>
+    <string name="watch_show_clock">時鐘</string>
+    <string name="watch_show_clock_desc">在支援的手錶上顯示時間。</string>
     <string name="watch_prioritize_pwm">優先顯示 PWM</string>
     <string name="watch_prioritize_pwm_desc">讓 PWM 長條和數字比速度更大。</string>
     <string name="watch_dial_rotation">錶盤旋轉</string>
@@ -1013,6 +1021,8 @@
     <string name="alarm_metric_battery">電池</string>
     <string name="alarm_metric_temperature">溫度</string>
     <string name="alarm_metric_tire_pressure">胎壓</string>
+    <string name="alarm_metric_tpms_battery">胎壓感測器電池</string>
+    <string name="alarm_metric_tpms_battery_short">胎壓電池</string>
     <string name="alarm_metric_bt_rssi">藍牙訊號</string>
     <string name="alarm_metric_lateral_g">側向 G</string>
     <string name="alarm_metric_g_force">G 力</string>

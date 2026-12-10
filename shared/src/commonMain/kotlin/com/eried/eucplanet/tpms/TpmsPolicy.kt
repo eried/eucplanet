@@ -22,6 +22,8 @@ data class TpmsReading(
     val source: TpmsSource,
     /** When it arrived, for staleness. */
     val atMs: Long,
+    /** The sensor's battery, 0..100, or null when it does not say (the wheel's own). */
+    val batteryPercent: Int? = null,
 )
 
 /**

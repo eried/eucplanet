@@ -8,3 +8,7 @@
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Hőm.";
 "watch_trip_label" = "Menet";
+"watch_voltage_label" = "Feszültség";
+"watch_current_label" = "Áram";
+"watch_power_label" = "Teljesítmény";
+"watch_torque_label" = "Nyomaték";

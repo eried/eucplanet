@@ -7,4 +7,8 @@
 "watch_action_light" = "Luz";
 "watch_pwm_label" = "PWM";
 "watch_temp_label" = "Temp";
-"watch_trip_label" = "Trip";
+"watch_trip_label" = "Viagem";
+"watch_voltage_label" = "Tensão";
+"watch_current_label" = "Corrente";
+"watch_power_label" = "Potência";
+"watch_torque_label" = "Torque";

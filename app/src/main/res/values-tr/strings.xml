@@ -247,8 +247,12 @@
     <string name="metric_chip_battery_temp">Batarya sıcaklığı</string>
     <string name="metric_chip_tire_pressure">Lastik basıncı</string>
     <string name="metric_chip_tire_pressure_tile">Lastik</string>
+    <string name="metric_chip_tpms_battery">Lastik sensörü pili</string>
+    <string name="metric_chip_tpms_battery_tile">Lastik pil</string>
     <string name="metric_desc_tire_pressure">Kendi sensörünüzden veya tekerin ilettiği sensörden gelen lastik basıncı.</string>
+    <string name="metric_desc_tpms_battery">Lastik basınç sensörünün pili, susmadan önce değiştirebilmeniz için.</string>
     <string name="studio_metric_tire_pressure">Lastik basıncı</string>
+    <string name="studio_metric_tpms_battery">Lastik sensörü pili</string>
     <string name="metric_chip_trip_time">Sürüş süresi</string>
     <string name="metric_chip_trip_max_speed">Sürüş maks.</string>
     <string name="metric_chip_avg_trip_speed">Ort. hız</string>
@@ -474,9 +478,11 @@
     <string name="section_watch_device">Cihazlar</string>
     <string name="watch_paired_none">Eşleştirilmiş saat yok</string>
     <string name="watch_paired_none_desc">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Wear OS, Garmin veya Amazfit saate yükleyin.</string>
+    <string name="watch_paired_none_desc_ios">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Apple Watch veya Amazfit saate yükleyin.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Canlı</string>
     <string name="watch_paired_idle">Beklemede</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
@@ -583,6 +589,8 @@
     <string name="watch_pwm_both">İkisi de</string>
     <string name="watch_show_speed_unit">Hız birimi etiketi</string>
     <string name="watch_show_speed_unit_desc">Büyük hız rakamının yanında birim etiketini gösterir.</string>
+    <string name="watch_show_clock">Saat</string>
+    <string name="watch_show_clock_desc">Desteklenen saatlerde saati gösterir.</string>
     <string name="watch_prioritize_pwm">PWM\'ye öncelik ver</string>
     <string name="watch_prioritize_pwm_desc">PWM çubuğunu ve rakamını hızdan büyük gösterir.</string>
     <string name="watch_dial_rotation">Kadran döndürme</string>
@@ -1014,6 +1022,8 @@
     <string name="alarm_metric_battery">Batarya</string>
     <string name="alarm_metric_temperature">Sıcaklık</string>
     <string name="alarm_metric_tire_pressure">Lastik basıncı</string>
+    <string name="alarm_metric_tpms_battery">Lastik sensörü pili</string>
+    <string name="alarm_metric_tpms_battery_short">Lastik pil</string>
     <string name="alarm_metric_bt_rssi">Bluetooth sinyali</string>
     <string name="alarm_metric_lateral_g">Yanal g</string>
     <string name="alarm_metric_g_force">G kuvveti</string>

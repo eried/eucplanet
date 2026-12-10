@@ -349,6 +349,8 @@
     <string name="alarm_metric_battery">电量</string>
     <string name="alarm_metric_temperature">温度</string>
     <string name="alarm_metric_tire_pressure">胎压</string>
+    <string name="alarm_metric_tpms_battery">胎压传感器电量</string>
+    <string name="alarm_metric_tpms_battery_short">胎压电量</string>
     <string name="alarm_metric_bt_rssi">蓝牙信号</string>
     <string name="alarm_metric_lateral_g">横向 G</string>
     <string name="alarm_metric_g_force">G 力</string>
@@ -656,6 +658,8 @@
     <string name="watch_show_phone_battery">显示手机电量</string>
     <string name="watch_show_speed_unit">速度单位标签</string>
     <string name="watch_show_speed_unit_desc">在大号速度数字旁显示单位标签。</string>
+    <string name="watch_show_clock">时钟</string>
+    <string name="watch_show_clock_desc">在支持的手表上显示时间。</string>
     <string name="watch_prioritize_pwm">优先显示 PWM</string>
     <string name="watch_prioritize_pwm_desc">让 PWM 条和数字比速度更大。</string>
     <string name="watch_dial_rotation">表盘旋转</string>
@@ -1539,8 +1543,12 @@
     <string name="metric_chip_battery_temp">电池温度</string>
     <string name="metric_chip_tire_pressure">胎压</string>
     <string name="metric_chip_tire_pressure_tile">胎压</string>
+    <string name="metric_chip_tpms_battery">胎压传感器电量</string>
+    <string name="metric_chip_tpms_battery_tile">胎压电量</string>
     <string name="metric_desc_tire_pressure">胎压数据，来自你自己的传感器或由独轮车转发。</string>
+    <string name="metric_desc_tpms_battery">胎压传感器的电量，在它停止发送前更换电池。</string>
     <string name="studio_metric_tire_pressure">胎压</string>
+    <string name="studio_metric_tpms_battery">胎压传感器电量</string>
     <string name="metric_chip_bt_rssi">蓝牙信号</string>
     <string name="metric_chip_controller_temp">控制器温度</string>
     <string name="metric_chip_current">电流</string>
@@ -1688,9 +1696,11 @@
     <string name="section_watch_device">设备</string>
     <string name="watch_paired_none">未配对手表</string>
     <string name="watch_paired_none_desc">在 Wear OS、Garmin 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
+    <string name="watch_paired_none_desc_ios">在 Apple Watch 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
+    <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">实时</string>
     <string name="watch_paired_idle">空闲</string>
     <string name="watch_paired_rate_hz">%1$.1f Hz</string>
