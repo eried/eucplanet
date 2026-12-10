@@ -10,20 +10,39 @@ import kotlin.test.assertNull
  */
 class TpmsBatteryTest {
 
-    @Test fun `a fresh cell is full and a spent one is empty`() {
-        // A tester's new cell read 2.88 V while its own app said 100%.
+    @Test fun `the steps the ITPMS app showed on a lab supply`() {
+        // Klaus's bench: the voltage he set, what the cap sent, what the app said.
+        assertEquals(100, TpmsBattery.percentOf(3.30f))
+        assertEquals(100, TpmsBattery.percentOf(3.00f))
+        assertEquals(75, TpmsBattery.percentOf(2.80f))
+        assertEquals(50, TpmsBattery.percentOf(2.60f))
+        assertEquals(25, TpmsBattery.percentOf(2.29f))
+        // His fresh cell on the tyre: 2.88 V here, 100% in the app.
         assertEquals(100, TpmsBattery.percentOf(2.88f))
-        assertEquals(100, TpmsBattery.percentOf(3.3f))
-        assertEquals(0, TpmsBattery.percentOf(2.3f))
-        assertEquals(50, TpmsBattery.percentOf(2.65f))
         assertNull(TpmsBattery.percentOf(null))
         assertNull(TpmsBattery.percentOf(Float.NaN))
     }
 
-    @Test fun `the curve only ever rises`() {
+    @Test fun `every byte the cap can send lands on the step the app shows`() {
+        // The app rounds to tenths, so each byte goes where its tenth goes.
+        for (b in 0..255) {
+            val volts = b * 0.01f + 1.22f
+            // Half up, in whole numbers so no float decides the edge.
+            val tenths = (b + 122 + 5) / 10
+            val expected = when {
+                tenths >= 29 -> 100
+                tenths >= 27 -> 75
+                tenths >= 24 -> 50
+                else -> 25
+            }
+            assertEquals(expected, TpmsBattery.percentOf(volts), "byte $b, $volts V")
+        }
+    }
+
+    @Test fun `the steps only ever rise`() {
         var last = -1
-        var v = 2.3f
-        while (v < 3.1f) {
+        var v = 2.0f
+        while (v < 3.5f) {
             val p = TpmsBattery.percentOf(v)!!
             assertEquals(true, p >= last, "at $v V")
             last = p

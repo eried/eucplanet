@@ -3,34 +3,32 @@ package com.eried.eucplanet.tpms
 /**
  * A valve cap's coin cell as a percent, for caps that only send volts.
  *
- * PROVISIONAL. The Wicarlink and "BR" caps send volts and their own apps show
- * a percent, but the curve those apps use has not been read out yet. Until it
- * is, this is a plain coin-cell curve under transmit load: a fresh CR2032
- * reads about 2.9 V from these caps (a tester's new cell read 2.88 V while
- * its own app said 100%), and the cell is nearly spent by 2.5 V. Replace the
- * table, and only the table, once the vendor's mapping is known.
+ * The steps the ITPMS app shows for the Wicarlink caps, measured by Klaus with
+ * a lab power supply on the cap: the app only ever says 100, 75, 50 or 25.
+ * His capture decodes to 3.30, 3.00, 2.80, 2.60 and 2.29 V, exactly the
+ * voltages he set, and the app showed 100, 100, 75, 50 and 25 for them.
+ *
+ * The app looks at the volts to one decimal. That is why a cell the cap reads
+ * at 2.88 V showed 100% in his app while 2.80 V shows 75%, so the steps sit
+ * at 2.85, 2.65 and 2.35 V rather than on the tenths he dialled in.
+ *
+ * The "BR" caps send tenths of a volt and the same kind of cell, so they use
+ * the same steps; their own app has not been checked.
  */
 object TpmsBattery {
 
-    /** Volts to percent, points in rising order; linear in between. */
-    private val CURVE = listOf(
-        2.45f to 0,
-        2.55f to 20,
-        2.65f to 50,
-        2.75f to 80,
-        2.85f to 100,
-    )
+    /** Lowest hundredths of a volt for each step, highest first. */
+    private val STEPS = listOf(285 to 100, 265 to 75, 235 to 50)
 
-    /** Percent for [volts], 0..100, or null for no reading. */
+    /** What the app shows below the last step. */
+    private const val LOWEST = 25
+
+    /** Percent for [volts] as the vendor app shows it, or null for no reading. */
     fun percentOf(volts: Float?): Int? {
         if (volts == null || volts.isNaN()) return null
-        val (v0, p0) = CURVE.first()
-        if (volts <= v0) return p0
-        for (i in 1 until CURVE.size) {
-            val (v1, p1) = CURVE[i]
-            val (va, pa) = CURVE[i - 1]
-            if (volts <= v1) return (pa + (volts - va) / (v1 - va) * (p1 - pa) + 0.5f).toInt()
-        }
-        return CURVE.last().second
+        // Rounded to hundredths first: 1.22 + 0.01 x byte lands a hair either
+        // side of the step in a float.
+        val centi = kotlin.math.round(volts * 100f).toInt()
+        return STEPS.firstOrNull { centi >= it.first }?.second ?: LOWEST
     }
 }
