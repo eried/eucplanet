@@ -1,8 +1,7 @@
-- Wear OS: the watch app now comes from the Play Store on your watch.
-- Navigation: roundabouts say which exit, round trips guide you out and back.
-- Alarms buzz a Garmin; lights set from a watch or HUD stay on.
-- Shared Apple Maps and OpenStreetMap links land on the right place.
-- Better translations in many languages.
-- Status bar icons show with any theme.
-- Big GPX files load without freezing.
-- Many crash and reliability fixes.
+- Tire sensors: "BR" caps (Pecham, SYTPMS) work, and the cap's battery shows as a tile and alarm.
+- Watches: a Clock switch shows the time on the dial.
+- Garmin Instinct and other black and white watches show the dial again.
+- Amazfit: square Bip 6 and Active 2 Square.
+- Speed unit and batteries stay inside the arc on every watch.
+- The app opens faster.
+- Clearer words in many languages.
