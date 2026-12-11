@@ -842,30 +842,30 @@ class SettingsViewModel(
     }
 
     // Wear OS companion
-    fun updateWatchKeepScreenOn(v: Boolean) = update { copy(watchKeepScreenOn = v) }
+    fun updateWatchKeepScreenOn(v: Boolean) = update { copy(watch = watch.copy(keepScreenOn = v)) }
     fun updatePhoneKeepScreenOn(v: Boolean) = update { copy(phoneKeepScreenOn = v) }
     fun updatePhoneShowOverLockScreen(v: Boolean) = update { copy(phoneShowOverLockScreen = v) }
-    fun updateWatchAutoStart(v: Boolean) = update { copy(watchAutoStart = v) }
-    fun updateWatchCloseOnExit(v: Boolean) = update { copy(watchCloseOnExit = v) }
-    fun updateWatchShowWheelBattery(v: Boolean) = update { copy(watchShowWheelBattery = v) }
-    fun updateWatchShowPhoneBattery(v: Boolean) = update { copy(watchShowPhoneBattery = v) }
-    fun updateWatchShowWatchBattery(v: Boolean) = update { copy(watchShowWatchBattery = v) }
-    fun updateWatchPwmDisplay(v: String) = update { copy(watchPwmDisplay = v) }
-    fun updateWatchShowSpeedUnit(v: Boolean) = update { copy(watchShowSpeedUnit = v) }
-    fun updateWatchShowClock(v: Boolean) = update { copy(watchShowClock = v) }
-    fun updateWatchPrioritizePwm(v: Boolean) = update { copy(watchPrioritizePwm = v) }
-    fun updateWatchDialRotationDeg(v: Int) = update { copy(watchDialRotationDeg = v.coerceIn(-90, 90)) }
-    fun updateWatchStem1Click(action: String) = update { copy(watchStem1Click = action) }
-    fun updateWatchStem1Hold(action: String) = update { copy(watchStem1Hold = action) }
-    fun updateWatchStem2Click(action: String) = update { copy(watchStem2Click = action) }
-    fun updateWatchStem3Click(action: String) = update { copy(watchStem3Click = action) }
-    fun updateWatchStem2Hold(action: String) = update { copy(watchStem2Hold = action) }
-    fun updateWatchScreen1Click(action: String) = update { copy(watchScreen1Click = action) }
-    fun updateWatchScreen1Hold(action: String) = update { copy(watchScreen1Hold = action) }
-    fun updateWatchScreen2Click(action: String) = update { copy(watchScreen2Click = action) }
-    fun updateWatchScreen2Hold(action: String) = update { copy(watchScreen2Hold = action) }
-    fun updateWatchHapticOnAction(v: Boolean) = update { copy(watchHapticOnAction = v) }
-    fun updateWatchUpdateRate(v: String) = update { copy(watchUpdateRate = v) }
+    fun updateWatchAutoStart(v: Boolean) = update { copy(watch = watch.copy(autoStart = v)) }
+    fun updateWatchCloseOnExit(v: Boolean) = update { copy(watch = watch.copy(closeOnExit = v)) }
+    fun updateWatchShowWheelBattery(v: Boolean) = update { copy(watch = watch.copy(showWheelBattery = v)) }
+    fun updateWatchShowPhoneBattery(v: Boolean) = update { copy(watch = watch.copy(showPhoneBattery = v)) }
+    fun updateWatchShowWatchBattery(v: Boolean) = update { copy(watch = watch.copy(showWatchBattery = v)) }
+    fun updateWatchPwmDisplay(v: String) = update { copy(watch = watch.copy(pwmDisplay = v)) }
+    fun updateWatchShowSpeedUnit(v: Boolean) = update { copy(watch = watch.copy(showSpeedUnit = v)) }
+    fun updateWatchShowClock(v: Boolean) = update { copy(watch = watch.copy(showClock = v)) }
+    fun updateWatchPrioritizePwm(v: Boolean) = update { copy(watch = watch.copy(prioritizePwm = v)) }
+    fun updateWatchDialRotationDeg(v: Int) = update { copy(watch = watch.copy(dialRotationDeg = v.coerceIn(-90, 90))) }
+    fun updateWatchStem1Click(action: String) = update { copy(watch = watch.copy(stem1Click = action)) }
+    fun updateWatchStem1Hold(action: String) = update { copy(watch = watch.copy(stem1Hold = action)) }
+    fun updateWatchStem2Click(action: String) = update { copy(watch = watch.copy(stem2Click = action)) }
+    fun updateWatchStem3Click(action: String) = update { copy(watch = watch.copy(stem3Click = action)) }
+    fun updateWatchStem2Hold(action: String) = update { copy(watch = watch.copy(stem2Hold = action)) }
+    fun updateWatchScreen1Click(action: String) = update { copy(watch = watch.copy(screen1Click = action)) }
+    fun updateWatchScreen1Hold(action: String) = update { copy(watch = watch.copy(screen1Hold = action)) }
+    fun updateWatchScreen2Click(action: String) = update { copy(watch = watch.copy(screen2Click = action)) }
+    fun updateWatchScreen2Hold(action: String) = update { copy(watch = watch.copy(screen2Hold = action)) }
+    fun updateWatchHapticOnAction(v: Boolean) = update { copy(watch = watch.copy(hapticOnAction = v)) }
+    fun updateWatchUpdateRate(v: String) = update { copy(watch = watch.copy(updateRate = v)) }
     /** Single generic setter for every Advanced knob, driven by its [AdvancedSpec].
      *  Clamps to the spec's range (so a stepper / restore can't escape it). */
     fun updateAdvanced(spec: AdvancedSpec, v: Int) =
@@ -880,7 +880,7 @@ class SettingsViewModel(
     fun applySettingsLayout(layout: SettingsLayout) =
         update { copy(settingsLayout = layout) }
     fun updateWheelNameDisplay(v: String) = update { copy(wheelNameDisplay = v) }
-    fun updateWatchShowNavigation(v: Boolean) = update { copy(watchShowNavigation = v) }
+    fun updateWatchShowNavigation(v: Boolean) = update { copy(watch = watch.copy(showNavigation = v)) }
     fun updateWatchMapEnabled(v: Boolean) =
         update { copy(watchMap = watchMap.copy(enabled = v)) }
     fun updateWatchMapHeadingUp(v: Boolean) =

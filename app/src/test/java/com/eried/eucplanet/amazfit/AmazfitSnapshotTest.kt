@@ -1,6 +1,7 @@
 package com.eried.eucplanet.amazfit
 
 import com.eried.eucplanet.data.model.AppSettings
+import com.eried.eucplanet.data.model.WatchSettings
 import com.eried.eucplanet.data.model.WheelData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -51,7 +52,7 @@ class AmazfitSnapshotTest {
             connected = false,
             wheelName = null,
             maxSpeedKmh = 30f,
-            settings = AppSettings().copy(watchStem3Click = "LOCK_TOGGLE"),
+            settings = AppSettings(watch = WatchSettings(stem3Click = "LOCK_TOGGLE")),
             speedMultiplier = 1f,
             phoneBatteryPercent = 0,
             accentArgb = "#FF000000",
@@ -77,9 +78,9 @@ class AmazfitSnapshotTest {
 
     @Test
     fun `poll interval follows the update-rate tier`() {
-        assertEquals(500, encode(AppSettings().copy(watchUpdateRate = "NORMAL"))["pi"])
-        assertEquals(250, encode(AppSettings().copy(watchUpdateRate = "FAST"))["pi"])
-        assertEquals(1000, encode(AppSettings().copy(watchUpdateRate = "CONSERVATIVE"))["pi"])
+        assertEquals(500, encode(AppSettings(watch = WatchSettings(updateRate = "NORMAL")))["pi"])
+        assertEquals(250, encode(AppSettings(watch = WatchSettings(updateRate = "FAST")))["pi"])
+        assertEquals(1000, encode(AppSettings(watch = WatchSettings(updateRate = "CONSERVATIVE")))["pi"])
     }
 
     @Test

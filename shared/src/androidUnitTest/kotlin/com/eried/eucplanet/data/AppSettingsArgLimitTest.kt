@@ -49,8 +49,19 @@ class AppSettingsArgLimitTest {
         )
     }
 
+    @Test fun copyDefault_keepsAWorkingMargin() {
+        // The hard limit is 255; 240 keeps room for a few single flags
+        // between nestings, so nobody adds the field that crashes the app.
+        val slots = copyDefaultSlots()
+        assertTrue(
+            "AppSettings.copy\$default needs $slots parameter slots; keep it at 240 or " +
+                "below by nesting a group of fields into a data class.",
+            slots <= 240
+        )
+    }
+
     @Test fun theRemainingHeadroomIsStatedOutLoud() {
-        // Not a correctness check: a deliberate tripwire. AppSettings sits THREE
+        // Not a correctness check: a deliberate tripwire. AppSettings sits a known number of
         // slots under the JVM's 255, so anyone adding a field has to look at
         // this number and decide consciously rather than discover it in a
         // crash report. 253 was the voice cues nested as one group; 254 is the
@@ -72,11 +83,11 @@ class AppSettingsArgLimitTest {
         // nested as EngoHudSettings; 250 the HUD map style, contrast and
         // brightness nested with the new HUD autostart flag as
         // HudDisplaySettings; 251 watchShowClock, a single flag beside the
-        // other watch dial toggles. That leaves FOUR slots. Keep nesting: the
+        // other watch dial toggles; 227 the twenty-four watch companion fields
+        // nested as WatchSettings (one slot, one bitmask fewer). Keep nesting: the
         // next group goes in one slot, not one per field, and the volume key
-        // fields and the watch dial toggles are the first candidates to nest
-        // when it is needed.
-        val expectedSlots = 251
+        // fields are the next candidates to nest when it is needed.
+        val expectedSlots = 227
         assertEquals(
             "AppSettings slot usage changed. Prefer nesting a group of fields over " +
                 "spending headroom, and update this number deliberately.",
