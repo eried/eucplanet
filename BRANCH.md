@@ -54,6 +54,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **BR cap with an iPhone:** pair it, lock the phone and ride a few minutes: does the pressure keep moving? Does the cap row show volts with a percent?
 - **BR and ZEEPIN cap owners:** does the battery percent on the cap row match the cap's own app? Say the app and both numbers.
 - **Opening the app:** swipe it away, then open it: does it come up faster than before? Is anything missing right after start (Flic presses, the first voice report, the wheel reconnecting)?
+- **Watch settings after updating:** before you update, note your Settings, Watch choices (batteries, clock, buttons, update rate); after the update, are they all the same, and does the watch dial follow them? Say any that changed.
 - **Clock on the watch (Garmin, Amazfit, Wear OS):** turn on Settings, Watch, Clock: does the time show on the dial without touching the arc or the speed, and match the watch's 12 or 24 hour setting? Say the watch.
 - **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?
 - **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
