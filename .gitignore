@@ -101,3 +101,6 @@ open-testing-state.md
 /wear/src/main/play/
 # BRouter test segments (fetched by hand, see brouter/README.md)
 /brouter/testdata/
+# End-to-end suite output (tools/e2e)
+e2e-out/
+__pycache__/
