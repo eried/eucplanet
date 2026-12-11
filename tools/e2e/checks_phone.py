@@ -155,7 +155,8 @@ def run(r: Report, ph: Device, ctx: dict):
     # --- trips -----------------------------------------------------------------------
     with r.check("Stop All saves the trip", "phone",
                  "Stop All during a recording leaves a finished trip (end time, distance, samples) before the app restarts.") as c:
-        ph.log_clear()
+        # The alarm check above connected the wheel, which already started a
+        # recording: look for it in the log it left, do not clear it first.
         if not ph.wait_log(r"Recording started", 12):
             ph.tap_text(r"^Recorder")
             time.sleep(2)
@@ -225,16 +226,23 @@ def run(r: Report, ph: Device, ctx: dict):
         def mode():
             m = re.search(r'"currentDisplayMode":"(\w+)"', ph.settings_json())
             return m.group(1) if m else None
+        def flip(frm):
+            # Long-press the tile, then wait (up to 6 s) for the saved mode to change.
+            n = ph.find(r"^(AMPS|WATTS)$")
+            expect(n, "no current tile on the dashboard")
+            ph.long_press(n.x, n.y)
+            for _ in range(12):
+                time.sleep(0.5)
+                m = mode()
+                if m and m != frm:
+                    return m
+            return mode()
+        # The tile shows the saved mode once the dashboard has settled.
+        ph.wait_text(r"^(AMPS|WATTS)$", 10)
+        time.sleep(2)
         before = mode()
-        n = ph.find(r"^(AMPS|WATTS)$")
-        expect(n, "no current tile on the dashboard")
-        ph.long_press(n.x, n.y)
-        time.sleep(2)
-        mid = mode()
-        n = ph.find(r"^(AMPS|WATTS)$")
-        ph.long_press(n.x, n.y)
-        time.sleep(2)
-        after = mode()
+        mid = flip(before)
+        after = flip(mid)
         c.notes.append(f"{before} -> {mid} -> {after}")
         expect(before and mid and before != mid and after == before, "the setting did not flip and flip back")
         r.shot(c, ph, "dashboard after two flips")

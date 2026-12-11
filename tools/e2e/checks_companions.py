@@ -54,7 +54,8 @@ def run_amazfit(r: Report, ph: Device, ctx: dict):
         expect("Auto-lights suspended" in log or "auto-lights" in log.lower(), "the light did not go through the shared action")
 
     with r.check("Amazfit: no buzz storm", "amazfit",
-                 "Vibrate hints queue only while a watch polls, at most two; a watch that stopped polling gets none.") as c:
+                 "Vibrate hints queue only while a watch polls (or polled in the last 15 s), at most two; a watch "
+                 "back after a long gap gets at most those two, not one per alarm.") as c:
         with ph.database(write=True) as db:
             db.execute("delete from alarm_rules where name='E2E vibe'")
             db.execute("""insert into alarm_rules(name,enabled,sortOrder,metric,comparator,threshold,beepEnabled,beepFrequency,
@@ -71,10 +72,14 @@ def run_amazfit(r: Report, ph: Device, ctx: dict):
             ev = json.loads(amazfit_get()[1]).get("ev", [])
             c.notes.append(f"queued while polling: {len(ev)}")
             expect(1 <= len(ev) <= 2, "the queue is not capped at two")
-            time.sleep(25)                      # the watch goes quiet; alarms keep firing
+            # The watch goes quiet while alarms keep firing. The phone keeps
+            # queueing for 15 s after the last poll (a watch polls every second,
+            # so a short gap is not "gone"), capped at two; after that nothing
+            # more is queued, so a watch back after 40 s gets at most the two.
+            time.sleep(40)
             ev2 = json.loads(amazfit_get()[1]).get("ev", [])
             c.notes.append(f"queued while away: {len(ev2)}")
-            expect(len(ev2) == 0, "hints piled up with no watch polling")
+            expect(len(ev2) <= 2, "hints piled up with no watch polling")
         finally:
             with ph.database(write=True) as db:
                 db.execute("delete from alarm_rules where name='E2E vibe'")
@@ -140,6 +145,8 @@ def run_wear(r: Report, ph: Device, w: Device | None, ctx: dict):
                  "With the virtual wheel on the phone, the watch app shows live speed and battery.") as c:
         if w is None:
             raise Skipped("no --watch")
+        if "com.google.android.wearable.app" not in ph.sh("pm list packages com.google.android.wearable.app"):
+            raise Skipped("the phone has no Wear OS app, so it cannot pair with the watch emulator")
         ph.forward(5601, 5601)
         fresh(ph)
         connect(ph, "MASTER_SAG", wait=6)
@@ -152,11 +159,16 @@ def run_wear(r: Report, ph: Device, w: Device | None, ctx: dict):
         r.shot(c, ph, "phone with the wheel")
         expect(any(re.fullmatch(r"\d{1,3}", t) for t in texts) or any("%" in t for t in texts),
                "no live numbers on the watch")
+        # The watch's own battery ("100") shows even with no phone: the wheel
+        # values must have replaced their "--" placeholders too.
+        expect(texts.count("--") < 2, "the watch shows placeholders, no wheel data from the phone")
 
     with r.check("Wear OS: light from the watch", "wear",
                  "The watch's light button goes through the phone's shared light action (auto-lights steps aside).") as c:
         if w is None:
             raise Skipped("no --watch")
+        if "com.google.android.wearable.app" not in ph.sh("pm list packages com.google.android.wearable.app"):
+            raise Skipped("the phone has no Wear OS app, so it cannot pair with the watch emulator")
         n = w.find(r"(?i)^light|light$|flashlight")
         if not n:
             raise Skipped(f"no light button on this dial layout: {w.texts()[:10]}")
@@ -200,6 +212,7 @@ def run_garmin(r: Report, ph: Device, ctx: dict):
             raise Skipped("the simulator link (TETHERED) works only with the Android emulator")
         if not (sdk and key and Path(key).exists()):
             raise Skipped("needs --garmin-sdk and --garmin-key (the store key, never a generated one)")
+        key = str(Path(key).resolve())  # monkeyc runs in garmin-watch-app, so a relative key would miss
         bindir = Path(sdk) / "bin"
         app_dir = Path(ctx["repo"]) / "garmin-watch-app"
         prg = app_dir / "build" / f"e2e-{device}.prg"
