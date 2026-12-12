@@ -306,21 +306,71 @@ class HudCameraControlTest {
     }
 
     @Test
-    fun theStopPressComesBackOnceTheCameraStaysFree() {
-        // Josh (c7f8dbe7b): after the stop press no camera was open, yet the
-        // picture stayed off, "other app not seen".
+    fun theRearViewPressComesBackOnceTheCameraStaysFree() {
+        // Josh (c7f8dbe7b): no camera open, yet the picture stayed off,
+        // "other app not seen". A short press is the rear view.
         var now = 0L
         val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
         c.noteKey(132, down = true, atMs = 0)
         c.handOffCamera(byKey = true, reason = "key 132")
-        now = 1_700
-        c.noteKey(132, down = false, atMs = 1_700)
-        now = 3_000
+        now = 120
+        c.noteKey(132, down = false, atMs = 120)
+        now = 2_000
         c.onOtherAppCamera(inUse = false)
         assertTrue("too soon after the release", c.cameraHandedOff)
-        now = 1_700 + HudUiController.BUTTON_SETTLE_MS
+        now = 120 + HudUiController.BUTTON_SETTLE_MS
         c.onOtherAppCamera(inUse = false)
         assertFalse(c.cameraHandedOff)
+    }
+
+    @Test
+    fun aRecorderHoldWaitsForUpEvenWhenNoCameraLooksTaken() {
+        // Josh, Dec 2026: clips stopped 2 to 20 s in on the Camera screen.
+        // The HUD never sees the MotoEye recorder open a camera, so after the
+        // start hold the camera looked free and the picture came back on its
+        // own, taking the camera from the clip.
+        var now = 0L
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Dashboard"))
+            clock = { now }
+        }
+        c.previousScreen()
+        assertEquals(HudUiController.Screen.Camera, c.current)
+        c.noteKey(132, down = true, atMs = 0)
+        c.handOffCamera(byKey = true, reason = "key 132")
+        now = 3_700
+        c.noteKey(132, down = false, atMs = 3_700)
+        for (t in 4_000L..60_000L step 1_000L) {
+            now = t
+            c.onOtherAppCamera(inUse = false)
+        }
+        assertTrue("recording, unseen", c.cameraHandedOff)
+        assertTrue(c.cameraDiag, "recorder hold seen" in c.cameraDiag)
+        // Away and back while it may still record: still off.
+        c.nextScreen()
+        c.previousScreen()
+        assertTrue("back on the Camera screen", c.cameraHandedOff)
+        // UP is the rider asking for the picture.
+        c.upAction()
+        assertFalse(c.cameraHandedOff)
+        c.nextScreen()
+        c.previousScreen()
+        assertFalse("after UP the screen opens as usual", c.cameraHandedOff)
+    }
+
+    @Test
+    fun aRearViewPeekDuringARecordingKeepsWaiting() {
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        c.noteKey(132, down = true, atMs = 0)
+        c.handOffCamera(byKey = true)
+        c.noteKey(132, down = false, atMs = 3_700)
+        c.noteKey(132, down = true, atMs = 10_000)
+        c.handOffCamera(byKey = true)
+        c.noteKey(132, down = false, atMs = 10_120)
+        now = 30_000
+        c.onOtherAppCamera(inUse = false)
+        assertTrue(c.cameraHandedOff)
     }
 
     @Test

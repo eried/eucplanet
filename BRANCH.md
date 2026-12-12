@@ -5,8 +5,8 @@ before it goes into the next build.
 
 ## Worked on
 
-- **MotoEye DVR:** with the EUC Planet camera screen up, DVR clips stopped after a few seconds. The camera screen now leaves every camera alone while the MotoEye has one open, and the picture comes back when the recording stops. UP or DOWN still brings it back sooner, and that can stop a recording.
+- **MotoEye DVR:** with the EUC Planet camera screen up, DVR clips stopped after a few seconds. After a hold of the camera button, the camera screens no longer open the camera by themselves, not even when you come back to them. UP or DOWN brings the picture back. A short press for the rear view still comes back by itself.
 
 ## Please test
 
-- **MotoEye riders (Josh):** install the HUD app from this branch, open the camera screen, start a DVR clip: does it record to the end? After you stop it, does the picture come back by itself? If not, a photo of the grey line helps.
+- **MotoEye riders (Josh):** install the HUD app from this branch, open the camera screen and hold the camera button to record: does the clip run to the end, also when you switch screens and come back? Press UP for the picture after you stop. If a clip still cuts, a photo of the grey line helps.

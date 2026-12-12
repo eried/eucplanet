@@ -65,8 +65,16 @@ class HudUiController {
             // Leaving the screen ends the hand-off; the next camera screen
             // opens its camera as usual.
             if (value != currentState) {
-                cameraHandedOff = false
                 cameraTakeBack = false
+                // The recorder may still be running, and the HUD cannot see
+                // it: a camera screen opened now would take its camera.
+                val waitForUp = recorderHeld && (value == Screen.Camera || value == Screen.CustomCam)
+                cameraHandedOff = waitForUp
+                if (waitForUp) {
+                    takenSinceHandOff = false
+                    freeAgain = false
+                    handOffReason = "recorder hold"
+                }
             }
             currentState = value
         }
@@ -112,8 +120,9 @@ class HudUiController {
     /** The camera screens let go of the camera for the MotoEye. Only one app
      *  can open a camera at a time, and the MotoEye recorder opens every
      *  camera: while a camera screen was up it failed on each. It comes
-     *  back by itself once the MotoEye lets go (see [onOtherAppCamera]), or
-     *  with UP, DOWN or another screen. */
+     *  back with UP or DOWN, by itself once the MotoEye lets go (see
+     *  [onOtherAppCamera]), or with another screen unless the recorder
+     *  button was held (see [recorderHeld]). */
     var cameraHandedOff: Boolean by mutableStateOf(false)
         private set
 
@@ -136,6 +145,13 @@ class HudUiController {
      *  a free camera counts once the button has been up a while. */
     private var cameraKeyDown = false
     private var cameraKeyUpAt = -1L
+
+    /** The camera button was held (the recorder start or stop) since the
+     *  rider last asked for the picture. The HUD cannot see the MotoEye
+     *  recorder's cameras, so it cannot tell a clip running from one that
+     *  stopped: until UP or DOWN, no camera screen opens the camera on its
+     *  own (Josh, Dec 2026: clips cut a few seconds in). */
+    private var recorderHeld = false
 
     /** Another app opened a camera since this hand-off. */
     private var takenSinceHandOff by mutableStateOf(false)
@@ -166,6 +182,7 @@ class HudUiController {
             if (!down) cameraKeyUpAt = clock()
             cameraPresses.note(down, atMs)
             cameraPressText = cameraPresses.summary()
+            if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) recorderHeld = true
         }
     }
 
@@ -175,7 +192,8 @@ class HudUiController {
         get() = "freed by $handOffReason, last key $lastKey, presses $cameraPressText, " +
             "button ${if (cameraKeyHeard) "seen" else "not seen"}, " +
             "other app ${if (freeAgain) "done" else if (takenSinceHandOff) "has camera" else "not seen"}, " +
-            "HUD ${if (hudFocused) "in front" else "behind"}"
+            "HUD ${if (hudFocused) "in front" else "behind"}, " +
+            "recorder hold ${if (recorderHeld) "seen" else "none"}"
 
     /** Something else wants the camera: the MotoEye camera button (rear
      *  view or recorder), its overlay covering the HUD, or another app that
@@ -215,8 +233,11 @@ class HudUiController {
         resumeIfFree()
     }
 
+    /** A short press (the rear view) let go a while ago. After a hold a
+     *  free camera says nothing, see [recorderHeld]. */
     private fun buttonSettled(): Boolean =
-        !cameraKeyDown && cameraKeyUpAt >= 0 && clock() - cameraKeyUpAt >= BUTTON_SETTLE_MS
+        !recorderHeld && !cameraKeyDown && cameraKeyUpAt >= 0 &&
+            clock() - cameraKeyUpAt >= BUTTON_SETTLE_MS
 
     private fun resumeIfFree() {
         if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused) cameraHandedOff = false
@@ -295,6 +316,7 @@ class HudUiController {
             Screen.Camera, Screen.CustomCam -> if (cameraHandedOff) {
                 cameraHandedOff = false
                 cameraTakeBack = true
+                recorderHeld = false
             } else {
                 cameraIndex = (cameraIndex + 1) % cameraCount
                 onCameraChanged?.invoke(cameraIndex, cameraRotation)
@@ -311,6 +333,7 @@ class HudUiController {
             Screen.Camera, Screen.CustomCam -> if (cameraHandedOff) {
                 cameraHandedOff = false
                 cameraTakeBack = true
+                recorderHeld = false
             } else {
                 cameraRotations = cameraRotations +
                     (cameraIndex to normalizeRotation(cameraRotation + 90))
@@ -379,6 +402,9 @@ class HudUiController {
          *  before the preview takes it: the recorder's start comes after
          *  the release. */
         const val BUTTON_SETTLE_MS: Long = 4_000L
+        /** A camera button press held this long is the recorder, not the
+         *  rear view (Josh: 120 ms for the rear view, 3.7 s to record). */
+        const val RECORDER_HOLD_MS: Long = 1_000L
         /** More cameras than any HUD has; the wrap until the preview has
          *  counted the real ones. */
         const val MAX_CAMERAS: Int = 8

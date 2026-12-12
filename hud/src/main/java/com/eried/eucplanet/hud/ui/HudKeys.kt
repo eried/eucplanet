@@ -52,6 +52,11 @@ class CameraPressLog {
         }
     }
 
+    /** How long the last finished press was held, or -1 while held or
+     *  before any press. */
+    val lastHeldMs: Long
+        get() = if (held || count == 0) -1L else lastUpMs - startMs
+
     fun summary(): String = when {
         count == 0 -> "none"
         held -> "$count, last still down"
