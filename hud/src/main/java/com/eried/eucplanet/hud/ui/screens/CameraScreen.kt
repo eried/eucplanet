@@ -137,8 +137,7 @@ fun RearCameraPreview(
     onCameraTaken: () -> Unit = {},
     onOtherAppCamera: (Boolean) -> Unit = {},
 ) {
-    // The camera the preview last opened: only that one has to be free for
-    // the picture to come back.
+    // The camera the preview last opened, for the grey test line.
     var ourCameraId by remember { mutableStateOf<String?>(null) }
     var openIds by remember { mutableStateOf(emptySet<String>()) }
     // Another app already had the camera when the screen opened, so the
@@ -149,7 +148,7 @@ fun RearCameraPreview(
     // and with it its camera (see LiveCameraPreview's DisposableEffect).
     if (handedOff) {
         val ctx = LocalContext.current
-        OtherAppCameraWatch(ourCameraId, { openIds = it }, onOtherAppCamera)
+        OtherAppCameraWatch({ openIds = it }, onOtherAppCamera)
         val mic = if (diag.isNotEmpty()) micRecordings() else 0
         Box(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -174,7 +173,7 @@ fun RearCameraPreview(
         LiveCameraPreview(
             modifier, cameraIndex, rotation, takeBack, onCamerasFound, onCameraTaken,
             onCameraBusy = { id ->
-                ourCameraId = id
+                if (id != null) ourCameraId = id
                 busyAtOpen = true
                 onCameraTaken()
             }
@@ -191,7 +190,7 @@ private fun LiveCameraPreview(
     takeBack: Boolean,
     onCamerasFound: (Int) -> Unit,
     onCameraTaken: () -> Unit,
-    onCameraBusy: (String) -> Unit,
+    onCameraBusy: (String?) -> Unit,
     onCameraOpened: (String) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -264,12 +263,12 @@ private fun LiveCameraPreview(
                                 onCamerasFound(cameras.size)
                                 val firstId = cameras.getOrNull(cameraIndex % cameras.size.coerceAtLeast(1))
                                     ?.let { runCatching { Camera2CameraInfo.from(it).cameraId }.getOrNull() }
-                                // The MotoEye recorder may already be running
-                                // on this camera. Opening it from the app in
-                                // front would take it from the recorder and
-                                // freeze the clip, so leave it alone.
-                                whenCameraFree(view.context, firstId.takeUnless { takeBack }, onBusy = {
-                                    if (!binding.released && firstId != null) onCameraBusy(firstId)
+                                // The MotoEye recorder may already be running,
+                                // on this camera or another. Opening any camera
+                                // from the app in front can take it from the
+                                // recorder and stop the clip, so leave it alone.
+                                whenCameraFree(view.context, check = !takeBack, onBusy = {
+                                    if (!binding.released) onCameraBusy(firstId)
                                 }) bind@{
                                     if (binding.released) return@bind
                                     val preview = Preview.Builder().build().also {
@@ -361,23 +360,23 @@ private fun orderedCameras(infos: List<CameraInfo>): List<CameraInfo> =
         }
     }
 
-/** Whether another app keeps the preview from coming back: it holds the
- *  preview's own camera, or, before the preview ever opened one, any camera.
- *  The MotoEye opens every camera and can keep one the preview does not use. */
-internal fun otherAppBusy(open: Set<String>, ourId: String?): Boolean =
-    if (ourId != null) ourId in open else open.isNotEmpty()
+/** Whether another app keeps the preview from coming back: it holds any
+ *  camera, not only the one the preview uses. The MotoEye recorder can run
+ *  on a camera the preview does not use, and the HUD opening its own camera
+ *  then still stops the clip: the app in front wins the camera hardware, and
+ *  a HUD unit cannot run the recorder's cameras and ours at once (Josh, Dec
+ *  2026: clips stopped after 2 to 20 s while the Camera screen was up). */
+internal fun otherAppBusy(open: Set<String>): Boolean = open.isNotEmpty()
 
 /**
- * Reports whether another app holds the preview's camera ([ourId]) while
- * the preview holds none, so the preview can come back once the MotoEye
- * lets go. Starts listening a moment after the hand-off, when our own
+ * Reports whether another app holds any camera while the preview holds
+ * none, so the preview can come back once the MotoEye lets go of all. Starts listening a moment after the hand-off, when our own
  * camera has closed, and reports "free" only after it has stayed free for
  * a moment: a recorder stop and the next start, or a switch between
  * cameras, should not flash the preview. [onOpenIds] hears every open camera.
  */
 @Composable
 private fun OtherAppCameraWatch(
-    ourId: String?,
     onOpenIds: (Set<String>) -> Unit,
     onOtherAppCamera: (Boolean) -> Unit,
 ) {
@@ -391,13 +390,13 @@ private fun OtherAppCameraWatch(
             override fun onCameraAvailable(cameraId: String) {
                 open -= cameraId
                 onOpenIds(open.toSet())
-                busy = otherAppBusy(open, ourId)
+                busy = otherAppBusy(open)
             }
 
             override fun onCameraUnavailable(cameraId: String) {
                 open += cameraId
                 onOpenIds(open.toSet())
-                busy = otherAppBusy(open, ourId)
+                busy = otherAppBusy(open)
             }
         }
         var registered = false
@@ -455,14 +454,14 @@ private object OwnCamera {
 }
 
 /**
- * Runs [onFree] unless another app holds camera [id]; then [onBusy]. No
- * [id] (unknown, or the rider asked for the camera) skips the check. A
+ * Runs [onFree] unless another app holds any camera; then [onBusy]. No
+ * [check] (the rider asked for the camera) skips it. A
  * preview this app has up, or is still closing, owns the camera itself,
  * so the check waits for it to close or skips when one is still up.
  */
-private fun whenCameraFree(ctx: Context, id: String?, onBusy: () -> Unit, onFree: () -> Unit) {
+private fun whenCameraFree(ctx: Context, check: Boolean, onBusy: () -> Unit, onFree: () -> Unit) {
     val mgr = ctx.getSystemService(CameraManager::class.java)
-    if (id == null || mgr == null || OwnCamera.holders > 0) {
+    if (!check || mgr == null || OwnCamera.holders > 0) {
         onFree()
         return
     }
@@ -485,7 +484,7 @@ private fun whenCameraFree(ctx: Context, id: String?, onBusy: () -> Unit, onFree
         }
         handler.postDelayed({
             runCatching { mgr.unregisterAvailabilityCallback(callback) }
-            if (id in taken) onBusy() else onFree()
+            if (otherAppBusy(taken)) onBusy() else onFree()
         }, FREE_CHECK_MS)
     }, closing)
 }

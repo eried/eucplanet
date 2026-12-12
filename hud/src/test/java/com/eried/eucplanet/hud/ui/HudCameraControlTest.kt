@@ -247,16 +247,15 @@ class HudCameraControlTest {
     }
 
     @Test
-    fun onlyThePreviewsOwnCameraKeepsItOff() {
-        // Josh (650c10c21): "other app has camera, HUD in front" long after
-        // the clip. The MotoEye opens every camera and keeps one the preview
-        // does not use.
+    fun anyCameraAnotherAppHoldsKeepsThePreviewOff() {
+        // Josh, Dec 2026: with the Camera screen up, DVR clips stopped after
+        // 2 to 20 s. The preview came back once its own camera was free while
+        // the recorder ran on another, and the app in front won the camera
+        // hardware. Any camera another app holds now keeps it off.
         val busy = ::otherAppBusy
-        assertFalse("another camera stays open", busy(setOf("1"), "0"))
-        assertTrue(busy(setOf("0", "1"), "0"))
-        assertFalse(busy(emptySet(), "0"))
-        assertTrue("not opened yet: any camera counts", busy(setOf("1"), null))
-        assertFalse(busy(emptySet(), null))
+        assertTrue("the recorder on another camera", busy(setOf("1")))
+        assertTrue(busy(setOf("0", "1")))
+        assertFalse(busy(emptySet()))
     }
 
     @Test
