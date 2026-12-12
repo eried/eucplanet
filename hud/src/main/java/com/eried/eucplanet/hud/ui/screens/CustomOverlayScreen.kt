@@ -73,6 +73,7 @@ fun CustomOverlayScreen(
     onCamerasFound: (Int) -> Unit = {},
     cameraHandedOff: Boolean = false,
     cameraTakeBack: Boolean = false,
+    cameraRecording: Boolean = false,
     cameraDiag: String = "",
     onCameraTaken: () -> Unit = {},
     onOtherAppCamera: (Boolean) -> Unit = {},
@@ -89,6 +90,7 @@ fun CustomOverlayScreen(
                 onCamerasFound = onCamerasFound,
                 handedOff = cameraHandedOff,
                 takeBack = cameraTakeBack,
+                recording = cameraRecording,
                 diag = cameraDiag,
                 onCameraTaken = onCameraTaken,
                 onOtherAppCamera = onOtherAppCamera

@@ -324,11 +324,11 @@ class HudCameraControlTest {
     }
 
     @Test
-    fun aRecorderHoldWaitsForUpEvenWhenNoCameraLooksTaken() {
+    fun whileRecordingNothingBringsThePictureBack() {
         // Josh, Dec 2026: clips stopped 2 to 20 s in on the Camera screen.
-        // The HUD never sees the MotoEye recorder open a camera, so after the
-        // start hold the camera looked free and the picture came back on its
-        // own, taking the camera from the clip.
+        // The HUD never sees the MotoEye recorder open a camera, and the
+        // picture coming back, by itself or on UP, took the camera from the
+        // clip. His ask: no override while it records, back after the stop.
         var now = 0L
         val c = HudUiController().apply {
             applyEnabledScreens(listOf("Camera", "Dashboard"))
@@ -340,22 +340,33 @@ class HudCameraControlTest {
         c.handOffCamera(byKey = true, reason = "key 132")
         now = 3_700
         c.noteKey(132, down = false, atMs = 3_700)
+        assertTrue(c.cameraRecording)
         for (t in 4_000L..60_000L step 1_000L) {
             now = t
             c.onOtherAppCamera(inUse = false)
         }
         assertTrue("recording, unseen", c.cameraHandedOff)
-        assertTrue(c.cameraDiag, "recorder hold seen" in c.cameraDiag)
-        // Away and back while it may still record: still off.
+        assertTrue(c.cameraDiag, "recorder on" in c.cameraDiag)
+        c.upAction()
+        c.downAction()
+        assertTrue("UP and DOWN leave the recorder alone", c.cameraHandedOff)
+        assertFalse(c.cameraTakeBack)
+        assertEquals(null, c.shortActions().up)
         c.nextScreen()
         c.previousScreen()
         assertTrue("back on the Camera screen", c.cameraHandedOff)
-        // UP is the rider asking for the picture.
-        c.upAction()
+        // The stop hold: the picture comes back once the button has settled.
+        now = 70_000
+        c.noteKey(132, down = true, atMs = 70_000)
+        c.handOffCamera(byKey = true, reason = "key 132")
+        now = 72_000
+        c.noteKey(132, down = false, atMs = 72_000)
+        assertFalse(c.cameraRecording)
+        c.onOtherAppCamera(inUse = false)
+        assertTrue("the stop has not settled", c.cameraHandedOff)
+        now = 72_000 + HudUiController.BUTTON_SETTLE_MS
+        c.onOtherAppCamera(inUse = false)
         assertFalse(c.cameraHandedOff)
-        c.nextScreen()
-        c.previousScreen()
-        assertFalse("after UP the screen opens as usual", c.cameraHandedOff)
     }
 
     @Test
@@ -369,8 +380,10 @@ class HudCameraControlTest {
         c.handOffCamera(byKey = true)
         c.noteKey(132, down = false, atMs = 10_120)
         now = 30_000
+        c.onOtherAppCamera(inUse = true)
         c.onOtherAppCamera(inUse = false)
         assertTrue(c.cameraHandedOff)
+        assertTrue(c.cameraRecording)
     }
 
     @Test

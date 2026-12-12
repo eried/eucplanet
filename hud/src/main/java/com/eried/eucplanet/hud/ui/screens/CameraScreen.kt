@@ -74,6 +74,7 @@ fun CameraScreen(
     onCamerasFound: (Int) -> Unit = {},
     cameraHandedOff: Boolean = false,
     cameraTakeBack: Boolean = false,
+    cameraRecording: Boolean = false,
     cameraDiag: String = "",
     onCameraTaken: () -> Unit = {},
     onOtherAppCamera: (Boolean) -> Unit = {},
@@ -88,6 +89,7 @@ fun CameraScreen(
             onCamerasFound = onCamerasFound,
             handedOff = cameraHandedOff,
             takeBack = cameraTakeBack,
+            recording = cameraRecording,
             diag = cameraDiag,
             onCameraTaken = onCameraTaken,
             onOtherAppCamera = onOtherAppCamera
@@ -122,6 +124,7 @@ fun CameraScreen(
  * the count; a new index rebinds. [rotation] turns the picture clockwise.
  * [onCamerasFound] hears how many cameras there are once the provider is up.
  * [takeBack] opens the camera even while another app holds it (UP).
+ * [recording] says the MotoEye recorder runs, for the message.
  * [onCameraTaken] hears that another app has the camera open.
  * [onOtherAppCamera] hears, while handed off, whether other apps hold a camera.
  */
@@ -133,6 +136,7 @@ fun RearCameraPreview(
     onCamerasFound: (Int) -> Unit = {},
     handedOff: Boolean = false,
     takeBack: Boolean = false,
+    recording: Boolean = false,
     diag: String = "",
     onCameraTaken: () -> Unit = {},
     onOtherAppCamera: (Boolean) -> Unit = {},
@@ -154,7 +158,11 @@ fun RearCameraPreview(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = ctx.getString(
-                        if (busyAtOpen) R.string.hud_camera_in_use else R.string.hud_camera_handed_off
+                        when {
+                            recording -> R.string.hud_camera_recording
+                            busyAtOpen -> R.string.hud_camera_in_use
+                            else -> R.string.hud_camera_handed_off
+                        }
                     ),
                     color = Color.White.copy(alpha = 0.7f)
                 )

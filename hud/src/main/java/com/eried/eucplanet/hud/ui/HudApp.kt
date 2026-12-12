@@ -172,6 +172,7 @@ fun HudApp(
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
+                                cameraRecording = controller.cameraRecording,
                                 cameraDiag = controller.cameraDiag,
                                 onCameraTaken = { controller.handOffCamera() },
                                 onOtherAppCamera = controller::onOtherAppCamera
@@ -189,6 +190,7 @@ fun HudApp(
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
+                                cameraRecording = controller.cameraRecording,
                                 cameraDiag = controller.cameraDiag,
                                 onCameraTaken = { controller.handOffCamera() },
                                 onOtherAppCamera = controller::onOtherAppCamera

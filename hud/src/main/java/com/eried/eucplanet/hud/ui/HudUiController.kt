@@ -68,12 +68,12 @@ class HudUiController {
                 cameraTakeBack = false
                 // The recorder may still be running, and the HUD cannot see
                 // it: a camera screen opened now would take its camera.
-                val waitForUp = recorderHeld && (value == Screen.Camera || value == Screen.CustomCam)
+                val waitForUp = cameraRecording && (value == Screen.Camera || value == Screen.CustomCam)
                 cameraHandedOff = waitForUp
                 if (waitForUp) {
                     takenSinceHandOff = false
                     freeAgain = false
-                    handOffReason = "recorder hold"
+                    handOffReason = "recording"
                 }
             }
             currentState = value
@@ -121,8 +121,8 @@ class HudUiController {
      *  can open a camera at a time, and the MotoEye recorder opens every
      *  camera: while a camera screen was up it failed on each. It comes
      *  back with UP or DOWN, by itself once the MotoEye lets go (see
-     *  [onOtherAppCamera]), or with another screen unless the recorder
-     *  button was held (see [recorderHeld]). */
+     *  [onOtherAppCamera]), or with another screen, but never while the
+     *  recorder runs (see [cameraRecording]). */
     var cameraHandedOff: Boolean by mutableStateOf(false)
         private set
 
@@ -146,12 +146,14 @@ class HudUiController {
     private var cameraKeyDown = false
     private var cameraKeyUpAt = -1L
 
-    /** The camera button was held (the recorder start or stop) since the
-     *  rider last asked for the picture. The HUD cannot see the MotoEye
-     *  recorder's cameras, so it cannot tell a clip running from one that
-     *  stopped: until UP or DOWN, no camera screen opens the camera on its
-     *  own (Josh, Dec 2026: clips cut a few seconds in). */
-    private var recorderHeld = false
+    /** The MotoEye recorder is taken to be running. The HUD cannot see the
+     *  recorder's cameras, so it counts holds of the camera button: one
+     *  starts a clip, the next stops it. While it runs no camera screen
+     *  opens the camera, not even on UP or DOWN: the live picture and the
+     *  recorder cannot run together, and taking the camera cut the clip
+     *  (Josh, Dec 2026). The picture comes back after the stop hold. */
+    var cameraRecording: Boolean by mutableStateOf(false)
+        private set
 
     /** Another app opened a camera since this hand-off. */
     private var takenSinceHandOff by mutableStateOf(false)
@@ -182,7 +184,7 @@ class HudUiController {
             if (!down) cameraKeyUpAt = clock()
             cameraPresses.note(down, atMs)
             cameraPressText = cameraPresses.summary()
-            if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) recorderHeld = true
+            if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) cameraRecording = !cameraRecording
         }
     }
 
@@ -193,7 +195,7 @@ class HudUiController {
             "button ${if (cameraKeyHeard) "seen" else "not seen"}, " +
             "other app ${if (freeAgain) "done" else if (takenSinceHandOff) "has camera" else "not seen"}, " +
             "HUD ${if (hudFocused) "in front" else "behind"}, " +
-            "recorder hold ${if (recorderHeld) "seen" else "none"}"
+            "recorder ${if (cameraRecording) "on" else "off"}"
 
     /** Something else wants the camera: the MotoEye camera button (rear
      *  view or recorder), its overlay covering the HUD, or another app that
@@ -233,14 +235,14 @@ class HudUiController {
         resumeIfFree()
     }
 
-    /** A short press (the rear view) let go a while ago. After a hold a
-     *  free camera says nothing, see [recorderHeld]. */
+    /** The camera button was let go a while ago: a rear view press, or the
+     *  hold that stopped the recorder. */
     private fun buttonSettled(): Boolean =
-        !recorderHeld && !cameraKeyDown && cameraKeyUpAt >= 0 &&
+        !cameraKeyDown && cameraKeyUpAt >= 0 &&
             clock() - cameraKeyUpAt >= BUTTON_SETTLE_MS
 
     private fun resumeIfFree() {
-        if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused) cameraHandedOff = false
+        if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused && !cameraRecording) cameraHandedOff = false
     }
 
     /** Put back the camera choice saved on an earlier start. */
@@ -314,9 +316,11 @@ class HudUiController {
             Screen.Map, Screen.MapNav, Screen.CustomMap ->
                 mapZoom = (mapZoom + 1f).coerceAtMost(MAP_ZOOM_MAX)
             Screen.Camera, Screen.CustomCam -> if (cameraHandedOff) {
-                cameraHandedOff = false
-                cameraTakeBack = true
-                recorderHeld = false
+                // Recording: the picture stays off, see [cameraRecording].
+                if (!cameraRecording) {
+                    cameraHandedOff = false
+                    cameraTakeBack = true
+                }
             } else {
                 cameraIndex = (cameraIndex + 1) % cameraCount
                 onCameraChanged?.invoke(cameraIndex, cameraRotation)
@@ -331,9 +335,11 @@ class HudUiController {
             Screen.Map, Screen.MapNav, Screen.CustomMap ->
                 mapZoom = (mapZoom - 1f).coerceAtLeast(MAP_ZOOM_MIN)
             Screen.Camera, Screen.CustomCam -> if (cameraHandedOff) {
-                cameraHandedOff = false
-                cameraTakeBack = true
-                recorderHeld = false
+                // Recording: the picture stays off, see [cameraRecording].
+                if (!cameraRecording) {
+                    cameraHandedOff = false
+                    cameraTakeBack = true
+                }
             } else {
                 cameraRotations = cameraRotations +
                     (cameraIndex to normalizeRotation(cameraRotation + 90))
@@ -370,7 +376,11 @@ class HudUiController {
             Screen.Map, Screen.MapNav, Screen.CustomMap -> "Zoom in" to "Zoom out"
             Screen.Dashboard -> "Speed view" to "GPS view"
             Screen.Camera, Screen.CustomCam ->
-                if (cameraHandedOff) "Show camera" to "Show camera" else "Next camera" to "Rotate"
+                when {
+                    cameraHandedOff && cameraRecording -> null to null
+                    cameraHandedOff -> "Show camera" to "Show camera"
+                    else -> "Next camera" to "Rotate"
+                }
             else -> null to null
         }
         return ShortActions(up = up, down = down, left = left, right = right)
