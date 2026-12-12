@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
+import com.eried.eucplanet.diagnostics.DiagnosticsLogger
 
 /**
  * The Android side of [TpmsRadio]: the BLE scanner the tyre monitor listens
@@ -64,7 +65,9 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
         // An address the builder refuses drops the filter, so the scan hears
         // everything rather than nothing.
         val filters = addresses?.let { list ->
-            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } }.getOrNull()
+            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } }
+                .onFailure { DiagnosticsLogger.note("TPMS filter refused (${it.message}), listening to everything") }
+                .getOrNull()
         }
         synchronized(callbacks) { callbacks[listener] = cb }
         try {

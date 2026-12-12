@@ -84,6 +84,9 @@ class TpmsScanner(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var window: Job? = null
 
+    /** When the open scan started, for the Service Mode snapshot. */
+    @Volatile private var scanStartedMs = 0L
+
     /**
      * Picks the watching back up when Bluetooth returns.
      *
@@ -95,6 +98,7 @@ class TpmsScanner(
      * this; the tyre monitor was the one that did not.
      */
     private fun onBluetoothChanged(on: Boolean) {
+        DiagnosticsLogger.note(if (on) "TPMS radio: Bluetooth on" else "TPMS radio: Bluetooth off")
         if (!on) {
             // The scan is already dead; drop our side of it so the
             // flags do not claim to be watching.
@@ -118,6 +122,12 @@ class TpmsScanner(
             }
         }
         radio.watchBluetooth(::onBluetoothChanged)
+
+        // Service Mode is switched on after launch, by which time the scan
+        // has long started, so say where things stand the moment it turns on.
+        scope.launch {
+            DiagnosticsLogger.enabled.collect { on -> if (on) DiagnosticsLogger.note(snapshot()) }
+        }
 
         // Age the readings. Nothing else ever called refresh(), so a cap that
         // went silent kept its number and its green dot for good: staleness
@@ -203,7 +213,9 @@ class TpmsScanner(
         // The button asks the rider to turn Bluetooth on before it ever gets
         // here, so reaching this with the adapter off means they declined.
         // Nothing to report: they know what they just chose.
+        val kind = if (asMonitor) "watch" else "search"
         if (!radio.isOn()) {
+            DiagnosticsLogger.note("TPMS scan not started ($kind): Bluetooth is off")
             _scanning.value = false
             return false
         }
@@ -216,6 +228,9 @@ class TpmsScanner(
                 // rejects registrations that come too fast - killed every
                 // later one until the app was restarted.
                 Log.w(TAG, "TPMS scan failed: $errorCode")
+                // Android only tells the system log otherwise, so a capture
+                // could not tell a dead scan from a quiet cap.
+                DiagnosticsLogger.note("TPMS scan failed ($kind): Android error $errorCode")
                 callback = null
                 monitoring = false
                 _scanning.value = false
@@ -232,6 +247,12 @@ class TpmsScanner(
         val addresses = monitorFilterAddresses(asMonitor, tpms.sensors.value)
         runCatching { radio.startScan(cb, lowPower, addresses) }
             .onSuccess {
+                scanStartedMs = System.currentTimeMillis()
+                DiagnosticsLogger.note(
+                    "TPMS scan started ($kind): " +
+                        (if (lowPower) "balanced" else "low latency") + ", " +
+                        (addresses?.let { "filter ${it.joinToString(",")}" } ?: "no filter")
+                )
                 // Only a search shows as "scanning" and only a search gives
                 // up; a monitor is invisible and runs on.
                 monitoring = asMonitor
@@ -240,6 +261,7 @@ class TpmsScanner(
             }
             .onFailure {
                 Log.w(TAG, "TPMS scan could not start", it)
+                DiagnosticsLogger.note("TPMS scan could not start ($kind): ${it.message ?: it::class.simpleName}")
                 callback = null
                 monitoring = false
                 _scanning.value = false
@@ -273,6 +295,7 @@ class TpmsScanner(
         window = null
         val cb = callback ?: return
         callback = null
+        DiagnosticsLogger.note(if (_scanning.value) "TPMS scan stopped (search)" else "TPMS scan stopped (watch)")
         _scanning.value = false
         runCatching { radio.stopScan(cb) }
     }
@@ -398,6 +421,21 @@ class TpmsScanner(
             // a scan that keeps collecting whatever is in the room.
             if (!alreadyKnown) resumeMonitoring()
         }
+    }
+
+    /** One line on the scan and each cap, for a capture started mid-session. */
+    private fun snapshot(now: Long = System.currentTimeMillis()): String {
+        val scan = when {
+            callback == null -> "no scan running"
+            else -> (if (monitoring) "watch" else "search") +
+                " scan running for ${(now - scanStartedMs) / 1000}s"
+        }
+        val caps = tpms.sensors.value.joinToString("; ") {
+            it.address + ": " +
+                if (it.atMs == 0L) "not heard since the app started"
+                else "last reading ${(now - it.atMs) / 1000}s ago"
+        }.ifEmpty { "no caps paired" }
+        return "TPMS state: $scan; $caps"
     }
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02X".format(it) }
