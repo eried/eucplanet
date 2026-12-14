@@ -1,0 +1,56 @@
+package com.eried.eucplanet.ui.settings.btdevices
+
+import com.eried.eucplanet.ble.WheelFamily
+import com.eried.eucplanet.data.model.AppSettings
+import com.eried.eucplanet.data.model.KnownWheel
+import com.eried.eucplanet.data.model.TpmsSettings
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class BuildBtDevicesTest {
+
+    private fun build(s: AppSettings, links: BtLinks = BtLinks(), nearby: Set<String> = emptySet()) =
+        buildBtDevices(s, links, nearby, "Cap", "Radar", "GPS", "Glasses")
+
+    private val wheels = listOf(
+        KnownWheel("AA:00", "LK7445"),
+        KnownWheel("AA:01", "KS-S22-0411"),
+        KnownWheel("AA:02", "V12PRO-88", protocol = "INMOTION_V2"),
+    )
+
+    @Test fun `connected, in range and away come from the link and the nearby scan`() {
+        val d = build(AppSettings(knownWheels = wheels), BtLinks(wheelAddress = "aa:00"), setOf("AA:01"))
+        assertEquals(listOf(BtStatus.CONNECTED, BtStatus.IN_RANGE, BtStatus.AWAY), d.wheels.map { it.status })
+    }
+
+    @Test fun `the protocol shows the family, and only a hand-picked one is marked`() {
+        val d = build(AppSettings(knownWheels = wheels))
+        assertEquals(listOf("Veteran", "KingSong", "InMotion V11+"), d.wheels.map { it.detail })
+        assertNull(d.wheels[0].protocol)
+        assertEquals(WheelFamily.INMOTION_V2, d.wheels[2].protocol)
+    }
+
+    @Test fun `a rider from before the list still sees their last wheel`() {
+        val d = build(AppSettings(lastDeviceAddress = "AA:09", lastDeviceName = "Sherman"))
+        assertEquals(listOf("Sherman"), d.wheels.map { it.name })
+    }
+
+    @Test fun `a wheel with no name is listed by its address`() {
+        val d = build(AppSettings(knownWheels = listOf(KnownWheel("AA:05", null))))
+        assertEquals("AA:05", d.wheels.single().name)
+    }
+
+    @Test fun `accessories are listed from their pairings`() {
+        val s = AppSettings(
+            tpms = TpmsSettings(pairedAddresses = listOf("C0:00:00:00:11:22")),
+            flic1Address = "F1", flic1Name = "Horn",
+            radarAddress = "R1", radarName = "RTL515",
+        )
+        val d = build(s, BtLinks(radarConnected = true, capsHeard = mapOf("C0:00:00:00:11:22" to "100%")))
+        assertEquals(BtStatus.CONNECTED, d.tyreSensors.single().status)
+        assertEquals("100%", d.tyreSensors.single().detail)
+        assertEquals("Horn", d.flicButtons.single().name)
+        assertEquals(BtStatus.CONNECTED, d.others.single().status)
+    }
+}
