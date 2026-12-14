@@ -173,10 +173,13 @@ object VeteranCommands {
      * `LdAp` bank 2. Apex and the generic route use a 17-byte `LkAp`
      * frame with payload `01 80 80 80 80 80 80 [VAL]`.
      */
-    fun setAlarmSpeed(kmh: Int, model: VeteranModel? = null): ByteArray = when (model) {
-        VeteranModel.NOSFET_AEON, VeteranModel.NOSFET_AERO, VeteranModel.NOSFET_XENO ->
-            setNosfetAlarmSpeed(kmh)
-        else -> buildLeaperKimSpeedFrame(magic = LKAP, subOp = SUBOP_ALARM, kmh = kmh)
+    fun setAlarmSpeed(kmh: Int, model: VeteranModel? = null): ByteArray =
+        setAlarmSpeed(kmh, VeteranControlProfile.forModel(model).alarmWrite)
+
+    internal fun setAlarmSpeed(kmh: Int, write: VeteranControlProfile.AlarmWrite): ByteArray = when (write) {
+        VeteranControlProfile.AlarmWrite.LEGACY ->
+            buildLeaperKimSpeedFrame(magic = LKAP, subOp = SUBOP_ALARM, kmh = kmh)
+        VeteranControlProfile.AlarmWrite.BANK_2 -> setBank2AlarmSpeed(kmh)
     }
 
     /**
@@ -184,7 +187,7 @@ object VeteranCommands {
      * firmware replays. The alarm value is at wire byte 14.
      * See docs/protocols/aeon-alarm-speed.md for Aeon vectors.
      */
-    private fun setNosfetAlarmSpeed(kmh: Int): ByteArray = buildVendorFrame(
+    private fun setBank2AlarmSpeed(kmh: Int): ByteArray = buildVendorFrame(
         magic = LDAP, totalLen = 19,
         payloadHead = byteArrayOf(0x01, 0x02) + ByteArray(7) { 0x80.toByte() },
         valueByte = kmh.coerceIn(1, 99).toByte(),

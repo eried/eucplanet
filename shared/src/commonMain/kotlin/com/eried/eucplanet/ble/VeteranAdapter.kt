@@ -35,17 +35,12 @@ class VeteranAdapter : WheelAdapter {
     // default is used. BleConnectionManager re-reads `brand` on each
     // ModelName decode, so the change propagates without a reconnect.
     override val brand: String get() = detectedModel?.brandOverride ?: familyDisplayName
-    override val capabilities: WheelCapabilities
-        get() = if (commandModel?.brandOverride == "NOSFET") NOSFET_CAPABILITIES else WheelCapabilities.VETERAN
-
-    private companion object {
-        val NOSFET_CAPABILITIES = WheelCapabilities.VETERAN.copy(hasLock = false)
-    }
+    override val capabilities: WheelCapabilities get() = controlProfile.capabilities
 
     @Volatile private var detectedModel: VeteranModel? = null
-    @Volatile private var controlProfile = VeteranControlProfile.forModel(null)
-    private var pendingLightProfile: VeteranControlProfile? = null
     @Volatile private var commandModel: VeteranModel? = null
+    private val controlProfile: VeteranControlProfile get() = VeteranControlProfile.forModel(commandModel)
+    private var pendingLightProfile: VeteranControlProfile? = null
 
     override val nominalPackVoltage: Int? get() = detectedModel?.nominalVoltage
 
@@ -55,7 +50,6 @@ class VeteranAdapter : WheelAdapter {
 
     override fun notifyConnectingTo(deviceName: String?): DecodeResult.ModelName? {
         detectedModel = deviceName?.let { VeteranModel.fromReportedName(it) }
-        controlProfile = VeteranControlProfile.forModel(detectedModel)
         commandModel = detectedModel
         return null
     }
@@ -95,8 +89,8 @@ class VeteranAdapter : WheelAdapter {
     @Volatile private var emittedModel: Boolean = false
 
     override fun setLight(on: Boolean): ByteArray {
-        headlightState.commanded(commandModel, on)
         val profile = controlProfile
+        headlightState.commanded(profile.measuresHeadlight, on)
         pendingLightProfile = profile
         return profile.setLight(on)
     }
@@ -122,7 +116,7 @@ class VeteranAdapter : WheelAdapter {
         VeteranCommands.setTiltbackSpeed(tiltbackKmh.toInt())
 
     override fun setAlarmSpeedCommit(alarmKmh: Float): ByteArray =
-        VeteranCommands.setAlarmSpeed(alarmKmh.toInt(), commandModel)
+        VeteranCommands.setAlarmSpeed(alarmKmh.toInt(), controlProfile.alarmWrite)
 
     // No volume, no DRL on this family.
     override fun setVolume(percent: Int): ByteArray? = null
@@ -253,16 +247,16 @@ class VeteranAdapter : WheelAdapter {
             val isStandardTelemetry =
                 f.bytes.size > 3 && f.bytes[3] != 0x5f.toByte()
             // Generic BLE names (e.g. LK13709) do not identify the wheel.
-            // Select the light and horn commands from the reassembled mVer,
-            // and adopt the model too: brand (NOSFET vs LeaperKim) and the
-            // pack's cell count for the battery estimate read it.
-            if (isStandardTelemetry) {
-                VeteranModel.fromMVer(VeteranParser.mVerOf(f.bytes))?.let {
-                    controlProfile = VeteranControlProfile.forModel(it)
-                    commandModel = it
-                    detectedModel = it
-                }
+            // Use the model reported in standard telemetry for command routing,
+            // and adopt it too: brand (NOSFET vs LeaperKim) and the pack's cell
+            // count for the battery estimate read it.
+            val mVer = VeteranParser.mVerOf(f.bytes)
+            val telemetryModel = VeteranModel.fromMVer(mVer)
+            if (isStandardTelemetry && telemetryModel != null) {
+                commandModel = telemetryModel
+                detectedModel = telemetryModel
             }
+            val frameModel = telemetryModel ?: detectedModel
             val telem = if (isStandardTelemetry)
                 VeteranParser.parseTelemetry(f.bytes, detectedModel) else null
             val emitted = if (telem != null) {
@@ -271,7 +265,7 @@ class VeteranAdapter : WheelAdapter {
                 // the cached value onto every frame so battery stays steady
                 // between page-2 frames. Gated on mVer 8 so other Veterans, which
                 // don't carry SoC at byte 50, keep their per-frame curve value.
-                if (VeteranParser.mVerOf(f.bytes) == 8 &&
+                if (mVer == 8 &&
                     VeteranParser.pageId(f.bytes) == 2 &&
                     telem.batteryPercent in 0..100
                 ) {
@@ -279,8 +273,8 @@ class VeteranAdapter : WheelAdapter {
                 }
                 val battery = if (lastOryxBatterySoc in 0..100) lastOryxBatterySoc
                               else telem.batteryPercent
-                val model = VeteranModel.fromMVer(VeteranParser.mVerOf(f.bytes)) ?: detectedModel
-                headlightState.acceptFrame(f.bytes, model)
+                val frameProfile = VeteranControlProfile.forModel(frameModel)
+                headlightState.acceptFrame(f.bytes, frameProfile.measuresHeadlight)
                 val headlight = headlightState.snapshot
                 telem.copy(lightOn = headlight.lightOn, headlightReadback = headlight.readback, batteryPercent = battery)
             } else null
@@ -295,12 +289,9 @@ class VeteranAdapter : WheelAdapter {
             if (emitted != null) out += DecodeResult.Telemetry(emitted)
             // Surface the resolved model once, so the UI and the experimental
             // banner can distinguish models within the Veteran family.
-            if (!emittedModel) {
-                val model = VeteranModel.fromMVer(VeteranParser.mVerOf(f.bytes)) ?: detectedModel
-                if (model != null) {
-                    out += DecodeResult.ModelName(model.displayName, model)
-                    emittedModel = true
-                }
+            if (!emittedModel && frameModel != null) {
+                out += DecodeResult.ModelName(frameModel.displayName, frameModel)
+                emittedModel = true
             }
             if (f.isLong) {
                 // Best-effort BMS parse so a malformed slice can't crash the
@@ -314,11 +305,10 @@ class VeteranAdapter : WheelAdapter {
                     // always carries 42 slots (0..41); only the 42S Oryx fills
                     // them, so a shorter pack (e.g. a 36S NOSFET Aeon / Lynx)
                     // would otherwise render its empty tail as phantom red cells.
-                    val model = VeteranModel.fromMVer(VeteranParser.mVerOf(f.bytes)) ?: detectedModel
                     val cells = slice.cellVoltages
                     val start = slice.cellRangeStart
-                    val cappedCells = if (cells != null && start != null && model != null) {
-                        cells.take((model.seriesCells - start).coerceIn(0, cells.size))
+                    val cappedCells = if (cells != null && start != null && frameModel != null) {
+                        cells.take((frameModel.seriesCells - start).coerceIn(0, cells.size))
                     } else cells
                     out += DecodeResult.Bms(
                         packIndex = slice.packIndex,
@@ -337,7 +327,6 @@ class VeteranAdapter : WheelAdapter {
     override fun onDisconnect() {
         parser.reset()
         detectedModel = null
-        controlProfile = VeteranControlProfile.forModel(null)
         pendingLightProfile = null
         pendingLockFrame = null
         commandModel = null
