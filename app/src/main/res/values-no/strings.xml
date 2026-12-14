@@ -2853,7 +2853,7 @@
     <string name="offline_ride_start">Start likevel</string>
     <string name="offline_ride_never">Ikke spør igjen</string>
     <string name="offline_remind_before_ride">Sjekk frakoblede kart før en tur</string>
-    <string name="bt_devices_title">Bluetooth-enheter</string>
+    <string name="bt_devices_title">Bluetooth-behandler</string>
     <string name="bt_devices_wheels">Hjul</string>
     <string name="bt_devices_others">Radar, GPS og briller</string>
     <string name="bt_devices_add_wheel">Legg til hjul</string>

@@ -2974,7 +2974,7 @@
     <string name="offline_ride_start">Rozpocznij mimo to</string>
     <string name="offline_ride_never">Nie pytaj więcej</string>
     <string name="offline_remind_before_ride">Sprawdzaj mapy offline przed jazdą</string>
-    <string name="bt_devices_title">Urządzenia Bluetooth</string>
+    <string name="bt_devices_title">Menedżer Bluetooth</string>
     <string name="bt_devices_wheels">Koła</string>
     <string name="bt_devices_others">Radar, GPS i okulary</string>
     <string name="bt_devices_add_wheel">Dodaj koło</string>

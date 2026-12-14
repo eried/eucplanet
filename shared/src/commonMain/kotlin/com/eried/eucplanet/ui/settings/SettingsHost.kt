@@ -245,7 +245,8 @@ val SettingsHost.absentRows: Set<SettingsRow>
 class PermissionGate(val granted: Boolean, val request: () -> Unit)
 
 /** Opens Scan from inside Settings (Bluetooth devices, Add wheel). */
-val LocalOpenScan = staticCompositionLocalOf<() -> Unit> { {} }
+/** Opens the Bluetooth manager from Advanced. */
+val LocalOpenBluetoothManager = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** The host of the SettingsScreen being drawn, for the sections deep inside it. */
 val LocalSettingsHost = staticCompositionLocalOf<SettingsHost> {

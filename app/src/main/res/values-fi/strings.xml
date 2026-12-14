@@ -2770,7 +2770,7 @@
     <string name="offline_ride_start">Aloita silti</string>
     <string name="offline_ride_never">Älä kysy uudelleen</string>
     <string name="offline_remind_before_ride">Tarkista offline-kartat ennen ajoa</string>
-    <string name="bt_devices_title">Bluetooth-laitteet</string>
+    <string name="bt_devices_title">Bluetooth-hallinta</string>
     <string name="bt_devices_wheels">Pyörät</string>
     <string name="bt_devices_others">Tutka, GPS ja lasit</string>
     <string name="bt_devices_add_wheel">Lisää pyörä</string>

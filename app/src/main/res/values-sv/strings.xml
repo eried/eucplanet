@@ -2966,7 +2966,7 @@
     <string name="offline_ride_start">Starta ändå</string>
     <string name="offline_ride_never">Fråga inte igen</string>
     <string name="offline_remind_before_ride">Kontrollera offlinekartor före en tur</string>
-    <string name="bt_devices_title">Bluetooth-enheter</string>
+    <string name="bt_devices_title">Bluetooth-hanterare</string>
     <string name="bt_devices_wheels">Hjul</string>
     <string name="bt_devices_others">Radar, GPS och glasögon</string>
     <string name="bt_devices_add_wheel">Lägg till hjul</string>

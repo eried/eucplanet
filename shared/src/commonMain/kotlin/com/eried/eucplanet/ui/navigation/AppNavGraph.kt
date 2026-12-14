@@ -215,7 +215,7 @@ fun AppNavGraph(
                 viewModel = host.settingsViewModel(),
                 host = host.settingsHost(),
                 initialQuery = host.settingsInitialQuery,
-                onOpenScan = { navController.navigateSingle(Screen.Scan.route) },
+                onOpenBluetoothManager = { navController.navigateSingle(Screen.BluetoothDevices.route) },
             )
         }
         composable(Screen.BluetoothDevices.route) {

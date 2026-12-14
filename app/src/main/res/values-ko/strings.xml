@@ -2961,7 +2961,7 @@
     <string name="offline_ride_start">그래도 시작</string>
     <string name="offline_ride_never">다시 묻지 않기</string>
     <string name="offline_remind_before_ride">주행 전에 오프라인 지도 확인</string>
-    <string name="bt_devices_title">블루투스 기기</string>
+    <string name="bt_devices_title">블루투스 관리자</string>
     <string name="bt_devices_wheels">휠</string>
     <string name="bt_devices_others">레이더, GPS, 글래스</string>
     <string name="bt_devices_add_wheel">휠 추가</string>

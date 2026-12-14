@@ -2760,7 +2760,7 @@
     <string name="offline_ride_start">เริ่มเลย</string>
     <string name="offline_ride_never">ไม่ต้องถามอีก</string>
     <string name="offline_remind_before_ride">ตรวจแผนที่ออฟไลน์ก่อนขี่</string>
-    <string name="bt_devices_title">อุปกรณ์บลูทูธ</string>
+    <string name="bt_devices_title">ตัวจัดการบลูทูธ</string>
     <string name="bt_devices_wheels">ล้อ</string>
     <string name="bt_devices_others">เรดาร์ GPS และแว่น</string>
     <string name="bt_devices_add_wheel">เพิ่มล้อ</string>

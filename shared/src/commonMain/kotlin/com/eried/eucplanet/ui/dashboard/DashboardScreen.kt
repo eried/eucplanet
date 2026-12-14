@@ -1,5 +1,9 @@
 package com.eried.eucplanet.ui.dashboard
 
+import androidx.compose.material.icons.filled.BluetoothDisabled
+import com.eried.eucplanet.resources.scan_title
+import com.eried.eucplanet.resources.disconnect
+import com.eried.eucplanet.resources.bt_devices_title
 import com.eried.eucplanet.platform.PlatformFeature
 import com.eried.eucplanet.platform.available
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -816,7 +820,11 @@ fun DashboardScreen(
                             )
                         }
                     }
-                    // Tap: Scan, or disconnect when connected. Hold: Bluetooth devices.
+                    // Tap: Scan, or disconnect when connected. Hold: a menu with
+                    // Connect to wheel, the last wheel or Disconnect, and the manager.
+                    var btMenu by remember { mutableStateOf(false) }
+                    val lastWheel by viewModel.lastWheelName.collectAsState()
+                    Box {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
@@ -832,7 +840,7 @@ fun DashboardScreen(
                                         onNavigateToScan()
                                     }
                                 },
-                                onLongClick = onNavigateToBluetoothDevices,
+                                onLongClick = { btMenu = true },
                             )
                     ) {
                         Icon(
@@ -841,6 +849,40 @@ fun DashboardScreen(
                             else Icons.Default.Bluetooth,
                             contentDescription = stringResource(Res.string.connection),
                         )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = btMenu,
+                        onDismissRequest = { btMenu = false },
+                        containerColor = MaterialTheme.appColors.menuBackground,
+                    ) {
+                        val itemColor = MaterialTheme.appColors.textPrimary
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.scan_title), color = itemColor) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.BluetoothSearching, null, tint = itemColor) },
+                            onClick = { btMenu = false; onNavigateToScan() },
+                        )
+                        if (connectionState == ConnectionState.CONNECTED) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.disconnect), color = itemColor) },
+                                leadingIcon = { Icon(Icons.Default.BluetoothDisabled, null, tint = itemColor) },
+                                onClick = { btMenu = false; showDisconnectDialog = true },
+                            )
+                        } else if (connectionState == ConnectionState.DISCONNECTED) {
+                            lastWheel?.let { name ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(name, color = itemColor) },
+                                    leadingIcon = { Icon(Icons.Default.Bluetooth, null, tint = itemColor) },
+                                    onClick = { btMenu = false; viewModel.connectToLastDevice() },
+                                )
+                            }
+                        }
+                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.bt_devices_title), color = itemColor) },
+                            leadingIcon = { Icon(Icons.Default.Settings, null, tint = itemColor) },
+                            onClick = { btMenu = false; onNavigateToBluetoothDevices() },
+                        )
+                    }
                     }
                     Box {
                         Box(

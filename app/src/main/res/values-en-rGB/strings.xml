@@ -2989,7 +2989,7 @@
     <string name="offline_ride_start">Start anyway</string>
     <string name="offline_ride_never">Don\'t ask again</string>
     <string name="offline_remind_before_ride">Check offline maps before a ride</string>
-    <string name="bt_devices_title">Bluetooth devices</string>
+    <string name="bt_devices_title">Bluetooth manager</string>
     <string name="bt_devices_wheels">Wheels</string>
     <string name="bt_devices_others">Radar, GPS and glasses</string>
     <string name="bt_devices_add_wheel">Add wheel</string>

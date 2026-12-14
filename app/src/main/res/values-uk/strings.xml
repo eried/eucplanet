@@ -2971,7 +2971,7 @@
     <string name="offline_ride_start">Усе одно почати</string>
     <string name="offline_ride_never">Більше не питати</string>
     <string name="offline_remind_before_ride">Перевіряти офлайн-карти перед поїздкою</string>
-    <string name="bt_devices_title">Пристрої Bluetooth</string>
+    <string name="bt_devices_title">Менеджер Bluetooth</string>
     <string name="bt_devices_wheels">Колеса</string>
     <string name="bt_devices_others">Радар, GPS і окуляри</string>
     <string name="bt_devices_add_wheel">Додати колесо</string>

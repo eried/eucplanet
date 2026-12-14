@@ -2828,7 +2828,7 @@
     <string name="offline_ride_start">直接开始</string>
     <string name="offline_ride_never">不再询问</string>
     <string name="offline_remind_before_ride">骑行前检查离线地图</string>
-    <string name="bt_devices_title">蓝牙设备</string>
+    <string name="bt_devices_title">蓝牙管理器</string>
     <string name="bt_devices_wheels">独轮车</string>
     <string name="bt_devices_others">雷达、GPS 和眼镜</string>
     <string name="bt_devices_add_wheel">添加独轮车</string>

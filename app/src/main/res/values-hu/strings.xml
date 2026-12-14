@@ -2770,7 +2770,7 @@
     <string name="offline_ride_start">Indulás így is</string>
     <string name="offline_ride_never">Ne kérdezd újra</string>
     <string name="offline_remind_before_ride">Offline térképek ellenőrzése menet előtt</string>
-    <string name="bt_devices_title">Bluetooth-eszközök</string>
+    <string name="bt_devices_title">Bluetooth-kezelő</string>
     <string name="bt_devices_wheels">Kerekek</string>
     <string name="bt_devices_others">Radar, GPS és szemüveg</string>
     <string name="bt_devices_add_wheel">Kerék hozzáadása</string>

@@ -1150,6 +1150,11 @@ class DashboardViewModel(
         }
     }
 
+    /** The wheel connected last, for the Bluetooth icon's hold menu. */
+    val lastWheelName: kotlinx.coroutines.flow.StateFlow<String?> = settingsRepository.settings
+        .map { s -> s.lastDeviceName?.takeIf { s.lastDeviceAddress != null } }
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), null)
+
     fun connectToLastDevice() {
         viewModelScope.launch {
             val settings = settingsRepository.get()

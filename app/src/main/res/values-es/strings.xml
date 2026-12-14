@@ -2967,7 +2967,7 @@
     <string name="offline_ride_start">Iniciar igualmente</string>
     <string name="offline_ride_never">No volver a preguntar</string>
     <string name="offline_remind_before_ride">Revisar mapas sin conexión antes de salir</string>
-    <string name="bt_devices_title">Dispositivos Bluetooth</string>
+    <string name="bt_devices_title">Gestor Bluetooth</string>
     <string name="bt_devices_wheels">Ruedas</string>
     <string name="bt_devices_others">Radar, GPS y gafas</string>
     <string name="bt_devices_add_wheel">Añadir rueda</string>

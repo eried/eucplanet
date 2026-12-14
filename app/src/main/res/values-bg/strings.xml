@@ -2929,7 +2929,7 @@
     <string name="offline_ride_start">Започни все пак</string>
     <string name="offline_ride_never">Не питай повече</string>
     <string name="offline_remind_before_ride">Проверка на офлайн картите преди каране</string>
-    <string name="bt_devices_title">Bluetooth устройства</string>
+    <string name="bt_devices_title">Bluetooth мениджър</string>
     <string name="bt_devices_wheels">Колела</string>
     <string name="bt_devices_others">Радар, GPS и очила</string>
     <string name="bt_devices_add_wheel">Добави колело</string>

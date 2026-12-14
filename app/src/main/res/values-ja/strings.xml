@@ -2963,7 +2963,7 @@
     <string name="offline_ride_start">このまま開始</string>
     <string name="offline_ride_never">今後表示しない</string>
     <string name="offline_remind_before_ride">走行前にオフラインマップを確認</string>
-    <string name="bt_devices_title">Bluetoothデバイス</string>
+    <string name="bt_devices_title">Bluetoothマネージャー</string>
     <string name="bt_devices_wheels">ホイール</string>
     <string name="bt_devices_others">レーダー、GPS、グラス</string>
     <string name="bt_devices_add_wheel">ホイールを追加</string>
