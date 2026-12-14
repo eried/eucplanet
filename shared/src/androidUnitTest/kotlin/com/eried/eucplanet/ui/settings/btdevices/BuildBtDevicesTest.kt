@@ -53,4 +53,22 @@ class BuildBtDevicesTest {
         assertEquals("Horn", d.flicButtons.single().name)
         assertEquals(BtStatus.CONNECTED, d.others.single().status)
     }
+
+    @Test
+    fun `a wheel's history counts its own trips by MAC, or by name when a trip has no MAC`() {
+        fun trip(km: Float, meta: String?) = com.eried.eucplanet.data.model.TripRecord(fileName = "t.csv", distanceKm = km, wheelMetaJson = meta)
+        val trips = listOf(
+            trip(12f, """{"ble_mac":"AABBCC001122","ble_name":"LK7445","model":"NOSFET Aeon","serial":"S1","firmware":"2.1"}"""),
+            trip(8f, """{"ble_mac":"AABBCC001122","model":"old"}"""),
+            trip(5f, """{"ble_name":"LK7445"}"""),
+            trip(50f, """{"ble_mac":"FFEEDD001122","ble_name":"LK7445"}"""),
+            trip(3f, null),
+        )
+        val h = wheelHistory(trips, "AA:BB:CC:00:11:22", "LK7445")
+        kotlin.test.assertEquals(3, h.trips)
+        kotlin.test.assertEquals(25f, h.km)
+        kotlin.test.assertEquals("NOSFET Aeon", h.model)
+        kotlin.test.assertEquals("S1", h.serial)
+        kotlin.test.assertEquals("2.1", h.firmware)
+    }
 }

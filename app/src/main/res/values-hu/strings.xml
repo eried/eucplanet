@@ -2782,4 +2782,8 @@
     <string name="bt_devices_tire_sensor">Gumiszenzor</string>
     <string name="bt_devices_glasses">Szemüveg</string>
     <string name="bt_devices_forget_title">Elfelejted ezt az eszközt?</string>
+    <string name="bt_devices_last_connected">Utoljára csatlakozva</string>
+    <string name="bt_devices_serial">Sorozatszám</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
 </resources>

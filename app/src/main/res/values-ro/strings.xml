@@ -2786,4 +2786,8 @@
     <string name="bt_devices_tire_sensor">Senzor anvelopă</string>
     <string name="bt_devices_glasses">Ochelari</string>
     <string name="bt_devices_forget_title">Uiți acest dispozitiv?</string>
+    <string name="bt_devices_last_connected">Ultima conectare</string>
+    <string name="bt_devices_serial">Număr de serie</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
 </resources>

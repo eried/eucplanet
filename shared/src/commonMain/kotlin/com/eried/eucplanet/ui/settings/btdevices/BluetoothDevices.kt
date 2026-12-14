@@ -129,3 +129,37 @@ fun applyProtocolNow(adapter: com.eried.eucplanet.ble.WheelAdapter, name: String
     val n = name?.takeIf { it.isNotBlank() } ?: return
     (adapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)?.setProtocolOverride(n, family)
 }
+
+/** What the saved trips say about one wheel: how much it was ridden and what it reported. */
+data class BtWheelHistory(
+    val trips: Int = 0,
+    val km: Float = 0f,
+    val model: String? = null,
+    val serial: String? = null,
+    val firmware: String? = null,
+)
+
+/**
+ * The trips ridden on the wheel at [address] (named [name]), newest first as
+ * the trip list keeps them. A trip names its wheel by MAC; an older trip with
+ * no MAC counts when its Bluetooth name matches. Model, serial and firmware
+ * come from the newest trip that has them.
+ */
+fun wheelHistory(trips: List<com.eried.eucplanet.data.model.TripRecord>, address: String, name: String?): BtWheelHistory {
+    fun norm(a: String) = a.replace(":", "").replace("-", "").uppercase()
+    val mac = norm(address)
+    var count = 0; var km = 0f
+    var model: String? = null; var serial: String? = null; var firmware: String? = null
+    for (t in trips) {
+        val o = t.wheelMetaJson?.let { runCatching { com.eried.eucplanet.platform.JSONObject(it) }.getOrNull() } ?: continue
+        fun s(k: String) = o.optString(k).takeIf { it.isNotBlank() }
+        val tripMac = s("ble_mac")?.let(::norm)
+        val mine = if (tripMac != null) tripMac == mac else name != null && s("ble_name") == name
+        if (!mine) continue
+        count++; km += t.distanceKm
+        if (model == null) model = s("model")
+        if (serial == null) serial = s("serial")
+        if (firmware == null) firmware = s("firmware")
+    }
+    return BtWheelHistory(count, km, model, serial, firmware)
+}

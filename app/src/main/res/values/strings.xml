@@ -3006,4 +3006,8 @@
     <string name="bt_devices_tire_sensor">Tire sensor</string>
     <string name="bt_devices_glasses">Glasses</string>
     <string name="bt_devices_forget_title">Forget this device?</string>
+    <string name="bt_devices_last_connected">Last connected</string>
+    <string name="bt_devices_serial">Serial</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
 </resources>

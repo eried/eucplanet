@@ -2859,4 +2859,8 @@
     <string name="bt_devices_tire_sensor">Αισθητήρας ελαστικού</string>
     <string name="bt_devices_glasses">Γυαλιά</string>
     <string name="bt_devices_forget_title">Να ξεχαστεί αυτή η συσκευή;</string>
+    <string name="bt_devices_last_connected">Τελευταία σύνδεση</string>
+    <string name="bt_devices_serial">Σειριακός αριθμός</string>
+    <string name="bt_devices_firmware">Υλικολογισμικό</string>
+    <string name="bt_devices_protocol">Πρωτόκολλο</string>
 </resources>

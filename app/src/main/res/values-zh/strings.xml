@@ -2840,4 +2840,8 @@
     <string name="bt_devices_tire_sensor">胎压传感器</string>
     <string name="bt_devices_glasses">眼镜</string>
     <string name="bt_devices_forget_title">要移除此设备吗？</string>
+    <string name="bt_devices_last_connected">上次连接</string>
+    <string name="bt_devices_serial">序列号</string>
+    <string name="bt_devices_firmware">固件</string>
+    <string name="bt_devices_protocol">协议</string>
 </resources>

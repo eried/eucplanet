@@ -2983,4 +2983,8 @@
     <string name="bt_devices_tire_sensor">Датчик шини</string>
     <string name="bt_devices_glasses">Окуляри</string>
     <string name="bt_devices_forget_title">Забути цей пристрій?</string>
+    <string name="bt_devices_last_connected">Останнє підключення</string>
+    <string name="bt_devices_serial">Серійний номер</string>
+    <string name="bt_devices_firmware">Прошивка</string>
+    <string name="bt_devices_protocol">Протокол</string>
 </resources>

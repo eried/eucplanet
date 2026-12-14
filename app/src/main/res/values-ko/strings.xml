@@ -2973,4 +2973,8 @@
     <string name="bt_devices_tire_sensor">타이어 센서</string>
     <string name="bt_devices_glasses">글래스</string>
     <string name="bt_devices_forget_title">이 기기를 삭제할까요?</string>
+    <string name="bt_devices_last_connected">마지막 연결</string>
+    <string name="bt_devices_serial">일련번호</string>
+    <string name="bt_devices_firmware">펌웨어</string>
+    <string name="bt_devices_protocol">프로토콜</string>
 </resources>

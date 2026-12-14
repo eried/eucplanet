@@ -63,6 +63,29 @@ import com.eried.eucplanet.resources.section_tpms
 import com.eried.eucplanet.resources.studio_element_radar
 import com.eried.eucplanet.resources.tpms_forget
 import com.eried.eucplanet.resources.trip_chart_legend_gps
+import com.eried.eucplanet.resources.nav_ocm_address
+import com.eried.eucplanet.resources.bt_devices_protocol
+import com.eried.eucplanet.resources.bt_devices_last_connected
+import com.eried.eucplanet.resources.bt_devices_serial
+import com.eried.eucplanet.resources.bt_devices_firmware
+import com.eried.eucplanet.resources.recording_stat_trips
+import com.eried.eucplanet.resources.recording_stat_distance
+import com.eried.eucplanet.resources.lockdown_vehicle_model
+import com.eried.eucplanet.resources.charging_cells_count
+import com.eried.eucplanet.resources.battery_capacity_label
+import com.eried.eucplanet.resources.units_pressure
+import com.eried.eucplanet.resources.metric_temperature
+import com.eried.eucplanet.resources.metric_battery
+import com.eried.eucplanet.resources.sources_last_update
+import com.eried.eucplanet.resources.metric_chip_gps_accuracy
+import com.eried.eucplanet.resources.sources_fresh_just_now
+import com.eried.eucplanet.resources.sources_fresh_seconds_fmt
+import com.eried.eucplanet.resources.sources_fresh_minutes_fmt
+import com.eried.eucplanet.resources.sources_fresh_hours_fmt
+import com.eried.eucplanet.util.Units
+import com.eried.eucplanet.platform.formatMediumDateShortTime
+import androidx.compose.runtime.LaunchedEffect
+import kotlin.math.roundToInt
 import com.eried.eucplanet.ui.settings.LeftAlignedScanButton
 import com.eried.eucplanet.ui.theme.appColors
 import org.jetbrains.compose.resources.stringResource
@@ -94,26 +117,43 @@ fun BluetoothDevicesSection(viewModel: BluetoothDevicesViewModel, onAddWheel: ()
         ForgetDialog(row.name, onConfirm = { viewModel.forget(row); forgetting = null },
             onDismiss = { forgetting = null })
     }
+    var open by remember { mutableStateOf<BtRow?>(null) }
+    // Rows rebuild as states change; the sheet follows the row with the same address.
+    val all = devices.wheels + devices.tyreSensors + devices.flicButtons + devices.others
+    open?.let { picked ->
+        val row = all.firstOrNull { it.address == picked.address && it.kind == picked.kind } ?: picked
+        val details = rememberBtDetails(row, viewModel, settings)
+        BtDeviceSheet(
+            row = row,
+            details = details,
+            onDismiss = { open = null },
+            onConnect = when (row.kind) {
+                BtKind.WHEEL -> ({ open = null; viewModel.connect(row.address, row.nameOrNull()) })
+                BtKind.RADAR, BtKind.GPS -> ({ viewModel.connectAccessory(row.kind) })
+                else -> null
+            },
+            onDisconnect = if (row.kind == BtKind.WHEEL || row.kind == BtKind.RADAR || row.kind == BtKind.GPS) {
+                { viewModel.disconnectAccessory(row.kind) }
+            } else null,
+            onConnectAs = if (row.kind == BtKind.WHEEL) {
+                { f -> open = null; viewModel.connectAs(row.address, row.nameOrNull(), f) }
+            } else null,
+            onForget = { open = null; forgetting = row },
+        )
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        BtGroup(stringResource(Res.string.bt_devices_wheels), devices.wheels) { row ->
-            WheelRow(row, onConnect = { viewModel.connect(row.address, row.nameOrNull()) },
-                onConnectAs = { f -> viewModel.connectAs(row.address, row.nameOrNull(), f) },
-                onForget = { forgetting = row })
+        val tappable: @Composable (BtRow) -> Unit = { row ->
+            BtRowContent(row, Modifier.clickable { open = row })
         }
+        BtGroup(stringResource(Res.string.bt_devices_wheels), devices.wheels, tappable)
         LeftAlignedScanButton(
             label = stringResource(Res.string.bt_devices_add_wheel),
             leadingIcon = Icons.Default.Add,
             onClick = onAddWheel,
         )
-        val accessory: @Composable (BtRow) -> Unit = { row ->
-            AccessoryRow(row,
-                onConnect = { viewModel.connectAccessory(row.kind) },
-                onDisconnect = { viewModel.disconnectAccessory(row.kind) },
-                onForget = { forgetting = row })
-        }
-        BtGroup(stringResource(Res.string.section_tpms), devices.tyreSensors, accessory)
-        BtGroup(stringResource(Res.string.section_flic_buttons), devices.flicButtons, accessory)
-        BtGroup(stringResource(Res.string.bt_devices_others), devices.others, accessory)
+        BtGroup(stringResource(Res.string.section_tpms), devices.tyreSensors, tappable)
+        BtGroup(stringResource(Res.string.section_flic_buttons), devices.flicButtons, tappable)
+        BtGroup(stringResource(Res.string.bt_devices_others), devices.others, tappable)
     }
 }
 
@@ -172,7 +212,7 @@ private fun BtRowContent(row: BtRow, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StatusIcon(status: BtStatus) {
+internal fun StatusIcon(status: BtStatus) {
     val (icon, tint, label) = when (status) {
         BtStatus.CONNECTED -> Triple(Icons.Default.BluetoothConnected, MaterialTheme.appColors.statusGood,
             stringResource(Res.string.connection_connected))
@@ -182,132 +222,6 @@ private fun StatusIcon(status: BtStatus) {
             stringResource(Res.string.bt_devices_away))
     }
     Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
-}
-
-@Composable
-private fun WheelRow(
-    row: BtRow,
-    onConnect: () -> Unit,
-    onConnectAs: (WheelFamily?) -> Unit,
-    onForget: () -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        BtRowContent(row, Modifier.clickable { open = true })
-        WheelMenu(
-            expanded = open,
-            title = row.name,
-            address = row.address,
-            current = row.protocol,
-            onDismiss = { open = false },
-            onConnect = { open = false; onConnect() },
-            onConnectAs = { open = false; onConnectAs(it) },
-            onForget = { open = false; onForget() },
-        )
-    }
-}
-
-/**
- * Connect, Connect as and Forget for one wheel. Shared with Scan's
- * long-press, which leaves Forget out ([onForget] null). [current] is the
- * protocol picked by hand, null on Auto.
- */
-@Composable
-fun WheelMenu(
-    expanded: Boolean,
-    title: String,
-    address: String?,
-    current: WheelFamily?,
-    onDismiss: () -> Unit,
-    onConnect: () -> Unit,
-    onConnectAs: (WheelFamily?) -> Unit,
-    onForget: (() -> Unit)?,
-) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.appColors.menuBackground,
-    ) {
-        MenuHeader(title, address, null)
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.lockdown_connect), color = MaterialTheme.appColors.textPrimary) },
-            onClick = onConnect,
-        )
-        HorizontalDivider(color = MaterialTheme.appColors.divider)
-        Text(
-            stringResource(Res.string.bt_devices_connect_as).uppercase(), fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp,
-            color = MaterialTheme.appColors.textSecondary,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
-        )
-        val choices: List<Pair<WheelFamily?, String>> =
-            listOf<Pair<WheelFamily?, String>>(null to stringResource(Res.string.bt_devices_auto)) +
-                CONNECT_AS_FAMILIES.map { it to it.label() }
-        choices.forEach { (family, label) ->
-            DropdownMenuItem(
-                text = { Text(label, color = MaterialTheme.appColors.textPrimary) },
-                trailingIcon = {
-                    if (family == current) Icon(Icons.Default.Check, contentDescription = null,
-                        tint = MaterialTheme.appColors.primary)
-                },
-                onClick = { onConnectAs(family) },
-            )
-        }
-        if (onForget != null) {
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.tpms_forget), color = MaterialTheme.appColors.statusDanger) },
-                onClick = onForget,
-            )
-        }
-    }
-}
-
-/** The menu's top: the device name, its address, and what it reports now (battery, family). */
-@Composable
-private fun MenuHeader(title: String, address: String?, detail: String?) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.appColors.textPrimary)
-        if (address != null && address != title) {
-            Text(address, fontSize = 12.sp, color = MaterialTheme.appColors.textSecondary)
-        }
-        if (!detail.isNullOrBlank()) {
-            Text(detail, fontSize = 12.sp, color = MaterialTheme.appColors.textSecondary)
-        }
-    }
-}
-
-/** A tyre sensor, Flic button, radar, GPS or glasses: its details, Connect or Disconnect where it has a link, and Forget. */
-@Composable
-private fun AccessoryRow(row: BtRow, onConnect: () -> Unit, onDisconnect: () -> Unit, onForget: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        BtRowContent(row, Modifier.clickable { open = true })
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            containerColor = MaterialTheme.appColors.menuBackground,
-        ) {
-            MenuHeader(row.name, row.address, row.detail.takeIf { it != row.name })
-            if (row.kind == BtKind.RADAR || row.kind == BtKind.GPS) {
-                val connected = row.status == BtStatus.CONNECTED
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(if (connected) Res.string.disconnect else Res.string.lockdown_connect),
-                            color = MaterialTheme.appColors.textPrimary,
-                        )
-                    },
-                    onClick = { open = false; if (connected) onDisconnect() else onConnect() },
-                )
-            }
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.tpms_forget), color = MaterialTheme.appColors.statusDanger) },
-                onClick = { open = false; onForget() },
-            )
-        }
-    }
 }
 
 @Composable
@@ -330,4 +244,84 @@ private fun ForgetDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> U
             }
         },
     )
+}
+
+/** What is known about [row], label and value, in the rider's units. */
+@Composable
+private fun rememberBtDetails(
+    row: BtRow,
+    viewModel: BluetoothDevicesViewModel,
+    settings: com.eried.eucplanet.data.model.AppSettings,
+): List<Pair<String, String>> {
+    val out = mutableListOf(stringResource(Res.string.nav_ocm_address) to row.address)
+    when (row.kind) {
+        BtKind.WHEEL -> {
+            var info by remember(row.address) {
+                mutableStateOf<Pair<BtWheelHistory, com.eried.eucplanet.data.model.WheelProfile?>?>(null)
+            }
+            LaunchedEffect(row.address) { info = viewModel.wheelInfo(row.address, row.nameOrNull()) }
+            val manual = row.protocol
+            out += stringResource(Res.string.bt_devices_protocol) to (
+                if (manual != null) "${manual.label()} (${stringResource(Res.string.bt_devices_manual)})"
+                else "${stringResource(Res.string.bt_devices_auto)} (${row.detail})"
+            )
+            settings.knownWheels.firstOrNull { it.address.equals(row.address, ignoreCase = true) }
+                ?.lastConnectedMs?.takeIf { it > 0 }
+                ?.let { out += stringResource(Res.string.bt_devices_last_connected) to formatMediumDateShortTime(it) }
+            info?.let { (h, profile) ->
+                if (h.trips > 0) {
+                    out += stringResource(Res.string.recording_stat_trips) to h.trips.toString()
+                    val unit = Units.effectiveDistanceUnit(settings)
+                    out += stringResource(Res.string.recording_stat_distance) to
+                        "${Units.distance(h.km, unit).roundToInt()} ${Units.distanceUnit(unit)}"
+                }
+                h.model?.let { out += stringResource(Res.string.lockdown_vehicle_model) to it }
+                h.serial?.let { out += stringResource(Res.string.bt_devices_serial) to it }
+                h.firmware?.let { out += stringResource(Res.string.bt_devices_firmware) to it }
+                profile?.let { p ->
+                    out += stringResource(Res.string.charging_cells_count) to "${p.seriesCells}S"
+                    if (p.batteryCapacityWh > 0) {
+                        out += stringResource(Res.string.battery_capacity_label) to "${p.batteryCapacityWh} Wh"
+                    }
+                }
+            }
+        }
+        BtKind.TYRE_SENSOR -> {
+            val sensors by viewModel.tyreSensors.collectAsState()
+            sensors.firstOrNull { it.address == row.address }?.let { s ->
+                s.kpa?.let { out += stringResource(Res.string.units_pressure) to Units.formatPressure(it, Units.effectivePressureUnit(settings)) }
+                s.tempC?.let {
+                    val unit = Units.effectiveTempUnit(settings)
+                    out += stringResource(Res.string.metric_temperature) to "${Units.temperature(it, unit).roundToInt()} ${Units.tempUnit(unit)}"
+                }
+                s.batteryPercent?.let { out += stringResource(Res.string.metric_battery) to "$it%" }
+                if (s.atMs > 0) out += stringResource(Res.string.sources_last_update) to ageText(s.atMs)
+            }
+        }
+        BtKind.RADAR -> {
+            val battery by viewModel.radarBattery.collectAsState()
+            if (row.status == BtStatus.CONNECTED) battery?.let { out += stringResource(Res.string.metric_battery) to "$it%" }
+        }
+        BtKind.GPS -> {
+            val accuracy by viewModel.gpsAccuracyM.collectAsState()
+            if (row.status == BtStatus.CONNECTED) accuracy?.let {
+                out += stringResource(Res.string.metric_chip_gps_accuracy) to "\u00B1 ${it.roundToInt()} m"
+            }
+        }
+        BtKind.FLIC, BtKind.GLASSES -> Unit
+    }
+    return out
+}
+
+/** "just now", "5 min ago" for the last day, the date after that. */
+@Composable
+private fun ageText(atMs: Long): String {
+    val elapsed = (com.eried.eucplanet.platform.System.currentTimeMillis() - atMs).coerceAtLeast(0L)
+    return when {
+        elapsed < 1500L -> stringResource(Res.string.sources_fresh_just_now)
+        elapsed < 60_000L -> stringResource(Res.string.sources_fresh_seconds_fmt, (elapsed / 1000).toInt())
+        elapsed < 3_600_000L -> stringResource(Res.string.sources_fresh_minutes_fmt, (elapsed / 60_000).toInt())
+        elapsed < 86_400_000L -> stringResource(Res.string.sources_fresh_hours_fmt, (elapsed / 3_600_000).toInt())
+        else -> formatMediumDateShortTime(atMs)
+    }
 }

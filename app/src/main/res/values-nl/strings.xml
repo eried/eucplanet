@@ -2980,4 +2980,8 @@
     <string name="bt_devices_tire_sensor">Bandensensor</string>
     <string name="bt_devices_glasses">Bril</string>
     <string name="bt_devices_forget_title">Dit apparaat vergeten?</string>
+    <string name="bt_devices_last_connected">Laatst verbonden</string>
+    <string name="bt_devices_serial">Serienummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
 </resources>

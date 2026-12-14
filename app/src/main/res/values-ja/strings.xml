@@ -2975,4 +2975,8 @@
     <string name="bt_devices_tire_sensor">タイヤセンサー</string>
     <string name="bt_devices_glasses">グラス</string>
     <string name="bt_devices_forget_title">このデバイスを削除しますか？</string>
+    <string name="bt_devices_last_connected">最終接続</string>
+    <string name="bt_devices_serial">シリアル番号</string>
+    <string name="bt_devices_firmware">ファームウェア</string>
+    <string name="bt_devices_protocol">プロトコル</string>
 </resources>

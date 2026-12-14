@@ -2973,4 +2973,8 @@
     <string name="bt_devices_tire_sensor">胎壓感測器</string>
     <string name="bt_devices_glasses">眼鏡</string>
     <string name="bt_devices_forget_title">要移除這部裝置嗎？</string>
+    <string name="bt_devices_last_connected">上次連線</string>
+    <string name="bt_devices_serial">序號</string>
+    <string name="bt_devices_firmware">韌體</string>
+    <string name="bt_devices_protocol">通訊協定</string>
 </resources>

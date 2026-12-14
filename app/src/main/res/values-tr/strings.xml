@@ -2975,4 +2975,8 @@
     <string name="bt_devices_tire_sensor">Lastik sensörü</string>
     <string name="bt_devices_glasses">Gözlük</string>
     <string name="bt_devices_forget_title">Bu cihaz unutulsun mu?</string>
+    <string name="bt_devices_last_connected">Son bağlantı</string>
+    <string name="bt_devices_serial">Seri numarası</string>
+    <string name="bt_devices_firmware">Donanım yazılımı</string>
+    <string name="bt_devices_protocol">Protokol</string>
 </resources>

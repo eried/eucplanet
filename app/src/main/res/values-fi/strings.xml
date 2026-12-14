@@ -2782,4 +2782,8 @@
     <string name="bt_devices_tire_sensor">Rengasanturi</string>
     <string name="bt_devices_glasses">Lasit</string>
     <string name="bt_devices_forget_title">Unohdetaanko tämä laite?</string>
+    <string name="bt_devices_last_connected">Viimeksi yhdistetty</string>
+    <string name="bt_devices_serial">Sarjanumero</string>
+    <string name="bt_devices_firmware">Laiteohjelmisto</string>
+    <string name="bt_devices_protocol">Protokolla</string>
 </resources>

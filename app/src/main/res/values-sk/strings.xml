@@ -2948,4 +2948,8 @@
     <string name="bt_devices_tire_sensor">Snímač pneumatiky</string>
     <string name="bt_devices_glasses">Okuliare</string>
     <string name="bt_devices_forget_title">Zabudnúť toto zariadenie?</string>
+    <string name="bt_devices_last_connected">Naposledy pripojené</string>
+    <string name="bt_devices_serial">Sériové číslo</string>
+    <string name="bt_devices_firmware">Firmvér</string>
+    <string name="bt_devices_protocol">Protokol</string>
 </resources>

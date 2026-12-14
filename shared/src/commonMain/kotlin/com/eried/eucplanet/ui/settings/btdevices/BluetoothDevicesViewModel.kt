@@ -15,6 +15,8 @@ import com.eried.eucplanet.ui.scan.ScanPlatform
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,7 +38,29 @@ class BluetoothDevicesViewModel(
     private val radarRepository: com.eried.eucplanet.data.repository.RadarRepository,
     private val gpsRepository: com.eried.eucplanet.data.repository.ExternalGpsRepository,
     private val flicPairing: com.eried.eucplanet.flic.FlicPairing,
+    private val tripDao: com.eried.eucplanet.data.db.TripDao,
+    private val wheelProfileDao: com.eried.eucplanet.data.db.WheelProfileDao,
 ) : ViewModel() {
+
+    /** Live tyre cap readings, for a cap's details. */
+    val tyreSensors: StateFlow<List<TpmsRepository.SensorState>> = tpms.sensors
+
+    /** The radar's own battery, when it reports one. */
+    val radarBattery: StateFlow<Int?> = radarRepository.currentFrame
+        .map { it?.batteryPercent }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** The GPS box's accuracy in metres, while it sends fixes. */
+    val gpsAccuracyM: StateFlow<Float?> = gpsRepository.currentSample
+        .map { s -> s?.accuracyMeters?.takeIf { it > 0f } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** A wheel's ride history from the saved trips, and its profile (cells, capacity). */
+    suspend fun wheelInfo(address: String, name: String?): Pair<BtWheelHistory, com.eried.eucplanet.data.model.WheelProfile?> {
+        val history = wheelHistory(tripDao.observeAll().first(), address, name)
+        val profile = name?.let { runCatching { wheelProfileDao.getByName(it) }.getOrNull() }
+        return history to profile
+    }
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
@@ -103,6 +127,7 @@ class BluetoothDevicesViewModel(
 
     fun disconnectAccessory(kind: BtKind) {
         when (kind) {
+            BtKind.WHEEL -> wheelLink.disconnect()
             BtKind.RADAR -> radarRepository.disconnect()
             BtKind.GPS -> gpsRepository.disconnect()
             else -> Unit

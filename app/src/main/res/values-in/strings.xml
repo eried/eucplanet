@@ -2772,4 +2772,8 @@
     <string name="bt_devices_tire_sensor">Sensor ban</string>
     <string name="bt_devices_glasses">Kacamata</string>
     <string name="bt_devices_forget_title">Lupakan perangkat ini?</string>
+    <string name="bt_devices_last_connected">Terakhir terhubung</string>
+    <string name="bt_devices_serial">Nomor seri</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokol</string>
 </resources>

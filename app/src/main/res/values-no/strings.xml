@@ -2865,4 +2865,8 @@
     <string name="bt_devices_tire_sensor">Dekksensor</string>
     <string name="bt_devices_glasses">Briller</string>
     <string name="bt_devices_forget_title">Glemme denne enheten?</string>
+    <string name="bt_devices_last_connected">Sist tilkoblet</string>
+    <string name="bt_devices_serial">Serienummer</string>
+    <string name="bt_devices_firmware">Fastvare</string>
+    <string name="bt_devices_protocol">Protokoll</string>
 </resources>

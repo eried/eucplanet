@@ -2772,4 +2772,8 @@
     <string name="bt_devices_tire_sensor">เซ็นเซอร์ยาง</string>
     <string name="bt_devices_glasses">แว่น</string>
     <string name="bt_devices_forget_title">ลืมอุปกรณ์นี้ไหม</string>
+    <string name="bt_devices_last_connected">เชื่อมต่อล่าสุด</string>
+    <string name="bt_devices_serial">หมายเลขซีเรียล</string>
+    <string name="bt_devices_firmware">เฟิร์มแวร์</string>
+    <string name="bt_devices_protocol">โปรโตคอล</string>
 </resources>

@@ -299,25 +299,32 @@ fun ScanScreen(
                             )
                         }
                     }
-                    com.eried.eucplanet.ui.settings.btdevices.WheelMenu(
-                        expanded = menuOpen,
-                        title = device.name,
-                        address = device.address,
-                        current = protocols[device.address],
-                        onDismiss = { menuOpen = false },
-                        onConnect = {
-                            menuOpen = false
-                            selecting = true
-                            viewModel.selectDevice(device)
-                            onDeviceSelected()
-                        },
-                        onConnectAs = { family ->
-                            menuOpen = false
-                            selecting = true
-                            viewModel.connectAs(device, family, onDeviceSelected)
-                        },
-                        onForget = null,
-                    )
+                    if (menuOpen) {
+                        val rssiText = "${device.rssi} dBm"
+                        com.eried.eucplanet.ui.settings.btdevices.BtDeviceSheet(
+                            row = com.eried.eucplanet.ui.settings.btdevices.BtRow(
+                                address = device.address, name = device.name, detail = "",
+                                status = com.eried.eucplanet.ui.settings.btdevices.BtStatus.IN_RANGE,
+                                protocol = protocols[device.address],
+                            ),
+                            details = listOf(
+                                stringResource(Res.string.nav_ocm_address) to device.address,
+                                "RSSI" to rssiText,
+                            ),
+                            onDismiss = { menuOpen = false },
+                            onConnect = {
+                                menuOpen = false
+                                selecting = true
+                                viewModel.selectDevice(device)
+                                onDeviceSelected()
+                            },
+                            onConnectAs = { family ->
+                                menuOpen = false
+                                selecting = true
+                                viewModel.connectAs(device, family, onDeviceSelected)
+                            },
+                        )
+                    }
                   }
                 }
 

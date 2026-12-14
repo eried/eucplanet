@@ -2886,4 +2886,8 @@
     <string name="bt_devices_tire_sensor">Sensore pneumatico</string>
     <string name="bt_devices_glasses">Occhiali</string>
     <string name="bt_devices_forget_title">Dimenticare questo dispositivo?</string>
+    <string name="bt_devices_last_connected">Ultima connessione</string>
+    <string name="bt_devices_serial">Numero di serie</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocollo</string>
 </resources>

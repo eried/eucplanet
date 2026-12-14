@@ -2772,4 +2772,8 @@
     <string name="bt_devices_tire_sensor">Cảm biến lốp</string>
     <string name="bt_devices_glasses">Kính</string>
     <string name="bt_devices_forget_title">Quên thiết bị này?</string>
+    <string name="bt_devices_last_connected">Kết nối lần cuối</string>
+    <string name="bt_devices_serial">Số sê-ri</string>
+    <string name="bt_devices_firmware">Phần mềm</string>
+    <string name="bt_devices_protocol">Giao thức</string>
 </resources>

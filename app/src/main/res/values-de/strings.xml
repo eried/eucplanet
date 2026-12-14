@@ -2998,4 +2998,8 @@
     <string name="bt_devices_tire_sensor">Reifensensor</string>
     <string name="bt_devices_glasses">Brille</string>
     <string name="bt_devices_forget_title">Dieses Gerät vergessen?</string>
+    <string name="bt_devices_last_connected">Zuletzt verbunden</string>
+    <string name="bt_devices_serial">Seriennummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
 </resources>

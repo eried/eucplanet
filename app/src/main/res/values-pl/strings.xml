@@ -2986,4 +2986,8 @@
     <string name="bt_devices_tire_sensor">Czujnik opony</string>
     <string name="bt_devices_glasses">Okulary</string>
     <string name="bt_devices_forget_title">Zapomnieć to urządzenie?</string>
+    <string name="bt_devices_last_connected">Ostatnie połączenie</string>
+    <string name="bt_devices_serial">Numer seryjny</string>
+    <string name="bt_devices_firmware">Oprogramowanie</string>
+    <string name="bt_devices_protocol">Protokół</string>
 </resources>

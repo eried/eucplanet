@@ -3000,4 +3000,8 @@
     <string name="bt_devices_tire_sensor">Sensor de neumático</string>
     <string name="bt_devices_glasses">Lentes</string>
     <string name="bt_devices_forget_title">¿Olvidar este dispositivo?</string>
+    <string name="bt_devices_last_connected">Última conexión</string>
+    <string name="bt_devices_serial">Número de serie</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocolo</string>
 </resources>

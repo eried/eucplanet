@@ -2978,4 +2978,8 @@
     <string name="bt_devices_tire_sensor">Däcksensor</string>
     <string name="bt_devices_glasses">Glasögon</string>
     <string name="bt_devices_forget_title">Glöm den här enheten?</string>
+    <string name="bt_devices_last_connected">Senast ansluten</string>
+    <string name="bt_devices_serial">Serienummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
 </resources>
