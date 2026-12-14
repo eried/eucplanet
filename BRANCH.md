@@ -4,6 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- NOSFET Xeno uses the wheel's settings command when you save a speed alarm.
 - Tyre sensors: Service Mode now records when the cap scan starts, stops or fails, and where it stands the moment Service Mode turns on, to find why a cap reading can take minutes to appear or freeze on a ride.
 - Tyre sensors: the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real cap.
 - iPhone: the BR caps and the cap battery work there too, and BR caps keep reading with the app in the background (Wicarlink and ZEEPIN caps only while it is open, as iOS needs a service to scan for behind the app).
@@ -51,6 +52,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
 - **Tyre cap owners whose reading is slow or frozen:** turn on Service Mode, wait for the cap reading, roll the wheel a little, ride a few minutes connected, then send the diagnostics file.
 - **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
 - **BR cap with an iPhone:** pair it, lock the phone and ride a few minutes: does the pressure keep moving? Does the cap row show volts with a percent?
