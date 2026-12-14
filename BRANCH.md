@@ -4,6 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- The NOSFET Page 8 settings parser now handles both frame lengths and keeps the alarm threshold and transport state the wheel reports.
 - Tyre sensors: Service Mode now records when the cap scan starts, stops or fails, and where it stands the moment Service Mode turns on, to find why a cap reading can take minutes to appear or freeze on a ride.
 - Tyre sensors: the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real cap.
 - iPhone: the BR caps and the cap battery work there too, and BR caps keep reading with the app in the background (Wicarlink and ZEEPIN caps only while it is open, as iOS needs a service to scan for behind the app).
