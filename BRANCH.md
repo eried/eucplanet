@@ -16,6 +16,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Amazfit Bip 6 and Active 2 Square: the watch app now runs on the square watches too, the dial centred on the screen. The Cheetah 2 Ultra was built under the wrong watch ids and never reached the store; it and the Balance 2 XT are fixed too. All four are in the store now.
 - Amazfit: the speed unit (km/h, mph) and the battery values ("26%", "100%") no longer run into the arc: they move inward, or get a little smaller, as on Garmin and Wear OS.
 - Watches: a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format: between the arc and the speed on round watches, in the top-right corner on square ones (Bip 6, Active 2 Square, Venu Sq). Not on the Instinct, whose lens window covers that space.
+- Amazfit 0.1.4 (Zepp store): carries the Clock, which the store's 0.1.3 lacked. In Zepp's review.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
 - iPhone: EUC Planet in the share sheet: share a place from Maps, Google Maps or a web page, open EUC Planet, and the route builder has it, as Share does on Android.
