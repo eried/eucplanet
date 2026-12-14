@@ -4,6 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- NOSFET control profiles now keep model-specific settings together. Light, speed alarm, and lock behavior stays the same.
 - NOSFET Apex, Aero, Aeon and Xeno no longer show Lock/Unlock once the app identifies the wheel.
 - NOSFET Xeno uses the wheel's settings command when you save a speed alarm.
 - The NOSFET Page 8 settings parser now handles both frame lengths and keeps the alarm threshold and transport state the wheel reports.
