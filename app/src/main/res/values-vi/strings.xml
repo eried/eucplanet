@@ -2760,4 +2760,15 @@
     <string name="offline_ride_start">Vẫn bắt đầu</string>
     <string name="offline_ride_never">Không hỏi lại</string>
     <string name="offline_remind_before_ride">Kiểm tra bản đồ ngoại tuyến trước khi đi</string>
+    <string name="bt_devices_title">Thiết bị Bluetooth</string>
+    <string name="bt_devices_wheels">Xe</string>
+    <string name="bt_devices_others">Radar, GPS và kính</string>
+    <string name="bt_devices_add_wheel">Thêm xe</string>
+    <string name="bt_devices_connect_as">Kết nối dạng</string>
+    <string name="bt_devices_auto">Tự động</string>
+    <string name="bt_devices_manual">Thủ công</string>
+    <string name="bt_devices_in_range">Trong tầm</string>
+    <string name="bt_devices_away">Ngoài tầm</string>
+    <string name="bt_devices_tire_sensor">Cảm biến lốp</string>
+    <string name="bt_devices_glasses">Kính</string>
 </resources>

@@ -244,6 +244,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eried.eucplanet.data.model.ADVANCED_DEFAULTS
+import com.eried.eucplanet.resources.bt_devices_title
 import com.eried.eucplanet.data.model.ADVANCED_SPECS
 import com.eried.eucplanet.data.model.BatteryPercentSettings
 import com.eried.eucplanet.data.model.HudDiscoveryMode
@@ -329,8 +330,13 @@ fun SettingsScreen(
     host: SettingsHost,
     /** Text already in the search box when the screen opens; empty for none. */
     initialQuery: String = "",
+    /** Opens Scan, for Add wheel in Bluetooth devices. */
+    onOpenScan: () -> Unit = {},
 ) {
-    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsHost provides host) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSettingsHost provides host,
+        LocalOpenScan provides onOpenScan,
+    ) {
         SettingsScreenContent(onBack, initialTab, viewModel, initialQuery)
     }
 }
@@ -1787,6 +1793,14 @@ private fun AdvancedTab(
                     onApply = viewModel::applySettingsLayout,
                     onDismiss = { showVisibilityDialog = false },
                 )
+            }
+        }
+
+        // Bluetooth devices: every device the app links, and a wheel's protocol by hand.
+        LocalSettingsHost.current.bluetoothDevicesViewModel()?.let { btVm ->
+            val openScan = LocalOpenScan.current
+            AdvancedCollapsable(titleRes = Res.string.bt_devices_title) {
+                com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesSection(btVm, onAddWheel = openScan)
             }
         }
 

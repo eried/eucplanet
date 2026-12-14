@@ -2778,4 +2778,15 @@
     <string name="offline_ride_start">Přesto spustit</string>
     <string name="offline_ride_never">Už se neptat</string>
     <string name="offline_remind_before_ride">Zkontrolovat offline mapy před jízdou</string>
+    <string name="bt_devices_title">Zařízení Bluetooth</string>
+    <string name="bt_devices_wheels">Kola</string>
+    <string name="bt_devices_others">Radar, GPS a brýle</string>
+    <string name="bt_devices_add_wheel">Přidat kolo</string>
+    <string name="bt_devices_connect_as">Připojit jako</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Ručně</string>
+    <string name="bt_devices_in_range">V dosahu</string>
+    <string name="bt_devices_away">Mimo dosah</string>
+    <string name="bt_devices_tire_sensor">Senzor pneumatiky</string>
+    <string name="bt_devices_glasses">Brýle</string>
 </resources>

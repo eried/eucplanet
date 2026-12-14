@@ -32,6 +32,7 @@ class BluetoothDevicesViewModel(
     gps: ExternalGpsLink,
     engo: EngoGlasses,
     private val nearbyBluetooth: NearbyBluetooth,
+    private val wheelAdapter: com.eried.eucplanet.ble.WheelAdapter,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
@@ -74,6 +75,7 @@ class BluetoothDevicesViewModel(
     fun connectAs(address: String, name: String?, family: WheelFamily?) {
         viewModelScope.launch {
             settingsRepository.setWheelProtocol(address, name, family?.name)
+            applyProtocolNow(wheelAdapter, name, family)
             connect(address, name)
         }
     }

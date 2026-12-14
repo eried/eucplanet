@@ -600,6 +600,7 @@ object IosAppGraph {
         appNotifier = notices,
         phone = IosPhoneDevice,
         platform = IosScanPlatform(link),
+        wheelAdapter = adapter,
     )
 
     suspend fun seed() {

@@ -2961,4 +2961,15 @@
     <string name="offline_ride_start">直接開始</string>
     <string name="offline_ride_never">不再詢問</string>
     <string name="offline_remind_before_ride">騎乘前檢查離線地圖</string>
+    <string name="bt_devices_title">藍牙裝置</string>
+    <string name="bt_devices_wheels">獨輪車</string>
+    <string name="bt_devices_others">雷達、GPS 和眼鏡</string>
+    <string name="bt_devices_add_wheel">新增獨輪車</string>
+    <string name="bt_devices_connect_as">連線方式</string>
+    <string name="bt_devices_auto">自動</string>
+    <string name="bt_devices_manual">手動</string>
+    <string name="bt_devices_in_range">在範圍內</string>
+    <string name="bt_devices_away">不在範圍內</string>
+    <string name="bt_devices_tire_sensor">胎壓感測器</string>
+    <string name="bt_devices_glasses">眼鏡</string>
 </resources>

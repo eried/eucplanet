@@ -2974,4 +2974,15 @@
     <string name="offline_ride_start">Rozpocznij mimo to</string>
     <string name="offline_ride_never">Nie pytaj więcej</string>
     <string name="offline_remind_before_ride">Sprawdzaj mapy offline przed jazdą</string>
+    <string name="bt_devices_title">Urządzenia Bluetooth</string>
+    <string name="bt_devices_wheels">Koła</string>
+    <string name="bt_devices_others">Radar, GPS i okulary</string>
+    <string name="bt_devices_add_wheel">Dodaj koło</string>
+    <string name="bt_devices_connect_as">Połącz jako</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Ręcznie</string>
+    <string name="bt_devices_in_range">W zasięgu</string>
+    <string name="bt_devices_away">Poza zasięgiem</string>
+    <string name="bt_devices_tire_sensor">Czujnik opony</string>
+    <string name="bt_devices_glasses">Okulary</string>
 </resources>

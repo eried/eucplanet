@@ -2774,4 +2774,15 @@
     <string name="offline_ride_start">Pornește oricum</string>
     <string name="offline_ride_never">Nu mai întreba</string>
     <string name="offline_remind_before_ride">Verifică hărțile offline înainte de o tură</string>
+    <string name="bt_devices_title">Dispozitive Bluetooth</string>
+    <string name="bt_devices_wheels">Roți</string>
+    <string name="bt_devices_others">Radar, GPS și ochelari</string>
+    <string name="bt_devices_add_wheel">Adaugă roată</string>
+    <string name="bt_devices_connect_as">Conectează ca</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manual</string>
+    <string name="bt_devices_in_range">În raza</string>
+    <string name="bt_devices_away">În afara razei</string>
+    <string name="bt_devices_tire_sensor">Senzor anvelopă</string>
+    <string name="bt_devices_glasses">Ochelari</string>
 </resources>

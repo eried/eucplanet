@@ -2853,4 +2853,15 @@
     <string name="offline_ride_start">Start likevel</string>
     <string name="offline_ride_never">Ikke spør igjen</string>
     <string name="offline_remind_before_ride">Sjekk frakoblede kart før en tur</string>
+    <string name="bt_devices_title">Bluetooth-enheter</string>
+    <string name="bt_devices_wheels">Hjul</string>
+    <string name="bt_devices_others">Radar, GPS og briller</string>
+    <string name="bt_devices_add_wheel">Legg til hjul</string>
+    <string name="bt_devices_connect_as">Koble til som</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manuell</string>
+    <string name="bt_devices_in_range">Innen rekkevidde</string>
+    <string name="bt_devices_away">Utenfor rekkevidde</string>
+    <string name="bt_devices_tire_sensor">Dekksensor</string>
+    <string name="bt_devices_glasses">Briller</string>
 </resources>

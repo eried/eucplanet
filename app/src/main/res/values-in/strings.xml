@@ -2760,4 +2760,15 @@
     <string name="offline_ride_start">Tetap mulai</string>
     <string name="offline_ride_never">Jangan tanya lagi</string>
     <string name="offline_remind_before_ride">Periksa peta offline sebelum berkendara</string>
+    <string name="bt_devices_title">Perangkat Bluetooth</string>
+    <string name="bt_devices_wheels">Roda</string>
+    <string name="bt_devices_others">Radar, GPS, dan kacamata</string>
+    <string name="bt_devices_add_wheel">Tambah roda</string>
+    <string name="bt_devices_connect_as">Hubungkan sebagai</string>
+    <string name="bt_devices_auto">Otomatis</string>
+    <string name="bt_devices_manual">Manual</string>
+    <string name="bt_devices_in_range">Dalam jangkauan</string>
+    <string name="bt_devices_away">Di luar jangkauan</string>
+    <string name="bt_devices_tire_sensor">Sensor ban</string>
+    <string name="bt_devices_glasses">Kacamata</string>
 </resources>

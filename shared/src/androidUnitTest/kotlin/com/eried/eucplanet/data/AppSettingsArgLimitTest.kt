@@ -84,10 +84,11 @@ class AppSettingsArgLimitTest {
         // brightness nested with the new HUD autostart flag as
         // HudDisplaySettings; 251 watchShowClock, a single flag beside the
         // other watch dial toggles; 227 the twenty-four watch companion fields
-        // nested as WatchSettings (one slot, one bitmask fewer). Keep nesting: the
+        // nested as WatchSettings (one slot, one bitmask fewer); 228 knownWheels,
+        // the Bluetooth devices list, one list in one slot. Keep nesting: the
         // next group goes in one slot, not one per field, and the volume key
         // fields are the next candidates to nest when it is needed.
-        val expectedSlots = 227
+        val expectedSlots = 228
         assertEquals(
             "AppSettings slot usage changed. Prefer nesting a group of fields over " +
                 "spending headroom, and update this number deliberately.",

@@ -119,3 +119,9 @@ fun buildBtDevices(
     }
     return BtDevices(wheels, caps, flics, others)
 }
+
+/** Hands a Connect as pick to the adapter router at once, ahead of the connect it precedes. */
+fun applyProtocolNow(adapter: com.eried.eucplanet.ble.WheelAdapter, name: String?, family: WheelFamily?) {
+    val n = name?.takeIf { it.isNotBlank() } ?: return
+    (adapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)?.setProtocolOverride(n, family)
+}

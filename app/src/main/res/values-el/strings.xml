@@ -2847,4 +2847,15 @@
     <string name="offline_ride_start">Έναρξη ούτως ή άλλως</string>
     <string name="offline_ride_never">Να μην ξαναρωτηθώ</string>
     <string name="offline_remind_before_ride">Έλεγχος χαρτών εκτός σύνδεσης πριν από βόλτα</string>
+    <string name="bt_devices_title">Συσκευές Bluetooth</string>
+    <string name="bt_devices_wheels">Τροχοί</string>
+    <string name="bt_devices_others">Ραντάρ, GPS και γυαλιά</string>
+    <string name="bt_devices_add_wheel">Προσθήκη τροχού</string>
+    <string name="bt_devices_connect_as">Σύνδεση ως</string>
+    <string name="bt_devices_auto">Αυτόματο</string>
+    <string name="bt_devices_manual">Χειροκίνητο</string>
+    <string name="bt_devices_in_range">Εντός εμβέλειας</string>
+    <string name="bt_devices_away">Εκτός εμβέλειας</string>
+    <string name="bt_devices_tire_sensor">Αισθητήρας ελαστικού</string>
+    <string name="bt_devices_glasses">Γυαλιά</string>
 </resources>

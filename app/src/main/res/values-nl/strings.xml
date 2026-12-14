@@ -2968,4 +2968,15 @@
     <string name="offline_ride_start">Toch starten</string>
     <string name="offline_ride_never">Niet meer vragen</string>
     <string name="offline_remind_before_ride">Offline kaarten controleren vóór een rit</string>
+    <string name="bt_devices_title">Bluetooth-apparaten</string>
+    <string name="bt_devices_wheels">Wielen</string>
+    <string name="bt_devices_others">Radar, GPS en bril</string>
+    <string name="bt_devices_add_wheel">Wiel toevoegen</string>
+    <string name="bt_devices_connect_as">Verbinden als</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Handmatig</string>
+    <string name="bt_devices_in_range">Binnen bereik</string>
+    <string name="bt_devices_away">Buiten bereik</string>
+    <string name="bt_devices_tire_sensor">Bandensensor</string>
+    <string name="bt_devices_glasses">Bril</string>
 </resources>

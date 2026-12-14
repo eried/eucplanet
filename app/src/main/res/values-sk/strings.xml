@@ -2936,4 +2936,15 @@
     <string name="offline_ride_start">Aj tak spustiť</string>
     <string name="offline_ride_never">Už sa nepýtať</string>
     <string name="offline_remind_before_ride">Skontrolovať offline mapy pred jazdou</string>
+    <string name="bt_devices_title">Zariadenia Bluetooth</string>
+    <string name="bt_devices_wheels">Kolesá</string>
+    <string name="bt_devices_others">Radar, GPS a okuliare</string>
+    <string name="bt_devices_add_wheel">Pridať koleso</string>
+    <string name="bt_devices_connect_as">Pripojiť ako</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Ručne</string>
+    <string name="bt_devices_in_range">V dosahu</string>
+    <string name="bt_devices_away">Mimo dosahu</string>
+    <string name="bt_devices_tire_sensor">Snímač pneumatiky</string>
+    <string name="bt_devices_glasses">Okuliare</string>
 </resources>

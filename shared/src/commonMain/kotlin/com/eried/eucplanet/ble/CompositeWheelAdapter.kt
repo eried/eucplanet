@@ -156,6 +156,15 @@ class CompositeWheelAdapter(
         }.toMap()
     }
 
+    /**
+     * Sets one wheel's protocol at once ([family] null for Auto), so a
+     * Connect as that follows straight away cannot beat the settings write.
+     */
+    fun setProtocolOverride(name: String, family: WheelFamily?) {
+        val key = name.lowercase()
+        protocolOverrides = if (family == null) protocolOverrides - key else protocolOverrides + (key to family)
+    }
+
     override fun notifyConnectingTo(deviceName: String?): DecodeResult.ModelName? {
         connectingName = deviceName
         familySettled = false
