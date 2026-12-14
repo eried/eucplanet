@@ -65,7 +65,9 @@ class HudUiController {
             // Leaving the screen ends the hand-off; the next camera screen
             // opens its camera as usual.
             if (value != currentState) {
-                cameraTakeBack = false
+                // After a stop hold the idle MotoEye still holds a camera:
+                // open past it, as UP does (see [recorderStopped]).
+                cameraTakeBack = recorderStopped && !cameraRecording
                 // The recorder may still be running, and the HUD cannot see
                 // it: a camera screen opened now would take its camera.
                 val waitForUp = cameraRecording && (value == Screen.Camera || value == Screen.CustomCam)
@@ -155,6 +157,12 @@ class HudUiController {
     var cameraRecording: Boolean by mutableStateOf(false)
         private set
 
+    /** The HUD saw the stop hold, so no clip runs. The idle MotoEye keeps a
+     *  camera open (Josh, a31dcf18e), so the cameras never read all free:
+     *  the picture comes back once the button settles and opens past it,
+     *  as UP does (Josh on 10fed186a: only UP brought it back). */
+    private var recorderStopped = false
+
     /** Another app opened a camera since this hand-off. */
     private var takenSinceHandOff by mutableStateOf(false)
 
@@ -184,7 +192,10 @@ class HudUiController {
             if (!down) cameraKeyUpAt = clock()
             cameraPresses.note(down, atMs)
             cameraPressText = cameraPresses.summary()
-            if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) cameraRecording = !cameraRecording
+            if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) {
+                cameraRecording = !cameraRecording
+                recorderStopped = !cameraRecording
+            }
         }
     }
 
@@ -231,7 +242,8 @@ class HudUiController {
     fun onOtherAppCamera(inUse: Boolean) {
         if (!cameraHandedOff) return
         if (inUse) takenSinceHandOff = true
-        freeAgain = !inUse && (takenSinceHandOff || buttonSettled())
+        freeAgain = (!inUse && (takenSinceHandOff || buttonSettled())) ||
+            (recorderStopped && buttonSettled())
         resumeIfFree()
     }
 
@@ -242,7 +254,10 @@ class HudUiController {
             clock() - cameraKeyUpAt >= BUTTON_SETTLE_MS
 
     private fun resumeIfFree() {
-        if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused && !cameraRecording) cameraHandedOff = false
+        if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused && !cameraRecording) {
+            cameraHandedOff = false
+            cameraTakeBack = recorderStopped
+        }
     }
 
     /** Put back the camera choice saved on an earlier start. */

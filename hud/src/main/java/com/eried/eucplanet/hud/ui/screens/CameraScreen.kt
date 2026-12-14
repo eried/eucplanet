@@ -419,7 +419,12 @@ private fun OtherAppCameraWatch(
     }
     LaunchedEffect(busy) {
         when (busy) {
-            true -> onOtherAppCamera(true)
+            // Again each second too: after a stop hold the controller
+            // comes back even while the idle MotoEye holds a camera.
+            true -> while (true) {
+                onOtherAppCamera(true)
+                delay(1_000)
+            }
             false -> {
                 delay(FREE_SETTLE_MS)
                 // Again each second: the controller may still be waiting

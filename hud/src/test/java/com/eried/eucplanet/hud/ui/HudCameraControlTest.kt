@@ -428,4 +428,56 @@ class HudCameraControlTest {
         c.handOffCamera(byKey = true)
         assertTrue(c.cameraDiag, "presses none" in c.cameraDiag)
     }
+
+    /** Start and stop a clip on the Camera screen, as Josh does. */
+    private fun recordAndStop(c: HudUiController, set: (Long) -> Unit) {
+        set(0); c.noteKey(132, down = true, atMs = 0); c.handOffCamera(byKey = true, reason = "key 132")
+        set(3_700); c.noteKey(132, down = false, atMs = 3_700)
+        set(60_000); c.noteKey(132, down = true, atMs = 60_000); c.handOffCamera(byKey = true, reason = "key 132")
+        set(62_000); c.noteKey(132, down = false, atMs = 62_000)
+    }
+
+    @Test
+    fun afterTheStopThePictureComesBackWhileTheMotoEyeKeepsACameraOpen() {
+        // Josh on 10fed186a: the picture did not come back after the stop,
+        // UP did. The MotoEye keeps camera 1 open while idle (a31dcf18e),
+        // so the camera never reads all free.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        recordAndStop(c) { now = it }
+        assertFalse(c.cameraRecording)
+        for (t in 62_000L..62_000L + HudUiController.BUTTON_SETTLE_MS step 500L) {
+            now = t
+            c.onOtherAppCamera(inUse = true)
+        }
+        assertFalse("back after the stop", c.cameraHandedOff)
+        assertTrue("opens past the idle MotoEye camera", c.cameraTakeBack)
+    }
+
+    @Test
+    fun aCameraScreenOpenedAfterTheStopTakesTheCamera() {
+        var now = 0L
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Dashboard"))
+            clock = { now }
+        }
+        c.previousScreen()
+        recordAndStop(c) { now = it }
+        c.nextScreen()
+        now = 90_000
+        c.previousScreen()
+        assertFalse(c.cameraHandedOff)
+        assertTrue(c.cameraTakeBack)
+    }
+
+    @Test
+    fun beforeAnyClipAnOpenCameraStillKeepsThePictureOff() {
+        // No stop seen: an open camera may be a clip, so keep the 3c1654f37 rule.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        c.handOffCamera()
+        now = 30_000
+        c.onOtherAppCamera(inUse = true)
+        assertTrue(c.cameraHandedOff)
+    }
 }
