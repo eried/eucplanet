@@ -858,21 +858,25 @@ fun DashboardScreen(
                     ) {
                         val itemColor = MaterialTheme.appColors.textPrimary
                         val autoConnect by viewModel.autoConnect.collectAsState()
-                        androidx.compose.material3.DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.scan_title), color = itemColor) },
-                            onClick = { btMenu = false; onNavigateToScan() },
-                        )
+                        // The first items repeat the tap: Disconnect while connected,
+                        // otherwise Connect to wheel and the last wheel.
                         if (connectionState == ConnectionState.CONNECTED) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.disconnect), color = itemColor) },
                                 onClick = { btMenu = false; showDisconnectDialog = true },
                             )
-                        } else if (connectionState == ConnectionState.DISCONNECTED) {
-                            lastWheel?.let { name ->
-                                androidx.compose.material3.DropdownMenuItem(
-                                    text = { Text(name, color = itemColor) },
-                                    onClick = { btMenu = false; viewModel.connectToLastDevice() },
-                                )
+                        } else {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.scan_title), color = itemColor) },
+                                onClick = { btMenu = false; onNavigateToScan() },
+                            )
+                            if (connectionState == ConnectionState.DISCONNECTED) {
+                                lastWheel?.let { name ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text(name, color = itemColor) },
+                                        onClick = { btMenu = false; viewModel.connectToLastDevice() },
+                                    )
+                                }
                             }
                         }
                         // A check like the other menus' toggles, next to the connect it affects.
