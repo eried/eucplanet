@@ -35,7 +35,12 @@ class VeteranAdapter : WheelAdapter {
     // default is used. BleConnectionManager re-reads `brand` on each
     // ModelName decode, so the change propagates without a reconnect.
     override val brand: String get() = detectedModel?.brandOverride ?: familyDisplayName
-    override val capabilities = WheelCapabilities.VETERAN
+    override val capabilities: WheelCapabilities
+        get() = if (commandModel?.brandOverride == "NOSFET") NOSFET_CAPABILITIES else WheelCapabilities.VETERAN
+
+    private companion object {
+        val NOSFET_CAPABILITIES = WheelCapabilities.VETERAN.copy(hasLock = false)
+    }
 
     @Volatile private var detectedModel: VeteranModel? = null
     @Volatile private var controlProfile = VeteranControlProfile.forModel(null)
@@ -141,15 +146,20 @@ class VeteranAdapter : WheelAdapter {
     // setLock+setLockFollowup pairs so the cache is safe.
     @Volatile private var pendingLockFrame: ByteArray? = null
 
-    override fun setLock(locked: Boolean): ByteArray {
+    override fun setLock(locked: Boolean): ByteArray? {
+        if (!capabilities.hasLock) {
+            pendingLockFrame = null
+            return null
+        }
         val full = VeteranCommands.setLock(locked)
         pendingLockFrame = full
         return full.copyOfRange(0, VeteranCommands.LOCK_FIRST_WRITE_SIZE)
     }
 
     override fun setLockFollowup(locked: Boolean): ByteArray? {
-        val full = pendingLockFrame ?: return null
+        val full = pendingLockFrame
         pendingLockFrame = null
+        if (full == null || !capabilities.hasLock) return null
         return full.copyOfRange(
             VeteranCommands.LOCK_FIRST_WRITE_SIZE,
             VeteranCommands.LOCK_TOTAL_SIZE,
@@ -326,6 +336,7 @@ class VeteranAdapter : WheelAdapter {
         detectedModel = null
         controlProfile = VeteranControlProfile.forModel(null)
         pendingLightProfile = null
+        pendingLockFrame = null
         commandModel = null
         lastOryxBatterySoc = -1
         headlightState.reset()
