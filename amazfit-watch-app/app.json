@@ -5,8 +5,8 @@
     "appName": "EUC Planet",
     "appType": "app",
     "version": {
-      "code": 4,
-      "name": "0.1.3"
+      "code": 5,
+      "name": "0.1.4"
     },
     "icon": "icon.png",
     "vender": "eried",
