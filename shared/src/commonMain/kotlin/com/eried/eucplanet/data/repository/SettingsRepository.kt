@@ -127,8 +127,36 @@ class SettingsRepository(
     }
 
     suspend fun updateLastDevice(address: String, name: String) {
-        val current = get()
-        update(current.copy(lastDeviceAddress = address, lastDeviceName = name))
+        update { current ->
+            current.copy(
+                lastDeviceAddress = address,
+                lastDeviceName = name,
+                knownWheels = current.knownWheels.withConnected(address, name, com.eried.eucplanet.platform.System.currentTimeMillis()),
+            )
+        }
+    }
+
+    /** Sets a known wheel's protocol by hand; null puts it back on Auto. Adds the wheel if new. */
+    suspend fun setWheelProtocol(address: String, name: String?, protocol: String?) {
+        update { current ->
+            val list = current.knownWheels
+            val updated = if (list.any { it.address == address })
+                list.map { if (it.address == address) it.copy(protocol = protocol, name = name ?: it.name) else it }
+            else list + com.eried.eucplanet.data.model.KnownWheel(address, name, protocol)
+            current.copy(knownWheels = updated)
+        }
+    }
+
+    /** Removes a known wheel. When it was the last one connected, auto-connect stops reaching for it. */
+    suspend fun forgetWheel(address: String) {
+        update { current ->
+            val wasLast = current.lastDeviceAddress == address
+            current.copy(
+                knownWheels = current.knownWheels.filterNot { it.address == address },
+                lastDeviceAddress = if (wasLast) null else current.lastDeviceAddress,
+                lastDeviceName = if (wasLast) null else current.lastDeviceName,
+            )
+        }
     }
 
     /** Fire-and-forget [updateLastDevice] on the repository's own scope, so the
@@ -292,4 +320,14 @@ fun withoutRetiredCells(composites: String): String {
         if (stats != null) node.put("cellStats", keptStats)
     }
     return root.toString()
+}
+
+/** Moves [address] to the front as just connected, keeping its protocol choice. */
+fun List<com.eried.eucplanet.data.model.KnownWheel>.withConnected(
+    address: String, name: String?, atMs: Long,
+): List<com.eried.eucplanet.data.model.KnownWheel> {
+    val old = firstOrNull { it.address == address }
+    val entry = (old ?: com.eried.eucplanet.data.model.KnownWheel(address, name))
+        .copy(name = name ?: old?.name, lastConnectedMs = atMs)
+    return listOf(entry) + filterNot { it.address == address }
 }

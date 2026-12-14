@@ -52,6 +52,7 @@ object SettingsJson {
         share = s.share.copy(deviceSecret = ""),
         lastDeviceAddress = null,
         lastDeviceName = null,
+        knownWheels = emptyList(),
         flic1Address = null,
         flic2Address = null,
         flic3Address = null,
@@ -96,6 +97,18 @@ object SettingsJson {
         // via [stripDeviceBindings] before writing the cross-device backup.
         put("lastDeviceAddress", s.lastDeviceAddress)
         put("lastDeviceName", s.lastDeviceName)
+        // Only written when there is one, so a stripped file leaves the key
+        // out and an import keeps this phone's own list.
+        if (s.knownWheels.isNotEmpty()) put("knownWheels", JSONArray().apply {
+            s.knownWheels.forEach { w ->
+                put(JSONObject().apply {
+                    put("address", w.address)
+                    w.name?.let { put("name", it) }
+                    w.protocol?.let { put("protocol", it) }
+                    put("lastConnectedMs", w.lastConnectedMs)
+                })
+            }
+        })
         put("flic1Address", s.flic1Address)
         put("flic2Address", s.flic2Address)
         put("flic3Address", s.flic3Address)
@@ -486,6 +499,19 @@ object SettingsJson {
     fun fromJson(j: JSONObject, base: AppSettings = AppSettings()): AppSettings = base.copy(
         lastDeviceAddress = j.optStringOrNull("lastDeviceAddress", base.lastDeviceAddress),
         lastDeviceName = j.optStringOrNull("lastDeviceName", base.lastDeviceName),
+        knownWheels = j.optJSONArray("knownWheels")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val address = o.optString("address", "")
+                if (address.isBlank()) return@mapNotNull null
+                com.eried.eucplanet.data.model.KnownWheel(
+                    address = address,
+                    name = o.optStringOrNull("name"),
+                    protocol = o.optStringOrNull("protocol"),
+                    lastConnectedMs = o.optLong("lastConnectedMs", 0L),
+                )
+            }
+        } ?: base.knownWheels,
         flic1Address = j.optStringOrNull("flic1Address", base.flic1Address),
         flic2Address = j.optStringOrNull("flic2Address", base.flic2Address),
         flic3Address = j.optStringOrNull("flic3Address", base.flic3Address),
@@ -1039,6 +1065,7 @@ object SettingsJson {
             ),
             lastDeviceAddress = current.lastDeviceAddress,
             lastDeviceName = current.lastDeviceName,
+            knownWheels = current.knownWheels,
             flic1Address = current.flic1Address,
             flic2Address = current.flic2Address,
             flic3Address = current.flic3Address,

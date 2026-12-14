@@ -32,6 +32,12 @@ data class AppSettings(
     val lastDeviceAddress: String? = null,
     val lastDeviceName: String? = null,
     val autoConnect: Boolean = true,
+    /**
+     * Every wheel the rider has connected from Scan, for Bluetooth devices in
+     * Advanced. A wheel's protocol can be set by hand there; null is Auto.
+     * This phone's hardware, so a shared settings file never carries it.
+     */
+    val knownWheels: List<KnownWheel> = emptyList(),
 
     /**
      * What the dashboard shows as the connected wheel's name: "MODEL" (the
@@ -1898,3 +1904,15 @@ data class OfflineRoutingSettings(
         const val BROUTER_URL = "https://brouter.de/brouter"
     }
 }
+
+/**
+ * A wheel this phone has connected. [protocol] is a wheel family name
+ * (VETERAN, KINGSONG...) the rider picked with Connect as, or null for Auto,
+ * where the app picks it from the Bluetooth name.
+ */
+data class KnownWheel(
+    val address: String,
+    val name: String?,
+    val protocol: String? = null,
+    val lastConnectedMs: Long = 0L,
+)
