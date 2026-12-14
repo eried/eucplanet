@@ -97,12 +97,14 @@ class AeonHeadlightReadbackTest {
         val state = VeteranHeadlightState()
         val frame = frame(2, page = 1)
         for (model in VeteranModel.entries.filter { it.brandOverride == "NOSFET" }) {
-            state.acceptFrame(frame, model)
+            val profile = VeteranControlProfile.forModel(model)
+            state.acceptFrame(frame, profile.measuresHeadlight)
             assertEquals(HeadlightReadback.Level.MEDIUM, state.snapshot.readback?.level)
             assertTrue(state.snapshot.lightOn)
         }
         for (model in VeteranModel.entries.filter { it.brandOverride != "NOSFET" } + null) {
-            state.acceptFrame(frame, model)
+            val profile = VeteranControlProfile.forModel(model)
+            state.acceptFrame(frame, profile.measuresHeadlight)
             assertNull(state.snapshot.readback)
         }
     }
