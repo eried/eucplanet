@@ -15,6 +15,7 @@ ride, this is the branch.
 - Faster start (0.28.0): the first screen comes up sooner (Flic buttons and the voice get ready just after it, not before).
 - Watches (0.28.0): a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format. Not on the Instinct, whose lens window covers that space.
 - Amazfit 0.1.4 (Zepp store): carries the Clock, which the store's 0.1.3 lacked. In Zepp's review.
+- Veteran wheels with a plain name (LK13709): a NOSFET now shows as NOSFET, not LeaperKim, on the dashboard and in trip files, and every such wheel knows its cell count for the battery estimate.
 - Watches (0.28.0): PWM shows its % on Amazfit and Garmin, as on Wear OS; on Garmin the PWM number stays clear of the battery icons. On Amazfit the speed unit and the battery values stay inside the arc.
 - Amazfit (0.28.0): the square Bip 6 and Active 2 Square run the watch app, dial centred; the Cheetah 2 Ultra and Balance 2 XT ids are fixed.
 - Garmin: on the black and white screens (Instinct 2, 2S, 2X, 3 Solar, Crossover, E, Descent G1) the dial shows speed, PWM and batteries again, and the horn and light buttons show their icons (after 0.27.0).
