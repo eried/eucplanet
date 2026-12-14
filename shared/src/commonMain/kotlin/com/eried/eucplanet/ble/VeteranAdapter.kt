@@ -253,11 +253,14 @@ class VeteranAdapter : WheelAdapter {
             val isStandardTelemetry =
                 f.bytes.size > 3 && f.bytes[3] != 0x5f.toByte()
             // Generic BLE names (e.g. LK13709) do not identify the wheel.
-            // Select the light and horn commands from the reassembled mVer.
+            // Select the light and horn commands from the reassembled mVer,
+            // and adopt the model too: brand (NOSFET vs LeaperKim) and the
+            // pack's cell count for the battery estimate read it.
             if (isStandardTelemetry) {
                 VeteranModel.fromMVer(VeteranParser.mVerOf(f.bytes))?.let {
                     controlProfile = VeteranControlProfile.forModel(it)
                     commandModel = it
+                    detectedModel = it
                 }
             }
             val telem = if (isStandardTelemetry)
