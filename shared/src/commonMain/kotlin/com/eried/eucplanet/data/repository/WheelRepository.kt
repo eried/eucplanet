@@ -1003,6 +1003,16 @@ class WheelRepository(
                 // formatted back with leading zeros (0 -> "000000").
                 (wheelAdapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)
                     ?.setInmotionV1Pin(com.eried.eucplanet.data.model.pinFormat(s.inmotionV1Pin))
+                // Protocols picked by hand in Bluetooth devices (Connect as),
+                // read by the adapter router on the next connect.
+                (wheelAdapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)
+                    ?.setProtocolOverrides(
+                        s.knownWheels.mapNotNull { w ->
+                            val n = w.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            val p = w.protocol ?: return@mapNotNull null
+                            n to p
+                        }.toMap()
+                    )
                 // Push the rider's charging-ETA tuning into the live estimator; it
                 // reads these each estimate() so a change applies without losing the
                 // running session. Taper factors are stored x100.

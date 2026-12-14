@@ -14,7 +14,7 @@ private val RX_NINEBOT_ZN_LOWER = Regex("^zn\\d")
 /** Wheel protocol families, decided purely from the advertised BLE name. Kept
  *  top-level and pure so the connect-time routing can be unit-tested
  *  (CompositeWheelAdapterRoutingTest) without instantiating any adapter. */
-internal enum class WheelFamily { INMOTION_V2, INMOTION_V1, KINGSONG, VETERAN, NINEBOT, BEGODE }
+enum class WheelFamily { INMOTION_V2, INMOTION_V1, KINGSONG, VETERAN, NINEBOT, BEGODE }
 
 /** Which protocol family a connected device's name belongs to. Null / blank
  *  defaults to InMotion V2 (the cold-connect default). Mirrors the scan filter. */
@@ -139,10 +139,28 @@ class CompositeWheelAdapter(
      */
     @Volatile private var familySettled = false
 
+    /**
+     * Protocols the rider picked by hand (Connect as), by lowercased wheel
+     * name to [WheelFamily] name. Set from settings by the repository.
+     */
+    @Volatile private var protocolOverrides: Map<String, WheelFamily> = emptyMap()
+
+    /** The family the rider picked for the wheel being connected, or null on Auto. */
+    @Volatile private var manualFamily: WheelFamily? = null
+
+    /** [byName] maps a wheel's Bluetooth name to a [WheelFamily] name; unknown names are ignored. */
+    fun setProtocolOverrides(byName: Map<String, String>) {
+        protocolOverrides = byName.mapNotNull { (name, family) ->
+            val f = WheelFamily.entries.firstOrNull { it.name == family } ?: return@mapNotNull null
+            name.lowercase() to f
+        }.toMap()
+    }
+
     override fun notifyConnectingTo(deviceName: String?): DecodeResult.ModelName? {
         connectingName = deviceName
         familySettled = false
-        active = pickAdapter(deviceName)
+        manualFamily = deviceName?.lowercase()?.let { protocolOverrides[it] }
+        active = manualFamily?.let { adapterFor(it) } ?: pickAdapter(deviceName)
         return active.notifyConnectingTo(deviceName)
     }
 
@@ -174,6 +192,9 @@ class CompositeWheelAdapter(
         // V1 exposes BOTH the bare HM-10 0xFFE0 service AND a second 0xFFE5
         // service for writes; presence of FFE5 is the unambiguous tell.
         val v1WriteServiceUuid = Uuid.parse("0000ffe5-0000-1000-8000-00805f9b34fb")
+        // A protocol picked by hand is never swapped: the connect goes ahead
+        // only when that family's service is there.
+        if (manualFamily != null) return active.bleProfile().serviceUuid in discoveredServiceUuids
         val newActive = when {
             BleProfile.NORDIC_UART.serviceUuid in discoveredServiceUuids -> inmotion
             v1WriteServiceUuid in discoveredServiceUuids -> inmotionV1
@@ -244,7 +265,7 @@ class CompositeWheelAdapter(
         // matched inside an InMotion frame and switched a working P6 to the
         // Veteran decoder for good: frozen readings on a link that still
         // looked connected. Encrypted Ninebot Z frames could match the same way.
-        if (!familySettled &&
+        if (!familySettled && manualFamily == null &&
             (active is KingsongAdapter || active is BegodeAdapter) &&
             containsVeteranMagic(rawBytes)
         ) {
@@ -258,7 +279,7 @@ class CompositeWheelAdapter(
         // frame settles it. A KingSong notification always opens `AA 55`, so one that opens
         // `55 AA` is a Begode frame and cannot be anything KingSong sends.
         // Only away from the KingSong guess, never back, like the swap above.
-        if (active is KingsongAdapter && startsWithBegodeHeader(rawBytes)) {
+        if (manualFamily == null && active is KingsongAdapter && startsWithBegodeHeader(rawBytes)) {
             active = begode
             active.notifyConnectingTo(connectingName)
         }
@@ -296,8 +317,10 @@ class CompositeWheelAdapter(
     // Connect-time protocol routing. The name -> family decision is the pure,
     // unit-tested [wheelFamilyForName]; here we only map the family to the
     // injected adapter instance.
-    private fun pickAdapter(deviceName: String?): WheelAdapter =
-        when (wheelFamilyForName(deviceName)) {
+    private fun pickAdapter(deviceName: String?): WheelAdapter = adapterFor(wheelFamilyForName(deviceName))
+
+    private fun adapterFor(family: WheelFamily): WheelAdapter =
+        when (family) {
             WheelFamily.INMOTION_V1 -> inmotionV1
             WheelFamily.KINGSONG -> kingsong
             WheelFamily.VETERAN -> veteran
