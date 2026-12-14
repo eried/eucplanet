@@ -28,15 +28,29 @@ class VeteranAlarmSpeedTest {
         }
     }
 
-    // Apex (and any NOSFET without a capture) keeps the generic frame: on LkAp
-    // the vendor slot is tiltback, so an unverified wheel must not get it.
-    private val verifiedNosfetAlarm = setOf(VeteranModel.NOSFET_AEON, VeteranModel.NOSFET_AERO)
+    private val verifiedNosfetAlarm = setOf(
+        VeteranModel.NOSFET_AEON,
+        VeteranModel.NOSFET_AERO,
+        VeteranModel.NOSFET_XENO,
+    )
 
     @Test fun `verified nosfet models use the vendor bank 2 alarm mapping`() {
         for (model in verifiedNosfetAlarm) {
             val frame = VeteranCommands.setAlarmSpeed(35, model)
             assertArrayEquals("4c64417013010280808080808080239e2e7604".bytes(), frame)
         }
+    }
+
+    @Test fun `Xeno and Apex alarm commits use their firmware-verified frames`() {
+        val adapter = VeteranAdapter()
+        adapter.notifyConnectingTo("NOSFET Xeno")
+        // Xeno 504.0.05 applies 35 from LdAp bank 2.
+        assertArrayEquals("4c64417013010280808080808080239e2e7604".bytes(), adapter.setAlarmSpeedCommit(35f))
+
+        adapter.onDisconnect()
+        adapter.notifyConnectingTo("NOSFET Apex")
+        // Apex 501.0.08 applies 35 from the existing LkAp frame.
+        assertArrayEquals("4c6b417011018080808080802355d5b9f5".bytes(), adapter.setAlarmSpeedCommit(35f))
     }
 
     @Test fun `Aeon alarm preserves bounds padding CRC and one ATT write`() {

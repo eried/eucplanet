@@ -169,23 +169,21 @@ object VeteranCommands {
         buildLeaperKimSpeedFrame(magic = LDAP, subOp = SUBOP_TILTBACK, kmh = kmh)
 
     /**
-     * Set the wheel's enforced alarm speed in km/h. Frame format
-     * decoded the same way as [setTiltbackSpeed]: 17-byte `LkAp` frame
-     * with 8-byte payload `01 80 80 80 80 80 80 [VAL]`. Verified by
-     * matching wire byte 0x14 to the Alarm-speed slider reading 20 km/h.
+     * Set the wheel's alarm speed in km/h. Aeon, Aero, and Xeno use
+     * `LdAp` bank 2. Apex and the generic route use a 17-byte `LkAp`
+     * frame with payload `01 80 80 80 80 80 80 [VAL]`.
      */
-    fun setAlarmSpeed(kmh: Int, model: VeteranModel? = null): ByteArray =
-        // Only where the bank 1 / slot 2 frame is verified as the alarm (Aeon
-        // capture, Aero firmware). On LkAp that slot is tiltback, so an
-        // unverified NOSFET could take an alarm write as a tiltback; the Apex
-        // keeps the generic frame until a capture confirms it.
-        if (model == VeteranModel.NOSFET_AEON || model == VeteranModel.NOSFET_AERO) setNosfetAlarmSpeed(kmh)
-        else buildLeaperKimSpeedFrame(magic = LKAP, subOp = SUBOP_ALARM, kmh = kmh)
+    fun setAlarmSpeed(kmh: Int, model: VeteranModel? = null): ByteArray = when (model) {
+        VeteranModel.NOSFET_AEON, VeteranModel.NOSFET_AERO, VeteranModel.NOSFET_XENO ->
+            setNosfetAlarmSpeed(kmh)
+        else -> buildLeaperKimSpeedFrame(magic = LKAP, subOp = SUBOP_ALARM, kmh = kmh)
+    }
 
-    /** NOSFET capture-verified setting readback (35 -> 34 -> 35), also
-     * confirmed at bank 2 / wire byte 14 in official Aero 502.0.06 firmware.
-     * Preserve application bounds; no off sentinel or riding-enforcement claim.
-     * See docs/protocols/aeon-alarm-speed.md for vectors and provenance. */
+    /**
+     * Confirmed by Aeon captures and official Aero 502.0.07 and Xeno 504.0.05
+     * firmware replays. The alarm value is at wire byte 14.
+     * See docs/protocols/aeon-alarm-speed.md for Aeon vectors.
+     */
     private fun setNosfetAlarmSpeed(kmh: Int): ByteArray = buildVendorFrame(
         magic = LDAP, totalLen = 19,
         payloadHead = byteArrayOf(0x01, 0x02) + ByteArray(7) { 0x80.toByte() },
