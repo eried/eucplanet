@@ -1,6 +1,6 @@
 package com.eried.eucplanet.ui.dashboard
 
-import androidx.compose.material.icons.filled.BluetoothDisabled
+import androidx.compose.material.icons.filled.Check
 import com.eried.eucplanet.resources.scan_title
 import com.eried.eucplanet.resources.auto_connect_on_start
 import com.eried.eucplanet.resources.disconnect
@@ -875,19 +875,15 @@ fun DashboardScreen(
                                 )
                             }
                         }
-                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
-                        // A switch, so the menu stays open to show the new state.
+                        // A check like the other menus' toggles, next to the connect it affects.
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(Res.string.auto_connect_on_start), color = itemColor) },
+                            onClick = { btMenu = false; viewModel.setAutoConnect(!autoConnect) },
                             trailingIcon = {
-                                androidx.compose.material3.Switch(
-                                    checked = autoConnect,
-                                    onCheckedChange = { viewModel.setAutoConnect(it) },
-                                    colors = com.eried.eucplanet.ui.theme.themedSwitchColors(),
-                                )
+                                if (autoConnect) Icon(Icons.Filled.Check, contentDescription = null, tint = itemColor)
                             },
-                            onClick = { viewModel.setAutoConnect(!autoConnect) },
                         )
+                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(Res.string.bt_devices_title), color = itemColor) },
                             onClick = { btMenu = false; onNavigateToBluetoothDevices() },
