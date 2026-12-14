@@ -2776,4 +2776,6 @@
     <string name="bt_devices_serial">หมายเลขซีเรียล</string>
     <string name="bt_devices_firmware">เฟิร์มแวร์</string>
     <string name="bt_devices_protocol">โปรโตคอล</string>
+    <string name="bt_devices_added">เพิ่มเมื่อ</string>
+    <string name="bt_devices_presses">จำนวนครั้งที่กด</string>
 </resources>

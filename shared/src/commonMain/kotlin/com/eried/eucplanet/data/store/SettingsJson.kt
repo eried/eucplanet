@@ -52,7 +52,7 @@ object SettingsJson {
         share = s.share.copy(deviceSecret = ""),
         lastDeviceAddress = null,
         lastDeviceName = null,
-        knownWheels = emptyList(),
+        bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(),
         flic1Address = null,
         flic2Address = null,
         flic3Address = null,
@@ -99,8 +99,11 @@ object SettingsJson {
         put("lastDeviceName", s.lastDeviceName)
         // Only written when there is one, so a stripped file leaves the key
         // out and an import keeps this phone's own list.
-        if (s.knownWheels.isNotEmpty()) put("knownWheels", JSONArray().apply {
-            s.knownWheels.forEach { w ->
+        s.bluetooth.addedMs?.let { m ->
+            put("btAddedMs", JSONObject().apply { m.forEach { (a, t) -> put(a, t) } })
+        }
+        if (s.bluetooth.knownWheels.isNotEmpty()) put("knownWheels", JSONArray().apply {
+            s.bluetooth.knownWheels.forEach { w ->
                 put(JSONObject().apply {
                     put("address", w.address)
                     w.name?.let { put("name", it) }
@@ -499,6 +502,7 @@ object SettingsJson {
     fun fromJson(j: JSONObject, base: AppSettings = AppSettings()): AppSettings = base.copy(
         lastDeviceAddress = j.optStringOrNull("lastDeviceAddress", base.lastDeviceAddress),
         lastDeviceName = j.optStringOrNull("lastDeviceName", base.lastDeviceName),
+        bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(
         knownWheels = j.optJSONArray("knownWheels")?.let { arr ->
             (0 until arr.length()).mapNotNull { i ->
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
@@ -511,7 +515,11 @@ object SettingsJson {
                     lastConnectedMs = o.optLong("lastConnectedMs", 0L),
                 )
             }
-        } ?: base.knownWheels,
+        } ?: base.bluetooth.knownWheels,
+        addedMs = j.optJSONObject("btAddedMs")?.let { o ->
+            o.keys().asSequence().associateWith { k -> o.optLong(k, 0L) }
+        } ?: base.bluetooth.addedMs,
+        ),
         flic1Address = j.optStringOrNull("flic1Address", base.flic1Address),
         flic2Address = j.optStringOrNull("flic2Address", base.flic2Address),
         flic3Address = j.optStringOrNull("flic3Address", base.flic3Address),
@@ -1065,7 +1073,7 @@ object SettingsJson {
             ),
             lastDeviceAddress = current.lastDeviceAddress,
             lastDeviceName = current.lastDeviceName,
-            knownWheels = current.knownWheels,
+            bluetooth = current.bluetooth,
             flic1Address = current.flic1Address,
             flic2Address = current.flic2Address,
             flic3Address = current.flic3Address,

@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.scan
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.ble.BleDevice
 import com.eried.eucplanet.ble.WheelLink
 import com.eried.eucplanet.data.repository.AppNotices
@@ -38,6 +39,14 @@ class ScanViewModel(
                 w.address to f
             }.toMap()
         }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** Long-press: remembers [family] (null for Auto) for this wheel; Connect then uses it. */
+    fun setProtocol(device: BleDevice, family: com.eried.eucplanet.ble.WheelFamily?) {
+        viewModelScope.launch {
+            settingsRepository.setWheelProtocol(device.address, device.name, family?.name)
+            com.eried.eucplanet.ui.settings.btdevices.applyProtocolNow(wheelAdapter, device.name, family)
+        }
+    }
 
     /** Long-press, Connect as: remembers [family] (null for Auto) for this wheel, then connects. */
     fun connectAs(device: BleDevice, family: com.eried.eucplanet.ble.WheelFamily?, onDone: () -> Unit) {

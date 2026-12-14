@@ -2990,4 +2990,6 @@
     <string name="bt_devices_serial">Серийный номер</string>
     <string name="bt_devices_firmware">Прошивка</string>
     <string name="bt_devices_protocol">Протокол</string>
+    <string name="bt_devices_added">Добавлено</string>
+    <string name="bt_devices_presses">Нажатия</string>
 </resources>

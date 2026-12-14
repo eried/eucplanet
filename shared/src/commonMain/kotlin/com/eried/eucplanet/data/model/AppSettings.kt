@@ -33,11 +33,11 @@ data class AppSettings(
     val lastDeviceName: String? = null,
     val autoConnect: Boolean = true,
     /**
-     * Every wheel the rider has connected from Scan, for Bluetooth devices in
-     * Advanced. A wheel's protocol can be set by hand there; null is Auto.
-     * This phone's hardware, so a shared settings file never carries it.
+     * Bluetooth devices in Advanced: the wheels this phone connected and when
+     * each device was added. This phone's hardware, so a shared settings
+     * file never carries it. Nested to keep AppSettings under the arg limit.
      */
-    val knownWheels: List<KnownWheel> = emptyList(),
+    val bluetooth: BluetoothDevicesSettings = BluetoothDevicesSettings(),
 
     /**
      * What the dashboard shows as the connected wheel's name: "MODEL" (the
@@ -1916,3 +1916,40 @@ data class KnownWheel(
     val protocol: String? = null,
     val lastConnectedMs: Long = 0L,
 )
+
+/**
+ * [knownWheels]: every wheel the rider has connected from Scan; a wheel's
+ * protocol can be set by hand, null is Auto. [addedMs]: when each wheel or
+ * accessory first appeared, by address; 0 for one paired before the app
+ * kept dates, and null until the first save stamps them.
+ */
+data class BluetoothDevicesSettings(
+    val knownWheels: List<KnownWheel> = emptyList(),
+    val addedMs: Map<String, Long>? = null,
+)
+
+/** The wheels this phone connected, see [BluetoothDevicesSettings.knownWheels]. */
+val AppSettings.knownWheels: List<KnownWheel> get() = bluetooth.knownWheels
+
+/** Every Bluetooth address the rider has paired or connected, wheels and accessories. */
+fun AppSettings.bluetoothAddresses(): List<String> = buildList {
+    addAll(bluetooth.knownWheels.map { it.address })
+    lastDeviceAddress?.let { add(it) }
+    addAll(tpms.pairedAddresses)
+    listOfNotNull(flic1Address, flic2Address, flic3Address, flic4Address).forEach { add(it) }
+    radarAddress?.let { add(it) }
+    externalGpsAddress?.let { add(it) }
+    engoHud.pairedAddress?.let { add(it) }
+}.distinct()
+
+/**
+ * Stamps [nowMs] on every address that is new since the last save and drops
+ * the ones that are gone. The first time (no dates yet) every device already
+ * paired gets 0, so it is not dated to the day of the update.
+ */
+fun AppSettings.withAddedDates(nowMs: Long): AppSettings {
+    val old = bluetooth.addedMs
+    val addresses = bluetoothAddresses()
+    val next = addresses.associateWith { a -> old?.get(a) ?: if (old == null) 0L else nowMs }
+    return if (next == old) this else copy(bluetooth = bluetooth.copy(addedMs = next))
+}

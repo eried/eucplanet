@@ -2776,4 +2776,6 @@
     <string name="bt_devices_serial">Số sê-ri</string>
     <string name="bt_devices_firmware">Phần mềm</string>
     <string name="bt_devices_protocol">Giao thức</string>
+    <string name="bt_devices_added">Đã thêm</string>
+    <string name="bt_devices_presses">Số lần nhấn</string>
 </resources>

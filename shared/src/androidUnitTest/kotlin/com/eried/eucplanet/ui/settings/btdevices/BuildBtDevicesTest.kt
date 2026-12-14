@@ -2,6 +2,7 @@ package com.eried.eucplanet.ui.settings.btdevices
 
 import com.eried.eucplanet.ble.WheelFamily
 import com.eried.eucplanet.data.model.AppSettings
+import com.eried.eucplanet.data.model.withAddedDates
 import com.eried.eucplanet.data.model.KnownWheel
 import com.eried.eucplanet.data.model.TpmsSettings
 import org.junit.Assert.assertEquals
@@ -20,12 +21,12 @@ class BuildBtDevicesTest {
     )
 
     @Test fun `connected, in range and away come from the link and the nearby scan`() {
-        val d = build(AppSettings(knownWheels = wheels), BtLinks(wheelAddress = "aa:00"), setOf("AA:01"))
+        val d = build(AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = wheels)), BtLinks(wheelAddress = "aa:00"), setOf("AA:01"))
         assertEquals(listOf(BtStatus.CONNECTED, BtStatus.IN_RANGE, BtStatus.AWAY), d.wheels.map { it.status })
     }
 
     @Test fun `the protocol shows the family, and only a hand-picked one is marked`() {
-        val d = build(AppSettings(knownWheels = wheels))
+        val d = build(AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = wheels)))
         assertEquals(listOf("Veteran", "KingSong", "InMotion V11+"), d.wheels.map { it.detail })
         assertNull(d.wheels[0].protocol)
         assertEquals(WheelFamily.INMOTION_V2, d.wheels[2].protocol)
@@ -37,7 +38,7 @@ class BuildBtDevicesTest {
     }
 
     @Test fun `a wheel with no name is listed by its address`() {
-        val d = build(AppSettings(knownWheels = listOf(KnownWheel("AA:05", null))))
+        val d = build(AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = listOf(KnownWheel("AA:05", null)))))
         assertEquals("AA:05", d.wheels.single().name)
     }
 
@@ -70,5 +71,15 @@ class BuildBtDevicesTest {
         kotlin.test.assertEquals("NOSFET Aeon", h.model)
         kotlin.test.assertEquals("S1", h.serial)
         kotlin.test.assertEquals("2.1", h.firmware)
+    }
+
+    @Test
+    fun `devices paired before dates are kept get none, a new one gets now, a removed one is dropped`() {
+        val before = AppSettings(radarAddress = "R1", flic1Address = "F1")
+        val first = before.withAddedDates(1000L)
+        kotlin.test.assertEquals(mapOf("F1" to 0L, "R1" to 0L), first.bluetooth.addedMs)
+        val added = first.copy(externalGpsAddress = "G1", flic1Address = null).withAddedDates(5000L)
+        kotlin.test.assertEquals(mapOf("R1" to 0L, "G1" to 5000L), added.bluetooth.addedMs)
+        kotlin.test.assertEquals(added, added.withAddedDates(9000L))
     }
 }

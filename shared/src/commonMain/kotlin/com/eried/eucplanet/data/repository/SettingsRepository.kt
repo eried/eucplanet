@@ -1,5 +1,7 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.data.model.knownWheels
+import com.eried.eucplanet.data.model.withAddedDates
 import com.eried.eucplanet.data.model.ADVANCED_SPECS
 import com.eried.eucplanet.data.model.BatteryPercentSettings
 import com.eried.eucplanet.data.model.ProximityLockSettings
@@ -111,7 +113,7 @@ class SettingsRepository(
     suspend fun get(): AppSettings = sanitizedOf.get(store.get())
 
     suspend fun update(settings: AppSettings) {
-        store.update(settings)
+        store.update(settings.withAddedDates(com.eried.eucplanet.platform.System.currentTimeMillis()))
     }
 
     /** [update] that says whether the settings were saved (false when the
@@ -123,7 +125,9 @@ class SettingsRepository(
      *  the same breath (a text field writing per keystroke, two toggles tapped
      *  quickly) cannot overwrite each other's fields. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        store.update { current -> transform(current.sanitized()) }
+        store.update { current ->
+            transform(current.sanitized()).withAddedDates(com.eried.eucplanet.platform.System.currentTimeMillis())
+        }
     }
 
     suspend fun updateLastDevice(address: String, name: String) {
@@ -131,7 +135,9 @@ class SettingsRepository(
             current.copy(
                 lastDeviceAddress = address,
                 lastDeviceName = name,
-                knownWheels = current.knownWheels.withConnected(address, name, com.eried.eucplanet.platform.System.currentTimeMillis()),
+                bluetooth = current.bluetooth.copy(
+                    knownWheels = current.knownWheels.withConnected(address, name, com.eried.eucplanet.platform.System.currentTimeMillis()),
+                ),
             )
         }
     }
@@ -143,7 +149,7 @@ class SettingsRepository(
             val updated = if (list.any { it.address == address })
                 list.map { if (it.address == address) it.copy(protocol = protocol, name = name ?: it.name) else it }
             else list + com.eried.eucplanet.data.model.KnownWheel(address, name, protocol)
-            current.copy(knownWheels = updated)
+            current.copy(bluetooth = current.bluetooth.copy(knownWheels = updated))
         }
     }
 
@@ -152,7 +158,7 @@ class SettingsRepository(
         update { current ->
             val wasLast = current.lastDeviceAddress == address
             current.copy(
-                knownWheels = current.knownWheels.filterNot { it.address == address },
+                bluetooth = current.bluetooth.copy(knownWheels = current.knownWheels.filterNot { it.address == address }),
                 lastDeviceAddress = if (wasLast) null else current.lastDeviceAddress,
                 lastDeviceName = if (wasLast) null else current.lastDeviceName,
             )

@@ -2844,4 +2844,6 @@
     <string name="bt_devices_serial">序列号</string>
     <string name="bt_devices_firmware">固件</string>
     <string name="bt_devices_protocol">协议</string>
+    <string name="bt_devices_added">添加时间</string>
+    <string name="bt_devices_presses">按压次数</string>
 </resources>

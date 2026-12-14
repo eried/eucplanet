@@ -2990,4 +2990,6 @@
     <string name="bt_devices_serial">Numéro de série</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protocole</string>
+    <string name="bt_devices_added">Ajouté</string>
+    <string name="bt_devices_presses">Appuis</string>
 </resources>

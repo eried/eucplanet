@@ -2997,4 +2997,6 @@
     <string name="bt_devices_serial">Serienummer</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Tilføjet</string>
+    <string name="bt_devices_presses">Tryk</string>
 </resources>

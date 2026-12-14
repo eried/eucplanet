@@ -1,5 +1,6 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.ble.WheelLink
 import com.eried.eucplanet.service.addToWindow
 import com.eried.eucplanet.ble.ConnectionState

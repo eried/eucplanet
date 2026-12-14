@@ -3002,4 +3002,6 @@
     <string name="bt_devices_serial">Seriennummer</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Hinzugefügt</string>
+    <string name="bt_devices_presses">Tastendrücke</string>
 </resources>

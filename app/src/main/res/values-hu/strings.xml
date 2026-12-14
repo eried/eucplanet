@@ -2786,4 +2786,6 @@
     <string name="bt_devices_serial">Sorozatszám</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Hozzáadva</string>
+    <string name="bt_devices_presses">Megnyomások</string>
 </resources>

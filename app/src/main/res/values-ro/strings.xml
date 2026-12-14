@@ -2790,4 +2790,6 @@
     <string name="bt_devices_serial">Număr de serie</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protocol</string>
+    <string name="bt_devices_added">Adăugat</string>
+    <string name="bt_devices_presses">Apăsări</string>
 </resources>

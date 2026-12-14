@@ -2869,4 +2869,6 @@
     <string name="bt_devices_serial">Serienummer</string>
     <string name="bt_devices_firmware">Fastvare</string>
     <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Lagt til</string>
+    <string name="bt_devices_presses">Trykk</string>
 </resources>

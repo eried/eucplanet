@@ -3005,4 +3005,6 @@
     <string name="bt_devices_serial">Serial</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protocol</string>
+    <string name="bt_devices_added">Added</string>
+    <string name="bt_devices_presses">Presses</string>
 </resources>

@@ -2863,4 +2863,6 @@
     <string name="bt_devices_serial">Σειριακός αριθμός</string>
     <string name="bt_devices_firmware">Υλικολογισμικό</string>
     <string name="bt_devices_protocol">Πρωτόκολλο</string>
+    <string name="bt_devices_added">Προστέθηκε</string>
+    <string name="bt_devices_presses">Πατήματα</string>
 </resources>

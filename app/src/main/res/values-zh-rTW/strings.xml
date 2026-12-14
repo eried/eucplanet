@@ -2977,4 +2977,6 @@
     <string name="bt_devices_serial">序號</string>
     <string name="bt_devices_firmware">韌體</string>
     <string name="bt_devices_protocol">通訊協定</string>
+    <string name="bt_devices_added">新增時間</string>
+    <string name="bt_devices_presses">按壓次數</string>
 </resources>

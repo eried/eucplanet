@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.settings.btdevices
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.ble.WheelFamily
 import com.eried.eucplanet.ble.wheelFamilyForName
 import com.eried.eucplanet.data.model.AppSettings
@@ -58,7 +59,7 @@ val CONNECT_AS_FAMILIES = listOf(
 )
 
 /** The short family name for a row: the first brand of [label]. */
-private fun WheelFamily.shortLabel(): String = label().substringBefore(" / ")
+internal fun WheelFamily.shortLabel(): String = label().substringBefore(" / ")
 
 /** The live link states the section shows, gathered from each device's own link. */
 data class BtLinks(
@@ -163,3 +164,6 @@ fun wheelHistory(trips: List<com.eried.eucplanet.data.model.TripRecord>, address
     }
     return BtWheelHistory(count, km, model, serial, firmware)
 }
+
+/** What Auto picks for a wheel named [name], for the protocol box. */
+fun autoFamilyLabel(name: String?): String = com.eried.eucplanet.ble.wheelFamilyForName(name).shortLabel()

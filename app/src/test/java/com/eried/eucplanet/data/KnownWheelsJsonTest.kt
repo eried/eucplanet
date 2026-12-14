@@ -1,5 +1,6 @@
 package com.eried.eucplanet.data
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.model.KnownWheel
 import com.eried.eucplanet.data.repository.withConnected
@@ -17,15 +18,15 @@ class KnownWheelsJsonTest {
     )
 
     @Test fun `the list survives a save and load`() {
-        val saved = SettingsJson.toJson(AppSettings(knownWheels = wheels))
+        val saved = SettingsJson.toJson(AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = wheels)))
         val loaded = SettingsJson.fromJson(saved, AppSettings())
         assertEquals(wheels, loaded.knownWheels)
     }
 
     @Test fun `a shared settings file carries no wheels, and an import keeps this phone's`() {
-        val stripped = SettingsJson.toJson(SettingsJson.stripDeviceBindings(AppSettings(knownWheels = wheels)))
+        val stripped = SettingsJson.toJson(SettingsJson.stripDeviceBindings(AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = wheels))))
         assertEquals(false, stripped.has("knownWheels"))
-        val mine = AppSettings(knownWheels = listOf(KnownWheel("11:22:33:44:55:66", "LK7445")))
+        val mine = AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(knownWheels = listOf(KnownWheel("11:22:33:44:55:66", "LK7445"))))
         assertEquals(mine.knownWheels, SettingsJson.applyPortable(stripped, mine).knownWheels)
     }
 

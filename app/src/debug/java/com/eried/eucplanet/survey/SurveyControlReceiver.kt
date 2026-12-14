@@ -156,13 +156,13 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
                 // Bluetooth devices: remembered wheels as "address|name|PROTOCOL;..."
                 // (PROTOCOL blank for Auto), since an emulator has none to scan.
                 intent.getStringExtra(EXTRA_KNOWN_WHEELS)?.let { list ->
-                    n = n.copy(knownWheels = list.split(';').filter { it.isNotBlank() }.map { e ->
+                    n = n.copy(bluetooth = n.bluetooth.copy(knownWheels = list.split(';').filter { it.isNotBlank() }.map { e ->
                         val f = e.split('|')
                         com.eried.eucplanet.data.model.KnownWheel(
                             address = f[0], name = f.getOrNull(1)?.ifBlank { null },
                             protocol = f.getOrNull(2)?.ifBlank { null },
                         )
-                    })
+                    }))
                     Log.i(TAG, "SURVEY_SET knownWheels=$list")
                 }
                 intent.getStringExtra(EXTRA_ADV)?.split(',')?.forEach { pair ->

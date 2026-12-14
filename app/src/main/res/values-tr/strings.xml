@@ -2979,4 +2979,6 @@
     <string name="bt_devices_serial">Seri numarası</string>
     <string name="bt_devices_firmware">Donanım yazılımı</string>
     <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Eklendi</string>
+    <string name="bt_devices_presses">Basma sayısı</string>
 </resources>

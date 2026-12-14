@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.settings.btdevices
 
+import com.eried.eucplanet.data.model.knownWheels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,8 @@ import com.eried.eucplanet.resources.studio_element_radar
 import com.eried.eucplanet.resources.tpms_forget
 import com.eried.eucplanet.resources.trip_chart_legend_gps
 import com.eried.eucplanet.resources.nav_ocm_address
-import com.eried.eucplanet.resources.bt_devices_protocol
+import com.eried.eucplanet.resources.bt_devices_added
+import com.eried.eucplanet.resources.bt_devices_presses
 import com.eried.eucplanet.resources.bt_devices_last_connected
 import com.eried.eucplanet.resources.bt_devices_serial
 import com.eried.eucplanet.resources.bt_devices_firmware
@@ -123,7 +125,7 @@ fun BluetoothDevicesSection(viewModel: BluetoothDevicesViewModel, onAddWheel: ()
     open?.let { picked ->
         val row = all.firstOrNull { it.address == picked.address && it.kind == picked.kind } ?: picked
         val details = rememberBtDetails(row, viewModel, settings)
-        BtDeviceSheet(
+        BtDeviceDialog(
             row = row,
             details = details,
             onDismiss = { open = null },
@@ -135,9 +137,10 @@ fun BluetoothDevicesSection(viewModel: BluetoothDevicesViewModel, onAddWheel: ()
             onDisconnect = if (row.kind == BtKind.WHEEL || row.kind == BtKind.RADAR || row.kind == BtKind.GPS) {
                 { viewModel.disconnectAccessory(row.kind) }
             } else null,
-            onConnectAs = if (row.kind == BtKind.WHEEL) {
-                { f -> open = null; viewModel.connectAs(row.address, row.nameOrNull(), f) }
+            onProtocol = if (row.kind == BtKind.WHEEL) {
+                { f -> viewModel.setProtocol(row.address, row.nameOrNull(), f) }
             } else null,
+            autoLabel = wheelFamilyForNameLabel(row),
             onForget = { open = null; forgetting = row },
         )
     }
@@ -254,17 +257,15 @@ private fun rememberBtDetails(
     settings: com.eried.eucplanet.data.model.AppSettings,
 ): List<Pair<String, String>> {
     val out = mutableListOf(stringResource(Res.string.nav_ocm_address) to row.address)
+    settings.bluetooth.addedMs?.entries?.firstOrNull { it.key.equals(row.address, ignoreCase = true) }
+        ?.value?.takeIf { it > 0 }
+        ?.let { out += stringResource(Res.string.bt_devices_added) to formatMediumDateShortTime(it) }
     when (row.kind) {
         BtKind.WHEEL -> {
             var info by remember(row.address) {
                 mutableStateOf<Pair<BtWheelHistory, com.eried.eucplanet.data.model.WheelProfile?>?>(null)
             }
             LaunchedEffect(row.address) { info = viewModel.wheelInfo(row.address, row.nameOrNull()) }
-            val manual = row.protocol
-            out += stringResource(Res.string.bt_devices_protocol) to (
-                if (manual != null) "${manual.label()} (${stringResource(Res.string.bt_devices_manual)})"
-                else "${stringResource(Res.string.bt_devices_auto)} (${row.detail})"
-            )
             settings.knownWheels.firstOrNull { it.address.equals(row.address, ignoreCase = true) }
                 ?.lastConnectedMs?.takeIf { it > 0 }
                 ?.let { out += stringResource(Res.string.bt_devices_last_connected) to formatMediumDateShortTime(it) }
@@ -299,16 +300,31 @@ private fun rememberBtDetails(
             }
         }
         BtKind.RADAR -> {
+            settings.radarVendor?.let { v ->
+                val name = com.eried.eucplanet.data.model.RadarVendor.entries.firstOrNull { it.name == v }?.displayName ?: v
+                out += stringResource(Res.string.lockdown_vehicle_model) to name
+            }
             val battery by viewModel.radarBattery.collectAsState()
             if (row.status == BtStatus.CONNECTED) battery?.let { out += stringResource(Res.string.metric_battery) to "$it%" }
         }
         BtKind.GPS -> {
+            settings.externalGpsSource?.let { v ->
+                val name = com.eried.eucplanet.data.model.ExternalGpsSource.entries.firstOrNull { it.name == v }?.displayName ?: v
+                out += stringResource(Res.string.lockdown_vehicle_model) to name
+            }
             val accuracy by viewModel.gpsAccuracyM.collectAsState()
             if (row.status == BtStatus.CONNECTED) accuracy?.let {
                 out += stringResource(Res.string.metric_chip_gps_accuracy) to "\u00B1 ${it.roundToInt()} m"
             }
         }
-        BtKind.FLIC, BtKind.GLASSES -> Unit
+        BtKind.FLIC -> {
+            val info = remember(row.address) { viewModel.flicDetails(row.address) }
+            info?.batteryPercent?.let { out += stringResource(Res.string.metric_battery) to "$it%" }
+            info?.pressCount?.let { out += stringResource(Res.string.bt_devices_presses) to it.toString() }
+            info?.serial?.let { out += stringResource(Res.string.bt_devices_serial) to it }
+            info?.firmware?.let { out += stringResource(Res.string.bt_devices_firmware) to it.toString() }
+        }
+        BtKind.GLASSES -> Unit
     }
     return out
 }
@@ -325,3 +341,7 @@ private fun ageText(atMs: Long): String {
         else -> formatMediumDateShortTime(atMs)
     }
 }
+
+/** For a wheel on Auto: the family its name picks now, shown beside Auto in the protocol box. */
+private fun wheelFamilyForNameLabel(row: BtRow): String? =
+    if (row.kind == BtKind.WHEEL) com.eried.eucplanet.ble.wheelFamilyForName(row.nameOrNull()).shortLabel() else null

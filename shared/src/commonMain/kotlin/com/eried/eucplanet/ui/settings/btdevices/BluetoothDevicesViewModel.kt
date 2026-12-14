@@ -98,6 +98,18 @@ class BluetoothDevicesViewModel(
         name?.let { settingsRepository.updateLastDeviceAsync(address, it) }
     }
 
+    /** Remembers [family] (null for Auto) for this wheel; it applies from the next connect. */
+    fun setProtocol(address: String, name: String?, family: WheelFamily?) {
+        viewModelScope.launch {
+            settingsRepository.setWheelProtocol(address, name, family?.name)
+            applyProtocolNow(wheelAdapter, name, family)
+        }
+    }
+
+    /** What a Flic button reports now, read when its details open. */
+    fun flicDetails(address: String): com.eried.eucplanet.flic.FlicButtonInfo? =
+        runCatching { flicPairing.details(address) }.getOrNull()
+
     /** Remembers [family] (null for Auto) for this wheel, then connects with it. */
     fun connectAs(address: String, name: String?, family: WheelFamily?) {
         viewModelScope.launch {

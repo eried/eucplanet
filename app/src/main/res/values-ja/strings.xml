@@ -2979,4 +2979,6 @@
     <string name="bt_devices_serial">シリアル番号</string>
     <string name="bt_devices_firmware">ファームウェア</string>
     <string name="bt_devices_protocol">プロトコル</string>
+    <string name="bt_devices_added">追加日</string>
+    <string name="bt_devices_presses">押下回数</string>
 </resources>

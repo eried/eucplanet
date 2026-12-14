@@ -301,7 +301,7 @@ fun ScanScreen(
                     }
                     if (menuOpen) {
                         val rssiText = "${device.rssi} dBm"
-                        com.eried.eucplanet.ui.settings.btdevices.BtDeviceSheet(
+                        com.eried.eucplanet.ui.settings.btdevices.BtDeviceDialog(
                             row = com.eried.eucplanet.ui.settings.btdevices.BtRow(
                                 address = device.address, name = device.name, detail = "",
                                 status = com.eried.eucplanet.ui.settings.btdevices.BtStatus.IN_RANGE,
@@ -318,11 +318,8 @@ fun ScanScreen(
                                 viewModel.selectDevice(device)
                                 onDeviceSelected()
                             },
-                            onConnectAs = { family ->
-                                menuOpen = false
-                                selecting = true
-                                viewModel.connectAs(device, family, onDeviceSelected)
-                            },
+                            onProtocol = { family -> viewModel.setProtocol(device, family) },
+                            autoLabel = com.eried.eucplanet.ui.settings.btdevices.autoFamilyLabel(device.name),
                         )
                     }
                   }

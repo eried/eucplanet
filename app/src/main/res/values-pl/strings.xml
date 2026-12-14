@@ -2990,4 +2990,6 @@
     <string name="bt_devices_serial">Numer seryjny</string>
     <string name="bt_devices_firmware">Oprogramowanie</string>
     <string name="bt_devices_protocol">Protokół</string>
+    <string name="bt_devices_added">Dodano</string>
+    <string name="bt_devices_presses">Naciśnięcia</string>
 </resources>

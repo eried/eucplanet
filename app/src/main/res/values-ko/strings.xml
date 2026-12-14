@@ -2977,4 +2977,6 @@
     <string name="bt_devices_serial">일련번호</string>
     <string name="bt_devices_firmware">펌웨어</string>
     <string name="bt_devices_protocol">프로토콜</string>
+    <string name="bt_devices_added">추가됨</string>
+    <string name="bt_devices_presses">누른 횟수</string>
 </resources>

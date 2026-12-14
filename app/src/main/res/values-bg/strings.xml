@@ -2945,4 +2945,6 @@
     <string name="bt_devices_serial">Сериен номер</string>
     <string name="bt_devices_firmware">Фърмуер</string>
     <string name="bt_devices_protocol">Протокол</string>
+    <string name="bt_devices_added">Добавено</string>
+    <string name="bt_devices_presses">Натискания</string>
 </resources>

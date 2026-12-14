@@ -3004,4 +3004,6 @@
     <string name="bt_devices_serial">Número de serie</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protocolo</string>
+    <string name="bt_devices_added">Agregado</string>
+    <string name="bt_devices_presses">Pulsaciones</string>
 </resources>

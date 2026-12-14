@@ -2794,4 +2794,6 @@
     <string name="bt_devices_serial">Sériové číslo</string>
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Přidáno</string>
+    <string name="bt_devices_presses">Stisknutí</string>
 </resources>

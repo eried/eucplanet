@@ -2786,4 +2786,6 @@
     <string name="bt_devices_serial">Sarjanumero</string>
     <string name="bt_devices_firmware">Laiteohjelmisto</string>
     <string name="bt_devices_protocol">Protokolla</string>
+    <string name="bt_devices_added">Lisätty</string>
+    <string name="bt_devices_presses">Painallukset</string>
 </resources>
