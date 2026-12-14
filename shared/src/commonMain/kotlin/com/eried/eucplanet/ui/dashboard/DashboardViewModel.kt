@@ -1155,6 +1155,15 @@ class DashboardViewModel(
         .map { s -> s.lastDeviceName?.takeIf { s.lastDeviceAddress != null } }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), null)
 
+    /** Auto-connect on start, switched from the Bluetooth icon's hold menu. */
+    val autoConnect: kotlinx.coroutines.flow.StateFlow<Boolean> = settingsRepository.settings
+        .map { it.autoConnect }
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), true)
+
+    fun setAutoConnect(on: Boolean) {
+        viewModelScope.launch { settingsRepository.update { it.copy(autoConnect = on) } }
+    }
+
     fun connectToLastDevice() {
         viewModelScope.launch {
             val settings = settingsRepository.get()

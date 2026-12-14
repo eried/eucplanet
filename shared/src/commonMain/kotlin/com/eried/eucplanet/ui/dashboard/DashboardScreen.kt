@@ -2,6 +2,7 @@ package com.eried.eucplanet.ui.dashboard
 
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import com.eried.eucplanet.resources.scan_title
+import com.eried.eucplanet.resources.auto_connect_on_start
 import com.eried.eucplanet.resources.disconnect
 import com.eried.eucplanet.resources.bt_devices_title
 import com.eried.eucplanet.platform.PlatformFeature
@@ -856,30 +857,39 @@ fun DashboardScreen(
                         containerColor = MaterialTheme.appColors.menuBackground,
                     ) {
                         val itemColor = MaterialTheme.appColors.textPrimary
+                        val autoConnect by viewModel.autoConnect.collectAsState()
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(Res.string.scan_title), color = itemColor) },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.BluetoothSearching, null, tint = itemColor) },
                             onClick = { btMenu = false; onNavigateToScan() },
                         )
                         if (connectionState == ConnectionState.CONNECTED) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.disconnect), color = itemColor) },
-                                leadingIcon = { Icon(Icons.Default.BluetoothDisabled, null, tint = itemColor) },
                                 onClick = { btMenu = false; showDisconnectDialog = true },
                             )
                         } else if (connectionState == ConnectionState.DISCONNECTED) {
                             lastWheel?.let { name ->
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(name, color = itemColor) },
-                                    leadingIcon = { Icon(Icons.Default.Bluetooth, null, tint = itemColor) },
                                     onClick = { btMenu = false; viewModel.connectToLastDevice() },
                                 )
                             }
                         }
                         androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
+                        // A switch, so the menu stays open to show the new state.
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.auto_connect_on_start), color = itemColor) },
+                            trailingIcon = {
+                                androidx.compose.material3.Switch(
+                                    checked = autoConnect,
+                                    onCheckedChange = { viewModel.setAutoConnect(it) },
+                                    colors = com.eried.eucplanet.ui.theme.themedSwitchColors(),
+                                )
+                            },
+                            onClick = { viewModel.setAutoConnect(!autoConnect) },
+                        )
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(Res.string.bt_devices_title), color = itemColor) },
-                            leadingIcon = { Icon(Icons.Default.Settings, null, tint = itemColor) },
                             onClick = { btMenu = false; onNavigateToBluetoothDevices() },
                         )
                     }
