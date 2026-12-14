@@ -187,6 +187,8 @@ private fun formatMetricStatValue(
 @Composable
 fun DashboardScreen(
     onNavigateToScan: () -> Unit,
+    /** Holding the Bluetooth icon: the Bluetooth devices list. */
+    onNavigateToBluetoothDevices: () -> Unit,
     onNavigateToSettings: (Int?) -> Unit,
     onNavigateToRecording: () -> Unit,
     onNavigateToStudio: () -> Unit = {},
@@ -814,21 +816,30 @@ fun DashboardScreen(
                             )
                         }
                     }
-                    IconButton(
-                        onClick = {
-                            if (connectionState == ConnectionState.CONNECTED) {
-                                showDisconnectDialog = true
-                            } else {
-                                onNavigateToScan()
-                            }
-                        },
-                        modifier = Modifier.coachmarkTarget(coachmark, TutorialTarget.BLUETOOTH)
+                    // Tap: Scan, or disconnect when connected. Hold: Bluetooth devices.
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .coachmarkTarget(coachmark, TutorialTarget.BLUETOOTH)
+                            .size(48.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .combinedClickable(
+                                role = androidx.compose.ui.semantics.Role.Button,
+                                onClick = {
+                                    if (connectionState == ConnectionState.CONNECTED) {
+                                        showDisconnectDialog = true
+                                    } else {
+                                        onNavigateToScan()
+                                    }
+                                },
+                                onLongClick = onNavigateToBluetoothDevices,
+                            )
                     ) {
                         Icon(
                             if (connectionState == ConnectionState.DISCONNECTED)
                                 Icons.AutoMirrored.Filled.BluetoothSearching
                             else Icons.Default.Bluetooth,
-                            contentDescription = stringResource(Res.string.connection)
+                            contentDescription = stringResource(Res.string.connection),
                         )
                     }
                     Box {
