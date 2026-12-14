@@ -324,7 +324,7 @@ class VeteranParser {
         }
 
         /**
-         * Parse a Page 8 configuration settings frame (75 bytes, pageId == 8).
+         * Parse a complete Page 8 configuration settings frame (pageId == 8).
          * Returns null if the frame is too short, does not have pageId 8, or
          * has invalid framing.
          *
@@ -335,16 +335,21 @@ class VeteranParser {
             frame: ByteArray,
             receivedAtNanos: Long = System.nanoTime()
         ): VeteranPage8Settings? {
-            if (frame.size < 71 || pageId(frame) != 8) return null
+            if (frame.size < 74 || frame[0] != MAGIC0 || frame[1] != MAGIC1 ||
+                frame[2] != MAGIC2 || pageId(frame) != 8
+            ) return null
+
+            val payloadEnd = frame[3].toInt() and 0xFF
+            if (payloadEnd + 4 != frame.size) return null
 
             fun extractByte(offset: Int): Int? {
-                if (offset >= frame.size) return null
+                if (offset >= payloadEnd) return null
                 val raw = frame[offset].toInt() and 0xFF
                 return if (raw == 0x80) null else raw
             }
 
             fun extractSignedByte(offset: Int): Int? {
-                if (offset >= frame.size) return null
+                if (offset >= payloadEnd) return null
                 val raw = frame[offset]
                 return if (raw == 0x80.toByte()) null else raw.toInt()
             }
@@ -352,10 +357,10 @@ class VeteranParser {
             val pedalHardness = extractByte(50)?.takeIf { it in 0..100 }
             val tiltbackSpeed = extractByte(52)?.takeIf { it in 10..120 || it == 200 }
             val pwmTiltback = extractByte(53)?.takeIf { it in 30..100 || it == 200 }
-            val alarmSpeed = extractByte(54)?.takeIf { it in 10..120 }
+            val alarmSpeed = extractByte(54)?.takeIf { it in 10..120 || it == 200 }
             val displayBrightness = extractByte(55)?.takeIf { it in 0..100 }
             val gyroCalibration = extractByte(56)?.takeIf { it in 0..2 }
-            val transport = extractByte(57)?.let { it == 1 }
+            val transport = extractByte(57)?.takeIf { it in 0..1 }?.let { it == 1 }
             val displayUnits = extractByte(58)?.takeIf { it in 0..1 }
             val voltageAdjustment = extractSignedByte(59)?.takeIf { it in -15..15 }
             val lowBatteryMode = extractByte(60)?.takeIf { it in 0..1 }
@@ -367,7 +372,7 @@ class VeteranParser {
             val pedalDipCompensation = extractByte(68)?.takeIf { it in 0..100 }
             val headlightMode = extractByte(47)?.takeIf { it in 0..3 }
 
-            val rawPayload = frame.copyOfRange(47, 71)
+            val rawPayload = frame.copyOfRange(47, minOf(payloadEnd, 71))
 
             return VeteranPage8Settings(
                 headlightMode = headlightMode,

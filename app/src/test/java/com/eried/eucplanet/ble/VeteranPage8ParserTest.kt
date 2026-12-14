@@ -11,21 +11,19 @@ import java.util.zip.CRC32
 class VeteranPage8ParserTest {
 
     private fun createPage8Frame(
-        payload24: ByteArray = ByteArray(24) { 0x80.toByte() }
+        payload: ByteArray = ByteArray(24) { 0x80.toByte() }
     ): ByteArray {
-        val frame = ByteArray(75)
+        val payloadEnd = 47 + payload.size
+        val frame = ByteArray(payloadEnd + 4)
         frame[0] = 0xDC.toByte()
         frame[1] = 0x5A.toByte()
         frame[2] = 0x5C.toByte()
-        frame[3] = 71.toByte() // LEN = 71
+        frame[3] = payloadEnd.toByte()
         frame[46] = 8.toByte()  // pageId = 8
-        System.arraycopy(payload24, 0, frame, 47, payload24.size.coerceAtMost(24))
+        payload.copyInto(frame, 47)
 
-        val crc = CRC32().apply { update(frame, 0, 71) }.value
-        frame[71] = ((crc shr 24) and 0xFF).toByte()
-        frame[72] = ((crc shr 16) and 0xFF).toByte()
-        frame[73] = ((crc shr 8) and 0xFF).toByte()
-        frame[74] = (crc and 0xFF).toByte()
+        val crc = CRC32().apply { update(frame, 0, payloadEnd) }.value
+        for (index in 0..3) frame[payloadEnd + index] = (crc shr (24 - 8 * index)).toByte()
         return frame
     }
 
@@ -142,8 +140,8 @@ class VeteranPage8ParserTest {
         val valid = createPage8Frame()
         assertNotNull(VeteranParser.parsePage8(valid))
 
-        // Truncated frame (< 71 bytes)
-        val short = valid.copyOf(70)
+        // A 74-byte frame must declare its own length.
+        val short = valid.copyOf(74)
         assertNull(VeteranParser.parsePage8(short))
 
         // Wrong pageId (e.g. pageId 1)
@@ -159,6 +157,21 @@ class VeteranPage8ParserTest {
         val settings = VeteranParser.parsePage8(frame)
         assertNotNull(settings)
         assertTrue(payload.contentEquals(settings!!.rawPayload))
+    }
+
+    @Test
+    fun `Apex length excludes its CRC and preserves special readbacks`() {
+        val payload = ByteArray(23) { 0x80.toByte() }
+        payload[54 - 47] = 200.toByte()
+        payload[57 - 47] = 2
+        val frame = createPage8Frame(payload)
+        assertEquals(74, frame.size)
+
+        val received = VeteranParser().feed(frame).single()
+        val settings = VeteranParser.parsePage8(received.bytes)!!
+        assertEquals(200, settings.alarmSpeedKmh)
+        assertNull(settings.transportMode)
+        assertTrue(payload.contentEquals(settings.rawPayload))
     }
 
     @Test
