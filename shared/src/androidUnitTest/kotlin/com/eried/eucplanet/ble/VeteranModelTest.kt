@@ -45,4 +45,25 @@ class VeteranModelTest {
         assertEquals(36, VeteranModel.NOSFET_APEX.seriesCells)
         assertEquals(36, VeteranModel.NOSFET_AEON.seriesCells)
     }
+
+    @Test
+    fun `a generic name takes brand and cell count from telemetry`() {
+        val adapter = VeteranAdapter()
+        adapter.notifyConnectingTo("LK7445")
+        assertEquals("LeaperKim", adapter.brand)
+        assertNull(adapter.seriesCells)
+
+        // Aeon 503.0.02 owner capture (mVer 44) with its original CRC.
+        val frame = ("dc5a5c4733f00000d4b20001d69e0001" +
+            "00000d22046b0000015e0190acda07b41f140000" +
+            "80c800008080808080800800008050002841231e" +
+            "00000000808028003e91328000808049e9cee1")
+            .chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        adapter.onRawNotification(frame)
+
+        assertEquals("NOSFET", adapter.brand)
+        assertEquals(VeteranModel.NOSFET_AEON.seriesCells, adapter.seriesCells)
+        adapter.onDisconnect()
+        assertEquals("LeaperKim", adapter.brand)
+    }
 }
