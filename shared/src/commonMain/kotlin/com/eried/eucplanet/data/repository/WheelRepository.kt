@@ -2249,6 +2249,9 @@ class WheelRepository(
                 pendingAuthConfirmDeferred?.complete(result.success)
             }
             is DecodeResult.Telemetry -> {
+                if (wheelAdapter.familyId == "veteran" && wheelConnected()) {
+                    _wheelHasLock.value = wheelAdapter.capabilities.hasLock
+                }
                 val previous = _wheelData.value
                 // Families whose realtime frames can't recover the headlight state
                 // (P6 and V6 have no live byte). For these the optimistic lightOn is
