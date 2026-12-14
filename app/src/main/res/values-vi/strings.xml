@@ -2771,4 +2771,5 @@
     <string name="bt_devices_away">Ngoài tầm</string>
     <string name="bt_devices_tire_sensor">Cảm biến lốp</string>
     <string name="bt_devices_glasses">Kính</string>
+    <string name="bt_devices_forget_title">Quên thiết bị này?</string>
 </resources>

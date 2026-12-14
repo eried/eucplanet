@@ -2985,4 +2985,5 @@
     <string name="bt_devices_away">Poza zasięgiem</string>
     <string name="bt_devices_tire_sensor">Czujnik opony</string>
     <string name="bt_devices_glasses">Okulary</string>
+    <string name="bt_devices_forget_title">Zapomnieć to urządzenie?</string>
 </resources>

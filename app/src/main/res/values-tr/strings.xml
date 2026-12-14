@@ -2974,4 +2974,5 @@
     <string name="bt_devices_away">Menzil dışında</string>
     <string name="bt_devices_tire_sensor">Lastik sensörü</string>
     <string name="bt_devices_glasses">Gözlük</string>
+    <string name="bt_devices_forget_title">Bu cihaz unutulsun mu?</string>
 </resources>

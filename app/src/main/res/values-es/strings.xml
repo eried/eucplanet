@@ -2978,4 +2978,5 @@
     <string name="bt_devices_away">Fuera de alcance</string>
     <string name="bt_devices_tire_sensor">Sensor de neumático</string>
     <string name="bt_devices_glasses">Gafas</string>
+    <string name="bt_devices_forget_title">¿Olvidar este dispositivo?</string>
 </resources>

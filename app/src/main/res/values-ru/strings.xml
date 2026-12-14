@@ -2985,4 +2985,5 @@
     <string name="bt_devices_away">Вне зоны</string>
     <string name="bt_devices_tire_sensor">Датчик шины</string>
     <string name="bt_devices_glasses">Очки</string>
+    <string name="bt_devices_forget_title">Забыть это устройство?</string>
 </resources>

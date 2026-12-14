@@ -27,12 +27,15 @@ class BluetoothDevicesViewModel(
     private val settingsRepository: SettingsRepository,
     private val wheelLink: WheelLink,
     private val scanPlatform: ScanPlatform,
-    tpms: TpmsRepository,
+    private val tpms: TpmsRepository,
     radar: RadarLink,
     gps: ExternalGpsLink,
     engo: EngoGlasses,
     private val nearbyBluetooth: NearbyBluetooth,
     private val wheelAdapter: com.eried.eucplanet.ble.WheelAdapter,
+    private val radarRepository: com.eried.eucplanet.data.repository.RadarRepository,
+    private val gpsRepository: com.eried.eucplanet.data.repository.ExternalGpsRepository,
+    private val flicPairing: com.eried.eucplanet.flic.FlicPairing,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
@@ -84,6 +87,54 @@ class BluetoothDevicesViewModel(
         viewModelScope.launch {
             if (wheelLink.connectedAddressOrNull().equals(address, ignoreCase = true)) wheelLink.disconnect()
             settingsRepository.forgetWheel(address)
+        }
+    }
+
+    /** Radar or GPS: connect the paired one, or drop the link. */
+    fun connectAccessory(kind: BtKind) {
+        viewModelScope.launch {
+            when (kind) {
+                BtKind.RADAR -> radarRepository.connectPaired()
+                BtKind.GPS -> gpsRepository.connectPaired()
+                else -> Unit
+            }
+        }
+    }
+
+    fun disconnectAccessory(kind: BtKind) {
+        when (kind) {
+            BtKind.RADAR -> radarRepository.disconnect()
+            BtKind.GPS -> gpsRepository.disconnect()
+            else -> Unit
+        }
+    }
+
+    /** Forgets any row, the way its own settings screen does. */
+    fun forget(row: BtRow) {
+        when (row.kind) {
+            BtKind.WHEEL -> forget(row.address)
+            BtKind.TYRE_SENSOR -> tpms.forget(row.address)
+            BtKind.RADAR -> viewModelScope.launch { radarRepository.clearPairing() }
+            BtKind.GPS -> viewModelScope.launch { gpsRepository.clearPairing() }
+            BtKind.GLASSES -> viewModelScope.launch {
+                settingsRepository.update { s ->
+                    s.copy(engoHud = s.engoHud.copy(enabled = false, pairedAddress = null, pairedName = null))
+                }
+            }
+            BtKind.FLIC -> {
+                flicPairing.forget(row.address)
+                // The Flic library may not know a button left over in settings; free its slot anyway.
+                viewModelScope.launch {
+                    settingsRepository.update { s ->
+                        s.copy(
+                            flic1Address = s.flic1Address.takeUnless { it == row.address },
+                            flic2Address = s.flic2Address.takeUnless { it == row.address },
+                            flic3Address = s.flic3Address.takeUnless { it == row.address },
+                            flic4Address = s.flic4Address.takeUnless { it == row.address },
+                        )
+                    }
+                }
+            }
         }
     }
 

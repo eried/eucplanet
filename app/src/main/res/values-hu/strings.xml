@@ -2781,4 +2781,5 @@
     <string name="bt_devices_away">Hatótávon kívül</string>
     <string name="bt_devices_tire_sensor">Gumiszenzor</string>
     <string name="bt_devices_glasses">Szemüveg</string>
+    <string name="bt_devices_forget_title">Elfelejted ezt az eszközt?</string>
 </resources>

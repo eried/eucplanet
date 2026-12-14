@@ -2979,4 +2979,5 @@
     <string name="bt_devices_away">Buiten bereik</string>
     <string name="bt_devices_tire_sensor">Bandensensor</string>
     <string name="bt_devices_glasses">Bril</string>
+    <string name="bt_devices_forget_title">Dit apparaat vergeten?</string>
 </resources>

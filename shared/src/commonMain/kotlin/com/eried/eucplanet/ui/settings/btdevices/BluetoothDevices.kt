@@ -16,7 +16,11 @@ data class BtRow(
     val detail: String,
     val status: BtStatus,
     val protocol: WheelFamily? = null,
+    val kind: BtKind = BtKind.WHEEL,
 )
+
+/** What a row is, which picks its menu: Connect as for a wheel, Connect for radar and GPS, Forget for all. */
+enum class BtKind { WHEEL, TYRE_SENSOR, FLIC, RADAR, GPS, GLASSES }
 
 /** Everything the section draws, one list per group; a group with no devices is left out. */
 data class BtDevices(
@@ -106,16 +110,16 @@ fun buildBtDevices(
     val caps = s.tpms.pairedAddresses.map { a ->
         val heard = links.capsHeard[a]
         BtRow(a, "$tyreSensorLabel ${a.takeLast(5)}", heard.orEmpty(),
-            if (heard != null) BtStatus.CONNECTED else status(a, false))
+            if (heard != null) BtStatus.CONNECTED else status(a, false), kind = BtKind.TYRE_SENSOR)
     }
     val flics = listOf(
         s.flic1Address to s.flic1Name, s.flic2Address to s.flic2Name,
         s.flic3Address to s.flic3Name, s.flic4Address to s.flic4Name,
-    ).mapNotNull { (a, n) -> a?.let { BtRow(it, n, "", status(it, false)) } }
+    ).mapNotNull { (a, n) -> a?.let { BtRow(it, n, "", status(it, false), kind = BtKind.FLIC) } }
     val others = buildList {
-        s.radarAddress?.let { add(BtRow(it, s.radarName ?: radarLabel, radarLabel, status(it, links.radarConnected))) }
-        s.externalGpsAddress?.let { add(BtRow(it, s.externalGpsName ?: gpsLabel, gpsLabel, status(it, links.gpsConnected))) }
-        s.engoHud.pairedAddress?.let { add(BtRow(it, s.engoHud.pairedName ?: glassesLabel, glassesLabel, status(it, links.engoConnected))) }
+        s.radarAddress?.let { add(BtRow(it, s.radarName ?: radarLabel, radarLabel, status(it, links.radarConnected), kind = BtKind.RADAR)) }
+        s.externalGpsAddress?.let { add(BtRow(it, s.externalGpsName ?: gpsLabel, gpsLabel, status(it, links.gpsConnected), kind = BtKind.GPS)) }
+        s.engoHud.pairedAddress?.let { add(BtRow(it, s.engoHud.pairedName ?: glassesLabel, glassesLabel, status(it, links.engoConnected), kind = BtKind.GLASSES)) }
     }
     return BtDevices(wheels, caps, flics, others)
 }

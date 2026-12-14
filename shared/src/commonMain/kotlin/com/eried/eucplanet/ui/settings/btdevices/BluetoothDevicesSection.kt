@@ -19,7 +19,9 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothConnected
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +47,10 @@ import com.eried.eucplanet.resources.bt_devices_auto
 import com.eried.eucplanet.resources.bt_devices_away
 import com.eried.eucplanet.resources.bt_devices_connect_as
 import com.eried.eucplanet.resources.bt_devices_glasses
+import com.eried.eucplanet.resources.bt_devices_forget_title
+import com.eried.eucplanet.resources.flic_forget_body
+import com.eried.eucplanet.resources.disconnect
+import com.eried.eucplanet.resources.action_cancel
 import com.eried.eucplanet.resources.bt_devices_in_range
 import com.eried.eucplanet.resources.bt_devices_manual
 import com.eried.eucplanet.resources.bt_devices_others
@@ -82,20 +88,32 @@ fun BluetoothDevicesSection(viewModel: BluetoothDevicesViewModel, onAddWheel: ()
         gpsLabel = stringResource(Res.string.trip_chart_legend_gps),
         glassesLabel = stringResource(Res.string.bt_devices_glasses),
     )
+    // Forget always asks first: a forgotten wheel loses its protocol, a cap or button its pairing.
+    var forgetting by remember { mutableStateOf<BtRow?>(null) }
+    forgetting?.let { row ->
+        ForgetDialog(row.name, onConfirm = { viewModel.forget(row); forgetting = null },
+            onDismiss = { forgetting = null })
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BtGroup(stringResource(Res.string.bt_devices_wheels), devices.wheels) { row ->
             WheelRow(row, onConnect = { viewModel.connect(row.address, row.nameOrNull()) },
                 onConnectAs = { f -> viewModel.connectAs(row.address, row.nameOrNull(), f) },
-                onForget = { viewModel.forget(row.address) })
+                onForget = { forgetting = row })
         }
         LeftAlignedScanButton(
             label = stringResource(Res.string.bt_devices_add_wheel),
             leadingIcon = Icons.Default.Add,
             onClick = onAddWheel,
         )
-        BtGroup(stringResource(Res.string.section_tpms), devices.tyreSensors) { BtRowContent(it) }
-        BtGroup(stringResource(Res.string.section_flic_buttons), devices.flicButtons) { BtRowContent(it) }
-        BtGroup(stringResource(Res.string.bt_devices_others), devices.others) { BtRowContent(it) }
+        val accessory: @Composable (BtRow) -> Unit = { row ->
+            AccessoryRow(row,
+                onConnect = { viewModel.connectAccessory(row.kind) },
+                onDisconnect = { viewModel.disconnectAccessory(row.kind) },
+                onForget = { forgetting = row })
+        }
+        BtGroup(stringResource(Res.string.section_tpms), devices.tyreSensors, accessory)
+        BtGroup(stringResource(Res.string.section_flic_buttons), devices.flicButtons, accessory)
+        BtGroup(stringResource(Res.string.bt_devices_others), devices.others, accessory)
     }
 }
 
@@ -179,6 +197,7 @@ private fun WheelRow(
         WheelMenu(
             expanded = open,
             title = row.name,
+            address = row.address,
             current = row.protocol,
             onDismiss = { open = false },
             onConnect = { open = false; onConnect() },
@@ -197,6 +216,7 @@ private fun WheelRow(
 fun WheelMenu(
     expanded: Boolean,
     title: String,
+    address: String?,
     current: WheelFamily?,
     onDismiss: () -> Unit,
     onConnect: () -> Unit,
@@ -208,11 +228,7 @@ fun WheelMenu(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.appColors.menuBackground,
     ) {
-        Text(
-            title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.appColors.textSecondary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-        )
+        MenuHeader(title, address, null)
         DropdownMenuItem(
             text = { Text(stringResource(Res.string.lockdown_connect), color = MaterialTheme.appColors.textPrimary) },
             onClick = onConnect,
@@ -245,4 +261,73 @@ fun WheelMenu(
             )
         }
     }
+}
+
+/** The menu's top: the device name, its address, and what it reports now (battery, family). */
+@Composable
+private fun MenuHeader(title: String, address: String?, detail: String?) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.appColors.textPrimary)
+        if (address != null && address != title) {
+            Text(address, fontSize = 12.sp, color = MaterialTheme.appColors.textSecondary)
+        }
+        if (!detail.isNullOrBlank()) {
+            Text(detail, fontSize = 12.sp, color = MaterialTheme.appColors.textSecondary)
+        }
+    }
+}
+
+/** A tyre sensor, Flic button, radar, GPS or glasses: its details, Connect or Disconnect where it has a link, and Forget. */
+@Composable
+private fun AccessoryRow(row: BtRow, onConnect: () -> Unit, onDisconnect: () -> Unit, onForget: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        BtRowContent(row, Modifier.clickable { open = true })
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = MaterialTheme.appColors.menuBackground,
+        ) {
+            MenuHeader(row.name, row.address, row.detail.takeIf { it != row.name })
+            if (row.kind == BtKind.RADAR || row.kind == BtKind.GPS) {
+                val connected = row.status == BtStatus.CONNECTED
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(if (connected) Res.string.disconnect else Res.string.lockdown_connect),
+                            color = MaterialTheme.appColors.textPrimary,
+                        )
+                    },
+                    onClick = { open = false; if (connected) onDisconnect() else onConnect() },
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.tpms_forget), color = MaterialTheme.appColors.statusDanger) },
+                onClick = { open = false; onForget() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ForgetDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.appColors.dialog,
+        titleContentColor = MaterialTheme.appColors.textPrimary,
+        textContentColor = MaterialTheme.appColors.textSecondary,
+        title = { Text(stringResource(Res.string.bt_devices_forget_title)) },
+        text = { Text(stringResource(Res.string.flic_forget_body, name)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(Res.string.tpms_forget), color = MaterialTheme.appColors.statusDanger)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.action_cancel), color = MaterialTheme.appColors.textPrimary)
+            }
+        },
+    )
 }

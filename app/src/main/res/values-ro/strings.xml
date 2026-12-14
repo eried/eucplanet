@@ -2785,4 +2785,5 @@
     <string name="bt_devices_away">În afara razei</string>
     <string name="bt_devices_tire_sensor">Senzor anvelopă</string>
     <string name="bt_devices_glasses">Ochelari</string>
+    <string name="bt_devices_forget_title">Uiți acest dispozitiv?</string>
 </resources>

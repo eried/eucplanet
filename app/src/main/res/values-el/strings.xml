@@ -2858,4 +2858,5 @@
     <string name="bt_devices_away">Εκτός εμβέλειας</string>
     <string name="bt_devices_tire_sensor">Αισθητήρας ελαστικού</string>
     <string name="bt_devices_glasses">Γυαλιά</string>
+    <string name="bt_devices_forget_title">Να ξεχαστεί αυτή η συσκευή;</string>
 </resources>

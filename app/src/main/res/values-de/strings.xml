@@ -2997,4 +2997,5 @@
     <string name="bt_devices_away">Außer Reichweite</string>
     <string name="bt_devices_tire_sensor">Reifensensor</string>
     <string name="bt_devices_glasses">Brille</string>
+    <string name="bt_devices_forget_title">Dieses Gerät vergessen?</string>
 </resources>

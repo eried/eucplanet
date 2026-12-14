@@ -2977,4 +2977,5 @@
     <string name="bt_devices_away">Utom räckvidd</string>
     <string name="bt_devices_tire_sensor">Däcksensor</string>
     <string name="bt_devices_glasses">Glasögon</string>
+    <string name="bt_devices_forget_title">Glöm den här enheten?</string>
 </resources>

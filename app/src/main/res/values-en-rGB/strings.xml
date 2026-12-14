@@ -3000,4 +3000,5 @@
     <string name="bt_devices_away">Not in range</string>
     <string name="bt_devices_tire_sensor">Tyre sensor</string>
     <string name="bt_devices_glasses">Glasses</string>
+    <string name="bt_devices_forget_title">Forget this device?</string>
 </resources>

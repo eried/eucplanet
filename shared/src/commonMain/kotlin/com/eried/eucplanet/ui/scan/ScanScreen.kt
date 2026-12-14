@@ -302,6 +302,7 @@ fun ScanScreen(
                     com.eried.eucplanet.ui.settings.btdevices.WheelMenu(
                         expanded = menuOpen,
                         title = device.name,
+                        address = device.address,
                         current = protocols[device.address],
                         onDismiss = { menuOpen = false },
                         onConnect = {

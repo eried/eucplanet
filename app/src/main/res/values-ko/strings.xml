@@ -2972,4 +2972,5 @@
     <string name="bt_devices_away">범위 밖</string>
     <string name="bt_devices_tire_sensor">타이어 센서</string>
     <string name="bt_devices_glasses">글래스</string>
+    <string name="bt_devices_forget_title">이 기기를 삭제할까요?</string>
 </resources>

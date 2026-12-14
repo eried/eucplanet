@@ -2864,4 +2864,5 @@
     <string name="bt_devices_away">Utenfor rekkevidde</string>
     <string name="bt_devices_tire_sensor">Dekksensor</string>
     <string name="bt_devices_glasses">Briller</string>
+    <string name="bt_devices_forget_title">Glemme denne enheten?</string>
 </resources>

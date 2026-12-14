@@ -2789,4 +2789,5 @@
     <string name="bt_devices_away">Mimo dosah</string>
     <string name="bt_devices_tire_sensor">Senzor pneumatiky</string>
     <string name="bt_devices_glasses">Brýle</string>
+    <string name="bt_devices_forget_title">Zapomenout toto zařízení?</string>
 </resources>

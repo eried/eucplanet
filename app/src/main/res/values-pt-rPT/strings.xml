@@ -2862,4 +2862,5 @@
     <string name="bt_devices_away">Fora de alcance</string>
     <string name="bt_devices_tire_sensor">Sensor de pneu</string>
     <string name="bt_devices_glasses">Óculos</string>
+    <string name="bt_devices_forget_title">Esquecer este dispositivo?</string>
 </resources>

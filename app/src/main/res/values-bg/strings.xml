@@ -2940,4 +2940,5 @@
     <string name="bt_devices_away">Извън обхват</string>
     <string name="bt_devices_tire_sensor">Сензор за гума</string>
     <string name="bt_devices_glasses">Очила</string>
+    <string name="bt_devices_forget_title">Да се забрави ли това устройство?</string>
 </resources>

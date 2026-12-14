@@ -2992,4 +2992,5 @@
     <string name="bt_devices_away">Uden for rækkevidde</string>
     <string name="bt_devices_tire_sensor">Dæksensor</string>
     <string name="bt_devices_glasses">Briller</string>
+    <string name="bt_devices_forget_title">Glem denne enhed?</string>
 </resources>
