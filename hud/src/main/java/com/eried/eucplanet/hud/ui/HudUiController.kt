@@ -67,7 +67,7 @@ class HudUiController {
             if (value != currentState) {
                 // After a stop hold the idle MotoEye still holds a camera:
                 // open past it, as UP does (see [recorderStopped]).
-                cameraTakeBack = recorderStopped && !cameraRecording
+                cameraTakeBack = clipEnded()
                 // The recorder may still be running, and the HUD cannot see
                 // it: a camera screen opened now would take its camera.
                 val waitForUp = cameraRecording && (value == Screen.Camera || value == Screen.CustomCam)
@@ -157,11 +157,36 @@ class HudUiController {
     var cameraRecording: Boolean by mutableStateOf(false)
         private set
 
-    /** The HUD saw the stop hold, so no clip runs. The idle MotoEye keeps a
-     *  camera open (Josh, a31dcf18e), so the cameras never read all free:
-     *  the picture comes back once the button settles and opens past it,
-     *  as UP does (Josh on 10fed186a: only UP brought it back). */
+    /** The HUD counted the last hold as a stop. The idle MotoEye keeps its
+     *  cameras open (Josh: "open cameras [0, 1]" after the stop on
+     *  10fed186a), so they never read free and only UP brought the picture
+     *  back. Alone the count is not enough: a hold made while the HUD was
+     *  behind never reaches it, and a start then reads as a stop. */
     private var recorderStopped = false
+
+    /** Audio recordings on the device now, the lowest count seen since the
+     *  HUD started, and the highest seen while the HUD counted a clip. -1
+     *  is unknown. The recorder records sound: Josh read 3 during a clip
+     *  and 2 after the stop. */
+    private var micNow by mutableStateOf(-1)
+    private var micLow = Int.MAX_VALUE
+    private var micClip by mutableStateOf(-1)
+
+    /** The device sound recordings, polled each second (see HudApp). */
+    fun onMicCount(count: Int) {
+        micNow = count
+        if (count < 0) return
+        if (count < micLow) micLow = count
+        if (cameraRecording && count > micClip) micClip = count
+    }
+
+    /** The clip is over on both counts: the HUD saw the stop hold, and the
+     *  sound recordings fell from the clip's level back to the idle one.
+     *  Only then may the picture open past the cameras the idle MotoEye
+     *  keeps. A missed hold, or a recorder without sound, leaves it to UP. */
+    private fun clipEnded(): Boolean =
+        recorderStopped && !cameraRecording &&
+            micNow >= 0 && micNow <= micLow && micClip > micNow
 
     /** Another app opened a camera since this hand-off. */
     private var takenSinceHandOff by mutableStateOf(false)
@@ -195,6 +220,8 @@ class HudUiController {
             if (!down && cameraPresses.lastHeldMs >= RECORDER_HOLD_MS) {
                 cameraRecording = !cameraRecording
                 recorderStopped = !cameraRecording
+                // A new clip sets its own sound level.
+                if (cameraRecording) micClip = -1
             }
         }
     }
@@ -206,7 +233,9 @@ class HudUiController {
             "button ${if (cameraKeyHeard) "seen" else "not seen"}, " +
             "other app ${if (freeAgain) "done" else if (takenSinceHandOff) "has camera" else "not seen"}, " +
             "HUD ${if (hudFocused) "in front" else "behind"}, " +
-            "recorder ${if (cameraRecording) "on" else "off"}"
+            "recorder ${if (cameraRecording) "on" else "off"}, " +
+            "mic $micNow (clip $micClip, idle ${if (micLow == Int.MAX_VALUE) -1 else micLow}), " +
+            "clip ended ${if (clipEnded()) "yes" else "no"}"
 
     /** Something else wants the camera: the MotoEye camera button (rear
      *  view or recorder), its overlay covering the HUD, or another app that
@@ -243,7 +272,7 @@ class HudUiController {
         if (!cameraHandedOff) return
         if (inUse) takenSinceHandOff = true
         freeAgain = (!inUse && (takenSinceHandOff || buttonSettled())) ||
-            (recorderStopped && buttonSettled())
+            (clipEnded() && buttonSettled())
         resumeIfFree()
     }
 
@@ -256,7 +285,7 @@ class HudUiController {
     private fun resumeIfFree() {
         if (cameraHandedOff && freeAgain && cameraKeyHeard && hudFocused && !cameraRecording) {
             cameraHandedOff = false
-            cameraTakeBack = recorderStopped
+            cameraTakeBack = clipEnded()
         }
     }
 
