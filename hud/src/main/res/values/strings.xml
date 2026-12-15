@@ -41,7 +41,7 @@
     <string name="hud_camera_unavailable">Rear camera not available on this HUD</string>
     <string name="hud_camera_permission_denied">Camera permission denied. Grant it in device Settings to enable rear-view.</string>
     <string name="hud_camera_handed_off">Camera free for the MotoEye. UP or DOWN brings the picture back.</string>
-    <string name="hud_camera_recording">Recording. The live picture cannot run with the recorder, it comes back when you stop the recording.</string>
+    <string name="hud_camera_recording">Recording. Press the camera button for the rear view.</string>
     <string name="hud_camera_in_use">Camera in use by another app, it comes back once free. UP or DOWN takes it now and can stop a recording.</string>
     <string name="hud_camera_loading">Starting camera…</string>
     <string name="hud_version_update_url">eucplanet.ried.no/hud</string>
