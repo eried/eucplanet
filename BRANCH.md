@@ -39,6 +39,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: picture-in-picture: with PIP mode on (Settings, General), leaving the app floats the same Simple or Dashboard window as Android.
 - Both phones: the picture-in-picture window shows the Trip meter and Odometer tiles (they read "--" under a raw name before).
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
+- Bluetooth manager (top of Settings, Advanced, or hold the dashboard Bluetooth icon): every wheel, tyre cap and Flic button the app knows, with its details and Forget. A remembered wheel can be set to a protocol by hand when the app picks the wrong one.
+- Holding the dashboard Bluetooth icon shows a menu: Disconnect or Connect to wheel (and the last wheel), Auto-connect on start, and the Bluetooth manager.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.
 - iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.
@@ -57,6 +59,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Bluetooth manager:** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
 - **NOSFET Apex, Aero, Aeon or Xeno:** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
 - **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
 - **Tyre cap owners whose reading is slow or frozen:** turn on Service Mode, wait for the cap reading, roll the wheel a little, ride a few minutes connected, then send the diagnostics file.
