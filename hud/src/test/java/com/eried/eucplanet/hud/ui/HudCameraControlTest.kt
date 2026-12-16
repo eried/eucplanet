@@ -247,16 +247,15 @@ class HudCameraControlTest {
     }
 
     @Test
-    fun onlyThePreviewsOwnCameraKeepsItOff() {
-        // Josh (650c10c21): "other app has camera, HUD in front" long after
-        // the clip. The MotoEye opens every camera and keeps one the preview
-        // does not use.
+    fun anyCameraAnotherAppHoldsKeepsThePreviewOff() {
+        // Josh, Dec 2026: with the Camera screen up, DVR clips stopped after
+        // 2 to 20 s. The preview came back once its own camera was free while
+        // the recorder ran on another, and the app in front won the camera
+        // hardware. Any camera another app holds now keeps it off.
         val busy = ::otherAppBusy
-        assertFalse("another camera stays open", busy(setOf("1"), "0"))
-        assertTrue(busy(setOf("0", "1"), "0"))
-        assertFalse(busy(emptySet(), "0"))
-        assertTrue("not opened yet: any camera counts", busy(setOf("1"), null))
-        assertFalse(busy(emptySet(), null))
+        assertTrue("the recorder on another camera", busy(setOf("1")))
+        assertTrue(busy(setOf("0", "1")))
+        assertFalse(busy(emptySet()))
     }
 
     @Test
@@ -307,21 +306,84 @@ class HudCameraControlTest {
     }
 
     @Test
-    fun theStopPressComesBackOnceTheCameraStaysFree() {
-        // Josh (c7f8dbe7b): after the stop press no camera was open, yet the
-        // picture stayed off, "other app not seen".
+    fun theRearViewPressComesBackOnceTheCameraStaysFree() {
+        // Josh (c7f8dbe7b): no camera open, yet the picture stayed off,
+        // "other app not seen". A short press is the rear view.
         var now = 0L
         val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
         c.noteKey(132, down = true, atMs = 0)
         c.handOffCamera(byKey = true, reason = "key 132")
-        now = 1_700
-        c.noteKey(132, down = false, atMs = 1_700)
-        now = 3_000
+        now = 120
+        c.noteKey(132, down = false, atMs = 120)
+        now = 2_000
         c.onOtherAppCamera(inUse = false)
         assertTrue("too soon after the release", c.cameraHandedOff)
-        now = 1_700 + HudUiController.BUTTON_SETTLE_MS
+        now = 120 + HudUiController.BUTTON_SETTLE_MS
         c.onOtherAppCamera(inUse = false)
         assertFalse(c.cameraHandedOff)
+    }
+
+    @Test
+    fun whileRecordingNothingBringsThePictureBack() {
+        // Josh, Dec 2026: clips stopped 2 to 20 s in on the Camera screen.
+        // The HUD never sees the MotoEye recorder open a camera, and the
+        // picture coming back, by itself or on UP, took the camera from the
+        // clip. His ask: no override while it records, back after the stop.
+        var now = 0L
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Dashboard"))
+            clock = { now }
+        }
+        c.previousScreen()
+        assertEquals(HudUiController.Screen.Camera, c.current)
+        c.noteKey(132, down = true, atMs = 0)
+        c.handOffCamera(byKey = true, reason = "key 132")
+        now = 3_700
+        c.noteKey(132, down = false, atMs = 3_700)
+        assertTrue(c.cameraRecording)
+        for (t in 4_000L..60_000L step 1_000L) {
+            now = t
+            c.onOtherAppCamera(inUse = false)
+        }
+        assertTrue("recording, unseen", c.cameraHandedOff)
+        assertTrue(c.cameraDiag, "recorder on" in c.cameraDiag)
+        c.upAction()
+        c.downAction()
+        assertTrue("UP and DOWN leave the recorder alone", c.cameraHandedOff)
+        assertFalse(c.cameraTakeBack)
+        assertEquals(null, c.shortActions().up)
+        c.nextScreen()
+        c.previousScreen()
+        assertTrue("back on the Camera screen", c.cameraHandedOff)
+        // The stop hold: the picture comes back once the button has settled.
+        now = 70_000
+        c.noteKey(132, down = true, atMs = 70_000)
+        c.handOffCamera(byKey = true, reason = "key 132")
+        now = 72_000
+        c.noteKey(132, down = false, atMs = 72_000)
+        assertFalse(c.cameraRecording)
+        c.onOtherAppCamera(inUse = false)
+        assertTrue("the stop has not settled", c.cameraHandedOff)
+        now = 72_000 + HudUiController.BUTTON_SETTLE_MS
+        c.onOtherAppCamera(inUse = false)
+        assertFalse(c.cameraHandedOff)
+    }
+
+    @Test
+    fun aRearViewPeekDuringARecordingKeepsWaiting() {
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        c.noteKey(132, down = true, atMs = 0)
+        c.handOffCamera(byKey = true)
+        c.noteKey(132, down = false, atMs = 3_700)
+        c.noteKey(132, down = true, atMs = 10_000)
+        c.handOffCamera(byKey = true)
+        c.noteKey(132, down = false, atMs = 10_120)
+        now = 30_000
+        c.onOtherAppCamera(inUse = true)
+        c.onOtherAppCamera(inUse = false)
+        assertTrue(c.cameraHandedOff)
+        assertTrue(c.cameraRecording)
     }
 
     @Test
@@ -365,5 +427,155 @@ class HudCameraControlTest {
         c.noteKey(KeyEvent.KEYCODE_DPAD_UP, down = false, atMs = 900)
         c.handOffCamera(byKey = true)
         assertTrue(c.cameraDiag, "presses none" in c.cameraDiag)
+    }
+
+    /** Start and stop a clip on the Camera screen, as Josh does. The sound
+     *  recordings read [idle] before and after, one more during the clip
+     *  (Josh: 2 and 3), unless [micAfter] says otherwise. */
+    private fun recordAndStop(
+        c: HudUiController,
+        idle: Int = 2,
+        micAfter: Int = idle,
+        set: (Long) -> Unit,
+    ) {
+        c.onMicCount(idle)
+        set(0); c.noteKey(132, down = true, atMs = 0); c.handOffCamera(byKey = true, reason = "key 132")
+        set(3_700); c.noteKey(132, down = false, atMs = 3_700)
+        c.onMicCount(idle)
+        c.onMicCount(idle + 1)
+        set(60_000); c.noteKey(132, down = true, atMs = 60_000); c.handOffCamera(byKey = true, reason = "key 132")
+        set(62_000); c.noteKey(132, down = false, atMs = 62_000)
+        c.onMicCount(micAfter)
+    }
+
+    /** The camera watch reports each second for [ms] that cameras stay open. */
+    private fun camerasStayOpen(c: HudUiController, from: Long, ms: Long, set: (Long) -> Unit) {
+        for (t in from..from + ms step 500L) {
+            set(t)
+            c.onOtherAppCamera(inUse = true)
+        }
+    }
+
+    @Test
+    fun joshsGreyLineAfterTheStopBringsThePictureBack() {
+        // 10fed186a after the stop: "presses 2, last held 1527 ms, button
+        // seen, other app has camera, HUD in front, recorder off, open
+        // cameras [0, 1], mic 2". Every rule held but "all cameras free".
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        recordAndStop(c) { now = it }
+        assertTrue("not before the button settles", c.cameraHandedOff)
+        camerasStayOpen(c, 62_000, HudUiController.BUTTON_SETTLE_MS) { now = it }
+        assertFalse(c.cameraHandedOff)
+        assertTrue(c.cameraTakeBack)
+        assertTrue(c.cameraDiag, "clip ended yes" in c.cameraDiag)
+    }
+
+    @Test
+    fun soundStillAtTheClipLevelKeepsThePictureOff() {
+        // The hold reads as a stop but the recorder still records sound:
+        // the HUD's count is off, so a clip may run. Leave it to UP.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        recordAndStop(c, micAfter = 3) { now = it }
+        assertFalse(c.cameraRecording)
+        camerasStayOpen(c, 62_000, 30_000) { now = it }
+        assertTrue(c.cameraHandedOff)
+        assertFalse(c.cameraTakeBack)
+        assertTrue(c.cameraDiag, "clip ended no" in c.cameraDiag)
+    }
+
+    @Test
+    fun aClipStartedWhileTheHudWasBehindIsNotCut() {
+        // The rider starts a clip from the MotoEye's own screen: the HUD
+        // never sees that hold, takes the stop for a start and the next
+        // start for a stop. The sound level says a clip runs.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        c.onMicCount(2)
+        c.onMicCount(3) // the unseen clip
+        now = 0; c.noteKey(132, down = true, atMs = 0); c.handOffCamera(byKey = true)
+        now = 2_000; c.noteKey(132, down = false, atMs = 2_000) // the real stop
+        assertTrue("the HUD's count is now wrong", c.cameraRecording)
+        c.onMicCount(2)
+        now = 30_000; c.noteKey(132, down = true, atMs = 30_000); c.handOffCamera(byKey = true)
+        now = 32_000; c.noteKey(132, down = false, atMs = 32_000) // a real start
+        c.onMicCount(3)
+        assertFalse(c.cameraRecording)
+        camerasStayOpen(c, 32_000, 30_000) { now = it }
+        assertTrue("the new clip keeps its camera", c.cameraHandedOff)
+        c.nextScreen()
+        c.previousScreen()
+        assertFalse("a screen opened later does not take it either", c.cameraTakeBack)
+    }
+
+    @Test
+    fun withoutASoundCountTheOpenCamerasWaitForUp() {
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        recordAndStop(c, idle = -1, micAfter = -1) { now = it }
+        camerasStayOpen(c, 62_000, 30_000) { now = it }
+        assertTrue(c.cameraHandedOff)
+    }
+
+    @Test
+    fun aClipRecordedOnAnotherScreenStillCounts() {
+        // The sound is counted on every screen: start on the map, stop, then
+        // slide to the Camera screen.
+        var now = 0L
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Dashboard"))
+            clock = { now }
+        }
+        recordAndStop(c) { now = it }
+        now = 90_000
+        c.previousScreen()
+        assertEquals(HudUiController.Screen.Camera, c.current)
+        assertFalse(c.cameraHandedOff)
+        assertTrue(c.cameraTakeBack)
+    }
+
+    @Test
+    fun afterTheStopThePictureComesBackWhileTheMotoEyeKeepsACameraOpen() {
+        // Josh on 10fed186a: the picture did not come back after the stop,
+        // UP did. The MotoEye keeps camera 1 open while idle (a31dcf18e),
+        // so the camera never reads all free.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        recordAndStop(c) { now = it }
+        assertFalse(c.cameraRecording)
+        for (t in 62_000L..62_000L + HudUiController.BUTTON_SETTLE_MS step 500L) {
+            now = t
+            c.onOtherAppCamera(inUse = true)
+        }
+        assertFalse("back after the stop", c.cameraHandedOff)
+        assertTrue("opens past the idle MotoEye camera", c.cameraTakeBack)
+    }
+
+    @Test
+    fun aCameraScreenOpenedAfterTheStopTakesTheCamera() {
+        var now = 0L
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Dashboard"))
+            clock = { now }
+        }
+        c.previousScreen()
+        recordAndStop(c) { now = it }
+        c.nextScreen()
+        now = 90_000
+        c.previousScreen()
+        assertFalse(c.cameraHandedOff)
+        assertTrue(c.cameraTakeBack)
+    }
+
+    @Test
+    fun beforeAnyClipAnOpenCameraStillKeepsThePictureOff() {
+        // No stop seen: an open camera may be a clip, so keep the 3c1654f37 rule.
+        var now = 0L
+        val c = onScreen(HudUiController.Screen.Camera).apply { clock = { now } }
+        c.handOffCamera()
+        now = 30_000
+        c.onOtherAppCamera(inUse = true)
+        assertTrue(c.cameraHandedOff)
     }
 }
