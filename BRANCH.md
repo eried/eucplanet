@@ -12,6 +12,7 @@ ride, this is the branch.
 - 0.28.0 (292) beta: everything below.
 - Tyre sensors (0.28.0): the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real BR cap.
 - Tyre sensor battery (0.28.0): the cap row shows volts and a percent (2.88 V (100%)), and "Tire battery" is a new dashboard tile, alarm metric, Studio and HUD item. The percent uses the same 100/75/50/25 steps as the ITPMS app, measured by Klaus on a lab power supply.
+- Helmet HUD with a MotoEye: the camera screens no longer cut a DVR clip, and the live picture comes back by itself after the recording stops (checked by Josh).
 - Faster start (0.28.0): the first screen comes up sooner (Flic buttons and the voice get ready just after it, not before).
 - Watches (0.28.0): a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format. Not on the Instinct, whose lens window covers that space.
 - Amazfit 0.1.4 (Zepp store): carries the Clock, which the store's 0.1.3 lacked. In Zepp's review.
