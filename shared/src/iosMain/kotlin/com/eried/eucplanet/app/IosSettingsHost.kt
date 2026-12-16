@@ -164,6 +164,10 @@ internal object IosSettingsHost : SettingsHost {
     override fun flicViewModel(): FlicViewModel = rememberViewModel { FlicViewModel(IosAppGraph.settings, IosFlic) }
 
     @Composable
+    override fun bluetoothDevicesViewModel(): com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel =
+        rememberViewModel { IosAppGraph.bluetoothDevicesViewModel() }
+
+    @Composable
     override fun NavigatorSettings(
         settings: AppSettings,
         viewModel: SettingsViewModel,

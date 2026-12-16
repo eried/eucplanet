@@ -603,6 +603,30 @@ object IosAppGraph {
         wheelAdapter = adapter,
     )
 
+    /** The "in range" scan of Bluetooth devices, made once like Android's single. */
+    val nearbyBluetooth: com.eried.eucplanet.ble.IosNearbyBluetooth by lazy {
+        com.eried.eucplanet.ble.IosNearbyBluetooth()
+    }
+
+    /** Bluetooth devices in Advanced, as Koin's viewModelOf builds it on Android. */
+    fun bluetoothDevicesViewModel(): com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel =
+        com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel(
+            settingsRepository = settings,
+            wheelLink = link,
+            scanPlatform = IosScanPlatform(link),
+            tpms = tpms,
+            radar = radarLink,
+            gps = externalGpsLink,
+            engo = engoGlasses,
+            nearbyBluetooth = nearbyBluetooth,
+            wheelAdapter = adapter,
+            radarRepository = radar,
+            gpsRepository = externalGps,
+            flicPairing = IosFlic,
+            tripDao = database.tripDao(),
+            wheelProfileDao = database.wheelProfileDao(),
+        )
+
     suspend fun seed() {
         settingsStore.seedDefaultsIfAbsent()
         importLegacyAlarms()

@@ -189,7 +189,7 @@ fun MainViewController(): UIViewController {
                 }
                 val navHost = remember { IosAppNavHost(autoNav = autoNav, navHook = navHook, studioCapture = studioCapture, studioSheet = studioSheet) }
                 // SIMCTL_CHILD_EUC_SCREEN opens a screen over the dashboard: scan, settings,
-                // flic, trips, trip, trip:<id>, tripmeter, metric:<key>, charging,
+                // flic, bluetooth, trips, trip, trip:<id>, tripmeter, metric:<key>, charging,
                 // charging:details, route, studio, studio:<trip id>. "metric:VOLTAGE"
                 // takes the dashboard's route argument.
                 LaunchedEffect(Unit) {
@@ -351,6 +351,7 @@ private fun launchRoute(hook: String, settingsTab: Int): String? {
         "scan" -> Screen.Scan.route
         "settings" -> Screen.Settings.createRoute(settingsTab)
         "flic" -> Screen.Flic.route
+        "bluetooth" -> Screen.BluetoothDevices.route
         "trips" -> Screen.Recording.route
         "trip" -> Screen.TripDetail.createRoute(arg.toLongOrNull() ?: Screen.TripDetail.NEWEST)
         "tripmeter" -> Screen.TripMeterDetail.route
