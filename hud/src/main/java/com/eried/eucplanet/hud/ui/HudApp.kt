@@ -101,6 +101,18 @@ fun HudApp(
     )
 
     MaterialTheme(colorScheme = colors) {
+        // The MotoEye recorder records sound, so the count of audio
+        // recordings tells a clip from an idle MotoEye (Josh: 3 during a
+        // clip, 2 after the stop). Counted on every screen, so a clip that
+        // runs while the rider is on the map still sets the clip level.
+        val micCtx = LocalContext.current
+        LaunchedEffect(Unit) {
+            val audio = micCtx.getSystemService(android.media.AudioManager::class.java) ?: return@LaunchedEffect
+            while (true) {
+                controller.onMicCount(runCatching { audio.activeRecordingConfigurations.size }.getOrDefault(-1))
+                kotlinx.coroutines.delay(1_000)
+            }
+        }
         // Disconnect-state machine, computed at the top of the screen so
         // the wall clock (rendered later) can know to skip when the
         // disconnect badge is about to take its corner.
@@ -172,6 +184,7 @@ fun HudApp(
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
+                                cameraRecording = controller.cameraRecording,
                                 cameraDiag = controller.cameraDiag,
                                 onCameraTaken = { controller.handOffCamera() },
                                 onOtherAppCamera = controller::onOtherAppCamera
@@ -189,6 +202,7 @@ fun HudApp(
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
+                                cameraRecording = controller.cameraRecording,
                                 cameraDiag = controller.cameraDiag,
                                 onCameraTaken = { controller.handOffCamera() },
                                 onOtherAppCamera = controller::onOtherAppCamera
