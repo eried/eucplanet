@@ -301,6 +301,9 @@ class TpmsScanner(
     }
 
     private fun record(result: TpmsAdvert) {
+        // The watch listens by family as well as by address (TpmsFamilies),
+        // so it hears strangers' caps too. Those are none of its business.
+        if (monitoring && tpms.sensors.value.none { it.address == result.address }) return
         val manu = HashMap<Int, String>()
         var decoded: Float? = null
         var isKnownSensor = false

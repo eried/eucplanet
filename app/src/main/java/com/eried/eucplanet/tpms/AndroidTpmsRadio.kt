@@ -11,6 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.ParcelUuid
 import androidx.core.content.ContextCompat
 import com.eried.eucplanet.diagnostics.DiagnosticsLogger
 
@@ -64,8 +65,13 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
             .build()
         // An address the builder refuses drops the filter, so the scan hears
         // everything rather than nothing.
+        //
+        // Each cap's family ids ride along with its address. The address
+        // filter means a public address, Wicarlink caps use a random one, and
+        // the chip can then drop every packet; the content filter does not
+        // care which kind of address sent it.
         val filters = addresses?.let { list ->
-            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } }
+            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } + familyFilters() }
                 .onFailure { DiagnosticsLogger.note("TPMS filter refused (${it.message}), listening to everything") }
                 .getOrNull()
         }
@@ -77,6 +83,15 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
             throw e
         }
     }
+
+    /** One filter per cap family: its manufacturer id, any payload, or its service. */
+    private fun familyFilters(): List<ScanFilter> =
+        TpmsFamilies.companyIds.map { ScanFilter.Builder().setManufacturerData(it, ByteArray(0)).build() } +
+            TpmsFamilies.serviceUuids16.map {
+                ScanFilter.Builder()
+                    .setServiceUuid(ParcelUuid.fromString("0000$it-0000-1000-8000-00805f9b34fb"))
+                    .build()
+            }
 
     @SuppressLint("MissingPermission")
     override fun stopScan(listener: TpmsRadio.Listener) {

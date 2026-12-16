@@ -10,6 +10,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - NOSFET Xeno uses the wheel's settings command when you save a speed alarm.
 - Veteran wheels with a plain name (LK13709): a NOSFET now shows as NOSFET, not LeaperKim, on the dashboard and in trip files, and every such wheel knows its cell count for the battery estimate.
 - The NOSFET Page 8 settings parser now handles both frame lengths and keeps the alarm threshold and transport state the wheel reports.
+- Tyre sensors: the background scan also listens for a paired cap by its family, not only its address, so a Wicarlink cap should keep updating during a ride with the wheel connected.
+- Tyre sensors: each cap's last reading is kept when the app closes, so pressure, temperature and battery show (and the voice reports them) at once after a restart, for up to an hour.
 - Tyre sensors: Service Mode now records when the cap scan starts, stops or fails, and where it stands the moment Service Mode turns on, to find why a cap reading can take minutes to appear or freeze on a ride.
 - Tyre sensors: the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real cap.
 - iPhone: the BR caps and the cap battery work there too, and BR caps keep reading with the app in the background (Wicarlink and ZEEPIN caps only while it is open, as iOS needs a service to scan for behind the app).
@@ -64,7 +66,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Bluetooth manager:** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
 - **NOSFET Apex, Aero, Aeon or Xeno:** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
 - **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
-- **Tyre cap owners whose reading is slow or frozen:** turn on Service Mode, wait for the cap reading, roll the wheel a little, ride a few minutes connected, then send the diagnostics file.
+- **Tyre cap owners whose reading froze during a ride:** turn on Service Mode and ride 10 minutes with the wheel connected: do pressure and temperature keep changing? Send the diagnostics file either way. Then close and reopen the app: is the last reading there straight away?
 - **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
 - **BR cap with an iPhone:** pair it, lock the phone and ride a few minutes: does the pressure keep moving? Does the cap row show volts with a percent?
 - **BR and ZEEPIN cap owners:** does the battery percent on the cap row match the cap's own app? Say the app and both numbers.

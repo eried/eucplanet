@@ -44,9 +44,10 @@ interface TpmsRadio {
      *
      * [lowPower] is the background monitor (a balanced mode that still
      * catches a cap's short burst); false is the rider's search, at full
-     * duty. [addresses] limits the scan to those devices; when null, or when
-     * the platform refuses one of them, the scan hears everything. Throws when
-     * the scan cannot start.
+     * duty. [addresses] limits the scan to those devices, plus anything
+     * carrying one of the [TpmsFamilies] ids; when null, or when the platform
+     * refuses one of them, the scan hears everything. Throws when the scan
+     * cannot start.
      */
     fun startScan(listener: Listener, lowPower: Boolean, addresses: List<String>?)
 
@@ -55,4 +56,21 @@ interface TpmsRadio {
 
     /** Calls [onChange] with false when Bluetooth turns (or is turning) off, true when it is back on. */
     fun watchBluetooth(onChange: (Boolean) -> Unit)
+}
+
+/**
+ * What every cap family the app decodes puts in its advert, so the background
+ * scan can listen for a paired cap by content as well as by address.
+ *
+ * An address alone missed a Wicarlink cap for a whole ride. Android's address
+ * filter means a public address, these caps use a random one, and the phone's
+ * Bluetooth chip can drop the packet before the app sees it. The scanner still
+ * ignores every cap that is not paired.
+ */
+object TpmsFamilies {
+    /** Manufacturer ids: Wicarlink / LY and Zeepin. */
+    val companyIds: List<Int> = listOf(LyTpmsDecoder.COMPANY_ID, ZeepinTpmsDecoder.COMPANY_ID)
+
+    /** 16-bit advertised services, as four hex digits: the "BR" caps. */
+    val serviceUuids16: List<String> = listOf(PechamTpmsDecoder.SERVICE)
 }
