@@ -174,6 +174,12 @@ class SettingsViewModel(
         watches.pingWatchesToWake()
     }
 
+    /** Whether the Garmin watches are picked by hand here (the iPhone). */
+    val garminPickable: Boolean get() = watches.garminPickable
+
+    /** Opens Garmin Connect to pick the watches. */
+    fun pickGarminWatches() = watches.pickGarminWatches()
+
     val autoLightsSuspended: StateFlow<Boolean> = automationManager.autoLightsSuspended
     val autoLockSuspended: StateFlow<Boolean> = automationManager.autoLockSuspended
 

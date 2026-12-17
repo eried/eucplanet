@@ -472,6 +472,7 @@
     <string name="watch_paired_none_desc_ios">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Apple Watch alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Vybrať hodinky Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktívne</string>

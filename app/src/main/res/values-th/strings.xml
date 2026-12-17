@@ -446,6 +446,7 @@
     <string name="watch_paired_none_desc_ios">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Apple Watch หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">เลือกนาฬิกา Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ใช้งานอยู่</string>

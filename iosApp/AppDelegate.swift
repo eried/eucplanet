@@ -8,6 +8,8 @@ import AppIntents
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private let flic = FlicBridge()
+    /// Also SceneDelegate's, for Garmin Connect's answer to the watch selection.
+    static let garmin = GarminBridge()
     private let location = LocationBridge()
     private let qrCamera = QrScannerBridge()
     // EUC_HEADLESS: no screen until its timer, whatever the app's state.
@@ -37,6 +39,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         IosFlic.shared.sdk = flic
         IosCrews.shared.camera = qrCamera
         flic.start()
+        // Starts Garmin's SDK only when a watch was picked before.
+        AppDelegate.garmin.start()
         // The services start here, before any screen: iOS relaunches the app
         // in the background, with no screen, when a wheel (or radar, or GPS
         // box) it was linked to talks after the system ended it for memory

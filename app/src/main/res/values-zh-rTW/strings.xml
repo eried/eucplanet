@@ -484,6 +484,7 @@
     <string name="watch_paired_none_desc_ios">在 Apple Watch 或 Amazfit 手錶上安裝 EUC Planet 手錶版應用程式，即可在這裡收到錶盤。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">選擇 Garmin 手錶</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">即時</string>

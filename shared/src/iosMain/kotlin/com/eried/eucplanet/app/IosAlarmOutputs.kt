@@ -37,5 +37,6 @@ internal object IosAlarmOutputs : AlarmOutputs {
     override fun vibrateWatch(durationMs: Int) {
         IosWatchBridge.vibrate(durationMs)
         IosAmazfit.vibrate(durationMs)
+        IosGarmin.vibrate(durationMs)
     }
 }

@@ -60,6 +60,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // from the site's "Open in EUC Planet".
     private func handle(_ contexts: Set<UIOpenURLContext>) {
         for context in contexts {
+            // Garmin Connect returning with the picked watches.
+            if AppDelegate.garmin.handle(context.url) { continue }
             let url = context.url.absoluteString
             _ = IosWeatherWidgets.shared.handleUrl(url: url)
                 || IosCrews.shared.handleUrl(url: url)

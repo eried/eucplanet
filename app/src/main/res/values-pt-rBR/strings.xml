@@ -484,6 +484,7 @@
     <string name="watch_paired_none_desc_ios">Instale o app complementar EUC Planet em um relógio Apple Watch ou Amazfit para começar a receber o mostrador aqui.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Escolher relógio Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Ao vivo</string>

@@ -1719,6 +1719,7 @@
     <string name="watch_paired_none_desc_ios">Installer EUC Planet-følgeappen på en Apple Watch- eller Amazfit-klokke, så dukker den opp her.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Velg Garmin-klokke</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktiv</string>

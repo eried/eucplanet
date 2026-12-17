@@ -1738,6 +1738,7 @@
     <string name="watch_paired_none_desc_ios">Installa l\'app companion EUC Planet su un orologio Apple Watch o Amazfit per iniziare a ricevere il quadrante qui.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Scegli orologio Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>

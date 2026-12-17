@@ -472,6 +472,7 @@
     <string name="watch_paired_none_desc_ios">Инсталирайте приложението EUC Planet на Apple Watch или часовник Amazfit, за да започнете да получавате данни тук.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Избор на часовник Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Активен</string>

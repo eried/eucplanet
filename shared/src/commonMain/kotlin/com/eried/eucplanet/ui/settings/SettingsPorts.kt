@@ -106,6 +106,10 @@ interface WatchLinks {
     val appleWatches: StateFlow<List<String>> get() = NO_APPLE_WATCH
     /** Wakes the watch app on every transport that can. */
     fun pingWatchesToWake()
+    /** True where the rider picks the Garmin watches by hand (the iPhone, through Garmin Connect). */
+    val garminPickable: Boolean get() = false
+    /** Opens Garmin Connect to pick the watches, where [garminPickable]. */
+    fun pickGarminWatches() = Unit
 }
 
 private val NO_APPLE_WATCH: StateFlow<List<String>> = MutableStateFlow(emptyList())
