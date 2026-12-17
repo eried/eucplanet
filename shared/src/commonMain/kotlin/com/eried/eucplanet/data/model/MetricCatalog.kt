@@ -315,6 +315,15 @@ object MetricCatalog {
             accent = AccentGreen,
             sparkline = SparklineStyle.AREA
         ),
+        MetricSpec(
+            key = "TIRE_TEMP",
+            labelRes = Res.string.metric_chip_tire_temp,
+            descriptionRes = Res.string.metric_desc_tire_temp,
+            accent = AccentOrange,
+            // Read beside the pressure, so tracked the same way.
+            sparkline = SparklineStyle.SMOOTH_LINE,
+            supportsStats = true
+        ),
 
         // ---- Derived trip aggregates ----
         MetricSpec(

@@ -47,6 +47,8 @@ val VOICE_READS: List<Pair<String, Boolean>> = listOf(
     "EXTERNAL_GPS_BATTERY" to true,
     // -1 while no tyre cap says.
     "TPMS_BATTERY" to true,
+    // NaN while no tyre cap says.
+    "TIRE_TEMP" to true,
 )
 
 /**

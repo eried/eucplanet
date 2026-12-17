@@ -87,7 +87,9 @@ val KNOWN_DASHBOARD_METRICS = listOf(
     // per-slot restore indices don't shift.
     "TIRE_PRESSURE",
     // The tyre cap's battery, appended for the same reason.
-    "TPMS_BATTERY"
+    "TPMS_BATTERY",
+    // The tyre cap's temperature, appended for the same reason.
+    "TIRE_TEMP"
 )
 
 /**

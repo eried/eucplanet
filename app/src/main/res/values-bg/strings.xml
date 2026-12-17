@@ -249,6 +249,9 @@
     <string name="metric_chip_tpms_battery_tile">Бат. гума</string>
     <string name="metric_desc_tire_pressure">Налягане в гумата от ваш сензор или от такъв, чиито данни предава моноколелото.</string>
     <string name="metric_desc_tpms_battery">Батерията на датчика за налягане в гумата, за да смените елемента, преди да замлъкне.</string>
+    <string name="metric_chip_tire_temp">Температура на гумата</string>
+    <string name="metric_chip_tire_temp_tile">Темп. гума</string>
+    <string name="metric_desc_tire_temp">Температура от сензора за налягане в гумата. По-студена гума показва по-ниско налягане, без да губи въздух.</string>
     <string name="metric_chip_trip_time">Време на пътуване</string>
     <string name="metric_chip_trip_max_speed">Макс. пътуване</string>
     <string name="metric_chip_avg_trip_speed">Ср. скорост</string>
@@ -2938,7 +2941,6 @@
     <string name="bt_devices_manual">Ръчно</string>
     <string name="bt_devices_in_range">В обхват</string>
     <string name="bt_devices_away">Извън обхват</string>
-    <string name="bt_devices_tire_sensor">Сензор за гума</string>
     <string name="bt_devices_glasses">Очила</string>
     <string name="bt_devices_forget_title">Да се забрави ли това устройство?</string>
     <string name="bt_devices_last_connected">Последна връзка</string>

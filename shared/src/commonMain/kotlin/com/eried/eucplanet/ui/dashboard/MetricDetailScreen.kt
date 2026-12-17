@@ -379,7 +379,7 @@ private fun MetricDetailBody(
     // metres in the header, chart, and stat pills while the tile showed the
     // converted value. Convert by family, mirroring formatMetricStatValue.
     val isTempMetric = legacyType == MetricType.TEMPERATURE ||
-        key == "MOTOR_TEMP" || key == "CONTROLLER_TEMP" || key == "BATTERY_TEMP"
+        key == "MOTOR_TEMP" || key == "CONTROLLER_TEMP" || key == "BATTERY_TEMP" || key == "TIRE_TEMP"
     val isSpeedMetric = legacyType == MetricType.SPEED ||
         key == "GPS_SPEED" || key == "DYN_SPEED_LIMIT"
     // Altitude / GPS accuracy are stored in metres; feet for imperial riders.
@@ -388,8 +388,9 @@ private fun MetricDetailBody(
     // value comes from the latest history sample, not rawCurrentValueFor.
     val isSourceDerived = key == "GPS_SPEED" || key == "GPS_ALTITUDE" ||
         key == "GPS_ACCURACY" || key == "PHONE_BATTERY" || key == "EXTERNAL_GPS_BATTERY" ||
-        // -1 while no cap says; the latest sample is the honest number.
-        key == "TPMS_BATTERY"
+        // -1 (battery) or NaN (temperature) while no cap says; the latest
+        // sample is the honest number.
+        key == "TPMS_BATTERY" || key == "TIRE_TEMP"
 
     fun convert(v: Float): Float = when {
         isTempMetric -> com.eried.eucplanet.util.Units.temperature(v, tempUnit)

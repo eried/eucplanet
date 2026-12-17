@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat. opony</string>
     <string name="metric_desc_tire_pressure">Ciśnienie w oponie z Twojego czujnika lub przekazane przez koło.</string>
     <string name="metric_desc_tpms_battery">Bateria czujnika ciśnienia w oponie, aby wymienić ogniwo, zanim czujnik ucichnie.</string>
+    <string name="metric_chip_tire_temp">Temperatura opony</string>
+    <string name="metric_chip_tire_temp_tile">Temp. opony</string>
+    <string name="metric_desc_tire_temp">Temperatura z czujnika ciśnienia w oponie. Zimniejsza opona pokazuje niższe ciśnienie, choć nie traci powietrza.</string>
     <string name="studio_metric_tire_pressure">Ciśnienie w oponie</string>
     <string name="studio_metric_tpms_battery">Bateria czujnika opony</string>
     <string name="metric_chip_trip_time">Czas przejazdu</string>
@@ -2983,7 +2986,6 @@
     <string name="bt_devices_manual">Ręcznie</string>
     <string name="bt_devices_in_range">W zasięgu</string>
     <string name="bt_devices_away">Poza zasięgiem</string>
-    <string name="bt_devices_tire_sensor">Czujnik opony</string>
     <string name="bt_devices_glasses">Okulary</string>
     <string name="bt_devices_forget_title">Zapomnieć to urządzenie?</string>
     <string name="bt_devices_last_connected">Ostatnie połączenie</string>

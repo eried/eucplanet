@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat anvelopă</string>
     <string name="metric_desc_tire_pressure">Presiunea în anvelopă, citită de la senzorul tău sau transmisă de monociclu.</string>
     <string name="metric_desc_tpms_battery">Bateria senzorului de presiune din anvelopă, ca să o schimbați înainte să tacă.</string>
+    <string name="metric_chip_tire_temp">Temperatura anvelopei</string>
+    <string name="metric_chip_tire_temp_tile">Temp. anvelopă</string>
+    <string name="metric_desc_tire_temp">Temperatura de la senzorul de presiune al anvelopei. O anvelopă mai rece arată o presiune mai mică fără să piardă aer.</string>
     <string name="metric_chip_trip_time">Durata cursei</string>
     <string name="metric_chip_trip_max_speed">Maximul cursei</string>
     <string name="metric_chip_avg_trip_speed">Viteză medie</string>
@@ -2783,7 +2786,6 @@
     <string name="bt_devices_manual">Manual</string>
     <string name="bt_devices_in_range">În raza</string>
     <string name="bt_devices_away">În afara razei</string>
-    <string name="bt_devices_tire_sensor">Senzor anvelopă</string>
     <string name="bt_devices_glasses">Ochelari</string>
     <string name="bt_devices_forget_title">Uiți acest dispozitiv?</string>
     <string name="bt_devices_last_connected">Ultima conectare</string>

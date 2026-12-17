@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">타이어 배터리</string>
     <string name="metric_desc_tire_pressure">직접 연결한 센서나 휠이 중계하는 센서의 타이어 공기압입니다.</string>
     <string name="metric_desc_tpms_battery">타이어 공기압 센서의 배터리. 꺼지기 전에 교체할 수 있습니다.</string>
+    <string name="metric_chip_tire_temp">타이어 온도</string>
+    <string name="metric_chip_tire_temp_tile">타이어 온도</string>
+    <string name="metric_desc_tire_temp">타이어 공기압 센서가 측정한 온도. 타이어가 차가워지면 공기가 빠지지 않아도 공기압이 낮게 표시됩니다.</string>
     <string name="studio_metric_tire_pressure">타이어 공기압</string>
     <string name="studio_metric_tpms_battery">타이어 센서 배터리</string>
     <string name="metric_chip_trip_time">트립 시간</string>
@@ -2970,7 +2973,6 @@
     <string name="bt_devices_manual">수동</string>
     <string name="bt_devices_in_range">범위 내</string>
     <string name="bt_devices_away">범위 밖</string>
-    <string name="bt_devices_tire_sensor">타이어 센서</string>
     <string name="bt_devices_glasses">글래스</string>
     <string name="bt_devices_forget_title">이 기기를 삭제할까요?</string>
     <string name="bt_devices_last_connected">마지막 연결</string>

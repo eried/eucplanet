@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat pneu</string>
     <string name="metric_desc_tire_pressure">Tlak v pneumatice z vlastního senzoru nebo z toho, který přeposílá monokolo.</string>
     <string name="metric_desc_tpms_battery">Baterie snímače tlaku v pneumatice, abyste článek vyměnili dřív, než ztichne.</string>
+    <string name="metric_chip_tire_temp">Teplota pneumatiky</string>
+    <string name="metric_chip_tire_temp_tile">Tepl. pneu</string>
+    <string name="metric_desc_tire_temp">Teplota ze snímače tlaku v pneumatice. Chladnější pneumatika ukazuje nižší tlak, i když neztrácí vzduch.</string>
     <string name="metric_chip_trip_time">Čas jízdy</string>
     <string name="metric_chip_trip_max_speed">Max jízdy</string>
     <string name="metric_chip_avg_trip_speed">Prům. rychlost</string>
@@ -2787,7 +2790,6 @@
     <string name="bt_devices_manual">Ručně</string>
     <string name="bt_devices_in_range">V dosahu</string>
     <string name="bt_devices_away">Mimo dosah</string>
-    <string name="bt_devices_tire_sensor">Senzor pneumatiky</string>
     <string name="bt_devices_glasses">Brýle</string>
     <string name="bt_devices_forget_title">Zapomenout toto zařízení?</string>
     <string name="bt_devices_last_connected">Naposledy připojeno</string>

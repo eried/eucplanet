@@ -44,7 +44,7 @@ object MetricValueFormat {
     "BATTERY_1", "BATTERY_2", "PHONE_BATTERY", "EXTERNAL_GPS_BATTERY", "TPMS_BATTERY" -> "%.0f%%".format(raw)
     // Temp buffers store raw °C; convert to the rider's unit like the tile.
     // Round (not toInt) and carry the °C/°F label so it reads like the tile.
-    "TEMPERATURE", "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP" ->
+    "TEMPERATURE", "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP", "TIRE_TEMP" ->
         "%.0f%s".format(com.eried.eucplanet.util.Units.temperature(raw, tempUnit), tempUnitLabel)
     "VOLTAGE" -> "%.1fV".format(raw)
     "CURRENT", "DYN_CURRENT_LIMIT" -> "%.1fA".format(raw)

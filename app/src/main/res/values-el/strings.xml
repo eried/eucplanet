@@ -240,6 +240,9 @@
     <string name="metric_chip_tpms_battery_tile">Μπατ ελαστ.</string>
     <string name="metric_desc_tire_pressure">Πίεση ελαστικού από δικό σας αισθητήρα ή από αισθητήρα που μεταδίδει το μονότροχο.</string>
     <string name="metric_desc_tpms_battery">Η μπαταρία του αισθητήρα πίεσης ελαστικού, για να την αλλάξετε πριν σωπάσει.</string>
+    <string name="metric_chip_tire_temp">Θερμοκρασία ελαστικού</string>
+    <string name="metric_chip_tire_temp_tile">Θερμ. ελαστ.</string>
+    <string name="metric_desc_tire_temp">Θερμοκρασία από τον αισθητήρα πίεσης του ελαστικού. Ένα πιο κρύο ελαστικό δείχνει χαμηλότερη πίεση χωρίς να χάνει αέρα.</string>
     <string name="metric_chip_trip_time">Χρόνος διαδρομής</string>
     <string name="metric_chip_trip_max_speed">Μέγιστη διαδρομής</string>
     <string name="metric_chip_avg_trip_speed">Μέση ταχύτητα</string>
@@ -2856,7 +2859,6 @@
     <string name="bt_devices_manual">Χειροκίνητο</string>
     <string name="bt_devices_in_range">Εντός εμβέλειας</string>
     <string name="bt_devices_away">Εκτός εμβέλειας</string>
-    <string name="bt_devices_tire_sensor">Αισθητήρας ελαστικού</string>
     <string name="bt_devices_glasses">Γυαλιά</string>
     <string name="bt_devices_forget_title">Να ξεχαστεί αυτή η συσκευή;</string>
     <string name="bt_devices_last_connected">Τελευταία σύνδεση</string>

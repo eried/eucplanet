@@ -1547,6 +1547,9 @@
     <string name="metric_chip_tpms_battery_tile">胎压电量</string>
     <string name="metric_desc_tire_pressure">胎压数据，来自你自己的传感器或由独轮车转发。</string>
     <string name="metric_desc_tpms_battery">胎压传感器的电量，在它停止发送前更换电池。</string>
+    <string name="metric_chip_tire_temp">胎温</string>
+    <string name="metric_chip_tire_temp_tile">胎温</string>
+    <string name="metric_desc_tire_temp">胎压传感器测得的温度。轮胎变冷时，即使没有漏气，胎压也会显示较低。</string>
     <string name="studio_metric_tire_pressure">胎压</string>
     <string name="studio_metric_tpms_battery">胎压传感器电量</string>
     <string name="metric_chip_bt_rssi">蓝牙信号</string>
@@ -2837,7 +2840,6 @@
     <string name="bt_devices_manual">手动</string>
     <string name="bt_devices_in_range">在范围内</string>
     <string name="bt_devices_away">不在范围内</string>
-    <string name="bt_devices_tire_sensor">胎压传感器</string>
     <string name="bt_devices_glasses">眼镜</string>
     <string name="bt_devices_forget_title">要移除此设备吗？</string>
     <string name="bt_devices_last_connected">上次连接</string>

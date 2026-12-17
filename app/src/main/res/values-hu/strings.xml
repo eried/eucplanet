@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Gumi elem</string>
     <string name="metric_desc_tire_pressure">Guminyomás a saját érzékelődből, vagy abból, amit az egykerekű továbbít.</string>
     <string name="metric_desc_tpms_battery">A guminyomás-érzékelő eleme, hogy kicseréld, mielőtt elhallgat.</string>
+    <string name="metric_chip_tire_temp">Gumi hőmérséklete</string>
+    <string name="metric_chip_tire_temp_tile">Gumi hőm.</string>
+    <string name="metric_desc_tire_temp">A guminyomás-érzékelő által mért hőmérséklet. A hidegebb gumi kisebb nyomást mutat levegővesztés nélkül.</string>
     <string name="metric_chip_trip_time">Menetidő</string>
     <string name="metric_chip_trip_max_speed">Menet maximuma</string>
     <string name="metric_chip_avg_trip_speed">Átlagsebesség</string>
@@ -2779,7 +2782,6 @@
     <string name="bt_devices_manual">Kézi</string>
     <string name="bt_devices_in_range">Hatótávon belül</string>
     <string name="bt_devices_away">Hatótávon kívül</string>
-    <string name="bt_devices_tire_sensor">Gumiszenzor</string>
     <string name="bt_devices_glasses">Szemüveg</string>
     <string name="bt_devices_forget_title">Elfelejted ezt az eszközt?</string>
     <string name="bt_devices_last_connected">Utoljára csatlakozva</string>

@@ -32,6 +32,21 @@ class BuildBtDevicesTest {
         assertEquals(WheelFamily.INMOTION_V2, d.wheels[2].protocol)
     }
 
+    @Test fun `a wheel whose trips name its model shows the model, then the protocol`() {
+        val d = buildBtDevices(
+            AppSettings(bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(
+                knownWheels = listOf(KnownWheel("AA:06", "V6-70040773"), KnownWheel("AA:07", "V14-1")))),
+            BtLinks(), emptySet(), "Cap", "Radar", "GPS", "Glasses",
+            models = mapOf("AA:06" to "InMotion V6"),
+        )
+        assertEquals(listOf("InMotion V6 · InMotion V11+", "InMotion V11+"), d.wheels.map { it.detail })
+    }
+
+    @Test fun `caps are named by the id their own app shows, not the shared address tail`() {
+        val s = AppSettings(tpms = TpmsSettings(pairedAddresses = listOf("31:8E:AB:11:11:11", "31:8E:E8:11:11:11")))
+        assertEquals(listOf("Cap (318EAB)", "Cap (318EE8)"), build(s).tyreSensors.map { it.name })
+    }
+
     @Test fun `a rider from before the list still sees their last wheel`() {
         val d = build(AppSettings(lastDeviceAddress = "AA:09", lastDeviceName = "Sherman"))
         assertEquals(listOf("Sherman"), d.wheels.map { it.name })

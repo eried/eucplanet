@@ -55,7 +55,7 @@ import com.eried.eucplanet.resources.action_cancel
 import com.eried.eucplanet.resources.bt_devices_in_range
 import com.eried.eucplanet.resources.bt_devices_manual
 import com.eried.eucplanet.resources.bt_devices_others
-import com.eried.eucplanet.resources.bt_devices_tire_sensor
+import com.eried.eucplanet.resources.tpms_family_ly
 import com.eried.eucplanet.resources.bt_devices_wheels
 import com.eried.eucplanet.resources.connection_connected
 import com.eried.eucplanet.resources.lockdown_connect
@@ -102,16 +102,18 @@ fun BluetoothDevicesSection(viewModel: BluetoothDevicesViewModel, onAddWheel: ()
     val settings by viewModel.settings.collectAsState()
     val links by viewModel.links.collectAsState()
     val nearby by viewModel.nearby.collectAsState()
+    val models by viewModel.wheelModels.collectAsState()
     DisposableEffect(viewModel) {
         viewModel.startNearby()
         onDispose { viewModel.stopNearby() }
     }
     val devices = buildBtDevices(
         settings, links, nearby,
-        tyreSensorLabel = stringResource(Res.string.bt_devices_tire_sensor),
+        capFamily = stringResource(Res.string.tpms_family_ly),
         radarLabel = stringResource(Res.string.studio_element_radar),
         gpsLabel = stringResource(Res.string.trip_chart_legend_gps),
         glassesLabel = stringResource(Res.string.bt_devices_glasses),
+        models = models,
     )
     // Forget always asks first: a forgotten wheel loses its protocol, a cap or button its pairing.
     var forgetting by remember { mutableStateOf<BtRow?>(null) }

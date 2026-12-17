@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">胎壓電池</string>
     <string name="metric_desc_tire_pressure">胎壓數值，來自你自己的感測器，或由獨輪車轉傳。</string>
     <string name="metric_desc_tpms_battery">胎壓感測器的電池，在它停止發送前更換。</string>
+    <string name="metric_chip_tire_temp">胎溫</string>
+    <string name="metric_chip_tire_temp_tile">胎溫</string>
+    <string name="metric_desc_tire_temp">胎壓感測器量到的溫度。輪胎變冷時，即使沒有漏氣，胎壓也會顯示較低。</string>
     <string name="studio_metric_tire_pressure">胎壓</string>
     <string name="studio_metric_tpms_battery">胎壓感測器電池</string>
     <string name="metric_chip_trip_time">行程時間</string>
@@ -2970,7 +2973,6 @@
     <string name="bt_devices_manual">手動</string>
     <string name="bt_devices_in_range">在範圍內</string>
     <string name="bt_devices_away">不在範圍內</string>
-    <string name="bt_devices_tire_sensor">胎壓感測器</string>
     <string name="bt_devices_glasses">眼鏡</string>
     <string name="bt_devices_forget_title">要移除這部裝置嗎？</string>
     <string name="bt_devices_last_connected">上次連線</string>
