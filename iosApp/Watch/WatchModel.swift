@@ -32,8 +32,17 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     /// SIMCTL_CHILD_EUC_WATCH_NAV="angle|instruction|distance" (or "arrived|text")
     /// shows that turn cue as if the phone sent it, for scripted runs on the
     /// watch simulator, where the phone link comes and goes. Never on a watch.
+    /// SIMCTL_CHILD_EUC_WATCH_STATE='{"c":true,"s":27.4,...}' (WatchWire keys, the
+    /// phone's own snapshot format) shows that snapshot as if the phone sent
+    /// it, for the store screenshots when the simulator's phone link is down.
     private func scriptedSnapshot() {
         #if targetEnvironment(simulator)
+        if let json = ProcessInfo.processInfo.environment["EUC_WATCH_STATE"],
+           let data = json.data(using: .utf8),
+           let snap = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            state = state.merging(snap) { _, new in new }
+            lastUpdate = Date()
+        }
         guard let nav = ProcessInfo.processInfo.environment["EUC_WATCH_NAV"] else { return }
         let parts = nav.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         let arrived = parts.first == "arrived"

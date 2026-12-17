@@ -224,6 +224,13 @@ object IosAppStart {
                 IosTrips.stopRecording()
             }
         }
+        // SIMCTL_CHILD_EUC_IMPORT=/path/trip.csv imports that file as the trip
+        // list's Import does, for scripted runs (the store screenshots' ride):
+        // the simulator's Files picker does not list a file copied in from the Mac.
+        (NSProcessInfo.processInfo.environment["EUC_IMPORT"] as? String)?.let { path ->
+            val uri = platform.Foundation.NSURL.fileURLWithPath(path).absoluteString ?: return@let
+            IosAppGraph.recordingViewModel().importTrips(uri) { n -> Log.i("IosAppStart", "EUC_IMPORT: $n trip(s) from $path") }
+        }
         // SIMCTL_CHILD_EUC_ROUTE="59.9139,10.7522;59.9075,10.7602" plans those
         // stops (lat,lon pairs) as the route builder's draft, as if the rider had
         // tapped them, for scripted runs (with EUC_SCREEN=route).
