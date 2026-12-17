@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Reifen-Akku</string>
     <string name="metric_desc_tire_pressure">Reifendruck von deinem eigenen Sensor oder einem, den das Wheel weitergibt.</string>
     <string name="metric_desc_tpms_battery">Batterie deines Reifendrucksensors, damit du die Zelle wechselst, bevor er verstummt.</string>
+    <string name="metric_chip_tire_temp">Reifentemperatur</string>
+    <string name="metric_chip_tire_temp_tile">Reifentemp.</string>
+    <string name="metric_desc_tire_temp">Temperatur deines Reifendrucksensors. Ein kälterer Reifen zeigt weniger Druck, ohne Luft zu verlieren.</string>
     <string name="studio_metric_tire_pressure">Reifendruck</string>
     <string name="studio_metric_tpms_battery">Reifensensor-Akku</string>
     <string name="metric_chip_trip_time">Fahrtzeit</string>
@@ -2995,7 +2998,6 @@
     <string name="bt_devices_manual">Manuell</string>
     <string name="bt_devices_in_range">In Reichweite</string>
     <string name="bt_devices_away">Außer Reichweite</string>
-    <string name="bt_devices_tire_sensor">Reifensensor</string>
     <string name="bt_devices_glasses">Brille</string>
     <string name="bt_devices_forget_title">Dieses Gerät vergessen?</string>
     <string name="bt_devices_last_connected">Zuletzt verbunden</string>

@@ -145,13 +145,14 @@ class TpmsRepository(
     fun submitPairedTemp(address: String, celsius: Float?) {
         if (celsius == null) return
         mutate(address) { it.copy(tempC = celsius) }
+        republishExtras()
         persist()
     }
 
     fun submitPairedVolts(address: String, volts: Float?) {
         if (volts == null) return
         mutate(address) { it.copy(volts = volts, batteryPercent = TpmsBattery.percentOf(volts)) }
-        republishBattery()
+        republishExtras()
         persist()
     }
 
@@ -159,7 +160,7 @@ class TpmsRepository(
     fun submitPairedPercent(address: String, percent: Int?) {
         if (percent == null) return
         mutate(address) { it.copy(batteryPercent = percent) }
-        republishBattery()
+        republishExtras()
         persist()
     }
 
@@ -168,18 +169,20 @@ class TpmsRepository(
     }
 
     /**
-     * Puts the active cap's battery on the published reading.
+     * Puts the active cap's battery and temperature on the published reading.
      *
-     * The battery arrives just after the pressure in the same packet, so
-     * without this it would wait for the next pressure. Which sensor is
-     * active is not looked at again here; that stays [recompute]'s job.
+     * Both arrive just after the pressure in the same packet, so without this
+     * they would wait for the next pressure. Which sensor is active is not
+     * looked at again here; that stays [recompute]'s job.
      */
-    private fun republishBattery() {
+    private fun republishExtras() {
         val cur = _current.value ?: return
         val address = _activeAddress.value ?: return
         if (cur.source != TpmsSource.PAIRED) return
-        val pct = _sensors.value.firstOrNull { it.address == address }?.batteryPercent
-        if (pct != cur.batteryPercent) _current.value = cur.copy(batteryPercent = pct)
+        val s = _sensors.value.firstOrNull { it.address == address } ?: return
+        if (s.batteryPercent != cur.batteryPercent || s.tempC != cur.tempC) {
+            _current.value = cur.copy(batteryPercent = s.batteryPercent, tempC = s.tempC)
+        }
     }
 
     /** Convenience for the surfaces that only want a number; 0 when silent. */
@@ -280,7 +283,7 @@ class TpmsRepository(
             active.source == TpmsSource.WHEEL -> wheelReading
             active.address == null -> pairedReading
             else -> _sensors.value.firstOrNull { it.address == active.address }
-                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent) } }
+                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent, s.tempC) } }
         }
         _current.value = picked
         _pressureKpa.value = picked?.kpa ?: 0f

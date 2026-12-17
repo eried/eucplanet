@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat ban</string>
     <string name="metric_desc_tire_pressure">Tekanan ban dari sensor Anda sendiri atau yang diteruskan EUC.</string>
     <string name="metric_desc_tpms_battery">Baterai sensor tekanan ban, agar sel bisa diganti sebelum sensor berhenti mengirim.</string>
+    <string name="metric_chip_tire_temp">Suhu ban</string>
+    <string name="metric_chip_tire_temp_tile">Suhu ban</string>
+    <string name="metric_desc_tire_temp">Suhu dari sensor tekanan ban. Ban yang lebih dingin menunjukkan tekanan lebih rendah tanpa kehilangan udara.</string>
     <string name="metric_chip_trip_time">Waktu trip</string>
     <string name="metric_chip_trip_max_speed">Maks trip</string>
     <string name="metric_chip_avg_trip_speed">Kec. rata-rata</string>
@@ -2769,7 +2772,6 @@
     <string name="bt_devices_manual">Manual</string>
     <string name="bt_devices_in_range">Dalam jangkauan</string>
     <string name="bt_devices_away">Di luar jangkauan</string>
-    <string name="bt_devices_tire_sensor">Sensor ban</string>
     <string name="bt_devices_glasses">Kacamata</string>
     <string name="bt_devices_forget_title">Lupakan perangkat ini?</string>
     <string name="bt_devices_last_connected">Terakhir terhubung</string>

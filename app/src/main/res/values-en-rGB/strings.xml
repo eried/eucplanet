@@ -257,6 +257,9 @@
     <string name="metric_chip_tpms_battery_tile">Tyre battery</string>
     <string name="metric_desc_tire_pressure">Tyre pressure from your own sensor or one the wheel relays.</string>
     <string name="metric_desc_tpms_battery">Battery of your tyre pressure cap, so you can change the cell before it goes quiet.</string>
+    <string name="metric_chip_tire_temp">Tyre temperature</string>
+    <string name="metric_chip_tire_temp_tile">Tyre temp</string>
+    <string name="metric_desc_tire_temp">Temperature from your tyre pressure cap. A colder tyre reads lower pressure without losing air.</string>
     <string name="metric_chip_trip_time">Trip time</string>
     <string name="metric_chip_trip_max_speed">Trip max</string>
     <string name="metric_chip_avg_trip_speed">Avg speed</string>
@@ -2998,7 +3001,6 @@
     <string name="bt_devices_manual">Manual</string>
     <string name="bt_devices_in_range">In range</string>
     <string name="bt_devices_away">Not in range</string>
-    <string name="bt_devices_tire_sensor">Tyre sensor</string>
     <string name="bt_devices_glasses">Glasses</string>
     <string name="bt_devices_forget_title">Forget this device?</string>
     <string name="bt_devices_last_connected">Last connected</string>

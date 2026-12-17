@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">タイヤ電池</string>
     <string name="metric_desc_tire_pressure">自分のセンサー、またはホイールが中継するセンサーのタイヤ空気圧。</string>
     <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池。止まる前に交換できます。</string>
+    <string name="metric_chip_tire_temp">タイヤ温度</string>
+    <string name="metric_chip_tire_temp_tile">タイヤ温度</string>
+    <string name="metric_desc_tire_temp">タイヤ空気圧センサーが測る温度。タイヤが冷えると、空気が抜けていなくても空気圧は低く表示されます。</string>
     <string name="studio_metric_tire_pressure">タイヤ空気圧</string>
     <string name="studio_metric_tpms_battery">タイヤセンサー電池</string>
     <string name="metric_chip_trip_time">トリップ時間</string>
@@ -2972,7 +2975,6 @@
     <string name="bt_devices_manual">手動</string>
     <string name="bt_devices_in_range">圏内</string>
     <string name="bt_devices_away">圏外</string>
-    <string name="bt_devices_tire_sensor">タイヤセンサー</string>
     <string name="bt_devices_glasses">グラス</string>
     <string name="bt_devices_forget_title">このデバイスを削除しますか？</string>
     <string name="bt_devices_last_connected">最終接続</string>

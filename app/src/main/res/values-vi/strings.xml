@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">Pin lốp</string>
     <string name="metric_desc_tire_pressure">Áp suất lốp từ cảm biến riêng của bạn hoặc do xe chuyển tiếp.</string>
     <string name="metric_desc_tpms_battery">Pin của cảm biến áp suất lốp, để thay trước khi nó ngừng gửi.</string>
+    <string name="metric_chip_tire_temp">Nhiệt độ lốp</string>
+    <string name="metric_chip_tire_temp_tile">Nhiệt lốp</string>
+    <string name="metric_desc_tire_temp">Nhiệt độ từ cảm biến áp suất lốp. Lốp lạnh hơn sẽ hiện áp suất thấp hơn dù không mất hơi.</string>
     <string name="metric_chip_trip_time">Thời gian chuyến</string>
     <string name="metric_chip_trip_max_speed">Tối đa chuyến</string>
     <string name="metric_chip_avg_trip_speed">Tốc độ TB</string>
@@ -2769,7 +2772,6 @@
     <string name="bt_devices_manual">Thủ công</string>
     <string name="bt_devices_in_range">Trong tầm</string>
     <string name="bt_devices_away">Ngoài tầm</string>
-    <string name="bt_devices_tire_sensor">Cảm biến lốp</string>
     <string name="bt_devices_glasses">Kính</string>
     <string name="bt_devices_forget_title">Quên thiết bị này?</string>
     <string name="bt_devices_last_connected">Kết nối lần cuối</string>

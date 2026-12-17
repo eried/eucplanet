@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Pile pneu</string>
     <string name="metric_desc_tire_pressure">Pression du pneu fournie par votre propre capteur ou relayée par la roue.</string>
     <string name="metric_desc_tpms_battery">Pile du capteur de pression du pneu, pour la changer avant qu\'il se taise.</string>
+    <string name="metric_chip_tire_temp">Température du pneu</string>
+    <string name="metric_chip_tire_temp_tile">Temp. pneu</string>
+    <string name="metric_desc_tire_temp">Température lue par le capteur de pression du pneu. Un pneu plus froid affiche moins de pression sans perdre d\'air.</string>
     <string name="studio_metric_tire_pressure">Pression du pneu</string>
     <string name="studio_metric_tpms_battery">Pile du capteur de pneu</string>
     <string name="metric_chip_trip_time">Temps trajet</string>
@@ -2983,7 +2986,6 @@
     <string name="bt_devices_manual">Manuel</string>
     <string name="bt_devices_in_range">À portée</string>
     <string name="bt_devices_away">Hors de portée</string>
-    <string name="bt_devices_tire_sensor">Capteur de pneu</string>
     <string name="bt_devices_glasses">Lunettes</string>
     <string name="bt_devices_forget_title">Oublier cet appareil ?</string>
     <string name="bt_devices_last_connected">Dernière connexion</string>

@@ -81,16 +81,18 @@ fun knownWheelsOf(s: AppSettings): List<KnownWheel> =
 /**
  * Builds the section from settings and the live states. Pure, so the rules
  * (what counts as connected, in range, manual) are tested without Bluetooth.
- * [label] gives the localized names used when a device has none of its own.
+ * The labels are the names used when a device has none of its own. [models]
+ * is each wheel's model as its saved trips recorded it, by address.
  */
 fun buildBtDevices(
     s: AppSettings,
     links: BtLinks,
     nearby: Set<String>,
-    tyreSensorLabel: String,
+    capFamily: String,
     radarLabel: String,
     gpsLabel: String,
     glassesLabel: String,
+    models: Map<String, String> = emptyMap(),
 ): BtDevices {
     fun status(address: String, connected: Boolean) = when {
         connected -> BtStatus.CONNECTED
@@ -103,14 +105,19 @@ fun buildBtDevices(
         BtRow(
             address = w.address,
             name = w.name?.takeIf { it.isNotBlank() } ?: w.address,
-            detail = family.shortLabel(),
+            // The model the rider knows, then the protocol the app speaks to
+            // it, which is the family name: a V6 is spoken to as a V11.
+            detail = wheelDetail(models[w.address], family),
             status = status(w.address, links.wheelAddress.equals(w.address, ignoreCase = true)),
             protocol = manual,
         )
     }
     val caps = s.tpms.pairedAddresses.map { a ->
         val heard = links.capsHeard[a]
-        BtRow(a, "$tyreSensorLabel ${a.takeLast(5)}", heard.orEmpty(),
+        // Named as in Tyre pressure and in the cap's own app, not translated
+        // and not by the address tail: this family ends every address in
+        // 11:11:11, so the tail named every cap the same.
+        BtRow(a, "$capFamily (${com.eried.eucplanet.ui.settings.capShortId(a)})", heard.orEmpty(),
             if (heard != null) BtStatus.CONNECTED else status(a, false), kind = BtKind.TYRE_SENSOR)
     }
     val flics = listOf(
@@ -123,6 +130,13 @@ fun buildBtDevices(
         s.engoHud.pairedAddress?.let { add(BtRow(it, s.engoHud.pairedName ?: glassesLabel, glassesLabel, status(it, links.engoConnected), kind = BtKind.GLASSES)) }
     }
     return BtDevices(wheels, caps, flics, others)
+}
+
+/** "InMotion V6 · InMotion V11+": the model when known, then the protocol family, once if they match. */
+internal fun wheelDetail(model: String?, family: WheelFamily): String {
+    val protocol = family.shortLabel()
+    val m = model?.trim()?.takeIf { it.isNotEmpty() } ?: return protocol
+    return if (m.equals(protocol, ignoreCase = true)) protocol else "$m · $protocol"
 }
 
 /** Hands a Connect as pick to the adapter router at once, ahead of the connect it precedes. */

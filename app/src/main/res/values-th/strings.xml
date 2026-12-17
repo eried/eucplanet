@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">แบตยาง</string>
     <string name="metric_desc_tire_pressure">ความดันยางจากเซนเซอร์ของคุณเองหรือจากที่ล้อส่งต่อมา</string>
     <string name="metric_desc_tpms_battery">แบตเตอรี่ของเซ็นเซอร์ลมยาง เปลี่ยนได้ก่อนที่มันจะหยุดส่ง</string>
+    <string name="metric_chip_tire_temp">อุณหภูมิยาง</string>
+    <string name="metric_chip_tire_temp_tile">อุณหภูมิยาง</string>
+    <string name="metric_desc_tire_temp">อุณหภูมิจากเซนเซอร์วัดลมยาง ยางที่เย็นลงจะแสดงความดันต่ำลงโดยไม่ได้สูญเสียลม</string>
     <string name="metric_chip_trip_time">เวลาทริป</string>
     <string name="metric_chip_trip_max_speed">สูงสุดในทริป</string>
     <string name="metric_chip_avg_trip_speed">ความเร็วเฉลี่ย</string>
@@ -2769,7 +2772,6 @@
     <string name="bt_devices_manual">กำหนดเอง</string>
     <string name="bt_devices_in_range">อยู่ในระยะ</string>
     <string name="bt_devices_away">อยู่นอกระยะ</string>
-    <string name="bt_devices_tire_sensor">เซ็นเซอร์ยาง</string>
     <string name="bt_devices_glasses">แว่น</string>
     <string name="bt_devices_forget_title">ลืมอุปกรณ์นี้ไหม</string>
     <string name="bt_devices_last_connected">เชื่อมต่อล่าสุด</string>

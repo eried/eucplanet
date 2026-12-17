@@ -240,6 +240,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat. pneu</string>
     <string name="metric_desc_tire_pressure">Pressão do pneu, lida do seu sensor ou de um que a roda retransmite.</string>
     <string name="metric_desc_tpms_battery">Bateria do sensor de pressão do pneu, para trocar a pilha antes que deixe de enviar.</string>
+    <string name="metric_chip_tire_temp">Temperatura do pneu</string>
+    <string name="metric_chip_tire_temp_tile">Temp. pneu</string>
+    <string name="metric_desc_tire_temp">Temperatura do sensor de pressão do pneu. Um pneu mais frio mostra menos pressão sem perder ar.</string>
     <string name="metric_chip_trip_time">Tempo de percurso</string>
     <string name="metric_chip_trip_max_speed">Máx. do percurso</string>
     <string name="metric_chip_avg_trip_speed">Vel. média</string>
@@ -2860,7 +2863,6 @@
     <string name="bt_devices_manual">Manual</string>
     <string name="bt_devices_in_range">Ao alcance</string>
     <string name="bt_devices_away">Fora de alcance</string>
-    <string name="bt_devices_tire_sensor">Sensor de pneu</string>
     <string name="bt_devices_glasses">Óculos</string>
     <string name="bt_devices_forget_title">Esquecer este dispositivo?</string>
     <string name="bt_devices_last_connected">Última ligação</string>

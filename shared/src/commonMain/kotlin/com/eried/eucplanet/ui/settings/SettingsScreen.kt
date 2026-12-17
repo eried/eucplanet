@@ -5735,7 +5735,7 @@ private fun metricPlaceholderValue(
     "G_FORCE", "LATERAL_G", "FORWARD_G" -> "0.0 g"
     "TORQUE" -> "0 Nm"
     "PHASE_CURRENT" -> "0 A"
-    "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP" ->
+    "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP", "TIRE_TEMP" ->
         if (s.unitTemp == "F") "0°F" else "0°C"
     "TRIP_MAX_SPEED", "AVG_TRIP_SPEED", "GPS_SPEED" -> when (s.unitSpeed) {
         "mph" -> "0 mph"

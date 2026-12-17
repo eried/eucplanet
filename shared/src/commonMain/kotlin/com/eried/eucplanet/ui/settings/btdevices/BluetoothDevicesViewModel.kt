@@ -15,6 +15,8 @@ import com.eried.eucplanet.ui.scan.ScanPlatform
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -64,6 +66,14 @@ class BluetoothDevicesViewModel(
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+
+    /** Each listed wheel's model as its saved trips recorded it, by address. */
+    val wheelModels: StateFlow<Map<String, String>> = combine(tripDao.observeAll(), settings) { trips, s ->
+        knownWheelsOf(s).mapNotNull { w -> wheelHistory(trips, w.address, w.name).model?.let { w.address to it } }.toMap()
+    }
+        .distinctUntilChanged()
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     val links: StateFlow<BtLinks> = combine(
         combine(wheelLink.connectionState, wheelLink.connectedAddress) { st, a ->

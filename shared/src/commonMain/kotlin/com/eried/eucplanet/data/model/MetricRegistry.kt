@@ -231,6 +231,9 @@ object MetricRegistry {
         // The cap's battery; -1 while no cap says.
         MetricDef("TPMS_BATTERY", unit = MetricUnitKind.PERCENT, source = MetricSource.TPMS,
             absence = MetricAbsence.NEGATIVE, raw = { it.tpmsBatteryPercent.toFloat() }),
+        // The cap's temperature in °C; NaN while no cap says.
+        MetricDef("TIRE_TEMP", unit = MetricUnitKind.TEMPERATURE, source = MetricSource.TPMS,
+            absence = MetricAbsence.IMPLAUSIBLE_TEMP, raw = { it.tireTempC }),
 
         // ---- Phone IMU ----
 

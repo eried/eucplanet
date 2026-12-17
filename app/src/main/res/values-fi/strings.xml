@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Rengas paristo</string>
     <string name="metric_desc_tire_pressure">Renkaan paine omasta anturistasi tai yksipyöräisen välittämänä.</string>
     <string name="metric_desc_tpms_battery">Rengaspaineanturin paristo, jotta vaihdat sen ennen kuin anturi hiljenee.</string>
+    <string name="metric_chip_tire_temp">Renkaan lämpötila</string>
+    <string name="metric_chip_tire_temp_tile">Rengas lämpö</string>
+    <string name="metric_desc_tire_temp">Lämpötila rengaspaineanturista. Kylmempi rengas näyttää pienempää painetta menettämättä ilmaa.</string>
     <string name="metric_chip_trip_time">Matka-aika</string>
     <string name="metric_chip_trip_max_speed">Matkan maksimi</string>
     <string name="metric_chip_avg_trip_speed">Keskinopeus</string>
@@ -2779,7 +2782,6 @@
     <string name="bt_devices_manual">Manuaalinen</string>
     <string name="bt_devices_in_range">Kantaman sisällä</string>
     <string name="bt_devices_away">Kantaman ulkopuolella</string>
-    <string name="bt_devices_tire_sensor">Rengasanturi</string>
     <string name="bt_devices_glasses">Lasit</string>
     <string name="bt_devices_forget_title">Unohdetaanko tämä laite?</string>
     <string name="bt_devices_last_connected">Viimeksi yhdistetty</string>
