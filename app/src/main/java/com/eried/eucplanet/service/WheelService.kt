@@ -1099,6 +1099,9 @@ class WheelService : LifecycleService() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action == Intent.ACTION_SCREEN_ON
             if (screenOn) lastNotificationUpdate = 0L  // fresh numbers on the next frame
+            // Android scans less with the screen off, so a capture needs this
+            // to tell a quiet tyre cap from one the phone was not listening for.
+            DiagnosticsLogger.note(if (screenOn) "Screen on" else "Screen off")
         }
     }
 
