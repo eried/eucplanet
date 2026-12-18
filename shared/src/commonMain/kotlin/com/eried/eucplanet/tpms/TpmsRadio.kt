@@ -42,9 +42,10 @@ interface TpmsRadio {
     /**
      * Open a scan that reports to [listener] until [stopScan].
      *
-     * [lowPower] is the background monitor (a balanced mode that still
-     * catches a cap's short burst); false is the rider's search, at full
-     * duty. [addresses] limits the scan to those devices, plus anything
+     * [lowPower] is the background monitor with no wheel connected (a
+     * balanced mode that catches some of a cap's short bursts); false is
+     * full duty, for the rider's search and for the monitor during a ride.
+     * [addresses] limits the scan to those devices, plus anything
      * carrying one of the [TpmsFamilies] ids; when null, or when the platform
      * refuses one of them, the scan hears everything. Throws when the scan
      * cannot start.

@@ -52,13 +52,13 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
                 // Low latency while hunting, because these broadcast in short
                 // bursts and a slower mode misses most of them.
                 //
-                // Balanced once the sensor is known, not low power. Low power
-                // listens about a tenth of the time, and a cap that speaks for
-                // a few seconds when the pressure moves and then says nothing
-                // for an hour is exactly the signal that slips through a duty
-                // cycle like that. The vendor's own app runs low latency the
-                // whole time; balanced is the middle that still catches a
-                // burst without holding the radio open all day.
+                // Balanced for a paired cap with no wheel connected, not low
+                // power, which listens about a tenth of the time. Balanced
+                // listens a quarter of it and still misses most of a cap's
+                // bursts, each about a tenth of a second long, so the scanner
+                // asks for low latency while a wheel is connected. The
+                // vendor's own app runs low latency the whole time; balanced
+                // is what does not hold the radio open all day.
                 if (lowPower) ScanSettings.SCAN_MODE_BALANCED
                 else ScanSettings.SCAN_MODE_LOW_LATENCY
             )
