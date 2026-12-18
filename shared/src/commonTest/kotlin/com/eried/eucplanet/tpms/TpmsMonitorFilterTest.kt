@@ -2,6 +2,7 @@ package com.eried.eucplanet.tpms
 
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.test.Test
 
 /** The monitor asks the radio for every paired cap; a search hears everything. */
@@ -61,6 +62,11 @@ class TpmsMonitorFilterTest {
         val start = 1_000_000L
         assertEquals(false, TpmsScanner.watchReopenDue(start + 19 * 60_000L, start))
         assertEquals(true, TpmsScanner.watchReopenDue(start + 20 * 60_000L, start))
+    }
+
+    @Test fun `a search outlasts the slowest cap`() {
+        // Measured on a Wicarlink cap at steady pressure: one burst every 200.2 s.
+        assertTrue(TpmsScanner.SCAN_WINDOW_S >= 200 + 30)
     }
 
     @Test fun `the tally names how the watch listened and every cap it heard`() {

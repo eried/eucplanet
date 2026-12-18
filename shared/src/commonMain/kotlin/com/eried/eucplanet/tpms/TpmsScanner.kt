@@ -552,14 +552,14 @@ class TpmsScanner(
         /**
          * How long one scan runs.
          *
-         * These caps sleep between broadcasts and some only wake when the
-         * wheel moves, so a minute was not long enough to be sure: a scan that
-         * ends before the sensor speaks looks exactly like a sensor that is
-         * not there. Three minutes is long enough to roll the wheel a little
-         * and still short enough that a rider who walked away is not leaving
-         * the radio running all evening.
+         * These caps sleep between broadcasts, and a scan that ends before the
+         * sensor speaks looks exactly like a sensor that is not there. A
+         * Wicarlink cap at steady pressure speaks once every 200 seconds, and
+         * a three minute scan fell wholly between two of its bursts. Four
+         * minutes always holds one, and is still short enough that a rider who
+         * walked away is not leaving the radio running all evening.
          */
-        private const val SCAN_WINDOW_S = 180
+        internal const val SCAN_WINDOW_S = 240
 
         /** How often readings are re-aged. Cheap, and staleness is in minutes. */
         private const val STALENESS_TICK_MS = 15_000L

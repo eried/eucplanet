@@ -10,7 +10,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - NOSFET Xeno uses the wheel's settings command when you save a speed alarm.
 - Veteran wheels with a plain name (LK13709): a NOSFET now shows as NOSFET, not LeaperKim, on the dashboard and in trip files, and every such wheel knows its cell count for the battery estimate.
 - The NOSFET Page 8 settings parser now handles both frame lengths and keeps the alarm threshold and transport state the wheel reports.
-- Tyre sensors: the cap scan listens at full speed while a wheel is connected. A Wicarlink cap went unheard for three whole rides: it speaks for a tenth of a second at a time, and the slower scan missed it. Uses a little more phone battery on a ride.
+- Tyre sensors: the cap scan listens at full speed while a wheel is connected. A Wicarlink cap went unheard for three whole rides: at steady pressure it speaks once every 200 seconds, for a blink, and the slower scan missed most of those. Uses a little more phone battery on a ride.
+- Tyre sensors: Scan for sensors runs four minutes, not three, so it always holds one report of a cap that speaks every 200 seconds.
 - Tyre sensors: in Service Mode the cap scan says each minute how many adverts and which caps the phone heard, and listens without its filter every other two minutes (screen on only), to tell a quiet cap from a phone that is not listening.
 - Tyre sensors: the cap scan restarts every 20 minutes. Android turns a scan that has run for half an hour down to low power, so a cap could go unheard on a long ride.
 - Tyre sensors: the background scan also listens for a paired cap by its family, not only its address. Service Mode notes screen on and off, since Android listens less with the screen off.
@@ -74,7 +75,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Bluetooth manager:** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
 - **NOSFET Apex, Aero, Aeon or Xeno:** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
 - **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
-- **Tyre cap owners whose reading froze during a ride:** ride 10 minutes with the wheel connected and Service Mode off: do pressure and temperature keep changing now? Then turn on Service Mode, ride 20 more minutes and send the diagnostics file either way. A Wicarlink cap with steady pressure only reports every few minutes. Does the cap's own app update during a ride?
+- **Tyre cap owners whose reading froze during a ride:** ride 10 minutes with the wheel connected and Service Mode off: do pressure and temperature keep changing now? Then turn on Service Mode, ride 20 more minutes and send the diagnostics file either way. A Wicarlink cap with steady pressure only reports every 3 minutes 20 seconds. Does the cap's own app update during a ride?
 - **Tyre cap owners:** close and reopen the app: is the last reading there straight away? Does the wheel still connect and update as before on a ride?
 - **Tyre cap owners:** add the Tire temperature tile and voice item: do they match the cap's own app?
 - **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
