@@ -393,7 +393,15 @@ class WheelService : LifecycleService() {
 
         // Start listening for a paired tyre cap. Touching the injected scanner
         // is what creates it; it then follows the pairing on its own.
+        tpmsScanner.setScreenOn(screenOn)
         tpmsScanner.startMonitoring()
+        // A cap speaks in short bursts, so the scanner listens at full duty
+        // while a wheel is connected (TpmsScanner.setWheelConnected).
+        lifecycleScope.launch {
+            wheelRepository.connectionState.collect {
+                tpmsScanner.setWheelConnected(it == ConnectionState.CONNECTED)
+            }
+        }
 
         if (!promoteWithAvailableTypes()) {
             Log.e(TAG, "No permission for either location or bluetooth FGS type, stopping")
@@ -814,6 +822,9 @@ class WheelService : LifecycleService() {
 
     override fun onDestroy() {
         isRunning = false
+        // Nothing reports the wheel's link once this is gone, so the tyre
+        // scan goes back to its quiet mode.
+        tpmsScanner.setWheelConnected(false)
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { volumeKeySession?.stop() }
         volumeKeySession = null
@@ -1102,6 +1113,7 @@ class WheelService : LifecycleService() {
             // Android scans less with the screen off, so a capture needs this
             // to tell a quiet tyre cap from one the phone was not listening for.
             DiagnosticsLogger.note(if (screenOn) "Screen on" else "Screen off")
+            tpmsScanner.setScreenOn(screenOn)
         }
     }
 

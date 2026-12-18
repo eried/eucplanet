@@ -22,4 +22,57 @@ class TpmsMonitorFilterTest {
     @Test fun `a search never filters`() {
         assertNull(TpmsScanner.monitorFilterAddresses(asMonitor = false, sensors = two))
     }
+
+    @Test fun `the watch is balanced and filtered until a wheel connects`() {
+        assertEquals(
+            TpmsScanner.WatchPlan(lowPower = true, filtered = true),
+            TpmsScanner.watchPlan(wheelConnected = false, serviceMode = false, slice = 0),
+        )
+        assertEquals(
+            TpmsScanner.WatchPlan(lowPower = false, filtered = true),
+            TpmsScanner.watchPlan(wheelConnected = true, serviceMode = false, slice = 0),
+        )
+    }
+
+    @Test fun `only Service Mode drops the filter, on every other slice`() {
+        // A ride outside Service Mode never listens to everything.
+        for (slice in 0..3) {
+            assertEquals(true, TpmsScanner.watchPlan(wheelConnected = true, serviceMode = false, slice = slice).filtered)
+        }
+        assertEquals(
+            listOf(true, false, true, false),
+            (0..3).map { TpmsScanner.watchPlan(wheelConnected = false, serviceMode = true, slice = it).filtered },
+        )
+        // A capture listens at full duty with or without a wheel.
+        assertEquals(false, TpmsScanner.watchPlan(wheelConnected = false, serviceMode = true, slice = 0).lowPower)
+    }
+
+    @Test fun `the filter stays on while the screen is off`() {
+        // Android stops a scan with no filter when the screen turns off.
+        for (slice in 0..3) {
+            assertEquals(
+                true,
+                TpmsScanner.watchPlan(wheelConnected = true, serviceMode = true, slice = slice, screenOn = false).filtered,
+            )
+        }
+    }
+
+    @Test fun `a watch is reopened before Android turns it down`() {
+        val start = 1_000_000L
+        assertEquals(false, TpmsScanner.watchReopenDue(start + 19 * 60_000L, start))
+        assertEquals(true, TpmsScanner.watchReopenDue(start + 20 * 60_000L, start))
+    }
+
+    @Test fun `the tally names how the watch listened and every cap it heard`() {
+        assertEquals(
+            "TPMS radio (watch, low latency, no filter): 812 adverts in 60s, tyre caps: $a x3, $b x1",
+            TpmsScanner.tallyLine(
+                TpmsScanner.WatchPlan(lowPower = false, filtered = false), 812, linkedMapOf(a to 3, b to 1), 60,
+            ),
+        )
+        assertEquals(
+            "TPMS radio (watch, balanced, filter): 0 adverts in 60s, tyre caps: none",
+            TpmsScanner.tallyLine(TpmsScanner.WatchPlan(lowPower = true, filtered = true), 0, emptyMap(), 60),
+        )
+    }
 }

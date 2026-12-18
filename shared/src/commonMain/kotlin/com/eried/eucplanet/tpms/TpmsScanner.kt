@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.concurrent.Volatile
 
 /**
@@ -87,6 +88,23 @@ class TpmsScanner(
     /** When the open scan started, for the Service Mode snapshot. */
     @Volatile private var scanStartedMs = 0L
 
+    /** True while a wheel is connected, which is when the watch listens hardest. */
+    private var wheelConnected = false
+
+    /** Android stops a scan with no filter while the screen is off. */
+    private var screenOn = true
+
+    /** How the open watch listens, so it is reopened only when that changes. */
+    private var openPlan: WatchPlan? = null
+
+    /** Service Mode's slice of the watch; every other one drops the filter. */
+    private var slice = 0
+
+    /** What the open scan has heard since the last Service Mode tally. */
+    private var heard = 0
+    private val capsHeard = LinkedHashMap<String, Int>()
+    private var tallySinceMs = 0L
+
     /**
      * Picks the watching back up when Bluetooth returns.
      *
@@ -125,8 +143,33 @@ class TpmsScanner(
 
         // Service Mode is switched on after launch, by which time the scan
         // has long started, so say where things stand the moment it turns on.
+        //
+        // A capture also has to tell a quiet cap from a phone that is not
+        // listening. So the watch says each minute what the radio heard, and
+        // every other slice listens without the filter: a cap heard only
+        // then is a cap the filter hides.
         scope.launch {
-            DiagnosticsLogger.enabled.collect { on -> if (on) DiagnosticsLogger.note(snapshot()) }
+            DiagnosticsLogger.enabled.collectLatest { on ->
+                slice = 0
+                if (!on) {
+                    refreshWatch()
+                    return@collectLatest
+                }
+                DiagnosticsLogger.note(snapshot())
+                refreshWatch()
+                var minutes = 0
+                while (true) {
+                    delay(TALLY_EVERY_MS)
+                    if (!monitoring) continue
+                    val now = System.currentTimeMillis()
+                    DiagnosticsLogger.note(tallyLine(openPlan, heard, capsHeard, (now - tallySinceMs) / 1000))
+                    resetTally(now)
+                    if (++minutes % SLICE_MINUTES == 0) {
+                        slice++
+                        refreshWatch()
+                    }
+                }
+            }
         }
 
         // Age the readings. Nothing else ever called refresh(), so a cap that
@@ -137,6 +180,10 @@ class TpmsScanner(
             while (true) {
                 delay(STALENESS_TICK_MS)
                 tpms.refresh()
+                // Android turns a scan that has run for half an hour down to
+                // low power, which hears about one cap burst in twelve. A
+                // fresh scan starts at the mode it asked for.
+                if (monitoring && watchReopenDue(System.currentTimeMillis(), scanStartedMs)) resumeMonitoring()
             }
         }
     }
@@ -146,12 +193,47 @@ class TpmsScanner(
      *
      * Separate from [start], which is the rider pressing Scan to FIND a
      * sensor and rightly gives up after a while. There is nothing to find
-     * here, so this uses the balanced scan mode and never times out: it is how the
-     * pressure keeps moving once the sensor belongs to the rider.
+     * here, so this never times out: it is how the pressure keeps moving once
+     * the sensor belongs to the rider. [watchPlan] says how hard it listens.
      */
     fun startMonitoring() {
         if (callback != null || tpms.pairedAddress.value == null) return
-        openScan(lowPower = true, asMonitor = true)
+        val plan = watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice, screenOn)
+        if (openScan(lowPower = plan.lowPower, asMonitor = true, filtered = plan.filtered)) openPlan = plan
+    }
+
+    /** The screen turned on or off, which decides whether a scan may drop its filter. */
+    fun setScreenOn(on: Boolean) {
+        scope.launch {
+            if (screenOn == on) return@launch
+            screenOn = on
+            refreshWatch()
+        }
+    }
+
+    /**
+     * Listen at full duty while a wheel is connected.
+     *
+     * A cap speaks for about a tenth of a second and then sleeps for minutes.
+     * The balanced mode listens a quarter of the time, so most bursts fall in
+     * the gaps. Over three rides it heard none in half an hour; the one burst
+     * that got through came while the wheel was lost and the reconnect scan
+     * had the radio at full duty. A ride is when the reading gets read, so
+     * that is when the radio stays open.
+     */
+    fun setWheelConnected(connected: Boolean) {
+        scope.launch {
+            if (wheelConnected == connected) return@launch
+            wheelConnected = connected
+            refreshWatch()
+        }
+    }
+
+    /** Reopen the watch when how it should listen has changed. */
+    private fun refreshWatch() {
+        if (!monitoring) return
+        if (openPlan == watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice, screenOn)) return
+        resumeMonitoring()
     }
 
     /**
@@ -208,7 +290,7 @@ class TpmsScanner(
      *
      * Returns true when a scan is now open.
      */
-    private fun openScan(lowPower: Boolean, asMonitor: Boolean): Boolean {
+    private fun openScan(lowPower: Boolean, asMonitor: Boolean, filtered: Boolean = asMonitor): Boolean {
         if (callback != null) return false
         // The button asks the rider to turn Bluetooth on before it ever gets
         // here, so reaching this with the adapter off means they declined.
@@ -243,11 +325,12 @@ class TpmsScanner(
         // paired cap, one per wheel, not just the first. The radio drops the
         // filter when it refuses an address, so the scan hears everything
         // rather than nothing. [lowPower] picks the radio's scan mode (see
-        // TpmsRadio.startScan).
-        val addresses = monitorFilterAddresses(asMonitor, tpms.sensors.value)
+        // TpmsRadio.startScan). Service Mode drops the filter on some slices.
+        val addresses = if (filtered) monitorFilterAddresses(asMonitor, tpms.sensors.value) else null
         runCatching { radio.startScan(cb, lowPower, addresses) }
             .onSuccess {
                 scanStartedMs = System.currentTimeMillis()
+                resetTally(scanStartedMs)
                 DiagnosticsLogger.note(
                     "TPMS scan started ($kind): " +
                         (if (lowPower) "balanced" else "low latency") + ", " +
@@ -300,7 +383,21 @@ class TpmsScanner(
         runCatching { radio.stopScan(cb) }
     }
 
+    private fun resetTally(now: Long) {
+        heard = 0
+        capsHeard.clear()
+        tallySinceMs = now
+    }
+
     private fun record(result: TpmsAdvert) {
+        // Counted before anything is dropped: the tally is what the radio
+        // heard, and a stranger's cap proves the radio can hear the family.
+        if (DiagnosticsLogger.enabled.value) {
+            heard++
+            val cap = result.manufacturer.any { it.first in TpmsFamilies.companyIds } ||
+                PechamTpmsDecoder.isSensor(result)
+            if (cap) capsHeard[result.address] = (capsHeard[result.address] ?: 0) + 1
+        }
         // The watch listens by family as well as by address (TpmsFamilies),
         // so it hears strangers' caps too. Those are none of its business.
         if (monitoring && tpms.sensors.value.none { it.address == result.address }) return
@@ -443,6 +540,9 @@ class TpmsScanner(
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02X".format(it) }
 
+    /** How a watch listens: [lowPower] is the balanced mode, [filtered] the paired caps and their families. */
+    internal data class WatchPlan(val lowPower: Boolean, val filtered: Boolean)
+
     companion object {
         private const val TAG = "TpmsScanner"
 
@@ -463,6 +563,41 @@ class TpmsScanner(
 
         /** How often readings are re-aged. Cheap, and staleness is in minutes. */
         private const val STALENESS_TICK_MS = 15_000L
+
+        /** How often Service Mode says what the watch heard. */
+        private const val TALLY_EVERY_MS = 60_000L
+
+        /** Minutes the Service Mode watch keeps the filter, then drops it, in turn. */
+        private const val SLICE_MINUTES = 2
+
+        /** A watch is reopened this often, well inside Android's half hour. */
+        private const val WATCH_REOPEN_MS = 20 * 60_000L
+
+        /** True when a watch opened at [startedMs] is old enough to reopen. */
+        internal fun watchReopenDue(nowMs: Long, startedMs: Long): Boolean = nowMs - startedMs >= WATCH_REOPEN_MS
+
+        /**
+         * Full duty while a wheel is connected, and for the whole of a Service
+         * Mode capture, whose odd [slice]s also listen without the filter.
+         * Never without it while the screen is off: Android would stop the
+         * scan and the capture would go deaf.
+         */
+        internal fun watchPlan(
+            wheelConnected: Boolean, serviceMode: Boolean, slice: Int, screenOn: Boolean = true,
+        ): WatchPlan =
+            WatchPlan(
+                lowPower = !wheelConnected && !serviceMode,
+                filtered = !(serviceMode && slice % 2 == 1 && screenOn),
+            )
+
+        /** One Service Mode line on what the watch heard, strangers' caps included. */
+        internal fun tallyLine(plan: WatchPlan?, heard: Int, caps: Map<String, Int>, seconds: Long): String {
+            val how = plan?.let {
+                (if (it.lowPower) "balanced" else "low latency") + ", " + (if (it.filtered) "filter" else "no filter")
+            } ?: "unknown"
+            val list = caps.entries.joinToString(", ") { "${it.key} x${it.value}" }.ifEmpty { "none" }
+            return "TPMS radio (watch, $how): $heard adverts in ${seconds}s, tyre caps: $list"
+        }
 
         /** Addresses a monitor filters on, one per paired cap; null for a search or nothing paired. */
         internal fun monitorFilterAddresses(
