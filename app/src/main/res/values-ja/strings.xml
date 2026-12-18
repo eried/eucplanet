@@ -481,7 +481,7 @@
     <string name="section_watch_device">デバイス</string>
     <string name="watch_paired_none">ペアリング済みのウォッチはありません</string>
     <string name="watch_paired_none_desc">Wear OS、Garmin、Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
-    <string name="watch_paired_none_desc_ios">Apple Watch または Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch、Garmin または Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Garmin ウォッチを選択</string>

@@ -481,7 +481,7 @@
     <string name="section_watch_device">Dispositivos</string>
     <string name="watch_paired_none">Ningún reloj vinculado</string>
     <string name="watch_paired_none_desc">Instala la app complementaria EUC Planet en un reloj Wear OS, Garmin o Amazfit para empezar a recibir el dial aquí.</string>
-    <string name="watch_paired_none_desc_ios">Instala la app complementaria EUC Planet en un reloj Apple Watch o Amazfit para empezar a recibir el dial aquí.</string>
+    <string name="watch_paired_none_desc_ios">Instala la app complementaria EUC Planet en un reloj Apple Watch, Garmin o Amazfit para empezar a recibir el dial aquí.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Elegir reloj Garmin</string>

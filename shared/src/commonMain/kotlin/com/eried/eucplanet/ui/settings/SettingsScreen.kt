@@ -7224,10 +7224,8 @@ private fun WatchTab(
         SectionHeader(stringResource(Res.string.section_watch_device))
         DeviceRegion(pairedSurfaces)
         // The iPhone gets no Garmin list on its own: the rider picks the
-        // watches in Garmin Connect. Service mode only until it has been
-        // tried with a real watch on an iPhone.
-        val serviceMode by com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.collectAsStateWithLifecycle()
-        if (viewModel.garminPickable && serviceMode) {
+        // watches in Garmin Connect.
+        if (viewModel.garminPickable) {
             LeftAlignedScanButton(
                 label = stringResource(Res.string.watch_garmin_pick),
                 onClick = { viewModel.pickGarminWatches() }

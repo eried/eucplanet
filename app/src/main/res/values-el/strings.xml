@@ -458,7 +458,7 @@
     <string name="section_watch_device">Συσκευές</string>
     <string name="watch_paired_none">Δεν υπάρχουν συζευγμένα ρολόγια</string>
     <string name="watch_paired_none_desc">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Wear OS, Garmin ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
-    <string name="watch_paired_none_desc_ios">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Apple Watch ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
+    <string name="watch_paired_none_desc_ios">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Apple Watch, Garmin ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Επιλογή ρολογιού Garmin</string>

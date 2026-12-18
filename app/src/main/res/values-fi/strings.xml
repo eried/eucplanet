@@ -442,7 +442,7 @@
     <string name="section_watch_device">Laitteet</string>
     <string name="watch_paired_none">Ei pariliitettyjä kelloja</string>
     <string name="watch_paired_none_desc">Asenna EUC Planetin kellosovellus Wear OS-, Garmin- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
-    <string name="watch_paired_none_desc_ios">Asenna EUC Planetin kellosovellus Apple Watch- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
+    <string name="watch_paired_none_desc_ios">Asenna EUC Planetin kellosovellus Apple Watch-, Garmin- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Valitse Garmin-kello</string>

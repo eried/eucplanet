@@ -1716,7 +1716,7 @@
     <string name="section_watch_device">Enheter</string>
     <string name="watch_paired_none">Ingen klokker tilkoblet</string>
     <string name="watch_paired_none_desc">Installer EUC Planet-følgeappen på en Wear OS-, Garmin- eller Amazfit-klokke, så dukker den opp her.</string>
-    <string name="watch_paired_none_desc_ios">Installer EUC Planet-følgeappen på en Apple Watch- eller Amazfit-klokke, så dukker den opp her.</string>
+    <string name="watch_paired_none_desc_ios">Installer EUC Planet-følgeappen på en Apple Watch-, Garmin- eller Amazfit-klokke, så dukker den opp her.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Velg Garmin-klokke</string>

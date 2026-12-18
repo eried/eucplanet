@@ -481,7 +481,7 @@
     <string name="section_watch_device">Geräte</string>
     <string name="watch_paired_none">Keine Uhren gekoppelt</string>
     <string name="watch_paired_none_desc">Installiere die Begleit-App von EUC Planet auf einer Wear OS-, Garmin- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
-    <string name="watch_paired_none_desc_ios">Installiere die Begleit-App von EUC Planet auf einer Apple Watch- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
+    <string name="watch_paired_none_desc_ios">Installiere die Begleit-App von EUC Planet auf einer Apple Watch-, Garmin- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
     <string name="watch_garmin_pick">Garmin-Uhr wählen</string>

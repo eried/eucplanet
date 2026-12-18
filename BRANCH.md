@@ -45,7 +45,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Both phones: the picture-in-picture window shows the Trip meter and Odometer tiles (they read "--" under a raw name before).
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - Bluetooth manager (top of Settings, Advanced, or hold the dashboard Bluetooth icon): every wheel, tyre cap and Flic button the app knows, with its details and Forget. A remembered wheel can be set to a protocol by hand when the app picks the wrong one.
-- iPhone: Garmin watches, switched off for now: with Service mode on, Settings, Watch has Choose Garmin watch, which opens Garmin Connect to pick it. Same dial data, buttons and alarm buzz as on Android. Not tried with a real Garmin on an iPhone yet.
+- iPhone: Garmin watches: Settings, Watch has Choose Garmin watch, which opens Garmin Connect to pick it. Same dial data, buttons and alarm buzz as on Android. Not tried with a real Garmin on an iPhone yet.
 - iPhone: the Bluetooth manager and the dashboard icon's hold menu work there too; the in range mark comes from the iPhone's own scan while the screen is open.
 - Holding the dashboard Bluetooth icon shows a menu: Disconnect or Connect to wheel (and the last wheel), Auto-connect on start, and the Bluetooth manager.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
@@ -72,7 +72,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Tyre cap owners whose reading froze during a ride:** turn on Service Mode and ride 10 minutes with the wheel connected, some of it with the screen on and some with it off: do pressure and temperature keep changing? Send the diagnostics file either way. Then close and reopen the app: is the last reading there straight away?
 - **Tyre cap owners:** add the Tire temperature tile and voice item: do they match the cap's own app?
 - **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
-- **Garmin with an iPhone:** turn on Service mode, Settings, Watch, Choose Garmin watch, pick it in Garmin Connect, then open EUC Planet on the watch with a wheel connected: does the dial show your wheel, and do horn and light work? Say the watch.
+- **Garmin with an iPhone:** Settings, Watch, Choose Garmin watch, pick it in Garmin Connect, then open EUC Planet on the watch with a wheel connected: does the dial show your wheel, and do horn and light work? Say the watch.
 - **BR cap with an iPhone:** pair it, lock the phone and ride a few minutes: does the pressure keep moving? Does the cap row show volts with a percent?
 - **BR and ZEEPIN cap owners:** does the battery percent on the cap row match the cap's own app? Say the app and both numbers.
 - **Opening the app:** swipe it away, then open it: does it come up faster than before? Is anything missing right after start (Flic presses, the first voice report, the wheel reconnecting)?
