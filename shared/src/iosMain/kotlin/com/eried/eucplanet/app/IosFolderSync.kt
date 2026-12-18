@@ -9,23 +9,18 @@ import com.eried.eucplanet.data.sync.DropboxSyncUi
 import com.eried.eucplanet.data.sync.DropboxTripSync
 import com.eried.eucplanet.data.sync.SyncChoice
 import com.eried.eucplanet.data.sync.SyncResult
+import com.eried.eucplanet.data.sync.UploadChain
 import com.eried.eucplanet.platform.Log
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSNotificationCenter
@@ -66,8 +61,8 @@ internal object IosFolderSync {
             access = { uri -> IosBackupFolders.open(uri) },
             host = object : BackupFolderHost {
                 override fun scheduleUpload(attempt: Int) =
-                    schedule(attempt, DropboxTripSync.delayForAttempt(attempt))
-                override fun cancelUpload() = cancelQueued()
+                    uploads.schedule(attempt, DropboxTripSync.delayForAttempt(attempt))
+                override fun cancelUpload() = uploads.cancelQueued()
             },
         )
     }
@@ -148,43 +143,9 @@ internal object IosFolderSync {
 
     // --- the upload pass --------------------------------------------------------
 
-    private var queued: Job? = null
-    private var pass: Job? = null
-
-    /** Drop the queued pass, as cancelUniqueWork(UPLOAD_WORK_NAME) does. */
-    private fun cancelQueued() {
-        queued?.cancel()
-        queued = null
-    }
-
-    private fun schedule(attempt: Int, delaySeconds: Long) {
-        queued?.cancel()
-        queued = scope.launch {
-            delay(delaySeconds * 1000)
-            queued = null
-            runPass(attempt)
-        }
-    }
-
-    /** TripUploadWorker.doWork. False when an upload failed and a retry is queued. */
-    private suspend fun runPass(attempt: Int): Boolean {
-        pass = currentCoroutineContext().job
-        return try {
-            val ok = sync.uploadPass()
-            if (!ok) {
-                val next = attempt + 1
-                Log.i(TAG, "Scheduling retry attempt $next in ${DropboxTripSync.delayForAttempt(next)}s")
-                schedule(next, DropboxTripSync.delayForAttempt(next))
-            }
-            ok
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.w(TAG, "pass failed: ${e.message}")
-            schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
-            false
-        } finally {
-            pass = null
-        }
+    /** TripUploadWorker.doWork, on the shared retry chain. */
+    private val uploads = UploadChain(scope, TAG) {
+        if (sync.uploadPass()) UploadChain.Outcome.DONE else UploadChain.Outcome.RETRY
     }
 
     /**
@@ -193,7 +154,7 @@ internal object IosFolderSync {
      */
     suspend fun passNow(): Boolean {
         if (g.settings.get().syncFolderUri == null) return true
-        return runPass(0)
+        return uploads.runNow()
     }
 
     private var started = false
@@ -209,23 +170,14 @@ internal object IosFolderSync {
         scope.launch {
             // As reconcilePendingTripUploads: 10 s in, and a retry chain already queued is kept.
             delay(10_000)
-            if (hasFolder() && queued == null && pass == null) schedule(0, 0)
+            if (uploads.idle && hasFolder()) uploads.schedule()
         }
         NSNotificationCenter.defaultCenter.addObserverForName(
             UIApplicationWillEnterForegroundNotification, null, NSOperationQueue.mainQueue,
         ) { _ ->
-            scope.launch { if (hasFolder() && queued == null && pass == null) schedule(0, 0) }
+            scope.launch { if (uploads.idle && hasFolder()) uploads.schedule() }
         }
-        scope.launch {
-            g.settings.settings.map { it.pendingUploadIntervalMin }.distinctUntilChanged().collectLatest { minutes ->
-                // Android's floor for periodic work is 15 minutes; so is this one.
-                val periodMs = minutes.coerceAtLeast(15) * 60_000L
-                while (currentCoroutineContext().isActive) {
-                    delay(periodMs)
-                    if (hasFolder() && queued == null && pass == null) schedule(0, 0)
-                }
-            }
-        }
+        uploads.every(g.settings.settings.map { it.pendingUploadIntervalMin }) { hasFolder() }
     }
 
     private suspend fun hasFolder() = g.settings.get().syncFolderUri != null

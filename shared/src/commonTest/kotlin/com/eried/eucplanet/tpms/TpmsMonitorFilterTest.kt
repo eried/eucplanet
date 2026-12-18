@@ -34,7 +34,7 @@ class TpmsMonitorFilterTest {
         )
     }
 
-    @Test fun `only Service Mode drops the filter, on every other slice`() {
+    @Test fun `only Service Mode drops the filter and only on every other slice`() {
         // A ride outside Service Mode never listens to everything.
         for (slice in 0..3) {
             assertEquals(true, TpmsScanner.watchPlan(wheelConnected = true, serviceMode = false, slice = slice).filtered)

@@ -1,6 +1,7 @@
 package com.eried.eucplanet.app
 
 import com.eried.eucplanet.amazfit.AmazfitBridgeCore
+import com.eried.eucplanet.amazfit.AmazfitHttp
 import com.eried.eucplanet.amazfit.AmazfitInbox
 import com.eried.eucplanet.amazfit.AmazfitKeys
 import com.eried.eucplanet.amazfit.AmazfitPorts
@@ -9,16 +10,12 @@ import com.eried.eucplanet.amazfit.AmazfitResponse
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.platform.System
 import com.eried.eucplanet.util.GpsExtraSpeed
-import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.IntVar
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
-import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.convert
-import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.plus
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.sizeOf
@@ -141,7 +138,7 @@ internal class IosLoopbackHttp(
             // 127.0.0.1, in network order: the IPv4 literal the Side Service fetches.
             sin_addr.s_addr = 127u or (1u shl 24)
         }
-        if (bind(fd, addr.ptr.reinterpret(), sizeOf<sockaddr_in>().convert()) != 0 || listen(fd, BACKLOG) != 0) {
+        if (bind(fd, addr.ptr.reinterpret(), sizeOf<sockaddr_in>().convert()) != 0 || listen(fd, AmazfitHttp.BACKLOG) != 0) {
             close(fd)
             return -1
         }
@@ -177,68 +174,41 @@ internal class IosLoopbackHttp(
                 // A client that hung up mid-answer must not end the app with SIGPIPE.
                 setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, on.ptr, sizeOf<IntVar>().convert())
                 fcntl(c, F_SETFL, fcntl(c, F_GETFL, 0) and O_NONBLOCK.inv())
-                val limit = alloc<timeval>().apply { tv_sec = TIMEOUT_S }
+                val limit = alloc<timeval>().apply { tv_sec = AmazfitHttp.TIMEOUT_MS / 1000L }
                 setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, limit.ptr, sizeOf<timeval>().convert())
                 setsockopt(c, SOL_SOCKET, SO_SNDTIMEO, limit.ptr, sizeOf<timeval>().convert())
             }
             val request = readRequest(c)
             val response = if (request == null) {
-                AmazfitResponse(400, "{\"error\":\"bad request\"}")
+                AmazfitHttp.BAD_REQUEST
             } else {
                 runCatching { handler(request) }.getOrElse {
                     log("Amazfit request failed: ${it.message}")
-                    AmazfitResponse(500, "{\"error\":\"internal\"}")
+                    AmazfitHttp.INTERNAL
                 }
             }
-            val body = response.body.encodeToByteArray()
-            val head = "HTTP/1.1 ${response.status} ${reason(response.status)}\r\n" +
-                "Content-Type: application/json; charset=utf-8\r\n" +
-                "Content-Length: ${body.size}\r\n" +
-                "Connection: close\r\n\r\n"
-            if (sendAll(c, head.encodeToByteArray())) sendAll(c, body)
+            sendAll(c, AmazfitHttp.encode(response))
         } finally {
             close(c)
         }
     }
 
-    /** The request line, the headers up to the blank line, and a Content-Length body. */
-    private fun readRequest(c: Int): AmazfitRequest? = memScoped {
-        val cap = MAX_HEAD + MAX_BODY
-        val buf = allocArray<ByteVar>(cap)
+    /** The request as the shared [AmazfitHttp] reads it, or null for a 400. */
+    private fun readRequest(c: Int): AmazfitRequest? {
+        val buf = ByteArray(AmazfitHttp.MAX_REQUEST_BYTES)
         var have = 0
-        var headEnd = -1
-        while (have < cap) {
-            val n = recv(c, buf + have, (cap - have).convert(), 0).toInt()
-            if (n <= 0) break
-            have += n
-            if (headEnd < 0) headEnd = indexOfBlankLine(buf, have)
-            if (headEnd >= 0) {
-                val head = ByteArray(headEnd) { buf[it] }.decodeToString()
-                val length = contentLength(head)
-                if (length > MAX_BODY) return null
-                if (have >= headEnd + 4 + length) break
+        var read: AmazfitHttp.Read = AmazfitHttp.Read.More
+        buf.usePinned { pinned ->
+            while (read == AmazfitHttp.Read.More) {
+                val n = if (have < buf.size) {
+                    recv(c, pinned.addressOf(have), (buf.size - have).convert(), 0).toInt()
+                } else 0
+                if (n > 0) have += n
+                read = AmazfitHttp.read(buf, have, ended = n <= 0)
             }
-            if (headEnd < 0 && have >= MAX_HEAD) return null
         }
-        if (headEnd < 0) return null
-        val head = ByteArray(headEnd) { buf[it] }.decodeToString()
-        val parts = head.substringBefore("\r\n").split(' ')
-        if (parts.size < 2) return null
-        val length = contentLength(head).coerceAtMost(have - headEnd - 4).coerceAtLeast(0)
-        val body = ByteArray(length) { buf[headEnd + 4 + it] }.decodeToString()
-        AmazfitRequest(parts[0].uppercase(), parts[1].substringBefore('?'), body)
+        return (read as? AmazfitHttp.Read.Done)?.request
     }
-
-    private fun indexOfBlankLine(buf: kotlinx.cinterop.CPointer<ByteVar>, have: Int): Int {
-        for (i in 0..have - 4) {
-            if (buf[i] == CR && buf[i + 1] == LF && buf[i + 2] == CR && buf[i + 3] == LF) return i
-        }
-        return -1
-    }
-
-    private fun contentLength(head: String): Int = head.split("\r\n")
-        .firstOrNull { it.startsWith("content-length:", ignoreCase = true) }
-        ?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
 
     private fun sendAll(c: Int, bytes: ByteArray): Boolean {
         if (bytes.isEmpty()) return true
@@ -253,19 +223,4 @@ internal class IosLoopbackHttp(
         return true
     }
 
-    private fun reason(status: Int) = when (status) {
-        200 -> "OK"
-        400 -> "Bad Request"
-        404 -> "Not Found"
-        else -> "Internal Server Error"
-    }
-
-    private companion object {
-        const val BACKLOG = 8
-        const val TIMEOUT_S = 3L
-        const val MAX_HEAD = 8 * 1024
-        const val MAX_BODY = 64 * 1024
-        const val CR: Byte = 13
-        const val LF: Byte = 10
-    }
 }

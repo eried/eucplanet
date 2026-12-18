@@ -595,16 +595,28 @@ class TripRepository(
         Log.i(TAG, "Pending trip discarded: ${trip.fileName}")
     }
 
+    /**
+     * Delete and the edited-trip push, shared with the iPhone: the trip being
+     * recorded is never deleted, one in its discard grace never reaches the
+     * folder, and an edit goes up in-process with the workers as the retry net.
+     */
+    private val library by lazy {
+        TripLibrary(
+            tripDao,
+            recordingTripId = { recorder.currentTripId.value },
+            forgetPending = recorder::forgetPending,
+            settings = { settingsRepository.get() },
+            folderSync = { syncManager.folderSync },
+            dropboxTrips = { syncManager.dropboxTrips },
+            fileExists = { name -> File(getTripsDir(), name).exists() },
+            deleteFile = { name -> File(getTripsDir(), name).let { if (it.exists()) it.delete() } },
+            scope = scope,
+            tag = TAG,
+        )
+    }
+
     suspend fun deleteTrip(trip: TripRecord) {
-        // If the user is deleting the trip currently in its discard-grace window,
-        // cancel the finalize timer so the just-deleted row doesn't sneak through
-        // and get queued for sync upload after the fact.
-        recorder.forgetPending(trip.id)
-        tripDao.delete(trip)
-        val file = File(getTripsDir(), trip.fileName)
-        if (file.exists()) file.delete()
-        // The trip may have been one of the copies that differed.
-        syncManager.recountFolderConflictsIfWarned()
+        library.delete(trip)
     }
 
     /**
@@ -663,27 +675,8 @@ class TripRepository(
      *  backup in the trip list. */
     suspend fun resyncTrip(tripId: Long) = resyncEditedTrip(tripId)
 
-    /**
-     * Push a trip whose file was edited in place (rename / change wheel) back to
-     * the backup folder and Dropbox. The folder worker only walks uploadStatus
-     * 1/3, so the row is re-flagged first; Dropbox re-uploads on a size change.
-     * Best-effort and gated on the rider having each destination configured.
-     */
-    private suspend fun resyncEditedTrip(tripId: Long) {
-        val appSettings = settingsRepository.get()
-        val hasFolder = appSettings.syncFolderUri != null
-        val hasDropbox = appSettings.dropboxAccessToken.isNotBlank()
-        if (!hasFolder && !hasDropbox) return
-        // Mark both destinations before anything runs, so the row shows the
-        // upload starting the moment the rider makes the edit.
-        if (hasFolder) runCatching { tripDao.markPendingFolderUpload(tripId) }
-        if (hasDropbox) runCatching { tripDao.setDropboxStatus(tripId, 1) }
-        // Then upload right now, in-process. WorkManager only backstops the
-        // failures: handed the whole job, it parked a rename at "Backing up"
-        // for minutes while the rider watched (JobScheduler holding the job on
-        // a network constraint it would not call satisfied).
-        runCatching { syncManager.pushEditedTripNow(tripId) }
-    }
+    /** See [TripLibrary.resyncEditedTrip]. */
+    private suspend fun resyncEditedTrip(tripId: Long) = library.resyncEditedTrip(tripId)
 
     /** See [TripTools.splitTrip]. */
     suspend fun splitTrip(source: TripRecord, boundariesMs: List<Long>): List<TripRecord> =

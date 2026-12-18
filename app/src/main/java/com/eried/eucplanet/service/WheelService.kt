@@ -993,28 +993,23 @@ class WheelService : LifecycleService() {
         val pendingIntent = openAppIntent
 
         val nav = navigationEngine.navState.value
-        val text = if (nav.active) {
-            // Navigation takes over the notification text so a pocketed phone
-            // still shows the next move.
-            listOf(nav.primaryText, nav.distanceText)
-                .filter { it.isNotBlank() }
-                .joinToString("  ·  ")
-                .ifBlank { getString(R.string.nav_title) }
-        } else if (data != null && data.speed > 0) {
-            val displaySpeed = com.eried.eucplanet.util.Units.speed(data.speed, speedUnitCached)
-            val speedUnit = com.eried.eucplanet.util.Units.speedUnit(this, speedUnitCached)
-            RideNotificationText.telemetry(displaySpeed, speedUnit, data.batteryPercent, data.voltage)
-        } else {
-            RideNotificationText.state(wheelRepository.connectionState.value)
-        }
-
-        // Title = the wheel's name (Tesla shows the car name here), so the
-        // expanded notification doesn't repeat the app name that's already in
-        // the header. Prefer the actively-connected name; fall back to the last
-        // paired wheel; only show the app name when we've never paired one.
-        val wheelName = wheelRepository.connectedDeviceName.value
-            ?: lastDeviceNameCached
-            ?: getString(R.string.app_name)
+        // The same title and line as the iPhone's Live Activity (RideNotificationText).
+        val text = RideNotificationText.text(
+            navigating = nav.active,
+            navPrimary = nav.primaryText,
+            navDistance = nav.distanceText,
+            navTitle = getString(R.string.nav_title),
+            moving = data != null && data.speed > 0,
+            telemetry = {
+                val displaySpeed = com.eried.eucplanet.util.Units.speed(data!!.speed, speedUnitCached)
+                val speedUnit = com.eried.eucplanet.util.Units.speedUnit(this, speedUnitCached)
+                RideNotificationText.telemetry(displaySpeed, speedUnit, data.batteryPercent, data.voltage)
+            },
+            state = wheelRepository.connectionState.value,
+        )
+        val wheelName = RideNotificationText.title(
+            wheelRepository.connectedDeviceName.value, lastDeviceNameCached, getString(R.string.app_name),
+        )
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(wheelName)

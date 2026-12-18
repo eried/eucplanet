@@ -9,22 +9,17 @@ import com.eried.eucplanet.data.sync.DropboxTripSync
 import com.eried.eucplanet.data.sync.FolderMirror
 import com.eried.eucplanet.data.sync.SyncChoice
 import com.eried.eucplanet.data.sync.SyncResult
+import com.eried.eucplanet.data.sync.UploadChain
 import com.eried.eucplanet.platform.Log
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import platform.Foundation.NSNotificationCenter
@@ -70,8 +65,8 @@ object IosDropboxSync {
 
     private val host = object : DropboxTripHost {
         override fun scheduleRetry(attempt: Int, delaySeconds: Long?) =
-            schedule(attempt, delaySeconds ?: DropboxTripSync.delayForAttempt(attempt))
-        override fun cancelRetry() = cancelQueued()
+            passes.schedule(attempt, delaySeconds ?: DropboxTripSync.delayForAttempt(attempt))
+        override fun cancelRetry() = passes.cancelAll()
         // The backup folder, as SyncManager plugs it in on Android.
         override suspend fun archiveInBackupFolder(settings: AppSettings, fileName: String) =
             IosFolderSync.sync.archiveInBackupFolder(settings, fileName)
@@ -108,7 +103,7 @@ object IosDropboxSync {
         // As on Android: the rider asked for the library, and a watchdog pass
         // sits behind this one in case it stops halfway.
         scope.launch { g.settings.update { it.copy(dropboxPullRequested = true) } }
-        schedule(DropboxTripSync.WATCHDOG_ATTEMPT, DropboxTripSync.delayForAttempt(DropboxTripSync.WATCHDOG_ATTEMPT))
+        passes.schedule(DropboxTripSync.WATCHDOG_ATTEMPT, DropboxTripSync.delayForAttempt(DropboxTripSync.WATCHDOG_ATTEMPT))
     }
 
     fun resolve(picked: SyncChoice) = run.resolve(picked)
@@ -116,13 +111,13 @@ object IosDropboxSync {
     /** Android's cancelActiveSync: the file in flight finishes, then the pass stops. */
     fun cancelActive() {
         if (!run.cancel()) return
-        cancelQueued()
+        passes.cancelAll()
         scope.launch { g.settings.update { it.copy(dropboxPullRequested = false) } }
     }
 
     /** Android's stopDropboxSync: no more retries, and the pending indicator goes. */
     fun stop() {
-        cancelQueued()
+        passes.cancelAll()
         cancelActive()
         scope.launch {
             g.settings.update { it.copy(dropboxSyncPending = false, dropboxPendingCount = 0, dropboxSyncTotal = 0) }
@@ -131,11 +126,28 @@ object IosDropboxSync {
 
     // --- the quiet pass -----------------------------------------------------
 
-    private var queued: Job? = null
-    private var pass: Job? = null
+    /**
+     * DropboxSyncWorker.doWork, on the shared retry chain: one pass at a
+     * time, never beside Sync now.
+     */
+    private val passes: UploadChain = UploadChain(scope, TAG) { attempt ->
+        // WorkManager's retry while Sync now runs: come back later, further up the curve.
+        if (run.running.value) return@UploadChain UploadChain.Outcome.RETRY
+        if (!trips.passLock.tryLock()) return@UploadChain UploadChain.Outcome.BUSY
+        try {
+            val outcome = trips.backgroundPass(
+                attempt = attempt,
+                isStopped = { passes.stopped },
+                foregroundRunning = { run.running.value },
+            )
+            if (outcome == BackgroundOutcome.RETRY) UploadChain.Outcome.RETRY else UploadChain.Outcome.DONE
+        } finally {
+            trips.passLock.unlock()
+        }
+    }
 
     /** Android's enqueueDropboxSync: a quiet pass now, replacing one already queued. */
-    fun enqueue() = schedule(0, 0)
+    fun enqueue() = passes.schedule()
 
     /** Android's requestDropboxPull: bring the library over in the quiet pass. */
     fun requestPull() {
@@ -146,57 +158,7 @@ object IosDropboxSync {
     }
 
     /** Android's cancelDropboxSync: drop the queued pass and stop a running one. */
-    fun cancelQueuedPass() = cancelQueued()
-
-    /** Drop the queued pass and stop a running one, as cancelUniqueWork does. */
-    private fun cancelQueued() {
-        queued?.cancel()
-        queued = null
-        pass?.cancel()
-    }
-
-    private fun schedule(attempt: Int, delaySeconds: Long) {
-        queued?.cancel()
-        queued = scope.launch {
-            delay(delaySeconds * 1000)
-            queued = null
-            runPass(attempt)
-        }
-    }
-
-    /**
-     * DropboxSyncWorker.doWork: one pass at a time, never beside Sync now.
-     * False when it did not finish and a retry is queued.
-     */
-    private suspend fun runPass(attempt: Int): Boolean {
-        if (run.running.value) {
-            // WorkManager's retry: come back later, further up the curve.
-            schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
-            return false
-        }
-        if (!trips.passLock.tryLock()) return false
-        pass = currentCoroutineContext().job
-        try {
-            val outcome = trips.backgroundPass(
-                attempt = attempt,
-                isStopped = { pass?.isActive != true },
-                foregroundRunning = { run.running.value },
-            )
-            if (outcome == BackgroundOutcome.RETRY) {
-                schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
-                return false
-            }
-            return true
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            Log.w(TAG, "pass failed: ${e.message}")
-            schedule(attempt + 1, DropboxTripSync.delayForAttempt(attempt + 1))
-            return false
-        } finally {
-            pass = null
-            trips.passLock.unlock()
-        }
-    }
+    fun cancelQueuedPass() = passes.cancelAll()
 
     /**
      * One quiet pass, awaited: what a background task runs (IosBackgroundSync).
@@ -208,7 +170,7 @@ object IosDropboxSync {
             trips.passLock.withLock { }
             return true
         }
-        return runPass(0)
+        return passes.runNow()
     }
 
     private var started = false
@@ -231,16 +193,7 @@ object IosDropboxSync {
         ) { _ ->
             scope.launch { if (linked()) enqueue() }
         }
-        scope.launch {
-            g.settings.settings.map { it.pendingUploadIntervalMin }.distinctUntilChanged().collectLatest { minutes ->
-                // Android's floor for periodic work is 15 minutes; so is this one.
-                val periodMs = minutes.coerceAtLeast(15) * 60_000L
-                while (currentCoroutineContext().isActive) {
-                    delay(periodMs)
-                    if (linked() && queued == null && pass == null) enqueue()
-                }
-            }
-        }
+        passes.every(g.settings.settings.map { it.pendingUploadIntervalMin }) { linked() }
     }
 
     private suspend fun linked() = g.settings.get().dropboxAccessToken.isNotBlank()

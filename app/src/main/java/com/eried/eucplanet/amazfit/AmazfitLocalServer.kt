@@ -30,13 +30,6 @@ class AmazfitLocalServer(
     data class Request(val method: String, val path: String, val body: String)
     data class Response(val status: Int, val body: String)
 
-    companion object {
-        private const val MAX_BODY_BYTES = 64 * 1024
-        private const val MAX_LINE_BYTES = 8 * 1024
-        private const val SOCKET_TIMEOUT_MS = 3_000
-        private const val BACKLOG = 8
-        private val KNOWN_METHODS = setOf("GET", "POST", "HEAD", "PUT", "DELETE", "OPTIONS")
-    }
 
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
@@ -61,7 +54,7 @@ class AmazfitLocalServer(
                 // http://127.0.0.1, so an ::1-only socket refuses it and the
                 // watch never gets a frame. The emulator never showed this
                 // because it prefers IPv4.
-                bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), BACKLOG)
+                bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), AmazfitHttp.BACKLOG)
             }
         } catch (e: IOException) {
             log("bind 127.0.0.1:$port failed: ${e.message}")
@@ -103,21 +96,24 @@ class AmazfitLocalServer(
     private fun serve(client: Socket) {
         try {
             client.use { c ->
-                c.soTimeout = SOCKET_TIMEOUT_MS
+                c.soTimeout = AmazfitHttp.TIMEOUT_MS
                 c.tcpNoDelay = true
                 val input = BufferedInputStream(c.getInputStream())
                 val request = readRequest(input)
                 val response = if (request == null) {
-                    Response(400, "{\"error\":\"bad request\"}")
+                    AmazfitHttp.BAD_REQUEST
                 } else {
                     try {
-                        handler(request)
+                        handler(Request(request.method, request.path, request.body))
+                            .let { AmazfitResponse(it.status, it.body) }
                     } catch (e: Exception) {
                         log("handler failed on ${request.method} ${request.path}: ${e.message}")
-                        Response(500, "{\"error\":\"internal\"}")
+                        AmazfitHttp.INTERNAL
                     }
                 }
-                write(c, response)
+                val out = c.getOutputStream()
+                out.write(AmazfitHttp.encode(response))
+                out.flush()
             }
         } catch (e: IOException) {
             // A client that hung up mid-request is routine; keep serving.
@@ -125,65 +121,16 @@ class AmazfitLocalServer(
         }
     }
 
-    private fun readRequest(input: InputStream): Request? {
-        val requestLine = readLine(input) ?: return null
-        val parts = requestLine.trim().split(' ')
-        if (parts.size < 2) return null
-        val method = parts[0].uppercase()
-        val path = parts[1].substringBefore('?')
-        if (method !in KNOWN_METHODS || !path.startsWith("/")) return null
-        var contentLength = 0
-        while (true) {
-            val line = readLine(input) ?: return null
-            if (line.isEmpty()) break
-            val colon = line.indexOf(':')
-            if (colon <= 0) continue
-            val name = line.substring(0, colon).trim().lowercase()
-            if (name == "content-length") {
-                contentLength = line.substring(colon + 1).trim().toIntOrNull() ?: return null
-            }
+    /** The request as the shared [AmazfitHttp] reads it, or null for a 400. */
+    private fun readRequest(input: InputStream): AmazfitRequest? {
+        val buf = ByteArray(AmazfitHttp.MAX_REQUEST_BYTES)
+        var have = 0
+        var read: AmazfitHttp.Read = AmazfitHttp.Read.More
+        while (read == AmazfitHttp.Read.More) {
+            val n = if (have < buf.size) input.read(buf, have, buf.size - have) else -1
+            if (n > 0) have += n
+            read = AmazfitHttp.read(buf, have, ended = n < 0)
         }
-        if (contentLength < 0 || contentLength > MAX_BODY_BYTES) return null
-        val body = ByteArray(contentLength)
-        var read = 0
-        while (read < contentLength) {
-            val n = input.read(body, read, contentLength - read)
-            if (n < 0) break
-            read += n
-        }
-        return Request(method, path, String(body, 0, read, Charsets.UTF_8))
-    }
-
-    /** One header line without its terminator, or null on EOF / oversize. */
-    private fun readLine(input: InputStream): String? {
-        val buf = StringBuilder()
-        while (true) {
-            val b = input.read()
-            if (b < 0) return if (buf.isEmpty()) null else buf.toString()
-            if (b == '\n'.code) break
-            if (b != '\r'.code) buf.append(b.toChar())
-            if (buf.length > MAX_LINE_BYTES) return null
-        }
-        return buf.toString()
-    }
-
-    private fun write(client: Socket, response: Response) {
-        val bytes = response.body.toByteArray(Charsets.UTF_8)
-        val reason = when (response.status) {
-            200 -> "OK"
-            400 -> "Bad Request"
-            404 -> "Not Found"
-            500 -> "Internal Server Error"
-            else -> "OK"
-        }
-        val head = "HTTP/1.1 ${response.status} $reason\r\n" +
-            "Content-Type: application/json; charset=utf-8\r\n" +
-            "Content-Length: ${bytes.size}\r\n" +
-            "Cache-Control: no-store\r\n" +
-            "Connection: close\r\n\r\n"
-        val out = client.getOutputStream()
-        out.write(head.toByteArray(Charsets.ISO_8859_1))
-        out.write(bytes)
-        out.flush()
+        return (read as? AmazfitHttp.Read.Done)?.request
     }
 }

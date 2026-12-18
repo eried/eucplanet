@@ -837,6 +837,3 @@ private fun ByteArray.toNSData(): NSData {
     if (isEmpty()) return NSData()
     return usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }
 }
-
-/** What CoreBluetooth says of the radio. UNKNOWN until it has said (and while it resets). */
-enum class BluetoothRadio { UNKNOWN, ON, OFF, NOT_ALLOWED, UNSUPPORTED }

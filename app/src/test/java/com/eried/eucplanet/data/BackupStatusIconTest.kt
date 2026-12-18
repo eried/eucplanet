@@ -30,6 +30,8 @@ class BackupStatusIconTest {
     private val worker = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/DropboxTripSync.kt").readText()
     private val repo = File("src/main/java/com/eried/eucplanet/data/repository/TripRepository.kt").readText()
     private val sync = File("src/main/java/com/eried/eucplanet/data/sync/SyncManager.kt").readText()
+    // Delete and the edited-trip push, shared by both phones.
+    private val library = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/repository/TripLibrary.kt").readText()
 
     @Test fun `renaming no longer announces itself with a toast`() {
         val rename = vm.substringAfter("fun renameTrip(").substringBefore("fun ")
@@ -37,9 +39,11 @@ class BackupStatusIconTest {
     }
 
     @Test fun `a renamed trip shows as backing up straight away`() {
-        val resync = repo.substringAfter("private suspend fun resyncEditedTrip").take(1400)
+        val resync = library.substringAfter("suspend fun resyncEditedTrip").take(1400)
         assertTrue(resync.contains("setDropboxStatus(tripId, 1)"))
         assertTrue(resync.contains("markPendingFolderUpload(tripId)"))
+        assertTrue("Android no longer resyncs through the shared library",
+            repo.substringAfter("private suspend fun resyncEditedTrip").take(200).contains("library.resyncEditedTrip"))
     }
 
     @Test fun `an edit uploads now, with the workers as the retry net`() {
@@ -47,17 +51,17 @@ class BackupStatusIconTest {
         // the row said "Backing up" - seen on a real Pixel, JobScheduler
         // holding the job on an unsatisfied network bit. The rider watching
         // the row gets an in-process upload; the workers keep the failures.
-        val resync = repo.substringAfter("private suspend fun resyncEditedTrip").take(1400)
+        val resync = library.substringAfter("suspend fun resyncEditedTrip").take(1400)
         assertTrue("edits are handed back to WorkManager alone",
             resync.contains("pushEditedTripNow"))
-        val push = sync.substringAfter("fun pushEditedTripNow").take(2400)
+        val push = library.substringAfter("fun pushEditedTripNow").take(2400)
         // The Dropbox half is the shared DropboxTripSync.pushEditedTrip, which the iPhone runs too.
-        assertTrue("the direct push no longer reaches Dropbox", push.contains("dropboxTrips.pushEditedTrip("))
+        assertTrue("the direct push no longer reaches Dropbox", push.contains("dropboxTrips().pushEditedTrip("))
         val sharedPush = worker.substringAfter("suspend fun pushEditedTrip(").take(1200)
         assertTrue("a failed direct Dropbox push is not handed to the retry worker",
             sharedPush.contains("host.scheduleRetry(1)"))
         // The folder half is the shared BackupFolderSync.pushEditedTrip, which the iPhone runs too.
-        assertTrue("the direct push no longer reaches the folder", push.contains("folderSync.pushEditedTrip("))
+        assertTrue("the direct push no longer reaches the folder", push.contains("folderSync().pushEditedTrip("))
         val folderPush = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/sync/BackupFolderSync.kt")
             .readText().substringAfter("suspend fun pushEditedTrip(").take(1200)
         assertTrue("a failed direct folder push is not handed to the retry worker",

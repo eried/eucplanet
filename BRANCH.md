@@ -49,6 +49,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: a replay export renders in the background as on Android, faster, instead of playing on screen.
 - Bluetooth manager (top of Settings, Advanced, or hold the dashboard Bluetooth icon): every wheel, tyre cap and Flic button the app knows, with its details and Forget. A remembered wheel can be set to a protocol by hand when the app picks the wrong one.
 - iPhone: Garmin watches: Settings, Watch has Choose Garmin watch, which opens Garmin Connect to pick it. Same dial data, buttons and alarm buzz as on Android. Not tried with a real Garmin on an iPhone yet.
+- Both phones: deleting a trip, backing up an edited trip, the ride notification's text, the Amazfit watch link's requests and the "Needs attention" rules now run from one shared copy of the code. Nothing should look different; on Android the trip being recorded can no longer be deleted, as on the iPhone.
+- iPhone: an upload that keeps failing (backup folder, Dropbox, leaderboard) retries twice an hour after about an hour and a half, as on Android; the leaderboard kept retrying every 5 minutes.
 - iPhone: the Bluetooth manager and the dashboard icon's hold menu work there too; the in range mark comes from the iPhone's own scan while the screen is open.
 - Holding the dashboard Bluetooth icon shows a menu: Disconnect or Connect to wheel (and the last wheel), Auto-connect on start, and the Bluetooth manager.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
@@ -85,6 +87,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Garmin Instinct 2, 3 Solar, Crossover, E or Descent G1:** open EUC Planet with a wheel connected: do you see the speed, PWM and batteries, and do horn and light work?
 - **Wear OS watch:** open the Play Store on the watch: is EUC Planet offered or updated to the same version as the phone? Say the watch.
 - **Round trip:** plan Home, a stop, back Home with Bike or Car and start at home: does it guide you out and back, and say Arrived only at the end?
+- **Renamed trip (both phones):** with a backup folder or Dropbox set, rename a trip: does it show backing up, then backed up, within a minute?
 - **Stop right after a ride:** stop a recording and Delete it within 15 s: is it kept out of your backup folder and Dropbox?
 - **Your language (Russian, Ukrainian, Japanese, Portuguese, Bulgarian, Indonesian, Greek):** do the voice reports and the dashboard labels read naturally now? Say any line that still sounds off.
 - **Amazfit from the Zepp store:** on a round Amazfit (Zepp OS 4 or 5), install EUC Planet from the store in the Zepp app: does the dial show your wheel and fit your screen? Say the watch.
