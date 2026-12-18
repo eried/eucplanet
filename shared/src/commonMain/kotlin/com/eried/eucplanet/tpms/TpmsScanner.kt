@@ -91,6 +91,9 @@ class TpmsScanner(
     /** True while a wheel is connected, which is when the watch listens hardest. */
     private var wheelConnected = false
 
+    /** Android stops a scan with no filter while the screen is off. */
+    private var screenOn = true
+
     /** How the open watch listens, so it is reopened only when that changes. */
     private var openPlan: WatchPlan? = null
 
@@ -177,6 +180,10 @@ class TpmsScanner(
             while (true) {
                 delay(STALENESS_TICK_MS)
                 tpms.refresh()
+                // Android turns a scan that has run for half an hour down to
+                // low power, which hears about one cap burst in twelve. A
+                // fresh scan starts at the mode it asked for.
+                if (monitoring && watchReopenDue(System.currentTimeMillis(), scanStartedMs)) resumeMonitoring()
             }
         }
     }
@@ -191,8 +198,17 @@ class TpmsScanner(
      */
     fun startMonitoring() {
         if (callback != null || tpms.pairedAddress.value == null) return
-        val plan = watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice)
+        val plan = watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice, screenOn)
         if (openScan(lowPower = plan.lowPower, asMonitor = true, filtered = plan.filtered)) openPlan = plan
+    }
+
+    /** The screen turned on or off, which decides whether a scan may drop its filter. */
+    fun setScreenOn(on: Boolean) {
+        scope.launch {
+            if (screenOn == on) return@launch
+            screenOn = on
+            refreshWatch()
+        }
     }
 
     /**
@@ -216,7 +232,7 @@ class TpmsScanner(
     /** Reopen the watch when how it should listen has changed. */
     private fun refreshWatch() {
         if (!monitoring) return
-        if (openPlan == watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice)) return
+        if (openPlan == watchPlan(wheelConnected, DiagnosticsLogger.enabled.value, slice, screenOn)) return
         resumeMonitoring()
     }
 
@@ -554,14 +570,24 @@ class TpmsScanner(
         /** Minutes the Service Mode watch keeps the filter, then drops it, in turn. */
         private const val SLICE_MINUTES = 2
 
+        /** A watch is reopened this often, well inside Android's half hour. */
+        private const val WATCH_REOPEN_MS = 20 * 60_000L
+
+        /** True when a watch opened at [startedMs] is old enough to reopen. */
+        internal fun watchReopenDue(nowMs: Long, startedMs: Long): Boolean = nowMs - startedMs >= WATCH_REOPEN_MS
+
         /**
          * Full duty while a wheel is connected, and for the whole of a Service
          * Mode capture, whose odd [slice]s also listen without the filter.
+         * Never without it while the screen is off: Android would stop the
+         * scan and the capture would go deaf.
          */
-        internal fun watchPlan(wheelConnected: Boolean, serviceMode: Boolean, slice: Int): WatchPlan =
+        internal fun watchPlan(
+            wheelConnected: Boolean, serviceMode: Boolean, slice: Int, screenOn: Boolean = true,
+        ): WatchPlan =
             WatchPlan(
                 lowPower = !wheelConnected && !serviceMode,
-                filtered = !(serviceMode && slice % 2 == 1),
+                filtered = !(serviceMode && slice % 2 == 1 && screenOn),
             )
 
         /** One Service Mode line on what the watch heard, strangers' caps included. */

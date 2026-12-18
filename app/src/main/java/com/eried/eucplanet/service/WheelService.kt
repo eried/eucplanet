@@ -393,6 +393,7 @@ class WheelService : LifecycleService() {
 
         // Start listening for a paired tyre cap. Touching the injected scanner
         // is what creates it; it then follows the pairing on its own.
+        tpmsScanner.setScreenOn(screenOn)
         tpmsScanner.startMonitoring()
         // A cap speaks in short bursts, so the scanner listens at full duty
         // while a wheel is connected (TpmsScanner.setWheelConnected).
@@ -1112,6 +1113,7 @@ class WheelService : LifecycleService() {
             // Android scans less with the screen off, so a capture needs this
             // to tell a quiet tyre cap from one the phone was not listening for.
             DiagnosticsLogger.note(if (screenOn) "Screen on" else "Screen off")
+            tpmsScanner.setScreenOn(screenOn)
         }
     }
 

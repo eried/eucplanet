@@ -47,6 +47,22 @@ class TpmsMonitorFilterTest {
         assertEquals(false, TpmsScanner.watchPlan(wheelConnected = false, serviceMode = true, slice = 0).lowPower)
     }
 
+    @Test fun `the filter stays on while the screen is off`() {
+        // Android stops a scan with no filter when the screen turns off.
+        for (slice in 0..3) {
+            assertEquals(
+                true,
+                TpmsScanner.watchPlan(wheelConnected = true, serviceMode = true, slice = slice, screenOn = false).filtered,
+            )
+        }
+    }
+
+    @Test fun `a watch is reopened before Android turns it down`() {
+        val start = 1_000_000L
+        assertEquals(false, TpmsScanner.watchReopenDue(start + 19 * 60_000L, start))
+        assertEquals(true, TpmsScanner.watchReopenDue(start + 20 * 60_000L, start))
+    }
+
     @Test fun `the tally names how the watch listened and every cap it heard`() {
         assertEquals(
             "TPMS radio (watch, low latency, no filter): 812 adverts in 60s, tyre caps: $a x3, $b x1",
