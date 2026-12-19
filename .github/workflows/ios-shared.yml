@@ -53,10 +53,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Cache Kotlin/Native toolchain
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
 
       - name: Compile and link the Shared framework for the iOS simulator
         run: ./gradlew --no-daemon :shared:linkDebugFrameworkIosSimulatorArm64
