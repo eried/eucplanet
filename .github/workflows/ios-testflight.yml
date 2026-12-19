@@ -1,0 +1,83 @@
+name: iOS TestFlight
+
+# Builds the iPhone app on a GitHub macOS runner and uploads it to App Store
+# Connect, where it shows in TestFlight once Apple has processed it. It runs
+# iosApp/testflight.sh, the same script the Mac uses, so both build the same
+# way: the version is Android's versionName, the build number the commit count.
+#
+# Started by hand only (Actions > iOS TestFlight > Run workflow, pick the
+# branch). Nothing here submits to App Store review; that stays a manual step
+# in App Store Connect.
+#
+# Needs four repository secrets, set once:
+#   APPLE_TEAM_ID       the developer team id (developer.apple.com > Membership)
+#   ASC_KEY_ID          the App Store Connect API key id
+#   ASC_ISSUER_ID       the App Store Connect issuer id
+#   ASC_KEY_P8          the full text of that key's AuthKey_<id>.p8 file
+# The key needs Admin access so Xcode can create the signing certificate and
+# profiles itself (automatic signing), as it does on the Mac.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # the build number is the commit count
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Install the App Store Connect key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::ASC_KEY_ID and ASC_KEY_P8 secrets are required"
+            exit 1
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Archive and upload to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          # The runner has 7 GB; the release link of the Kotlin framework wants
+          # more, so leave the OS a little and let it swap.
+          EUC_GRADLE_ARGS: -Dorg.gradle.jvmargs=-Xmx6g
+        run: sh iosApp/testflight.sh
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf ~/.appstoreconnect
