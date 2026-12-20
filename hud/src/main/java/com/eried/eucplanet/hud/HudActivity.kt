@@ -237,6 +237,9 @@ class HudActivity : ComponentActivity() {
             if (event.action == KeyEvent.ACTION_UP) HudAppUpdate.dismissProblem()
             return true
         }
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in REMOTE_KEYS) {
+            com.eried.eucplanet.hud.update.HudAutoStart.noteRemoteKey(this, event.deviceId)
+        }
         when (event.action) {
             KeyEvent.ACTION_DOWN -> controller.noteKey(event.keyCode, down = true, atMs = event.eventTime)
             KeyEvent.ACTION_UP -> controller.noteKey(event.keyCode, down = false, atMs = event.eventTime)
@@ -430,5 +433,16 @@ class HudActivity : ComponentActivity() {
         const val PREF_CAMERA_ROTATION_PREFIX = "camera_rotation_"
         const val PREF_CAMERA_ROTATION_LEGACY = "camera_rotation"
         const val PREF_CAMERA_ZOOM_PREFIX = "camera_zoom_"
+
+        /** The keys the remote steers the app with. The input device they
+         *  come from is what auto start waits for at the next start. */
+        val REMOTE_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+        )
     }
 }

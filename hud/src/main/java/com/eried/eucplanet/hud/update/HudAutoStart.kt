@@ -5,8 +5,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.view.InputDevice
 import com.eried.eucplanet.hud.HudActivity
 import com.eried.eucplanet.hud.net.HudDiag
+import com.eried.eucplanet.hud.net.HudWifi
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
@@ -16,9 +18,10 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * until the phone says otherwise.
  *
  * A MotoEye shows its own start screen a few seconds into its boot, on top
- * of an app opened right away. So the first open waits until that is past,
- * and later opens follow in case it was slower, each only when the app is
- * not in front.
+ * of an app opened right away. So the first look waits until that is past.
+ * From there the app opens once the remote and Wi-Fi are in, see
+ * [HudAutoStartGate], and later opens follow in case the MotoEye's own
+ * screen came back, each only when the app is not in front.
  *
  * Every step is noted, and the notes go to the phone once it links, so they
  * land in the rider's Service Mode log.
@@ -26,11 +29,20 @@ import java.util.concurrent.ConcurrentLinkedQueue
 object HudAutoStart {
     private const val PREFS = "hud_autostart"
     private const val KEY_ON = "on"
+    private const val KEY_REMOTE_ID = "remote_id"
+    private const val KEY_REMOTE_NAME = "remote_name"
     private const val MAX_NOTES = 40
 
-    /** Seconds after boot to open the app, each time only if not in front.
-     *  The first is the real open; the rest catch a slow start screen. */
-    val OPEN_SECONDS = listOf(5, 15, 30)
+    private const val EXTRA_KIND = "kind"
+    private const val EXTRA_START = "start"
+    private const val EXTRA_MISSING = "missing"
+    private const val EXTRA_WAITED = "waited"
+    private const val KIND_CHECK = 1
+    private const val KIND_REOPEN = 2
+
+    /** Seconds after the app opened to open it again, each time only if it
+     *  is not in front. They catch a slow start screen. */
+    val REOPEN_SECONDS = listOf(10, 25)
 
     /** True while [HudActivity] is resumed. */
     @Volatile
@@ -41,6 +53,11 @@ object HudAutoStart {
      *  which shows when the HUD's own screen took over. */
     @Volatile private var watchStart = 0L
     @Volatile private var watchUntil = 0L
+
+    /** The input device the last remote key came from, so a held key costs
+     *  one compare and not a look-up per event. */
+    @Volatile private var lastKeyDevice = Int.MIN_VALUE
+    @Volatile private var virtualNoted = false
 
     private val notes = ConcurrentLinkedQueue<String>()
 
@@ -53,23 +70,61 @@ object HudAutoStart {
         if (prefs.getBoolean(KEY_ON, true) != on) prefs.edit().putBoolean(KEY_ON, on).apply()
     }
 
-    /** Plans the opens. Called at boot. */
+    /** Plans the first look. Called at boot. */
     fun scheduleAtBoot(context: Context) {
-        watchStart = SystemClock.elapsedRealtime()
-        watchUntil = watchStart + (OPEN_SECONDS.last() + 30) * 1000L
-        note("HUD started ${watchStart / 1000} s ago, opening the app in ${OPEN_SECONDS.first()} s")
-        OPEN_SECONDS.forEachIndexed { i, s -> schedule(context, s, i) }
+        val start = SystemClock.elapsedRealtime()
+        watchStart = start
+        note("HUD started ${start / 1000} s ago, first look in ${HudAutoStartGate.CHECK_SECONDS} s")
+        scheduleCheck(context, start, missing = 0, waited = false)
     }
 
-    /** A planned open fired: opens the app unless it is already in front. */
-    fun onRetry(context: Context) {
+    /** A planned look or open fired. */
+    fun onAlarm(context: Context, intent: Intent) {
         if (!isOn(context)) return
-        if (inFront) {
+        val start = intent.getLongExtra(EXTRA_START, 0L)
+        // Android may have ended the app between two looks.
+        if (start > 0L) watchStart = start
+        if (intent.getIntExtra(EXTRA_KIND, KIND_REOPEN) == KIND_CHECK) {
+            check(
+                context,
+                start,
+                missingBefore = intent.getIntExtra(EXTRA_MISSING, 0),
+                waited = intent.getBooleanExtra(EXTRA_WAITED, false),
+            )
+        } else if (inFront) {
             note("app in front, nothing to do")
         } else {
             note("opening the app")
             open(context)
         }
+    }
+
+    /**
+     * A key of the remote came in from input device [deviceId]. Which device
+     * that is gets kept, so the next start can wait for it. The MotoEye says
+     * nowhere which of its input devices the remote is; the one the rider
+     * steers the app with is it.
+     */
+    fun noteRemoteKey(context: Context, deviceId: Int) {
+        if (deviceId == lastKeyDevice) return
+        lastKeyDevice = deviceId
+        val device = InputDevice.getDevice(deviceId) ?: return
+        if (device.isVirtual) {
+            // Keys the MotoEye passes on itself. Such a device is always
+            // there, so it says nothing about the remote.
+            if (!virtualNoted) {
+                virtualNoted = true
+                note("keys come from a virtual device, the remote cannot be waited for")
+            }
+            return
+        }
+        val id = device.descriptor.orEmpty()
+        val name = device.name.orEmpty()
+        if (id.isEmpty() && name.isEmpty()) return
+        val prefs = prefs(context)
+        if (prefs.getString(KEY_REMOTE_ID, null) == id && prefs.getString(KEY_REMOTE_NAME, null) == name) return
+        prefs.edit().putString(KEY_REMOTE_ID, id).putString(KEY_REMOTE_NAME, name).apply()
+        note("the remote is \"$name\"")
     }
 
     /** Called from [HudActivity] when it comes to the front or leaves it. */
@@ -87,6 +142,64 @@ object HudAutoStart {
         return out
     }
 
+    private fun check(context: Context, start: Long, missingBefore: Int, waited: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        watchUntil = now + (HudAutoStartGate.CHECK_SECONDS + 30) * 1000L
+        if (inFront) {
+            note("app in front, nothing to do")
+            return
+        }
+        val since = (now - start) / 1000
+        val prefs = prefs(context)
+        val remoteId = prefs.getString(KEY_REMOTE_ID, null).orEmpty()
+        val remoteName = prefs.getString(KEY_REMOTE_NAME, null).orEmpty()
+        val remoteKnown = remoteId.isNotEmpty() || remoteName.isNotEmpty()
+        val remoteIn = remoteKnown && remoteIn(remoteId, remoteName)
+        val missing = HudAutoStartGate.missing(since, remoteKnown, remoteIn, HudWifi.joined(context))
+
+        val remoteGivenUp = missingBefore and HudAutoStartGate.REMOTE != 0 &&
+            missing and HudAutoStartGate.REMOTE == 0 && !remoteIn
+        if (remoteGivenUp) note("no remote after ${HudAutoStartGate.REMOTE_WAIT_SECONDS} s, going on without it")
+
+        when (HudAutoStartGate.step(since, missing, missingBefore, waited)) {
+            HudAutoStartGate.Step.OPEN -> {
+                note("opening the app")
+                watchUntil = now + (REOPEN_SECONDS.last() + 30) * 1000L
+                open(context)
+                REOPEN_SECONDS.forEachIndexed { i, s ->
+                    schedule(context, s, slot = i + 1, kind = KIND_REOPEN, start = start)
+                }
+            }
+            HudAutoStartGate.Step.SETTLE -> {
+                note("opening the app in ${HudAutoStartGate.CHECK_SECONDS} s")
+                scheduleCheck(context, start, missing, waited = true)
+            }
+            HudAutoStartGate.Step.WAIT -> {
+                if (missing != missingBefore) note("waiting for ${missingText(missing, remoteName)}")
+                scheduleCheck(context, start, missing, waited = true)
+            }
+            HudAutoStartGate.Step.STOP ->
+                note("no Wi-Fi after ${HudAutoStartGate.WIFI_WAIT_SECONDS} s, the app stays closed")
+        }
+    }
+
+    private fun missingText(missing: Int, remoteName: String): String {
+        val parts = mutableListOf<String>()
+        if (missing and HudAutoStartGate.REMOTE != 0) parts += "the remote \"$remoteName\""
+        if (missing and HudAutoStartGate.WIFI != 0) parts += "Wi-Fi"
+        return parts.joinToString(" and ")
+    }
+
+    /** Whether the kept remote is among the input devices right now. The
+     *  name stands in where a HUD gives a device no lasting id. */
+    private fun remoteIn(id: String, name: String): Boolean = runCatching {
+        InputDevice.getDeviceIds().any { deviceId ->
+            val device = InputDevice.getDevice(deviceId) ?: return@any false
+            !device.isVirtual &&
+                ((id.isNotEmpty() && device.descriptor == id) || (name.isNotEmpty() && device.name == name))
+        }
+    }.getOrDefault(false)
+
     private fun note(msg: String) {
         val at = (SystemClock.elapsedRealtime() - watchStart) / 1000
         val line = "boot +$at s: $msg"
@@ -103,12 +216,31 @@ object HudAutoStart {
         }.onFailure { note("open refused: ${it.message}") }
     }
 
-    private fun schedule(context: Context, seconds: Int, slot: Int) {
+    private fun scheduleCheck(context: Context, start: Long, missing: Int, waited: Boolean) {
+        schedule(
+            context, HudAutoStartGate.CHECK_SECONDS, slot = 0, kind = KIND_CHECK, start = start,
+            missing = missing, waited = waited,
+        )
+    }
+
+    private fun schedule(
+        context: Context,
+        seconds: Int,
+        slot: Int,
+        kind: Int,
+        start: Long,
+        missing: Int = 0,
+        waited: Boolean = false,
+    ) {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(
             context,
             slot,
-            Intent(context, HudRetryReceiver::class.java),
+            Intent(context, HudRetryReceiver::class.java)
+                .putExtra(EXTRA_KIND, kind)
+                .putExtra(EXTRA_START, start)
+                .putExtra(EXTRA_MISSING, missing)
+                .putExtra(EXTRA_WAITED, waited),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         runCatching {

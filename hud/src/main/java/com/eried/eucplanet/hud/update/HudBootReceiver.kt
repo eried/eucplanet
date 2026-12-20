@@ -10,7 +10,7 @@ import android.content.Intent
  * app has been opened by hand after install (and again after a Force stop).
  * Older HUDs (Android 7 and 8) allow the start from here; newer Android
  * versions refuse it, and the rider opens the app by hand as before. The
- * opens wait a few seconds, see [HudAutoStart.scheduleAtBoot].
+ * app opens once the remote and Wi-Fi are in, see [HudAutoStartGate].
  */
 class HudBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
