@@ -29,7 +29,9 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-latest
+    # The Intel image has 14 GB; the Apple Silicon one has 7 GB, too little
+    # for the release Kotlin/Native link (it ran out of heap at 6 GB).
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -50,7 +52,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
       - name: Install the App Store Connect key
         env:
@@ -75,7 +77,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           # The runner has 7 GB; the release link of the Kotlin framework wants
           # more, so leave the OS a little and let it swap.
-          EUC_GRADLE_ARGS: -Dorg.gradle.jvmargs=-Xmx6g
+          EUC_GRADLE_ARGS: -Dorg.gradle.jvmargs=-Xmx10g
         run: sh iosApp/testflight.sh
 
       - name: Remove the key
