@@ -57,10 +57,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme EucPlanet -configuration Rel
   -destination generic/platform=iOS -archivePath "$OUT/EucPlanet.xcarchive" \
   -derivedDataPath build/ios-derived-release \
   DEVELOPMENT_TEAM="$TEAM" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
-  "$@" archive | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)"
+  "$@" archive | tee "$OUT/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)"
 
 echo "Uploading"
 xcodebuild -exportArchive -archivePath "$OUT/EucPlanet.xcarchive" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$OUT/export" \
-  "$@" | grep -E "error:|Upload|EXPORT (SUCCEEDED|FAILED)"
+  "$@" | tee "$OUT/export.log" | grep -E "error:|Upload|EXPORT (SUCCEEDED|FAILED)"
 echo "Uploaded $VERSION ($BUILD). It shows in TestFlight once Apple has processed it (about 15 minutes)."
