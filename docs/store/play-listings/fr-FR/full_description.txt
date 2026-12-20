@@ -1,0 +1,48 @@
+EUC Planet est l'application open source qui accompagne votre gyroroue : télémétrie en direct, navigation qui fonctionne hors ligne, overlays vidéo, et prise en charge des montres, widgets, HUD et lunettes connectées, le tout dans une seule application. Sans pub, sans abonnement, sans compte, et rien ne quitte votre téléphone sauf si vous le partagez. Achetez-la ici pour soutenir le développement, ou récupérez-la gratuitement sur GitHub. Dans votre langue.
+
+TÉLÉMÉTRIE EN DIRECT
+• Grand cadran de vitesse avec une bande de couleur optionnelle selon vos seuils sûr / attention / danger.
+• Batterie, tension, courant, PWM, température, trajet et odomètre, chacun avec son graphique d'historique.
+• Choisissez les mesures affichées sur le tableau de bord et créez vos propres actions rapides.
+• Unités métriques, impériales ou un mélange des deux.
+
+NAVIGATEUR
+• Itinéraires à plusieurs arrêts qui privilégient les rues calmes et les chemins, avec guidage vocal virage par virage et recalcul rapide.
+• Bornes de recharge et arrêts le long du parcours, directement sur la carte.
+• Zones hors ligne : téléchargez la carte et le calcul d'itinéraire de vos coins de balade, et itinéraires, recalculs et indications continuent de fonctionner sans réseau.
+• Suivez une trace GPX telle quelle, partagez un itinéraire par lien ou QR, ou partez à la recherche de lieux non signalés en mode chasse au trésor.
+
+OVERLAY STUDIO
+• Filmez avec la caméra du téléphone sous un overlay de télémétrie réglable : cadrans, jauges, graphiques, texte, mini-carte et caméras superposées.
+• Exportez un MP4 fini, ou un overlay transparent à incruster sur vos images GoPro / drone.
+
+AU POIGNET
+• Wear OS : cadran plein écran, carte, batteries de la roue / du téléphone / de la montre, et commandes klaxon / phare / voix.
+• Garmin : vitesse, batterie, PWM, température et distance sur les montres Connect IQ et les Edge.
+• Amazfit (Zepp OS) : le même cadran au poignet.
+
+D'AUTRES FAÇONS DE TOUT VOIR
+• Widgets pour l'écran d'accueil et fenêtre flottante en image dans l'image.
+• HUD du téléphone par-dessus les autres applications, HUD de casque sur un Motoeye E6, ou lunettes connectées ENGO.
+• Radar arrière : un Garmin Varia signale le trafic qui approche et sa vitesse de rapprochement.
+
+ALARMES ET VOIX
+• Vos propres alarmes de seuil sur la vitesse, la batterie, la température, le PWM, la tension ou le courant, avec bips, voix et vibration.
+• Rapports vocaux, commandes vocales, annonces d'événements, et un son du moteur optionnel qui suit la vitesse.
+
+ENREGISTREMENT DES TRAJETS
+• GPS + télémétrie en CSV compatible DarknessBot, enregistrés automatiquement dès la connexion.
+• Comparez deux trajets côte à côte, et synchronisez trajets et paramètres avec Dropbox.
+• Sorties de groupe : partagez votre trajet en direct par lien ou QR code, chiffré de bout en bout.
+
+INTÉGRATIONS
+• Boutons Flic 2 et touches de volume pour un contrôle mains libres, même écran éteint.
+• GPS BLE externe (RaceBox) pour une vitesse et une altitude à précision centimétrique.
+
+ROUES PRISES EN CHARGE
+Vérifiées : InMotion V14 (50GB / 50S), P6. Testées par des riders : InMotion V6, V8S, LeaperKim Lynx S et Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. En test : beaucoup d'autres modèles InMotion, Begode, LeaperKim, NOSFET et KingSong. En attente de testeurs : InMotion V12 et V5 à V10, Ninebot Z. Aidez à ajouter la vôtre : connectez-la et envoyez un rapport de roue depuis la bannière de l'application.
+
+Signaler un bug : github.com/eried/eucplanet/issues
+Idées : ideas.ried.no/euc-planet
+Telegram : t.me/EUCPlanetApp
+Code source : github.com/eried/eucplanet

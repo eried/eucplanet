@@ -1,0 +1,48 @@
+EUC Planet este însoțitorul open-source pentru monociclul tău electric: telemetrie live, navigare care funcționează offline, suprapuneri video și suport pentru ceasuri, widgeturi, HUD și ochelari inteligenți, într-o singură aplicație. Fără reclame, fără abonament, fără cont, iar nimic nu îți părăsește telefonul decât dacă îl partajezi. Cumpăr-o de aici ca să sprijini dezvoltarea sau descarc-o gratuit de pe GitHub. În limba ta.
+
+TELEMETRIE LIVE
+• Cadran mare de viteză, cu o bandă colorată opțională pe pragurile tale de siguranță / avertizare / pericol.
+• Baterie, tensiune, curent, PWM, temperatură, distanța cursei și odometru, fiecare cu grafic de istoric.
+• Alege ce indicatori umplu tabloul de bord și creează-ți propriile acțiuni rapide.
+• Sistem metric, imperial sau mixt.
+
+NAVIGATOR
+• Trasee cu mai multe opriri, care preferă străzile liniștite și aleile, cu ghidare vocală viraj cu viraj și recalculare rapidă.
+• Stații de încărcare și opriri pe drum, direct pe hartă.
+• Zone offline: descarcă harta și datele de rutare pentru locurile unde mergi, iar traseele, recalculările și indicațiile de viraj funcționează și fără semnal.
+• Parcurge un traseu GPX exact cum a fost desenat, partajează un traseu prin link sau cod QR ori caută locuri nemarcate în modul vânătoare de comori.
+
+OVERLAY STUDIO
+• Filmează cu camera telefonului, cu o suprapunere de telemetrie reglabilă: cadrane, indicatoare, grafice, text, minihartă și camere pe straturi.
+• Exportă un MP4 finalizat sau o suprapunere transparentă de pus peste filmările GoPro / dronă.
+
+PE ÎNCHEIETURĂ
+• Wear OS: cadran pe tot ecranul, hartă, bateriile monociclului / telefonului / ceasului și comenzi pentru claxon / lumini / voce.
+• Garmin: viteză, baterie, PWM, temperatură și distanță pe ceasuri Connect IQ și pe Edge.
+• Amazfit (Zepp OS): același cadran la încheietură.
+
+MAI MULTE MODURI DE AFIȘARE
+• Widgeturi pe ecranul de pornire și o fereastră plutitoare imagine în imagine.
+• HUD pe telefon peste alte aplicații, HUD pe cască pe un Motoeye E6 sau ochelari inteligenți ENGO.
+• Radar spate: Garmin Varia arată traficul care se apropie și viteza de apropiere.
+
+ALARME ȘI VOCE
+• Alarme proprii pe praguri de viteză, baterie, temperatură, PWM, tensiune sau curent, cu bipuri, voce și vibrații.
+• Rapoarte vorbite, comenzi vocale, anunțuri de evenimente și un sunet de motor opțional, care se schimbă odată cu viteza.
+
+ÎNREGISTRAREA CURSELOR
+• GPS + telemetrie în CSV compatibil DarknessBot, înregistrare automată la conectare.
+• Compară două curse una lângă alta și sincronizează cursele și setările cu Dropbox.
+• Ture în grup: partajează-ți tura live prin link sau cod QR, criptată end-to-end.
+
+INTEGRĂRI
+• Butoane Flic 2 și tastele de volum pentru control fără mâini, chiar și cu ecranul stins.
+• GPS BLE extern (RaceBox) pentru viteză și altitudine cu precizie de ordinul centimetrilor.
+
+MONOCICLURI COMPATIBILE
+Verificate: InMotion V14 (50GB / 50S), P6. Testate de monocicliști: InMotion V6, V8S, LeaperKim Lynx S și Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. În testare: multe alte modele InMotion, Begode, LeaperKim, NOSFET și KingSong. Așteaptă testeri: InMotion V12 și V5 până la V10, Ninebot Z. Ajută la adăugarea monociclului tău: conectează-te și trimite un raport despre monociclu din bannerul din aplicație.
+
+Raportare erori: github.com/eried/eucplanet/issues
+Idei: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Cod sursă: github.com/eried/eucplanet

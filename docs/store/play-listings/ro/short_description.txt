@@ -1,0 +1,1 @@
+Aplicație open-source EUC: telemetrie, navigare offline, înregistrare, ceasuri.

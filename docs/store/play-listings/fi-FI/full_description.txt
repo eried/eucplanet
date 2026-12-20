@@ -1,0 +1,48 @@
+EUC Planet on avoimen lähdekoodin kumppani sähköiselle yksipyöräisellesi: reaaliaikainen telemetria, ilman verkkoa toimiva navigointi, videopäällysteet sekä kellojen, widgetien, HUDin ja älylasien tuki yhdessä sovelluksessa. Ei mainoksia, ei tilausta, ei tiliä, eikä mikään lähde puhelimestasi, ellet itse jaa sitä. Osta se täältä tukeaksesi kehitystä tai lataa se ilmaiseksi GitHubista. Omalla kielelläsi.
+
+REAALIAIKAINEN TELEMETRIA
+• Iso nopeusmittari ja valinnainen värikaista turvallinen / varoitus / vaara -rajojesi kohdalla.
+• Akku, jännite, virta, PWM, lämpötila, matkamittari ja kokonaismatka, jokaisella oma historiakaavio.
+• Valitse, mitkä tiedot täyttävät mittariston, ja luo omat pikatoiminnot.
+• Metrijärjestelmä, brittiläiset yksiköt tai niiden yhdistelmä.
+
+NAVIGOINTI
+• Usean pysähdyksen reitit, jotka suosivat hiljaisia katuja ja polkuja, käännös käännökseltä -ääniopastuksella ja nopealla uudelleenreitityksellä.
+• Latausasemat ja pysähdyspaikat reitin varrella suoraan kartalla.
+• Offline-alueet: lataa kartta ja reititystiedot alueille, joilla ajat, niin reitit, uudelleenreititykset ja käännösohjeet toimivat ilman yhteyttä.
+• Aja GPX-jälki juuri piirretyllä tavalla, jaa reitti linkillä tai QR-koodilla tai etsi merkitsemättömiä paikkoja aarteenetsintätilassa.
+
+OVERLAY STUDIO
+• Kuvaa videota puhelimen kameralla säädettävän telemetriapäällysteen kanssa: mittarit, osoittimet, kaaviot, teksti, minikartta ja kerrostetut kamerat.
+• Vie valmis MP4 tai läpinäkyvä päällyste, jonka voit yhdistää GoPro- / dronekuvan päälle.
+
+RANTEESSA
+• Wear OS: koko näytön mittari, kartta, yksipyöräisen / puhelimen / kellon akut sekä äänimerkin / valon / äänen ohjaus.
+• Garmin: nopeus, akku, PWM, lämpötila ja matka Connect IQ -kelloissa ja Edgessä.
+• Amazfit (Zepp OS): sama mittari ranteessa.
+
+LISÄÄ NÄKYMIÄ
+• Aloitusnäytön widgetit ja kelluva kuva kuvassa -ikkuna.
+• Puhelimen HUD muiden sovellusten päällä, kypärän HUD Motoeye E6:ssa tai ENGO-älylasit.
+• Takatutka: Garmin Varia näyttää lähestyvän liikenteen ja lähestymisnopeuden.
+
+HÄLYTYKSET JA ÄÄNI
+• Omat raja-arvohälytykset nopeudelle, akulle, lämpötilalle, PWM:lle, jännitteelle tai virralle piippauksin, puheella ja värinällä.
+• Puheraportit, puhekomennot, tapahtumailmoitukset ja valinnainen moottorin ääni, joka muuttuu nopeuden mukaan.
+
+MATKOJEN TALLENNUS
+• GPS + telemetria DarknessBot-yhteensopivana CSV-tiedostona, tallennus alkaa automaattisesti yhteyden muodostuessa.
+• Vertaa kahta matkaa rinnakkain ja synkronoi matkat ja asetukset Dropboxin kanssa.
+• Ryhmäajot: jaa ajosi livenä linkillä tai QR-koodilla, päästä päähän salattuna.
+
+INTEGRAATIOT
+• Flic 2 -painikkeet ja äänenvoimakkuusnäppäimet käsien vapaaseen ohjaukseen, myös näytön ollessa pois päältä.
+• Ulkoinen BLE GPS (RaceBox) senttiluokan nopeus- ja korkeustietoihin.
+
+TUETUT YKSIPYÖRÄISET
+Varmennetut: InMotion V14 (50GB / 50S), P6. Ajajien testaamat: InMotion V6, V8S, LeaperKim Lynx S ja Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Testissä: monia muita InMotion-, Begode-, LeaperKim-, NOSFET- ja KingSong-malleja. Odottavat testaajia: InMotion V12 ja V5:stä V10:een, Ninebot Z. Auta lisäämään omasi: yhdistä ja lähetä yksipyöräisraportti sovelluksen bannerista.
+
+Virheraportit: github.com/eried/eucplanet/issues
+Ideat: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Lähdekoodi: github.com/eried/eucplanet

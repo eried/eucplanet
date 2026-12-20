@@ -1,0 +1,48 @@
+EUC Planet adalah pendamping open source untuk unicycle listrik Anda: telemetri langsung, navigasi yang tetap jalan secara offline, overlay video, serta dukungan jam tangan, widget, HUD, dan kacamata pintar dalam satu aplikasi. Tanpa iklan, tanpa langganan, tanpa akun, dan tidak ada data yang keluar dari ponsel Anda kecuali Anda membagikannya. Beli di sini untuk mendukung pengembangan, atau unduh gratis di GitHub. Dalam bahasa Anda.
+
+TELEMETRI LANGSUNG
+• Dial kecepatan besar dengan pita warna opsional sesuai ambang aman / waspada / bahaya Anda.
+• Baterai, tegangan, arus, PWM, suhu, trip, dan odometer, masing-masing dengan grafik riwayat.
+• Pilih metrik yang tampil di dasbor dan buat aksi cepat sendiri.
+• Metrik, Imperial, atau campuran.
+
+NAVIGATOR
+• Rute multi-perhentian yang mengutamakan jalan sepi dan jalur, dengan panduan suara belokan demi belokan dan rute ulang yang cepat.
+• Stasiun pengisian daya dan tempat singgah di sepanjang jalan, langsung di peta.
+• Area offline: unduh peta dan data rute untuk wilayah tempat Anda berkendara, lalu rute, rute ulang, dan petunjuk belokan tetap berjalan tanpa sinyal.
+• Ikuti trek GPX persis seperti yang digambar, bagikan rute lewat tautan atau QR, atau buru titik tersembunyi dalam mode berburu harta karun.
+
+STUDIO OVERLAY
+• Rekam video kamera ponsel dengan overlay telemetri yang bisa diatur: dial, pengukur, grafik, teks, peta mini, dan kamera berlapis.
+• Ekspor MP4 jadi, atau overlay transparan untuk ditumpuk di atas rekaman GoPro / drone.
+
+DI PERGELANGAN TANGAN
+• Wear OS: dial layar penuh, peta, baterai EUC / ponsel / jam, serta kontrol klakson / lampu / suara.
+• Garmin: kecepatan, baterai, PWM, suhu, dan jarak di jam tangan Connect IQ dan Edge.
+• Amazfit (Zepp OS): dial pergelangan yang sama.
+
+CARA LAIN UNTUK MELIHATNYA
+• Widget layar utama dan jendela picture-in-picture yang melayang.
+• HUD ponsel di atas aplikasi lain, HUD helm di Motoeye E6, atau kacamata pintar ENGO.
+• Radar belakang: Garmin Varia menampilkan lalu lintas yang mendekat dan kecepatan pendekatannya.
+
+ALARM & SUARA
+• Alarm ambang Anda sendiri untuk kecepatan, baterai, suhu, PWM, tegangan, atau arus, dengan bunyi bip, suara, dan getaran.
+• Laporan suara, perintah suara, pengumuman peristiwa, dan suara mesin opsional yang mengikuti kecepatan.
+
+PEREKAMAN PERJALANAN
+• GPS + telemetri dalam CSV yang kompatibel dengan DarknessBot, terekam otomatis saat terhubung.
+• Bandingkan dua perjalanan berdampingan, dan sinkronkan perjalanan serta pengaturan dengan Dropbox.
+• Riding bersama: bagikan perjalanan Anda secara langsung lewat tautan atau QR, terenkripsi end-to-end.
+
+INTEGRASI
+• Tombol Flic 2 dan tombol volume untuk kontrol tanpa tangan, bahkan saat layar mati.
+• GPS BLE eksternal (RaceBox) untuk kecepatan dan ketinggian dengan presisi kelas sentimeter.
+
+DUKUNGAN EUC
+Terverifikasi: InMotion V14 (50GB / 50S), P6. Diuji pengendara: InMotion V6, V8S, LeaperKim Lynx S dan Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Dalam pengujian: banyak model InMotion, Begode, LeaperKim, NOSFET, dan KingSong lainnya. Menunggu penguji: InMotion V12 dan V5 hingga V10, Ninebot Z. Bantu tambahkan EUC Anda: hubungkan dan kirim laporan EUC dari banner di aplikasi.
+
+Laporan bug: github.com/eried/eucplanet/issues
+Ide: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Kode sumber: github.com/eried/eucplanet

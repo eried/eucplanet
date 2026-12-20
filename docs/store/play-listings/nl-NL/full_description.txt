@@ -1,0 +1,48 @@
+EUC Planet is de open-source app voor je elektrische eenwieler: live telemetrie, navigatie die offline werkt, video-overlays en ondersteuning voor horloges, widgets, HUD en slimme brillen in één app. Geen advertenties, geen abonnement, geen account, en er verlaat niets je telefoon tenzij je het deelt. Koop hem hier om de ontwikkeling te steunen, of download hem gratis op GitHub. In jouw taal.
+
+LIVE TELEMETRIE
+• Grote snelheidsmeter met een optionele kleurband op jouw drempels voor veilig / waarschuwing / gevaar.
+• Accu, spanning, stroom, PWM, temperatuur, rit en kilometerstand, elk met een verloopgrafiek.
+• Kies welke meetwaarden het dashboard vullen en maak je eigen snelle acties.
+• Metrisch, imperiaal of een mix.
+
+NAVIGATOR
+• Routes met meerdere stops die rustige straten en paden verkiezen, met gesproken afslag-voor-afslag-aanwijzingen en snel herberekenen.
+• Laadstations en stops onderweg, direct op de kaart.
+• Offline gebieden: download de kaart en routering voor waar je rijdt, en routes, herberekeningen en afslagaanwijzingen blijven werken zonder bereik.
+• Rijd een GPX-track precies zoals getekend, deel een route via link of QR, of zoek ongemarkeerde plekken in de schattenjachtmodus.
+
+OVERLAY STUDIO
+• Neem video op met de telefooncamera, met een instelbare telemetrie-overlay: meters, wijzers, grafieken, tekst, minikaart en gelaagde camera's.
+• Exporteer een kant-en-klare MP4, of een transparante overlay om over GoPro- / dronebeelden te leggen.
+
+OM JE POLS
+• Wear OS: schermvullende meter, kaart, batterijniveau van wiel / telefoon / horloge, en bediening voor claxon / licht / spraak.
+• Garmin: snelheid, accu, PWM, temperatuur en afstand op Connect IQ-horloges en Edge.
+• Amazfit (Zepp OS): dezelfde meter om je pols.
+
+MEER WEERGAVEN
+• Widgets voor het startscherm en een zwevend beeld-in-beeldvenster.
+• Telefoon-HUD over andere apps, een helm-HUD op een Motoeye E6, of een ENGO slimme bril.
+• Achteruitkijkradar: Garmin Varia toont naderend verkeer en de naderingssnelheid.
+
+ALARMEN & SPRAAK
+• Eigen drempelalarmen voor snelheid, accu, temperatuur, PWM, spanning of stroom, met piepjes, spraak en trilling.
+• Gesproken rapporten, spraakopdrachten, spraakmeldingen bij gebeurtenissen en een optioneel motorgeluid dat meegaat met je snelheid.
+
+RITREGISTRATIE
+• GPS + telemetrie in DarknessBot-compatibele CSV, automatisch opgenomen zodra er verbinding is.
+• Vergelijk twee ritten naast elkaar en synchroniseer ritten en instellingen met Dropbox.
+• Groepsritten: deel je rit live via een link of QR-code, end-to-end versleuteld.
+
+INTEGRATIES
+• Flic 2-knoppen en volumetoetsen voor handsfree bediening, ook met het scherm uit.
+• Externe BLE-GPS (RaceBox) voor snelheid en hoogte tot op de centimeter.
+
+ONDERSTEUNDE WIELEN
+Geverifieerd: InMotion V14 (50GB / 50S), P6. Getest door rijders: InMotion V6, V8S, LeaperKim Lynx S en Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. In test: nog veel meer modellen van InMotion, Begode, LeaperKim, NOSFET en KingSong. Testers gezocht: InMotion V12 en V5 tot V10, Ninebot Z. Help het jouwe toe te voegen: maak verbinding en stuur een wielrapport via de banner in de app.
+
+Bugmeldingen: github.com/eried/eucplanet/issues
+Ideeën: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Broncode: github.com/eried/eucplanet

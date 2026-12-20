@@ -1,0 +1,1 @@
+Open-source společník pro EUC: telemetrie, offline navigace, záznamník, hodinky.

@@ -1,0 +1,48 @@
+EUC Planet é o app de código aberto para o seu monociclo elétrico: telemetria ao vivo, navegação que funciona offline, overlays em vídeo e suporte a relógios, widgets, HUD e óculos inteligentes em um só app. Sem anúncios, sem assinatura, sem conta, e nada sai do seu celular a menos que você compartilhe. Compre aqui para apoiar o desenvolvimento, ou baixe de graça no GitHub. No seu idioma.
+
+TELEMETRIA AO VIVO
+• Mostrador de velocidade grande com uma faixa colorida opcional nos seus limites de seguro / alerta / perigo.
+• Bateria, tensão, corrente, PWM, temperatura, viagem e hodômetro, cada um com seu gráfico de histórico.
+• Escolha quais métricas aparecem no painel e crie suas próprias ações rápidas.
+• Sistema métrico, imperial ou uma mistura dos dois.
+
+NAVEGADOR
+• Rotas com várias paradas que preferem ruas tranquilas e ciclovias, com orientação por voz curva a curva e recálculo rápido.
+• Pontos de recarga e paradas pelo caminho, direto no mapa.
+• Áreas offline: baixe o mapa e o roteamento da região onde você anda, e as rotas, os recálculos e as instruções continuam funcionando sem sinal.
+• Siga uma trilha GPX exatamente como foi desenhada, compartilhe uma rota por link ou QR, ou procure locais sem marcação no modo caça ao tesouro.
+
+OVERLAY STUDIO
+• Grave vídeos com a câmera do celular e um overlay de telemetria ajustável: mostradores, medidores, gráficos, texto, minimapa e câmeras sobrepostas.
+• Exporte um MP4 pronto, ou um overlay transparente para sobrepor a imagens de GoPro / drone.
+
+NO SEU PULSO
+• Wear OS: mostrador em tela cheia, mapa, baterias da roda / celular / relógio e controles de buzina / luz / voz.
+• Garmin: velocidade, bateria, PWM, temperatura e distância em relógios Connect IQ e no Edge.
+• Amazfit (Zepp OS): o mesmo mostrador no pulso.
+
+MAIS FORMAS DE VER
+• Widgets na tela inicial e uma janela flutuante picture-in-picture.
+• HUD do celular sobre outros apps, HUD de capacete em um Motoeye E6, ou óculos inteligentes ENGO.
+• Radar traseiro: o Garmin Varia mostra o tráfego que se aproxima e a velocidade de aproximação.
+
+ALARMES E VOZ
+• Seus próprios alarmes por limite de velocidade, bateria, temperatura, PWM, tensão ou corrente, com bipes, voz e vibração.
+• Relatórios de voz, comandos de voz, avisos de eventos e um som do motor opcional que acompanha a velocidade.
+
+GRAVAÇÃO DE VIAGENS
+• GPS + telemetria em CSV compatível com o DarknessBot, gravados automaticamente ao conectar.
+• Compare duas viagens lado a lado e sincronize viagens e configurações com o Dropbox.
+• Rolês em grupo: compartilhe seu passeio ao vivo por link ou QR, com criptografia de ponta a ponta.
+
+INTEGRAÇÕES
+• Botões Flic 2 e teclas de volume para controle sem usar as mãos, mesmo com a tela desligada.
+• GPS BLE externo (RaceBox) para velocidade e altitude com precisão de centímetros.
+
+RODAS COMPATÍVEIS
+Verificadas: InMotion V14 (50GB / 50S), P6. Testadas por pilotos: InMotion V6, V8S, LeaperKim Lynx S e Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Em teste: muitos outros modelos InMotion, Begode, LeaperKim, NOSFET e KingSong. Aguardando testadores: InMotion V12 e V5 a V10, Ninebot Z. Ajude a adicionar a sua: conecte e envie um relatório da roda pelo banner no app.
+
+Relatar bugs: github.com/eried/eucplanet/issues
+Ideias: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Código-fonte: github.com/eried/eucplanet

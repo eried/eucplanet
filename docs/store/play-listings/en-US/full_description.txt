@@ -1,0 +1,48 @@
+EUC Planet is the open-source companion for your electric unicycle: live telemetry, navigation that works offline, video overlays, and watch, widget, HUD and smart-glasses support in one app. No ads, no subscription, no account, and nothing leaves your phone unless you share it. Buy it here to support development, or grab it for free on GitHub. In your language.
+
+LIVE TELEMETRY
+• Big speed dial with an optional color band on your safe / warn / danger thresholds.
+• Battery, voltage, current, PWM, temperature, trip and odometer, each with a history graph.
+• Pick which metrics fill the dashboard and build your own quick actions.
+• Metric, Imperial or a mix.
+
+NAVIGATOR
+• Multi-stop routes that prefer quiet streets and paths, with turn-by-turn voice guidance and quick reroutes.
+• Charging stations and stops along the way, right on the map.
+• Offline areas: download the map and routing for where you ride, and routes, reroutes and turn cues keep working with no signal.
+• Ride a GPX track as drawn, share a route by link or QR, or hunt unmarked spots in Treasure Hunt mode.
+
+OVERLAY STUDIO
+• Record phone-camera video with a tunable telemetry overlay: dials, gauges, graphs, text, mini-map and layered cameras.
+• Export a finished MP4, or a transparent overlay to composite over GoPro / drone footage.
+
+ON YOUR WRIST
+• Wear OS: full-bleed dial, map, wheel / phone / watch batteries, and horn / light / voice controls.
+• Garmin: speed, battery, PWM, temperature and distance on Connect IQ watches and Edge.
+• Amazfit (Zepp OS): the same wrist dial.
+
+MORE WAYS TO SEE IT
+• Home-screen widgets and a floating picture-in-picture window.
+• Phone HUD over other apps, a helmet HUD on a Motoeye E6, or ENGO smart glasses.
+• Rear-view radar: Garmin Varia shows approaching traffic and closing speed.
+
+ALARMS & VOICE
+• Your own threshold alarms on speed, battery, temperature, PWM, voltage or current, with beeps, voice and vibration.
+• Spoken reports, voice commands, event announcements, and an optional engine sound that scales with speed.
+
+TRIP RECORDING
+• GPS + telemetry in DarknessBot-compatible CSV, auto-recorded on connection.
+• Compare two rides side by side, and sync trips and settings with Dropbox.
+• Group rides: share your ride live by link or QR, end-to-end encrypted.
+
+INTEGRATIONS
+• Flic 2 buttons and volume keys for hands-free control, even with the screen off.
+• External BLE GPS (RaceBox) for centimetre-class speed and altitude.
+
+WHEEL SUPPORT
+Verified: InMotion V14 (50GB / 50S), P6. Rider-tested: InMotion V6, V8S, LeaperKim Lynx S and Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. In test: many more InMotion, Begode, LeaperKim, NOSFET and KingSong models. Waiting for testers: InMotion V12 and V5 to V10, Ninebot Z. Help add yours: connect and file a wheel report from the in-app banner.
+
+Bug reports: github.com/eried/eucplanet/issues
+Ideas: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Source: github.com/eried/eucplanet

@@ -1,0 +1,48 @@
+EUC Planet er følgesvennen med åpen kildekode for den elektriske enhjulingen din: sanntidstelemetri, navigasjon som fungerer uten nett, video-overlegg og støtte for klokke, widgets, HUD og smartbriller i én app. Ingen reklame, ingen abonnement, ingen konto, og ingenting forlater telefonen din med mindre du deler det. Kjøp den her for å støtte utviklingen, eller hent den gratis på GitHub. På ditt språk.
+
+SANNTIDSTELEMETRI
+• Stor fartsmåler med valgfritt fargebånd på dine grenser for trygg / advarsel / fare.
+• Batteri, spenning, strøm, PWM, temperatur, tur og kilometerteller, hver med historikkgraf.
+• Velg hvilke målinger som fyller dashbordet, og lag dine egne hurtighandlinger.
+• Metrisk, imperisk eller en blanding.
+
+NAVIGATOR
+• Ruter med flere stopp som foretrekker rolige gater og stier, med talte sving-for-sving-instruksjoner og rask omberegning.
+• Ladestasjoner og stopp underveis, rett på kartet.
+• Frakoblede områder: last ned kart og ruting for der du kjører, så fungerer ruter, omberegninger og svinganvisninger også uten dekning.
+• Kjør et GPX-spor nøyaktig som tegnet, del en rute via lenke eller QR, eller jakt på umerkede steder i skattejaktmodus.
+
+OVERLAY STUDIO
+• Ta opp video med telefonkameraet med et justerbart telemetrioverlegg: skiver, målere, grafer, tekst, minikart og kameraer i lag.
+• Eksporter en ferdig MP4, eller et gjennomsiktig overlegg som kan legges over GoPro- / droneopptak.
+
+PÅ HÅNDLEDDET
+• Wear OS: skjermfyllende fartsmåler, kart, batteri for hjul / telefon / klokke, og kontroll av horn / lys / tale.
+• Garmin: fart, batteri, PWM, temperatur og distanse på Connect IQ-klokker og Edge.
+• Amazfit (Zepp OS): den samme fartsmåleren på håndleddet.
+
+FLERE MÅTER Å SE DET PÅ
+• Widgets på startskjermen og et flytende bilde-i-bilde-vindu.
+• Telefon-HUD over andre apper, en hjelm-HUD på en Motoeye E6, eller ENGO-smartbriller.
+• Bakradar: Garmin Varia viser trafikk som nærmer seg bakfra, og hvor raskt den kommer.
+
+ALARMER & TALE
+• Egne terskelalarmer for fart, batteri, temperatur, PWM, spenning eller strøm, med pip, tale og vibrasjon.
+• Talte rapporter, talekommandoer, kunngjøringer ved hendelser og en valgfri motorlyd som følger farten.
+
+TUROPPTAK
+• GPS + telemetri i DarknessBot-kompatibel CSV, tas opp automatisk ved tilkobling.
+• Sammenlign to turer side om side, og synkroniser turer og innstillinger med Dropbox.
+• Fellesturer: del turen din direkte med lenke eller QR-kode, ende-til-ende-kryptert.
+
+INTEGRASJONER
+• Flic 2-knapper og volumtaster for håndfri betjening, også med skjermen av.
+• Ekstern BLE-GPS (RaceBox) for fart og høyde med centimeterpresisjon.
+
+STØTTEDE HJUL
+Verifisert: InMotion V14 (50GB / 50S), P6. Testet av kjørere: InMotion V6, V8S, LeaperKim Lynx S og Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Under testing: mange flere modeller fra InMotion, Begode, LeaperKim, NOSFET og KingSong. Venter på testere: InMotion V12 og V5 til V10, Ninebot Z. Hjelp oss å legge til ditt: koble til og send en hjulrapport fra banneret i appen.
+
+Feilrapporter: github.com/eried/eucplanet/issues
+Ideer: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Kildekode: github.com/eried/eucplanet

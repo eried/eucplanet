@@ -1,0 +1,1 @@
+Açık kaynak EUC yardımcısı: telemetri, çevrimdışı navigasyon, kayıt, saatler.

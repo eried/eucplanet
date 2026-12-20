@@ -1,0 +1,48 @@
+Az EUC Planet nyílt forráskódú társ az elektromos egykerekűdhöz: élő telemetria, offline is működő navigáció, videós átfedések, valamint óra-, widget-, HUD- és okosszemüveg-támogatás egyetlen alkalmazásban. Nincs reklám, nincs előfizetés, nincs fiók, és semmi sem hagyja el a telefonodat, hacsak meg nem osztod. Vásárold meg itt, hogy támogasd a fejlesztést, vagy töltsd le ingyen a GitHubról. A te nyelveden.
+
+ÉLŐ TELEMETRIA
+• Nagy sebességmérő, opcionális színes sávval a biztonságos / figyelmeztető / veszélyes küszöbeidnél.
+• Akku, feszültség, áram, PWM, hőmérséklet, menetszámláló és kilométeróra, mindegyik előzménygrafikonnal.
+• Válaszd ki, mely adatok töltsék ki a műszerfalat, és készítsd el a saját gyorsműveleteidet.
+• Metrikus, angolszász vagy vegyes mértékegységek.
+
+NAVIGÁCIÓ
+• Több megállós útvonalak, amelyek a csendes utcákat és utakat részesítik előnyben, hangos, fordulóról fordulóra navigációval és gyors újratervezéssel.
+• Töltőállomások és megállók útközben, közvetlenül a térképen.
+• Offline területek: töltsd le a térképet és az útvonaltervezési adatokat oda, ahol jársz, és az útvonalak, az újratervezés és a fordulási utasítások térerő nélkül is működnek.
+• Kövess egy GPX-nyomvonalat pontosan úgy, ahogy meg van rajzolva, oszd meg az útvonalat linkkel vagy QR-kóddal, vagy keress jelöletlen helyeket kincskereső módban.
+
+OVERLAY STUDIO
+• Vegyél fel videót a telefon kamerájával, testreszabható telemetria-átfedéssel: számlapok, mérők, grafikonok, szöveg, minitérkép és egymásra rétegzett kamerák.
+• Exportálj kész MP4-et, vagy átlátszó átfedést, amelyet GoPro- / drónfelvételre illeszthetsz.
+
+A CSUKLÓDON
+• Wear OS: teljes képernyős számlap, térkép, egykerekű / telefon / óra akkuszintje, valamint duda / lámpa / hang vezérlése.
+• Garmin: sebesség, akku, PWM, hőmérséklet és távolság Connect IQ órákon és Edge-en.
+• Amazfit (Zepp OS): ugyanaz a számlap a csuklódon.
+
+MÉG TÖBB NÉZET
+• Kezdőképernyő-widgetek és lebegő kép a képben ablak.
+• Telefonos HUD más alkalmazások felett, sisak-HUD Motoeye E6-on, vagy ENGO okosszemüveg.
+• Hátsó radar: a Garmin Varia mutatja a közeledő forgalmat és a közeledési sebességet.
+
+RIASZTÁSOK ÉS HANG
+• Saját küszöbriasztások sebességre, akkura, hőmérsékletre, PWM-re, feszültségre vagy áramra, sípolással, hanggal és rezgéssel.
+• Hangos jelentések, hangparancsok, eseménybejelentések és opcionális motorhang, amely a sebességgel együtt változik.
+
+MENETRÖGZÍTÉS
+• GPS + telemetria DarknessBot-kompatibilis CSV-ben, csatlakozáskor automatikusan rögzítve.
+• Hasonlíts össze két menetet egymás mellett, és szinkronizáld a meneteket és a beállításokat a Dropboxszal.
+• Csoportos túrák: oszd meg az utad élőben linkkel vagy QR-kóddal, végpontok közötti titkosítással.
+
+INTEGRÁCIÓK
+• Flic 2 gombok és hangerőgombok a kéz nélküli vezérléshez, kikapcsolt képernyővel is.
+• Külső BLE GPS (RaceBox) centiméteres pontosságú sebességhez és magassághoz.
+
+TÁMOGATOTT EGYKEREKŰEK
+Ellenőrzött: InMotion V14 (50GB / 50S), P6. Egykerekűsök által tesztelt: InMotion V6, V8S, LeaperKim Lynx S és Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Tesztelés alatt: még sok InMotion, Begode, LeaperKim, NOSFET és KingSong modell. Tesztelőkre vár: InMotion V12 és V5-től V10-ig, Ninebot Z. Segíts felvenni a tiédet: csatlakozz, és küldj egykerekű-jelentést az alkalmazáson belüli sávból.
+
+Hibajelentések: github.com/eried/eucplanet/issues
+Ötletek: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Forráskód: github.com/eried/eucplanet

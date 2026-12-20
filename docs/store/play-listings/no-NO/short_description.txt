@@ -1,0 +1,1 @@
+EUC-app med åpen kildekode: telemetri, navigasjon uten nett, opptak, klokker.

@@ -1,0 +1,48 @@
+EUC Planet, elektrikli tek tekeriniz için açık kaynaklı yardımcı uygulamadır: canlı telemetri, çevrimdışı çalışan navigasyon, video kaplamaları ve saat, widget, HUD ve akıllı gözlük desteği tek bir uygulamada. Reklam yok, abonelik yok, hesap yok ve siz paylaşmadıkça hiçbir veri telefonunuzdan çıkmaz. Geliştirmeyi desteklemek için buradan satın alın ya da GitHub'dan ücretsiz indirin. Sizin dilinizde.
+
+CANLI TELEMETRİ
+• Güvenli / uyarı / tehlike eşiklerinize göre isteğe bağlı renk bandı olan büyük hız göstergesi.
+• Batarya, voltaj, akım, PWM, sıcaklık, sürüş ve kilometre sayacı, her biri geçmiş grafiğiyle.
+• Gösterge panelinde hangi metriklerin yer alacağını seçin ve kendi hızlı eylemlerinizi oluşturun.
+• Metrik, İngiliz birimleri ya da ikisinin karışımı.
+
+NAVİGATÖR
+• Sakin sokakları ve yolları tercih eden çok duraklı rotalar, adım adım sesli yönlendirme ve hızlı yeniden rota.
+• Şarj istasyonları ve yol üstündeki duraklar doğrudan haritada.
+• Çevrimdışı bölgeler: sürdüğünüz yerlerin haritasını ve rota verilerini indirin; rotalar, yeniden rotalar ve dönüş uyarıları sinyal olmadan da çalışmaya devam eder.
+• Bir GPX izini çizildiği gibi sürün, rotayı bağlantı veya QR ile paylaşın ya da Hazine Avı modunda işaretsiz noktaları arayın.
+
+KAPLAMA STÜDYOSU
+• Telefon kamerasıyla ayarlanabilir telemetri kaplamalı video kaydedin: kadranlar, göstergeler, grafikler, metin, mini harita ve katmanlı kameralar.
+• Bitmiş bir MP4 ya da GoPro / drone görüntülerinin üzerine bindirmek için şeffaf bir kaplama dışa aktarın.
+
+BİLEĞİNİZDE
+• Wear OS: tam ekran kadran, harita, teker / telefon / saat pilleri ve korna / ışık / ses kontrolleri.
+• Garmin: Connect IQ saatlerinde ve Edge'de hız, batarya, PWM, sıcaklık ve mesafe.
+• Amazfit (Zepp OS): aynı bilek kadranı.
+
+GÖRMENİN DAHA FAZLA YOLU
+• Ana ekran widget'ları ve yüzen pencere içinde pencere.
+• Diğer uygulamaların üzerinde telefon HUD'u, Motoeye E6'da kask HUD'u ya da ENGO akıllı gözlük.
+• Arka görüş radarı: Garmin Varia yaklaşan trafiği ve yaklaşma hızını gösterir.
+
+ALARMLAR VE SES
+• Hız, batarya, sıcaklık, PWM, voltaj veya akım için kendi eşik alarmlarınız; bip, ses ve titreşimle.
+• Sesli raporlar, sesli komutlar, olay anonsları ve hızla birlikte değişen isteğe bağlı motor sesi.
+
+SÜRÜŞ KAYDI
+• DarknessBot uyumlu CSV'de GPS + telemetri, bağlanınca otomatik kayıt.
+• İki sürüşü yan yana karşılaştırın, sürüşleri ve ayarları Dropbox ile eşitleyin.
+• Grup sürüşleri: sürüşünüzü bağlantı ya da QR ile canlı paylaşın, uçtan uca şifreli.
+
+ENTEGRASYONLAR
+• Eller serbest kontrol için Flic 2 düğmeleri ve ses tuşları, ekran kapalıyken bile.
+• Santimetre düzeyinde hız ve yükseklik için harici BLE GPS (RaceBox).
+
+TEKER DESTEĞİ
+Doğrulanan: InMotion V14 (50GB / 50S), P6. Kullanıcılarca test edilen: InMotion V6, V8S, LeaperKim Lynx S ve Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Testte: çok sayıda başka InMotion, Begode, LeaperKim, NOSFET ve KingSong modeli. Test edecek kullanıcı bekleyen: InMotion V12 ve V5 ile V10 arası, Ninebot Z. Sizinki de eklensin: bağlanın ve uygulamadaki şeritten bir teker raporu gönderin.
+
+Hata bildirimleri: github.com/eried/eucplanet/issues
+Fikirler: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Kaynak kod: github.com/eried/eucplanet
