@@ -29,15 +29,21 @@ concurrency:
 
 jobs:
   upload:
-    # The Intel image has 14 GB; the Apple Silicon one has 7 GB, too little
-    # for the release Kotlin/Native link (it ran out of heap at 6 GB).
-    runs-on: macos-15-intel
+    # Apple Silicon with a recent Xcode. The Intel image (macos-15) has an Xcode
+    # too old to link the app, and its Kotlin link took 68 minutes.
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
           fetch-depth: 0  # the build number is the commit count
+
+      - name: Use the newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -75,10 +81,18 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          # The runner has 7 GB; the release link of the Kotlin framework wants
-          # more, so leave the OS a little and let it swap.
+          # The runner has 7 GB. The release Kotlin link ran out of a 6 GB heap,
+          # so allow more and let macOS compress and swap, as on an 8 GB Mac.
           EUC_GRADLE_ARGS: -Dorg.gradle.jvmargs=-Xmx10g
         run: sh iosApp/testflight.sh
+
+      - name: Keep the Xcode logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: xcode-logs
+          path: build/ios-release/*.log
+          retention-days: 7
 
       - name: Remove the key
         if: always()
