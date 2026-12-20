@@ -105,8 +105,8 @@ class HudActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         controller = HudUiController()
-        // The rider's camera pick (UP) and turn (DOWN) survive a restart:
-        // a MotoEye that reports its rear camera as the front one needs it
+        // The rider's camera pick, turn and zoom survive a restart: a
+        // MotoEye that reports its rear camera as the front one needs it
         // set once, not every ride.
         val cameraPrefs = getSharedPreferences(CAMERA_PREFS, MODE_PRIVATE)
         val savedIndex = cameraPrefs.getInt(PREF_CAMERA_INDEX, 0)
@@ -121,7 +121,14 @@ class HudActivity : ComponentActivity() {
                 PREF_CAMERA_ROTATION_LEGACY, HudUiController.DEFAULT_CAMERA_ROTATION
             )
         }
-        controller.restoreCamera(savedIndex, rotations)
+        val zooms = cameraPrefs.all.mapNotNull { (key, value) ->
+            val i = key.removePrefix(PREF_CAMERA_ZOOM_PREFIX).toIntOrNull()
+            if (key.startsWith(PREF_CAMERA_ZOOM_PREFIX) && i != null && value is Float) i to value else null
+        }.toMap()
+        controller.restoreCamera(savedIndex, rotations, zooms)
+        controller.onCameraZoomChanged = { index, zoom ->
+            cameraPrefs.edit().putFloat(PREF_CAMERA_ZOOM_PREFIX + index, zoom).apply()
+        }
         controller.onCameraChanged = { index, rotation ->
             cameraPrefs.edit()
                 .putInt(PREF_CAMERA_INDEX, index)
@@ -422,5 +429,6 @@ class HudActivity : ComponentActivity() {
         const val PREF_CAMERA_INDEX = "camera_index"
         const val PREF_CAMERA_ROTATION_PREFIX = "camera_rotation_"
         const val PREF_CAMERA_ROTATION_LEGACY = "camera_rotation"
+        const val PREF_CAMERA_ZOOM_PREFIX = "camera_zoom_"
     }
 }

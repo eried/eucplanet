@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.eried.eucplanet.hud.R
+import com.eried.eucplanet.hud.protocol.HudDebug
 import com.eried.eucplanet.hud.protocol.HudState
 import com.eried.eucplanet.hud.ui.HudUnits
 import com.eried.eucplanet.hud.ui.parseHexColor
@@ -60,8 +61,9 @@ import kotlinx.coroutines.delay
  * speed readout pinned bottom-right.
  *
  * The HUD's rear camera is exposed through the standard camera2 HAL on every
- * E6-class device we've seen, so we use CameraX; the rider steps through
- * the cameras with UP. If the device doesn't expose a camera (e.g. an emulator
+ * E6-class device we've seen, so we use CameraX. UP and DOWN zoom; OK
+ * switches them to camera setup, where UP steps through the cameras and DOWN
+ * turns the picture. If the device doesn't expose a camera (e.g. an emulator
  * during development), we show a static "unavailable" placeholder rather
  * than crash, the rider can switch screens with LEFT/RIGHT regardless.
  */
@@ -70,6 +72,8 @@ fun CameraScreen(
     hud: HudState,
     cameraIndex: Int = 0,
     rotation: Int = 270,
+    zoom: Float = 1f,
+    setup: Boolean = false,
     onCamerasFound: (Int) -> Unit = {},
     cameraHandedOff: Boolean = false,
     cameraTakeBack: Boolean = false,
@@ -85,6 +89,8 @@ fun CameraScreen(
             Modifier.fillMaxSize(),
             cameraIndex = cameraIndex,
             rotation = rotation,
+            zoom = zoom,
+            setup = setup,
             onCamerasFound = onCamerasFound,
             handedOff = cameraHandedOff,
             takeBack = cameraTakeBack,
@@ -93,6 +99,20 @@ fun CameraScreen(
             onCameraTaken = onCameraTaken,
             onOtherAppCamera = onOtherAppCamera
         )
+
+        // Zoom (bottom-left), where the map shows its own. Nothing at the
+        // whole picture, and the setup line takes the corner while it is up.
+        if (zoom > 1f && !setup && !cameraHandedOff) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+                    .background(Color(0xAA000000))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(zoomLabel(zoom), color = Color.White, fontSize = 14.sp)
+            }
+        }
 
         // Speed overlay (bottom-right). Same unit code as the dashboard.
         val displaySpeed = HudUnits.speed(hud.speedKmh, hud.unitSpeed)
@@ -121,6 +141,8 @@ fun CameraScreen(
  *
  * [cameraIndex] picks from the device's cameras, back ones first, wrapping at
  * the count; a new index rebinds. [rotation] turns the picture clockwise.
+ * [zoom] is 1 for the whole picture (see [splitZoom]). [setup] shows the line
+ * that says UP and DOWN now pick the camera and turn it.
  * [onCamerasFound] hears how many cameras there are once the provider is up.
  * [takeBack] opens the camera even while another app holds it (UP).
  * [recording] says the MotoEye recorder runs, for the message.
@@ -132,6 +154,8 @@ fun RearCameraPreview(
     modifier: Modifier = Modifier,
     cameraIndex: Int = 0,
     rotation: Int = 270,
+    zoom: Float = 1f,
+    setup: Boolean = false,
     onCamerasFound: (Int) -> Unit = {},
     handedOff: Boolean = false,
     takeBack: Boolean = false,
@@ -177,7 +201,7 @@ fun RearCameraPreview(
         }
     } else {
         LiveCameraPreview(
-            modifier, cameraIndex, rotation, takeBack, onCamerasFound, onCameraTaken,
+            modifier, cameraIndex, rotation, zoom, setup, takeBack, onCamerasFound, onCameraTaken,
             onCameraBusy = { id ->
                 if (id != null) ourCameraId = id
                 busyAtOpen = true
@@ -193,6 +217,8 @@ private fun LiveCameraPreview(
     modifier: Modifier,
     cameraIndex: Int,
     rotation: Int,
+    zoom: Float,
+    setup: Boolean,
     takeBack: Boolean,
     onCamerasFound: (Int) -> Unit,
     onCameraTaken: () -> Unit,
@@ -222,6 +248,21 @@ private fun LiveCameraPreview(
     DisposableEffect(Unit) {
         onDispose { binding.release() }
     }
+    // How far the camera on screen zooms by itself; the picture is scaled
+    // up for the rest (see [splitZoom]).
+    var lensMaxZoom by remember { mutableStateOf(1f) }
+    // Glide from one stop to the next, as the map does: a jump of half the
+    // picture reads as a cut to another camera.
+    val animatedZoom by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = zoom,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 300),
+        label = "hud-camera-zoom"
+    )
+    val (lensZoom, pictureScale) = splitZoom(animatedZoom, lensMaxZoom)
+    // Again after every bind: a camera opens at its whole picture.
+    LaunchedEffect(lensZoom, cameraReady) {
+        if (cameraReady) binding.zoomTo(lensZoom)
+    }
 
     Box(modifier = modifier) {
         if (hasPermission && !cameraFailed) {
@@ -245,7 +286,11 @@ private fun LiveCameraPreview(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { rotationZ = rotation.toFloat() }
+                    .graphicsLayer {
+                        rotationZ = rotation.toFloat()
+                        scaleX = pictureScale
+                        scaleY = pictureScale
+                    }
             ) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -299,7 +344,8 @@ private fun LiveCameraPreview(
                                     for (sel in selectors) {
                                         try {
                                             val camera = provider.bindToLifecycle(lifecycleOwner, sel, preview)
-                                            binding.hold(provider, preview)
+                                            binding.hold(provider, preview, camera)
+                                            lensMaxZoom = lensZoomCap(camera.cameraInfo.zoomState.value?.maxZoomRatio)
                                             runCatching { Camera2CameraInfo.from(camera.cameraInfo).cameraId }
                                                 .getOrNull()?.let(onCameraOpened)
                                             // The MotoEye recorder already has
@@ -351,8 +397,47 @@ private fun LiveCameraPreview(
                 Text(text = msg, color = Color.White.copy(alpha = 0.7f))
             }
         }
+        // Camera setup stays on screen while it lasts: the guide fades, and
+        // UP would then step to another camera where the rider expects zoom.
+        if (setup) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+                    .background(Color(0xAA000000))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(ctx.getString(R.string.hud_camera_setup), color = Color.White, fontSize = 14.sp)
+            }
+        }
     }
 }
+
+/**
+ * A zoom as the part the camera does itself and the part left to scaling the
+ * picture up, in that order. The camera's own zoom keeps the detail of its
+ * sensor, so it goes first, up to [lensMax]. A camera that cannot zoom (1,
+ * as an external rear camera may report) leaves it all to the picture.
+ */
+internal fun splitZoom(zoom: Float, lensMax: Float): Pair<Float, Float> {
+    val wanted = if (zoom.isNaN()) 1f else zoom.coerceAtLeast(1f)
+    val max = if (lensMax.isNaN()) 1f else lensMax.coerceAtLeast(1f)
+    val lens = wanted.coerceAtMost(max)
+    return lens to wanted / lens
+}
+
+/** How far a camera reporting [reported] may zoom by itself. Test harness:
+ *  `setprop debug.eucplanet.hud.lenszoom 1` makes the emulator's camera one
+ *  that cannot zoom, to see the picture scaled up instead. */
+private fun lensZoomCap(reported: Float?): Float {
+    val max = reported ?: 1f
+    val cap = HudDebug.read("debug.eucplanet.hud.lenszoom")?.toFloatOrNull() ?: return max
+    return minOf(max, cap)
+}
+
+/** The zoom as the rider reads it: 2x, 1.5x. */
+internal fun zoomLabel(zoom: Float): String =
+    if (zoom % 1f == 0f) "${zoom.toInt()}x" else String.format(java.util.Locale.US, "%.1fx", zoom)
 
 /** The device's cameras, back-facing first, then front, then the rest: the
  *  order the rider steps through with UP. Index 0 is the camera the HUD
@@ -504,13 +589,15 @@ private class CameraBinding {
         private set
     private var provider: ProcessCameraProvider? = null
     private var preview: Preview? = null
+    private var camera: Camera? = null
     private var state: LiveData<CameraState>? = null
     private var observer: Observer<CameraState>? = null
     private var counted = false
 
-    fun hold(provider: ProcessCameraProvider, preview: Preview) {
+    fun hold(provider: ProcessCameraProvider, preview: Preview, camera: Camera) {
         this.provider = provider
         this.preview = preview
+        this.camera = camera
         if (!counted) {
             counted = true
             OwnCamera.holders++
@@ -524,6 +611,12 @@ private class CameraBinding {
         camera.cameraInfo.cameraState.observe(owner, o)
         state = camera.cameraInfo.cameraState
         observer = o
+    }
+
+    /** Ask the camera for its own zoom; one that cannot simply stays put. */
+    fun zoomTo(ratio: Float) {
+        if (released) return
+        runCatching { camera?.cameraControl?.setZoomRatio(ratio) }
     }
 
     private fun unwatch() {
@@ -540,6 +633,7 @@ private class CameraBinding {
             OwnCamera.releasedAt = SystemClock.uptimeMillis()
         }
         unwatch()
+        camera = null
         val p = preview ?: return
         runCatching { provider?.unbind(p) }
         provider = null

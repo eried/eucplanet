@@ -65,6 +65,8 @@ class HudUiController {
             // Leaving the screen ends the hand-off; the next camera screen
             // opens its camera as usual.
             if (value != currentState) {
+                // Every camera screen opens with UP and DOWN on zoom.
+                cameraSetup = false
                 // After a stop hold the idle MotoEye still holds a camera:
                 // open past it, as UP does (see [recorderStopped]).
                 cameraTakeBack = clipEnded()
@@ -96,7 +98,8 @@ class HudUiController {
     /** Which camera the camera screens show, as a position in the HUD's
      *  camera list (back cameras first, see RearCameraPreview). It wraps at
      *  the number of cameras the device has. A MotoEye can report its rear
-     *  camera as the front one, so the rider picks it with UP. */
+     *  camera as the front one, so the rider picks it with UP in camera
+     *  setup (see [cameraSetup]). */
     var cameraIndex: Int by mutableStateOf(0)
         private set
 
@@ -111,13 +114,42 @@ class HudUiController {
 
     /** Clockwise turn of the camera on screen. 270 is what a MotoEye E6
      *  needs; other models mount the sensor another way round, so the rider
-     *  turns it with DOWN. */
+     *  turns it with DOWN in camera setup. */
     val cameraRotation: Int
         get() = cameraRotations[cameraIndex] ?: DEFAULT_CAMERA_ROTATION
 
     /** Called after UP or DOWN changes the camera so the Activity can keep
      *  the choice for the next start: the camera now shown and its turn. */
     var onCameraChanged: ((index: Int, rotation: Int) -> Unit)? = null
+
+    /** UP and DOWN on a camera screen pick the camera and turn the picture
+     *  instead of zooming. The rider sets those once, and zooms on every
+     *  ride, so zoom is what the keys do until OK switches them. Leaving
+     *  the screen ends it. */
+    var cameraSetup: Boolean by mutableStateOf(false)
+        private set
+
+    /** Each camera's zoom, 1 for the whole picture. A front and a rear lens
+     *  see different widths, so each keeps its own. */
+    private var cameraZooms: Map<Int, Float> by mutableStateOf(emptyMap())
+
+    /** Zoom of the camera on screen, one of [CAMERA_ZOOM_STOPS]. */
+    val cameraZoom: Float
+        get() = cameraZooms[cameraIndex] ?: 1f
+
+    /** Called after UP or DOWN changes the zoom, to keep it for the next
+     *  start. */
+    var onCameraZoomChanged: ((index: Int, zoom: Float) -> Unit)? = null
+
+    /** One stop in ([dir] > 0) or out; nothing past either end. */
+    private fun stepCameraZoom(dir: Int) {
+        val now = cameraZoom
+        val next = if (dir > 0) CAMERA_ZOOM_STOPS.firstOrNull { it > now + 0.01f }
+        else CAMERA_ZOOM_STOPS.lastOrNull { it < now - 0.01f }
+        next ?: return
+        cameraZooms = cameraZooms + (cameraIndex to next)
+        onCameraZoomChanged?.invoke(cameraIndex, next)
+    }
 
     /** The camera screens let go of the camera for the MotoEye. Only one app
      *  can open a camera at a time, and the MotoEye recorder opens every
@@ -290,11 +322,14 @@ class HudUiController {
     }
 
     /** Put back the camera choice saved on an earlier start. */
-    fun restoreCamera(index: Int, rotations: Map<Int, Int>) {
+    fun restoreCamera(index: Int, rotations: Map<Int, Int>, zooms: Map<Int, Float> = emptyMap()) {
         cameraIndex = index.coerceAtLeast(0)
         cameraRotations = rotations
             .filterKeys { it >= 0 }
             .mapValues { normalizeRotation(it.value) }
+        cameraZooms = zooms
+            .filterKeys { it >= 0 }
+            .mapValues { normalizeZoom(it.value) }
     }
 
     /** The preview reports how many cameras the device has. A saved index
@@ -365,9 +400,11 @@ class HudUiController {
                     cameraHandedOff = false
                     cameraTakeBack = true
                 }
-            } else {
+            } else if (cameraSetup) {
                 cameraIndex = (cameraIndex + 1) % cameraCount
                 onCameraChanged?.invoke(cameraIndex, cameraRotation)
+            } else {
+                stepCameraZoom(1)
             }
             else -> Unit
         }
@@ -384,10 +421,12 @@ class HudUiController {
                     cameraHandedOff = false
                     cameraTakeBack = true
                 }
-            } else {
+            } else if (cameraSetup) {
                 cameraRotations = cameraRotations +
                     (cameraIndex to normalizeRotation(cameraRotation + 90))
                 onCameraChanged?.invoke(cameraIndex, cameraRotation)
+            } else {
+                stepCameraZoom(-1)
             }
             else -> Unit
         }
@@ -402,12 +441,15 @@ class HudUiController {
      *
      *  LEFT/RIGHT only carry a label when there's somewhere to go: null on the
      *  first screen (no prev) and on the last (no next); a single screen has
-     *  neither. The overlay hides an arm with no short line and no long action. */
+     *  neither. The overlay hides an arm with no short line and no long action.
+     *
+     *  [center] is OK, named only where it changes what UP and DOWN do. */
     class ShortActions(
         val up: String?,
         val down: String?,
         val left: String?,
-        val right: String?
+        val right: String?,
+        val center: String? = null
     )
 
     fun shortActions(): ShortActions {
@@ -423,11 +465,20 @@ class HudUiController {
                 when {
                     cameraHandedOff && cameraRecording -> null to null
                     cameraHandedOff -> "Show camera" to "Show camera"
-                    else -> "Next camera" to "Rotate"
+                    cameraSetup -> "Next camera" to "Rotate"
+                    else -> "Zoom in" to "Zoom out"
                 }
             else -> null to null
         }
-        return ShortActions(up = up, down = down, left = left, right = right)
+        val center = when (current) {
+            Screen.Camera, Screen.CustomCam -> when {
+                cameraHandedOff -> null
+                cameraSetup -> "Done"
+                else -> "Camera setup"
+            }
+            else -> null
+        }
+        return ShortActions(up = up, down = down, left = left, right = right, center = center)
     }
 
     /** Optional sink wired up by HudActivity so the controller can forward
@@ -437,13 +488,15 @@ class HudUiController {
     /** Hook for the OK button. Behaviour is screen-dependent:
      *  - Dashboard: toggle the wheel headlight on the phone
      *  - Nav (active route): stop navigation
+     *  - camera screens: switch UP and DOWN between zoom and camera setup
      *  - everything else: no-op (reserved for re-pair retry on a future
      *    pairing screen) */
     fun centerAction() {
-        val sink = onCommand ?: return
         when (current) {
-            Screen.Dashboard -> sink(HudCommand.ToggleLight)
-            Screen.Nav -> sink(HudCommand.StopNavigation)
+            Screen.Dashboard -> onCommand?.invoke(HudCommand.ToggleLight)
+            Screen.Nav -> onCommand?.invoke(HudCommand.StopNavigation)
+            // Handed off, UP and DOWN bring the picture back: nothing to set up.
+            Screen.Camera, Screen.CustomCam -> if (!cameraHandedOff) cameraSetup = !cameraSetup
             else -> Unit
         }
     }
@@ -462,6 +515,14 @@ class HudUiController {
         /** More cameras than any HUD has; the wrap until the preview has
          *  counted the real ones. */
         const val MAX_CAMERAS: Int = 8
+        /** The zoom UP and DOWN step through. Past 4 a HUD picture is too
+         *  soft to tell a car from a van. */
+        val CAMERA_ZOOM_STOPS: List<Float> = listOf(1f, 1.5f, 2f, 3f, 4f)
+
+        /** A saved zoom back inside the stops; anything unreadable is the
+         *  whole picture. */
+        fun normalizeZoom(zoom: Float): Float =
+            if (zoom.isNaN()) 1f else zoom.coerceIn(CAMERA_ZOOM_STOPS.first(), CAMERA_ZOOM_STOPS.last())
 
         /** Any angle to 0, 90, 180 or 270; anything else falls back to the
          *  default so a corrupt saved value cannot tilt the picture. */
