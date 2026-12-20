@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Legal mode on</string>
     <string name="watch_action_safety_off">Legal mode off</string>
     <string name="watch_action_voice">Voice report</string>
+    <string name="watch_action_listen">Listen</string>
     <string name="watch_action_record">Recording</string>
     <string name="watch_action_record_start">Recording started</string>
     <string name="watch_action_record_stop">Recording stopped</string>

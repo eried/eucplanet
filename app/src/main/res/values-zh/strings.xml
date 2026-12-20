@@ -1349,7 +1349,7 @@
     <string name="voice_commands_title">语音指令</string>
     <string name="voice_commands_enable_desc">用语音操作应用。长按仪表盘上的语音按钮，然后选择“聆听语音指令”。</string>
     <string name="voice_commands_bind_desc">可将聆听功能分配给 Flic、音量键、手表或 HUD。</string>
-    <string name="voice_commands_bind_desc_iphone">可将聆听功能分配给 Flic 或 HUD。</string>
+    <string name="voice_commands_bind_desc_iphone">可将聆听功能分配给 Flic、手表或 HUD。</string>
     <string name="voice_prompt_cue">聆听时的提示</string>
     <string name="voice_music_listening">聆听时的音乐</string>
     <string name="voice_music_pause">暂停</string>
@@ -1665,7 +1665,7 @@
     <string name="welcome_tut_outro_integrations">看看各种集成：头盔 HUD、Wear OS 手表、Flic 按钮、Garmin Connect IQ 和后视雷达</string>
     <string name="welcome_tut_share">在设置 → %1$s 中备份你的行程。可以在 %2$s 中查看，也可以到 eucviewer.ried.no 分析备份。\n\n同一个地方还能加入 eucstats.ried.no 的公开排行榜</string>
     <string name="welcome_tut_outro_end">骑行时眼睛看路，别盯着这个应用！</string>
-    <string name="welcome_tut_outro_integrations_iphone">看看各种集成：头盔 HUD、Flic 按钮和后视雷达。iPhone 版暂不支持手表</string>
+    <string name="welcome_tut_outro_integrations_iphone">看看各种集成：头盔 HUD、Apple Watch、Flic 按钮、Garmin Connect IQ 和后视雷达</string>
 
     <!-- Short variants for the dashboard tile face. Same English abbreviations
          used across all locales for compactness; the full localized name is

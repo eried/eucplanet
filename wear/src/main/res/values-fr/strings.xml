@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Mode légal activé</string>
     <string name="watch_action_safety_off">Mode légal désactivé</string>
     <string name="watch_action_voice">Rapport vocal</string>
+    <string name="watch_action_listen">Écouter</string>
     <string name="watch_action_record">Enregistrement</string>
     <string name="watch_action_record_start">Enregistrement lancé</string>
     <string name="watch_action_record_stop">Enregistrement arrêté</string>

@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Legális mód be</string>
     <string name="watch_action_safety_off">Legális mód ki</string>
     <string name="watch_action_voice">Hangjelentés</string>
+    <string name="watch_action_listen">Figyelés</string>
     <string name="watch_action_record">Rögzítés</string>
     <string name="watch_action_record_start">Rögzítés elindítva</string>
     <string name="watch_action_record_stop">Rögzítés leállítva</string>

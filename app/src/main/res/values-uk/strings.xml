@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Голосові команди</string>
     <string name="voice_commands_enable_desc">Керуйте застосунком голосом. Утримуйте кнопку «Голос» на дашборді й виберіть «Слухати голосову команду».</string>
     <string name="voice_commands_bind_desc">Призначте прослуховування на Flic, кнопки гучності, годинник або HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Призначте прослуховування на Flic або HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Призначте прослуховування на Flic, годинник або HUD.</string>
     <string name="voice_prompt_cue">Сигнал під час слухання</string>
     <string name="voice_music_listening">Музика під час слухання</string>
     <string name="voice_music_pause">Пауза</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Багато кнопок мають додаткові дії, спробуйте їх утримувати</string>
     <string name="welcome_tut_outro_alarms">Спробуйте потужний редактор власних тривог: Налаштування → %1$s</string>
     <string name="welcome_tut_outro_integrations">Спробуйте інтеграції: HUD для шолома, годинники Wear OS, кнопки Flic, Garmin Connect IQ і задній радар</string>
-    <string name="welcome_tut_outro_integrations_iphone">Спробуйте інтеграції: HUD для шолома, кнопки Flic і задній радар. Годинників поки немає на iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Спробуйте інтеграції: HUD для шолома, Apple Watch, кнопки Flic, Garmin Connect IQ і задній радар</string>
     <string name="welcome_tut_share">Створюйте резервні копії поїздок: Налаштування → %1$s. Переглядайте їх у %2$s або аналізуйте копії на eucviewer.ried.no.\n\nУ тому самому розділі можна приєднатися до публічних таблиць лідерів на eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Під час їзди дивіться на дорогу, а не в цей застосунок!</string>
     <string name="welcome_tut_speed">Ваша швидкість наживо. Одиниці можна змінити: Налаштування → %1$s</string>

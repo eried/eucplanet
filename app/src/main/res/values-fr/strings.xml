@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Commandes vocales</string>
     <string name="voice_commands_enable_desc">Utilisez votre voix avec l\'application. Maintenez le bouton Voix du tableau de bord et choisissez Écouter une commande vocale.</string>
     <string name="voice_commands_bind_desc">Liez l\'écoute à un Flic, aux touches de volume, à votre montre ou au HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Liez l\'écoute à un Flic ou au HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Liez l\'écoute à un Flic, à votre montre ou au HUD.</string>
     <string name="voice_prompt_cue">Signal en écoute</string>
     <string name="voice_music_listening">Musique pendant l\'écoute</string>
     <string name="voice_music_pause">Pause</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Beaucoup de boutons ont des actions supplémentaires : essayez un appui long</string>
     <string name="welcome_tut_outro_alarms">Découvrez le puissant éditeur d\'alarmes personnalisées dans Paramètres → %1$s</string>
     <string name="welcome_tut_outro_integrations">Découvrez les intégrations : HUD de casque, montres Wear OS, boutons Flic, Garmin Connect IQ et radar arrière</string>
-    <string name="welcome_tut_outro_integrations_iphone">Découvrez les intégrations : HUD de casque, boutons Flic et radar arrière. Les montres ne sont pas encore sur iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Découvrez les intégrations : HUD de casque, Apple Watch, boutons Flic, Garmin Connect IQ et radar arrière</string>
     <string name="welcome_tut_share">Sauvegardez vos trajets dans Paramètres → %1$s. Consultez-les dans %2$s ou analysez les sauvegardes sur eucviewer.ried.no.\n\nDans la même section, vous pouvez rejoindre les classements publics sur eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Gardez les yeux sur la route, pas sur cette application, quand vous roulez !</string>
     <string name="welcome_tut_speed">Votre vitesse en direct. Changez les unités dans Paramètres → %1$s</string>

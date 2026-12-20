@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">리걸 모드 켜짐</string>
     <string name="watch_action_safety_off">리걸 모드 꺼짐</string>
     <string name="watch_action_voice">음성 보고</string>
+    <string name="watch_action_listen">듣기</string>
     <string name="watch_action_record">기록</string>
     <string name="watch_action_record_start">기록 시작됨</string>
     <string name="watch_action_record_stop">기록 중지됨</string>

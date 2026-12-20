@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Tryb legalny wł.</string>
     <string name="watch_action_safety_off">Tryb legalny wył.</string>
     <string name="watch_action_voice">Raport głosowy</string>
+    <string name="watch_action_listen">Słuchaj</string>
     <string name="watch_action_record">Nagrywanie</string>
     <string name="watch_action_record_start">Nagrywanie rozpoczęte</string>
     <string name="watch_action_record_stop">Nagrywanie zatrzymane</string>

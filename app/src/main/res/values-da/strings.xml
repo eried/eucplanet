@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Stemmekommandoer</string>
     <string name="voice_commands_enable_desc">Brug din stemme i appen. Hold stemmeknappen på dashboardet nede, og vælg Lyt efter en stemmekommando.</string>
     <string name="voice_commands_bind_desc">Bind lytning til en Flic, lydstyrketasterne, dit ur eller HUD\'en.</string>
-    <string name="voice_commands_bind_desc_iphone">Bind lytning til en Flic eller HUD\'en.</string>
+    <string name="voice_commands_bind_desc_iphone">Bind lytning til en Flic, dit ur eller HUD\'en.</string>
     <string name="voice_prompt_cue">Signal ved lytning</string>
     <string name="voice_music_listening">Musik under lytning</string>
     <string name="voice_music_pause">Pause</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Mange knapper har ekstra funktioner, prøv at holde dem nede</string>
     <string name="welcome_tut_outro_alarms">Byg dine egne alarmer i den kraftige alarmeditor under Indstillinger → %1$s</string>
     <string name="welcome_tut_outro_integrations">Udforsk integrationerne: hjelm-HUD\'er, Wear OS-ure, Flic-knapper, Garmin Connect IQ og bagudvendt radar</string>
-    <string name="welcome_tut_outro_integrations_iphone">Udforsk integrationerne: hjelm-HUD\'er, Flic-knapper og bagudvendt radar. Ure er ikke på iPhone endnu</string>
+    <string name="welcome_tut_outro_integrations_iphone">Udforsk integrationerne: hjelm-HUD\'er, Apple Watch, Flic-knapper, Garmin Connect IQ og bagudvendt radar</string>
     <string name="welcome_tut_share">Tag backup af dine ture under Indstillinger → %1$s. Se dem i %2$s, eller analysér backupperne på eucviewer.ried.no.\n\nI samme afsnit kan du tilmelde dig de offentlige ranglister på eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Hold øjnene på vejen og væk fra appen, mens du kører!</string>
     <string name="welcome_tut_speed">Din aktuelle fart. Skift enheder under Indstillinger → %1$s</string>

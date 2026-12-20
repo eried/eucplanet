@@ -7550,12 +7550,20 @@ private fun WatchActionPicker(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Watch can bind eyes-free actions only. A synthetic "None" first
-    // option lets the rider clear the binding.
+    // Watch can bind eyes-free actions only, less what this phone cannot do
+    // (as the Flic and dashboard pickers). A synthetic "None" first option
+    // lets the rider clear the binding.
     val noneLabel = stringResource(Res.string.flic_action_none)
-    val keys = remember {
-        com.eried.eucplanet.data.model.ActionCatalog.keysFor(
-            com.eried.eucplanet.data.model.ActionSurface.WATCH
+    val settingsHost = LocalSettingsHost.current
+    val voiceCommands = SettingsRow.VOICE_COMMANDS !in settingsHost.hiddenRows
+    val phoneVolume = SettingsRow.PHONE_VOLUME !in settingsHost.hiddenRows
+    val musicPlayer = settingsHost.drivesMusicPlayer
+    val keys = remember(voiceCommands, phoneVolume, musicPlayer) {
+        com.eried.eucplanet.data.model.ActionCatalog.pickableKeys(
+            com.eried.eucplanet.data.model.ActionCatalog.keysFor(
+                com.eried.eucplanet.data.model.ActionSurface.WATCH
+            ),
+            voiceCommands, phoneVolume, musicPlayer,
         )
     }
     val options = buildList {

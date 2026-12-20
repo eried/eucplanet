@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Sesli komutlar</string>
     <string name="voice_commands_enable_desc">Uygulamayı sesinizle kullanın. Gösterge panelindeki Ses düğmesini basılı tutun ve Sesli komut dinle seçeneğine dokunun.</string>
     <string name="voice_commands_bind_desc">Dinlemeyi bir Flic\'e, ses tuşlarına, saatinize veya HUD\'a atayın.</string>
-    <string name="voice_commands_bind_desc_iphone">Dinlemeyi bir Flic\'e veya HUD\'a atayın.</string>
+    <string name="voice_commands_bind_desc_iphone">Dinlemeyi bir Flic\'e, saatinize veya HUD\'a atayın.</string>
     <string name="voice_prompt_cue">Dinlerken uyarı</string>
     <string name="voice_music_listening">Dinlerken müzik</string>
     <string name="voice_music_pause">Duraklat</string>
@@ -807,7 +807,7 @@
     <string name="welcome_tut_outro_alarms">Ayarlar → %1$s kısmındaki güçlü özel alarm düzenleyicisine göz atın</string>
     <string name="welcome_tut_outro_integrations">Entegrasyonları keşfedin: kask HUD\'ları, Wear OS saatler, Flic düğmeleri, Garmin Connect IQ ve arka radar</string>
     <string name="welcome_tut_share">Sürüşlerinizi Ayarlar → %1$s altında yedekleyin. %2$s bölümünde görebilir, yedekleri eucviewer.ried.no adresinde inceleyebilirsiniz.\n\nAynı bölümden eucstats.ried.no adresindeki herkese açık lider tablolarına katılabilirsiniz</string>
-    <string name="welcome_tut_outro_integrations_iphone">Entegrasyonları keşfedin: kask HUD\'ları, Flic düğmeleri ve arka radar. Saatler henüz iPhone\'da yok</string>
+    <string name="welcome_tut_outro_integrations_iphone">Entegrasyonları keşfedin: kask HUD\'ları, Apple Watch, Flic düğmeleri, Garmin Connect IQ ve arka radar</string>
     <string name="welcome_tut_outro_end">Tek tekerle sürerken gözünüz yolda olsun, bu uygulamada değil!</string>
     <string name="welcome_tut_speed">Anlık hızınız. Birimleri Ayarlar → %1$s kısmından değiştirebilirsiniz</string>
     <string name="welcome_tut_metrics">Anlık batarya, sıcaklık, voltaj ve daha fazlası. Sıralarını Ayarlar → %1$s kısmından değiştirebilirsiniz</string>

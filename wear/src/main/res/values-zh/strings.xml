@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">合规模式已开</string>
     <string name="watch_action_safety_off">合规模式已关</string>
     <string name="watch_action_voice">语音播报</string>
+    <string name="watch_action_listen">聆听</string>
     <string name="watch_action_record">记录</string>
     <string name="watch_action_record_start">已开始记录</string>
     <string name="watch_action_record_stop">已停止记录</string>

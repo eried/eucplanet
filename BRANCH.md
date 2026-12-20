@@ -58,6 +58,10 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Holding the dashboard Bluetooth icon shows a menu: Disconnect or Connect to wheel (and the last wheel), Auto-connect on start, and the Bluetooth manager.
 - iPhone: Music control pauses your music when you slow down and resumes it when you speed up, as on Android (media volume by speed stays Android only).
 - iPhone: the same rating rule for an App Store install (never on TestFlight), with Apple's card.
+- Apple Watch: the two dial buttons follow Settings, Watch, Touch buttons (tap and hold), as on Wear OS. Horn and light stay the default. A button with only a hold action says "Long press for ..." when tapped.
+- Watches: the button lists offer only what the phone can do (no volume keys or Start music on the iPhone). On Wear OS a button set to Listen shows a microphone; before, it vanished.
+- iPhone: Settings, Advanced has the Garmin report rate again, and the Garmin link slows down while the watch is not answering, as on Android, so the watch catches up instead of falling further behind.
+- iPhone: the welcome tour's last page names the Apple Watch and Garmin instead of saying watches are not on iPhone, and the Listen hint mentions your watch.
 - iPhone (TestFlight): the same app from shared code: dashboard, alarms, voice reports and commands, settings, themes, trips and trip tools, leaderboards and crew pass, Dropbox and the backup folder, navigation with offline areas, the Overlay Studio, motor sound, the MotoEye HUD, ENGO glasses, the radar, TPMS caps, GPS sensors, Flic buttons and home screen widgets, in all 31 languages.
 - iPhone: left out because iOS does not allow it: volume keys, starting or skipping music, the Phone HUD window over other apps, sending the HUD its app, the watches. It never had Android Auto.
 - iPhone: reconnects, records, speaks and beeps with the phone locked, and uploads when iOS gives it time. ENGO glasses are not tried with real glasses on an iPhone yet.
@@ -80,6 +84,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Tyre cap owners:** close and reopen the app: is the last reading there straight away? Does the wheel still connect and update as before on a ride?
 - **Tyre cap owners:** add the Tire temperature tile and voice item: do they match the cap's own app?
 - **BR / SYTPMS tyre cap owners:** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery match its own app? Wicarlink and ZEEPIN owners: does yours still work as before?
+- **Apple Watch:** in Settings, Watch, set button 1 to Voice report and button 2 to a hold action: does the watch show the new icons, and do tap and hold do what you set? Say the watch.
 - **Garmin with an iPhone:** Settings, Watch, Choose Garmin watch, pick it in Garmin Connect, then open EUC Planet on the watch with a wheel connected: does the dial show your wheel, and do horn and light work? Say the watch.
 - **BR cap with an iPhone:** pair it, lock the phone and ride a few minutes: does the pressure keep moving? Does the cap row show volts with a percent?
 - **BR and ZEEPIN cap owners:** does the battery percent on the cap row match the cap's own app? Say the app and both numbers.

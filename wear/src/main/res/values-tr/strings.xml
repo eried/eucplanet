@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Yasal mod açık</string>
     <string name="watch_action_safety_off">Yasal mod kapalı</string>
     <string name="watch_action_voice">Sesli rapor</string>
+    <string name="watch_action_listen">Dinle</string>
     <string name="watch_action_record">Kayıt</string>
     <string name="watch_action_record_start">Kayıt başladı</string>
     <string name="watch_action_record_stop">Kayıt durdu</string>

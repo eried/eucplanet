@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Mod legal pornit</string>
     <string name="watch_action_safety_off">Mod legal oprit</string>
     <string name="watch_action_voice">Raport vocal</string>
+    <string name="watch_action_listen">Ascultă</string>
     <string name="watch_action_record">Înregistrare</string>
     <string name="watch_action_record_start">Înregistrare pornită</string>
     <string name="watch_action_record_stop">Înregistrare oprită</string>

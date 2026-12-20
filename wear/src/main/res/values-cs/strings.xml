@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Legální režim zap.</string>
     <string name="watch_action_safety_off">Legální režim vyp.</string>
     <string name="watch_action_voice">Hlasové hlášení</string>
+    <string name="watch_action_listen">Poslouchat</string>
     <string name="watch_action_record">Záznam</string>
     <string name="watch_action_record_start">Záznam spuštěn</string>
     <string name="watch_action_record_stop">Záznam zastaven</string>

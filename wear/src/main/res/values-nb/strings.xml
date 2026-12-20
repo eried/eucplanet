@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Lovlig modus på</string>
     <string name="watch_action_safety_off">Lovlig modus av</string>
     <string name="watch_action_voice">Stemmerapport</string>
+    <string name="watch_action_listen">Lytt</string>
     <string name="watch_action_record">Opptak</string>
     <string name="watch_action_record_start">Opptak startet</string>
     <string name="watch_action_record_stop">Opptak stoppet</string>

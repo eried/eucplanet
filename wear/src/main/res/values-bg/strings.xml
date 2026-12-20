@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Законов режим вкл.</string>
     <string name="watch_action_safety_off">Законов режим изкл.</string>
     <string name="watch_action_voice">Гласов отчет</string>
+    <string name="watch_action_listen">Слушай</string>
     <string name="watch_action_record">Запис</string>
     <string name="watch_action_record_start">Записът започна</string>
     <string name="watch_action_record_stop">Записът спря</string>

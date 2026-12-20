@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.FlashlightOff
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -48,6 +49,8 @@ private val WATCH_ACTION_TABLE: Map<String, WatchActionEntry> = mapOf(
     "SAFETY_ON" to WatchActionEntry(Icons.Filled.Shield, R.string.watch_action_safety_on),
     "SAFETY_OFF" to WatchActionEntry(Icons.Filled.Shield, R.string.watch_action_safety_off),
     "VOICE_ANNOUNCE" to WatchActionEntry(Icons.Filled.RecordVoiceOver, R.string.watch_action_voice),
+    // Without it a Listen binding hid the button: no icon, no button.
+    "VOICE_LISTEN" to WatchActionEntry(Icons.Filled.Mic, R.string.watch_action_listen),
     "RECORD_TOGGLE" to WatchActionEntry(Icons.Filled.FiberManualRecord, R.string.watch_action_record),
     "RECORD_START" to WatchActionEntry(Icons.Filled.FiberManualRecord, R.string.watch_action_record_start),
     "RECORD_STOP" to WatchActionEntry(Icons.Filled.FiberManualRecord, R.string.watch_action_record_stop),

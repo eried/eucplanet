@@ -102,16 +102,15 @@ internal object IosSettingsHost : SettingsHost {
         SettingsRow.HUD_APP_SEND,
         SettingsRow.PHONE_HUD_WINDOW,
         // CoreLocation picks its own fix rate (IosGpsPower sets accuracy and
-        // distance), the map tiles are cached by the system, and no watch links.
+        // distance) and the map tiles are cached by the system.
         SettingsRow.PHONE_GPS_RATE,
         SettingsRow.MAP_CACHE_SIZE,
-        SettingsRow.WATCH_RATES,
     )
 
     // Touch and hold, Edit, Add Widget: iOS's own words.
     override val widgetHowToAdd get() = Res.string.widget_how_to_add_iphone
 
-    // Flic and the HUD: an iPhone app gets no volume keys, and no watch has an iPhone side yet.
+    // Flic, a watch and the HUD: an iPhone app gets no volume keys.
     override val voiceCommandsBindDesc get() = Res.string.voice_commands_bind_desc_iphone
 
     @Composable

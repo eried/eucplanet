@@ -19,6 +19,7 @@
     <string name="watch_action_safety_on">Mode legal aktif</string>
     <string name="watch_action_safety_off">Mode legal nonaktif</string>
     <string name="watch_action_voice">Laporan suara</string>
+    <string name="watch_action_listen">Dengarkan</string>
     <string name="watch_action_record">Perekaman</string>
     <string name="watch_action_record_start">Perekaman dimulai</string>
     <string name="watch_action_record_stop">Perekaman dihentikan</string>

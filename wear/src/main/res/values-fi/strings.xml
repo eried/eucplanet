@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Laillinen tila päällä</string>
     <string name="watch_action_safety_off">Laillinen tila pois</string>
     <string name="watch_action_voice">Ääniraportti</string>
+    <string name="watch_action_listen">Kuuntele</string>
     <string name="watch_action_record">Tallennus</string>
     <string name="watch_action_record_start">Tallennus aloitettu</string>
     <string name="watch_action_record_stop">Tallennus lopetettu</string>

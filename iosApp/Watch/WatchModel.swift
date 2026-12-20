@@ -75,6 +75,33 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     func string(_ key: String) -> String { state[key] as? String ?? "" }
 
     func send(_ command: String) {
+        deliver(command)
+        if bool(WatchWire.hapticOnAction, true) { WKInterfaceDevice.current().play(.click) }
+    }
+
+    /// The action a dial button is bound to in the phone's Watch settings, or [fallback].
+    func binding(_ key: String, _ fallback: String) -> String {
+        let bound = string(key)
+        return bound.isEmpty ? fallback : bound
+    }
+
+    /// Runs a dial button's [action], as the Wear OS dial's fireAction: horn
+    /// and light keep their own commands, the rest go as "action:<key>".
+    func fire(_ action: String) {
+        switch action {
+        case WatchAction.none: return
+        case "HORN": send(WatchCommand.horn)
+        case "LIGHT_TOGGLE": send(bool(WatchWire.lightOn) ? WatchCommand.lightOff : WatchCommand.lightOn)
+        default: send(WatchCommand.actionPrefix + action)
+        }
+    }
+
+    /// An input event for Service mode's log, sent only while the phone records one.
+    func debug(_ event: String) {
+        if bool(WatchWire.diag) { deliver(WatchCommand.debugPrefix + event) }
+    }
+
+    private func deliver(_ command: String) {
         guard WCSession.isSupported() else { return }
         let message = [WatchCommand.key: command]
         if WCSession.default.isReachable {
@@ -83,7 +110,6 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
             // Queued; the phone app gets it when it wakes.
             WCSession.default.transferUserInfo(message)
         }
-        if bool(WatchWire.hapticOnAction, true) { WKInterfaceDevice.current().play(.click) }
     }
 
     private func take(_ dict: [String: Any]) {

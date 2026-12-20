@@ -304,7 +304,7 @@
     <string name="voice_commands_title">Äänikomennot</string>
     <string name="voice_commands_enable_desc">Käytä ääntäsi sovelluksessa. Pidä mittariston Ääni-painiketta painettuna ja valitse Kuuntele äänikomentoa.</string>
     <string name="voice_commands_bind_desc">Sido kuuntelu Flic-painikkeeseen, äänenvoimakkuusnäppäimiin, kelloosi tai HUD-näyttöön.</string>
-    <string name="voice_commands_bind_desc_iphone">Sido kuuntelu Flic-painikkeeseen tai HUD-näyttöön.</string>
+    <string name="voice_commands_bind_desc_iphone">Sido kuuntelu Flic-painikkeeseen, kelloosi tai HUD-näyttöön.</string>
     <string name="voice_prompt_cue">Merkkiääni kuunnellessa</string>
     <string name="voice_music_listening">Musiikki kuunneltaessa</string>
     <string name="voice_music_pause">Keskeytä</string>
@@ -1012,7 +1012,7 @@
     <string name="welcome_tut_outro_buttons">Monilla painikkeilla on lisätoimintoja, kokeile pitkää painallusta</string>
     <string name="welcome_tut_outro_alarms">Tutustu tehokkaaseen mukautettujen hälytysten muokkaimeen kohdassa Asetukset → %1$s</string>
     <string name="welcome_tut_outro_integrations">Tutustu integraatioihin: kypärä-HUDit, Wear OS -kellot, Flic-painikkeet, Garmin Connect IQ ja takatutka</string>
-    <string name="welcome_tut_outro_integrations_iphone">Tutustu integraatioihin: kypärä-HUDit, Flic-painikkeet ja takatutka. Kellot eivät ole vielä iPhonessa</string>
+    <string name="welcome_tut_outro_integrations_iphone">Tutustu integraatioihin: kypärä-HUDit, Apple Watch, Flic-painikkeet, Garmin Connect IQ ja takatutka</string>
     <string name="welcome_tut_outro_end">Pidä katse tiessä äläkä tässä sovelluksessa, kun ajat yksipyöräisellä!</string>
     <string name="welcome_tut_share">Varmuuskopioi matkasi kohdassa Asetukset → %1$s. Katso ne kohdassa %2$s tai analysoi varmuuskopiot osoitteessa eucviewer.ried.no.\n\nSamassa osiossa voit liittyä julkisiin tulostauluihin osoitteessa eucstats.ried.no</string>
     <string name="welcome_tut_speed">Nopeutesi juuri nyt. Vaihda yksiköt kohdassa Asetukset → %1$s</string>

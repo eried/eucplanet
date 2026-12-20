@@ -55,4 +55,12 @@ class GarminPacingTest {
         assertEquals(1, p.nextSeq("b", 0))
         assertNull(p.nextSeq("a", 10))
     }
+
+    @Test fun aQuietWatchIsSentToMoreSlowly() {
+        assertEquals(1L, garminQuietBackoff(0, 60_000))
+        assertEquals(1L, garminQuietBackoff(10_000, 16_000))
+        assertEquals(2L, garminQuietBackoff(10_000, 16_001))
+        assertEquals(2L, garminQuietBackoff(10_000, 25_000))
+        assertEquals(4L, garminQuietBackoff(10_000, 25_001))
+    }
 }

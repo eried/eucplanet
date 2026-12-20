@@ -1385,7 +1385,7 @@
     <string name="voice_commands_title">Comandi vocali</string>
     <string name="voice_commands_enable_desc">Usa la voce con l\'app. Tieni premuto il pulsante Voce sulla dashboard e scegli Ascolta un comando vocale.</string>
     <string name="voice_commands_bind_desc">Assegna l\'ascolto a un Flic, ai tasti volume, al tuo orologio o all\'HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Assegna l\'ascolto a un Flic o all\'HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Assegna l\'ascolto a un Flic, al tuo orologio o all\'HUD.</string>
     <string name="voice_prompt_cue">Segnale in ascolto</string>
     <string name="voice_music_listening">Musica durante l\'ascolto</string>
     <string name="voice_music_pause">Pausa</string>
@@ -1700,7 +1700,7 @@
     <string name="welcome_tut_outro_alarms">Esplora il potente editor di allarmi personalizzati in Impostazioni → %1$s</string>
     <string name="welcome_tut_outro_integrations">Esplora le integrazioni: HUD da casco, orologi Wear OS, pulsanti Flic, Garmin Connect IQ e il radar posteriore</string>
     <string name="welcome_tut_share">Salva i tuoi viaggi in Impostazioni → %1$s. Guardali in %2$s, oppure analizza i backup su eucviewer.ried.no.\n\nNella stessa sezione puoi entrare nelle classifiche pubbliche su eucstats.ried.no</string>
-    <string name="welcome_tut_outro_integrations_iphone">Esplora le integrazioni: HUD da casco, pulsanti Flic e il radar posteriore. Gli orologi non sono ancora su iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Esplora le integrazioni: HUD da casco, Apple Watch, pulsanti Flic, Garmin Connect IQ e il radar posteriore</string>
     <string name="welcome_tut_outro_end">Quando sei in sella, occhi sulla strada e non su questa app!</string>
 
     <!-- Short variants for the dashboard tile face. Same English abbreviations

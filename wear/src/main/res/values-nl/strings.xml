@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Legale modus aan</string>
     <string name="watch_action_safety_off">Legale modus uit</string>
     <string name="watch_action_voice">Spraakrapport</string>
+    <string name="watch_action_listen">Luisteren</string>
     <string name="watch_action_record">Opname</string>
     <string name="watch_action_record_start">Opname gestart</string>
     <string name="watch_action_record_stop">Opname gestopt</string>

@@ -304,7 +304,7 @@
     <string name="voice_commands_title">Hlasové příkazy</string>
     <string name="voice_commands_enable_desc">Ovládejte aplikaci hlasem. Podržte tlačítko Hlas na palubní desce a vyberte Poslouchat hlasový příkaz.</string>
     <string name="voice_commands_bind_desc">Přiřaďte poslech k tlačítku Flic, tlačítkům hlasitosti, hodinkám nebo HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Přiřaďte poslech k tlačítku Flic nebo HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Přiřaďte poslech k tlačítku Flic, hodinkám nebo HUD.</string>
     <string name="voice_prompt_cue">Signál při poslechu</string>
     <string name="voice_music_listening">Hudba při poslechu</string>
     <string name="voice_music_pause">Pozastavit</string>
@@ -1012,7 +1012,7 @@
     <string name="welcome_tut_outro_buttons">Mnoho tlačítek má další akce, zkuste je dlouze stisknout</string>
     <string name="welcome_tut_outro_alarms">Editor vlastních alarmů toho umí hodně, najdete ho v Nastavení → %1$s</string>
     <string name="welcome_tut_outro_integrations">Prozkoumejte integrace: HUD do přilby, hodinky Wear OS, tlačítka Flic, Garmin Connect IQ a zadní radar</string>
-    <string name="welcome_tut_outro_integrations_iphone">Prozkoumejte integrace: HUD do přilby, tlačítka Flic a zadní radar. Hodinky na iPhonu zatím nejsou</string>
+    <string name="welcome_tut_outro_integrations_iphone">Prozkoumejte integrace: HUD do přilby, Apple Watch, tlačítka Flic, Garmin Connect IQ a zadní radar</string>
     <string name="welcome_tut_outro_end">Při jízdě na monokole sledujte cestu, ne tuto aplikaci!</string>
     <string name="welcome_tut_share">Zálohujte si jízdy v Nastavení → %1$s. Prohlédněte si je v %2$s nebo zálohy analyzujte na eucviewer.ried.no.\n\nVe stejné sekci se můžete připojit k veřejným žebříčkům na eucstats.ried.no</string>
     <string name="welcome_tut_speed">Vaše aktuální rychlost. Jednotky změníte v Nastavení → %1$s</string>

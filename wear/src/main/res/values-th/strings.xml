@@ -19,6 +19,7 @@
     <string name="watch_action_safety_on">เปิดโหมดกฎหมาย</string>
     <string name="watch_action_safety_off">ปิดโหมดกฎหมาย</string>
     <string name="watch_action_voice">รายงานเสียง</string>
+    <string name="watch_action_listen">ฟัง</string>
     <string name="watch_action_record">การบันทึก</string>
     <string name="watch_action_record_start">เริ่มบันทึกแล้ว</string>
     <string name="watch_action_record_stop">หยุดบันทึกแล้ว</string>

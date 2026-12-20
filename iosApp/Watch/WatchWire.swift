@@ -29,6 +29,11 @@ enum WatchWire {
     static let showWatchBattery = "wwb"
     static let showSpeedUnit = "wsu"
     static let hapticOnAction = "hap"
+    static let screen1Click = "b1c"
+    static let screen1Hold = "b1h"
+    static let screen2Click = "b2c"
+    static let screen2Hold = "b2h"
+    static let diag = "dg"
     static let torque = "tq"
     static let pwmDisplay = "wpd"
     static let prioritizePwm = "wpp"
@@ -50,4 +55,8 @@ enum WatchCommand {
     static let horn = "horn"
     static let lightOn = "light_on"
     static let lightOff = "light_off"
+    /// An ActionCatalog key the phone runs (a button's binding).
+    static let actionPrefix = "action:"
+    /// An input event for Service mode's log, sent only while it records.
+    static let debugPrefix = "debug:"
 }

@@ -329,7 +329,7 @@
     <string name="voice_commands_title">Hlasové príkazy</string>
     <string name="voice_commands_enable_desc">Ovládajte aplikáciu hlasom. Podržte tlačidlo Hlas na dashboarde a vyberte Počúvať hlasový príkaz.</string>
     <string name="voice_commands_bind_desc">Priraďte počúvanie k tlačidlu Flic, tlačidlám hlasitosti, hodinkám alebo HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Priraďte počúvanie k tlačidlu Flic alebo HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Priraďte počúvanie k tlačidlu Flic, hodinkám alebo HUD.</string>
     <string name="voice_prompt_cue">Signál pri počúvaní</string>
     <string name="voice_music_listening">Hudba počas počúvania</string>
     <string name="voice_music_pause">Pozastaviť</string>
@@ -1107,7 +1107,7 @@
     <string name="welcome_tut_actions">Rýchle ovládanie. Upravíte ho na tom istom mieste, v časti %1$s</string>
     <string name="welcome_tut_map">Otvorte navigátor, ak chcete plánovať trasy, nechať sa navigovať krok za krokom alebo zdieľať polohu naživo pri skupinovej jazde</string>
     <string name="welcome_tut_gps">Klepnutím tu zobrazíte živé dáta, dokonca môžete kalibrovať rýchlosť kolesa podľa rýchlosti GPS. Kalibráciu neskôr skontrolujete v časti Nastavenia → %1$s</string>
-    <string name="welcome_tut_outro_integrations_iphone">Pozrite si integrácie: HUD na prilbu, tlačidlá Flic a zadný radar. Hodinky na iPhone zatiaľ nie sú</string>
+    <string name="welcome_tut_outro_integrations_iphone">Pozrite si integrácie: HUD na prilbu, Apple Watch, tlačidlá Flic, Garmin Connect IQ a zadný radar</string>
     <string name="welcome_tut_camera">Nahrávajte video so živým prekrytím telemetrie. Vytvorte si vlastné efektné prekrytia a exportujte ich do vlastných videí s dátami z minulých jázd</string>
     <string name="welcome_tut_pd">Zobrazuje Park alebo Jazda. Klepnutím nastavíte %1$s</string>
     <string name="voice_selector_label">Jazyk</string>

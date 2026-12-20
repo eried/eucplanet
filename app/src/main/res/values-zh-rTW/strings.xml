@@ -341,7 +341,7 @@
     <string name="voice_commands_title">語音指令</string>
     <string name="voice_commands_enable_desc">用語音操作應用程式。長按儀表板上的「語音」按鈕，選擇「聆聽語音指令」。</string>
     <string name="voice_commands_bind_desc">可將聆聽功能指派給 Flic、音量鍵、手錶或 HUD。</string>
-    <string name="voice_commands_bind_desc_iphone">可將聆聽功能指派給 Flic 或 HUD。</string>
+    <string name="voice_commands_bind_desc_iphone">可將聆聽功能指派給 Flic、手錶或 HUD。</string>
     <string name="voice_prompt_cue">聆聽時的提示</string>
     <string name="voice_music_listening">聆聽時的音樂</string>
     <string name="voice_music_pause">暫停</string>
@@ -807,7 +807,7 @@
     <string name="welcome_tut_outro_alarms">到設定 → %1$s 試試功能強大的自訂警報編輯器</string>
     <string name="welcome_tut_outro_integrations">也看看各種整合功能：安全帽 HUD、Wear OS 手錶、Flic 按鈕、Garmin Connect IQ 和後視雷達</string>
     <string name="welcome_tut_share">在設定 → %1$s 中備份你的行程。可以在 %2$s 中查看，或到 eucviewer.ried.no 分析備份。\n\n在同一個區段還可以加入 eucstats.ried.no 的公開排行榜</string>
-    <string name="welcome_tut_outro_integrations_iphone">也看看各種整合功能：安全帽 HUD、Flic 按鈕和後視雷達。iPhone 版尚未支援手錶</string>
+    <string name="welcome_tut_outro_integrations_iphone">也看看各種整合功能：安全帽 HUD、Apple Watch、Flic 按鈕、Garmin Connect IQ 和後視雷達</string>
     <string name="welcome_tut_outro_end">騎乘時請專心看路，別盯著這個應用程式！</string>
     <string name="welcome_tut_speed">你的即時速度。可在設定 → %1$s 中變更單位</string>
     <string name="welcome_tut_metrics">即時電池、溫度、電壓等資訊。在設定 → %1$s 中重新排列</string>

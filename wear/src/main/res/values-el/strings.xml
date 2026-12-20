@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Νόμιμη λειτ. ενεργή</string>
     <string name="watch_action_safety_off">Νόμιμη λειτ. ανενεργή</string>
     <string name="watch_action_voice">Φωνητική αναφορά</string>
+    <string name="watch_action_listen">Ακρόαση</string>
     <string name="watch_action_record">Εγγραφή</string>
     <string name="watch_action_record_start">Η εγγραφή ξεκίνησε</string>
     <string name="watch_action_record_stop">Η εγγραφή σταμάτησε</string>

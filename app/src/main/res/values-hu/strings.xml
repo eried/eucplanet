@@ -304,7 +304,7 @@
     <string name="voice_commands_title">Hangparancsok</string>
     <string name="voice_commands_enable_desc">Használd a hangodat az alkalmazásban. Tartsd nyomva a Hang gombot a műszerfalon, és válaszd a Hangparancs figyelése lehetőséget.</string>
     <string name="voice_commands_bind_desc">Rendeld a figyelést egy Flichez, a hangerőgombokhoz, az órádhoz vagy a HUD-hoz.</string>
-    <string name="voice_commands_bind_desc_iphone">Rendeld a figyelést egy Flichez vagy a HUD-hoz.</string>
+    <string name="voice_commands_bind_desc_iphone">Rendeld a figyelést egy Flichez, az órádhoz vagy a HUD-hoz.</string>
     <string name="voice_prompt_cue">Jelzés figyeléskor</string>
     <string name="voice_music_listening">Zene figyelés közben</string>
     <string name="voice_music_pause">Szünet</string>
@@ -1012,7 +1012,7 @@
     <string name="welcome_tut_outro_buttons">Sok gomb többet is tud, próbáld meg hosszan nyomni őket</string>
     <string name="welcome_tut_outro_alarms">Fedezd fel a nagy tudású egyéni riasztásszerkesztőt itt: Beállítások → %1$s</string>
     <string name="welcome_tut_outro_integrations">Fedezd fel az integrációkat: sisak-HUD-ok, Wear OS órák, Flic gombok, Garmin Connect IQ és a hátsó radar</string>
-    <string name="welcome_tut_outro_integrations_iphone">Fedezd fel az integrációkat: sisak-HUD-ok, Flic gombok és a hátsó radar. Az órák iPhone-on még nem érhetők el</string>
+    <string name="welcome_tut_outro_integrations_iphone">Fedezd fel az integrációkat: sisak-HUD-ok, Apple Watch, Flic gombok, Garmin Connect IQ és a hátsó radar</string>
     <string name="welcome_tut_outro_end">Egykerekűzés közben az úton tartsd a szemed, ne ezen az alkalmazáson!</string>
     <string name="welcome_tut_share">Mentsd a meneteidet itt: Beállítások → %1$s. Nézd meg őket itt: %2$s, vagy elemezd a mentéseket az eucviewer.ried.no oldalon.\n\nUgyanebben a részben csatlakozhatsz a nyilvános ranglistákhoz az eucstats.ried.no oldalon</string>
     <string name="welcome_tut_speed">A pillanatnyi sebességed. A mértékegységet itt módosíthatod: Beállítások → %1$s</string>

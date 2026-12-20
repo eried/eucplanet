@@ -304,7 +304,7 @@
     <string name="voice_commands_title">Comenzi vocale</string>
     <string name="voice_commands_enable_desc">Folosește-ți vocea în aplicație. Ține apăsat butonul Voce de pe tabloul de bord și alege Ascultă o comandă vocală.</string>
     <string name="voice_commands_bind_desc">Atribuie ascultarea unui Flic, butoanelor de volum, ceasului tău sau HUD-ului.</string>
-    <string name="voice_commands_bind_desc_iphone">Atribuie ascultarea unui Flic sau HUD-ului.</string>
+    <string name="voice_commands_bind_desc_iphone">Atribuie ascultarea unui Flic, ceasului tău sau HUD-ului.</string>
     <string name="voice_prompt_cue">Semnal la ascultare</string>
     <string name="voice_music_listening">Muzică în timpul ascultării</string>
     <string name="voice_music_pause">Pauză</string>
@@ -1012,7 +1012,7 @@
     <string name="welcome_tut_outro_buttons">Multe butoane au acțiuni suplimentare, încearcă să le apeși lung</string>
     <string name="welcome_tut_outro_alarms">Explorează editorul puternic de alarme personalizate în Setări → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explorează integrările: HUD-uri de cască, ceasuri Wear OS, butoane Flic, Garmin Connect IQ și radarul pentru spate</string>
-    <string name="welcome_tut_outro_integrations_iphone">Explorează integrările: HUD-uri de cască, butoane Flic și radarul pentru spate. Ceasurile încă nu sunt pe iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explorează integrările: HUD-uri de cască, Apple Watch, butoane Flic, Garmin Connect IQ și radarul pentru spate</string>
     <string name="welcome_tut_outro_end">Ține ochii pe drum și departe de această aplicație cât mergi pe monociclu!</string>
     <string name="welcome_tut_share">Salvează-ți cursele în Setări → %1$s. Vezi-le în %2$s sau analizează copiile de rezervă pe eucviewer.ried.no.\n\nÎn aceeași secțiune te poți alătura clasamentelor publice pe eucstats.ried.no</string>
     <string name="welcome_tut_speed">Viteza ta în timp real. Schimbă unitățile în Setări → %1$s</string>

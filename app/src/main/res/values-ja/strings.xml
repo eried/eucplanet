@@ -341,7 +341,7 @@
     <string name="voice_commands_title">音声コマンド</string>
     <string name="voice_commands_enable_desc">音声でアプリを使えます。ダッシュボードの音声ボタンを長押しして、「音声コマンドを聞き取る」を選びます。</string>
     <string name="voice_commands_bind_desc">聞き取りは Flic、音量キー、ウォッチ、HUD に割り当てられます。</string>
-    <string name="voice_commands_bind_desc_iphone">聞き取りを Flic または HUD に割り当てられます。</string>
+    <string name="voice_commands_bind_desc_iphone">聞き取りは Flic、ウォッチ、HUD に割り当てられます。</string>
     <string name="voice_prompt_cue">聞き取り時の合図</string>
     <string name="voice_music_listening">聞き取り中の音楽</string>
     <string name="voice_music_pause">一時停止</string>
@@ -806,7 +806,7 @@
     <string name="welcome_tut_outro_buttons">多くのボタンには追加アクションがあります。長押しを試してみてください</string>
     <string name="welcome_tut_outro_alarms">設定 → %1$s で強力なカスタムアラームエディターを試してください</string>
     <string name="welcome_tut_outro_integrations">連携機能もお試しください: ヘルメット HUD、Wear OS ウォッチ、Flic ボタン、Garmin Connect IQ、後方レーダー</string>
-    <string name="welcome_tut_outro_integrations_iphone">連携機能もお試しください: ヘルメット HUD、Flic ボタン、後方レーダー。ウォッチは iPhone ではまだ使えません</string>
+    <string name="welcome_tut_outro_integrations_iphone">連携機能もお試しください: ヘルメット HUD、Apple Watch、Flic ボタン、Garmin Connect IQ、後方レーダー</string>
     <string name="welcome_tut_share">設定 → %1$s でトリップをバックアップしましょう。%2$s で確認したり、eucviewer.ried.no でバックアップを分析したりできます。\n\n同じセクションから eucstats.ried.no の公開リーダーボードに参加できます</string>
     <string name="welcome_tut_outro_end">走行中はアプリを見ずに、前方に集中してください！</string>
     <string name="welcome_tut_speed">現在の速度です。設定 → %1$s で単位を変更できます</string>

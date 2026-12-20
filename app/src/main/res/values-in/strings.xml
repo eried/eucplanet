@@ -305,7 +305,7 @@
     <string name="voice_commands_title">Perintah suara</string>
     <string name="voice_commands_enable_desc">Gunakan suara Anda dengan aplikasi. Tahan tombol Suara di dasbor dan pilih Dengarkan perintah suara.</string>
     <string name="voice_commands_bind_desc">Kaitkan mode mendengarkan ke Flic, tombol volume, jam tangan, atau HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Kaitkan mode mendengarkan ke Flic atau HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Kaitkan mode mendengarkan ke Flic, jam tangan, atau HUD.</string>
     <string name="voice_prompt_cue">Isyarat saat mendengarkan</string>
     <string name="voice_music_listening">Musik saat mendengarkan</string>
     <string name="voice_music_pause">Jeda</string>
@@ -1054,7 +1054,7 @@
     <string name="welcome_tut_outro_buttons">Banyak tombol punya tindakan tambahan, coba tekan lama</string>
     <string name="welcome_tut_outro_alarms">Jelajahi editor alarm kustom yang canggih di Setelan → %1$s</string>
     <string name="welcome_tut_outro_integrations">Jelajahi integrasinya: HUD helm, jam tangan Wear OS, tombol Flic, Garmin Connect IQ, dan radar belakang</string>
-    <string name="welcome_tut_outro_integrations_iphone">Jelajahi integrasinya: HUD helm, tombol Flic, dan radar belakang. Jam tangan belum ada di iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Jelajahi integrasinya: HUD helm, Apple Watch, tombol Flic, Garmin Connect IQ, dan radar belakang</string>
     <string name="welcome_tut_outro_end">Tetap fokus ke jalan dan jauhkan mata dari aplikasi ini saat berkendara!</string>
     <string name="welcome_tut_share">Cadangkan perjalanan Anda di Setelan → %1$s. Lihat di %2$s, atau analisis cadangannya di eucviewer.ried.no.\n\nDi bagian yang sama Anda bisa bergabung ke papan peringkat publik di eucstats.ried.no</string>
     <string name="welcome_tut_speed">Kecepatan Anda saat ini. Ubah satuan di Setelan → %1$s</string>

@@ -64,6 +64,8 @@ class WatchWireTest {
         assertEquals(WatchCommands.LIGHT_OFF, value("lightOff"))
         assertEquals(WatchCommands.KEY, value("key"))
         assertEquals(WatchCommands.VIBRATE_KEY, value("vibrateKey"))
+        assertEquals(WatchCommands.ACTION_PREFIX, value("actionPrefix"))
+        assertEquals(WatchCommands.DEBUG_PREFIX, value("debugPrefix"))
     }
 
     @Test
