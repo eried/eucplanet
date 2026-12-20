@@ -218,6 +218,15 @@ class HudActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onStop() {
+        // A prompt on top (camera permission) pauses the app but leaves it
+        // on screen, so it does not get here.
+        if (!isChangingConfigurations) {
+            com.eried.eucplanet.hud.update.HudAutoStart.onHidden(this, leftByRider = isFinishing)
+        }
+        super.onStop()
+    }
+
     override fun onDestroy() {
         dpadHandler.removeCallbacksAndMessages(null)
         server.stop()

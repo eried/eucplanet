@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.InputDevice
 import com.eried.eucplanet.hud.HudActivity
@@ -21,7 +22,9 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * of an app opened right away. So the first look waits until that is past.
  * From there the app opens once the remote and Wi-Fi are in, see
  * [HudAutoStartGate], and later opens follow in case the MotoEye's own
- * screen came back, each only when the app is not in front.
+ * screen came back, each only when the app is not in front. Until the rider
+ * presses a key, the app also comes back each time another screen takes
+ * over, which covers a remote that connects after the app opened.
  *
  * Every step is noted, and the notes go to the phone once it links, so they
  * land in the rider's Service Mode log.
@@ -32,6 +35,8 @@ object HudAutoStart {
     private const val KEY_REMOTE_ID = "remote_id"
     private const val KEY_REMOTE_NAME = "remote_name"
     private const val MAX_NOTES = 40
+    private const val DEVICES_NOTED = 12
+    private const val DEVICE_NAME_CHARS = 24
 
     private const val EXTRA_KIND = "kind"
     private const val EXTRA_START = "start"
@@ -41,8 +46,12 @@ object HudAutoStart {
     private const val KIND_REOPEN = 2
 
     /** Seconds after the app opened to open it again, each time only if it
-     *  is not in front. They catch a slow start screen. */
+     *  is not in front and the rider did not leave it. They catch a slow
+     *  start screen. */
     val REOPEN_SECONDS = listOf(10, 25)
+
+    /** The alarm slot of a return, past the ones of [REOPEN_SECONDS]. */
+    private val RETURN_SLOT = REOPEN_SECONDS.size + 1
 
     /** True while [HudActivity] is resumed. */
     @Volatile
@@ -59,6 +68,14 @@ object HudAutoStart {
     @Volatile private var lastKeyDevice = Int.MIN_VALUE
     @Volatile private var virtualNoted = false
 
+    /** This start opened the app itself, see [HudAutoStartGate.comesBack]. */
+    @Volatile private var openedItself = false
+    @Volatile private var riderActed = false
+    @Volatile private var returns = 0
+
+    /** The input devices as last noted, so only a change is noted again. */
+    @Volatile private var devicesNoted = ""
+
     private val notes = ConcurrentLinkedQueue<String>()
 
     fun isOn(context: Context): Boolean =
@@ -74,6 +91,10 @@ object HudAutoStart {
     fun scheduleAtBoot(context: Context) {
         val start = SystemClock.elapsedRealtime()
         watchStart = start
+        openedItself = false
+        riderActed = false
+        returns = 0
+        devicesNoted = ""
         note("HUD started ${start / 1000} s ago, first look in ${HudAutoStartGate.CHECK_SECONDS} s")
         scheduleCheck(context, start, missing = 0, waited = false)
     }
@@ -91,12 +112,40 @@ object HudAutoStart {
                 missingBefore = intent.getIntExtra(EXTRA_MISSING, 0),
                 waited = intent.getBooleanExtra(EXTRA_WAITED, false),
             )
-        } else if (inFront) {
-            note("app in front, nothing to do")
         } else {
-            note("opening the app")
-            open(context)
+            noteDevices()
+            if (inFront) {
+                note("app in front, nothing to do")
+            } else if (riderActed) {
+                note("the rider left the app, nothing to do")
+            } else {
+                note("opening the app")
+                open(context)
+            }
         }
+    }
+
+    /** The rider steered or left the app, or answers one of its prompts.
+     *  From here the app no longer comes back by itself. */
+    fun riderActed() {
+        riderActed = true
+    }
+
+    /**
+     * [HudActivity] is no longer on screen. If this start opened the app and
+     * the rider did nothing since, another screen took over, on a MotoEye
+     * its own when the remote connects. The app then comes back one look
+     * later, when that jump is over.
+     */
+    fun onHidden(context: Context, leftByRider: Boolean) {
+        if (leftByRider) riderActed = true
+        if (!openedItself || riderActed) return
+        val screenOn = context.getSystemService(PowerManager::class.java)?.isInteractive != false
+        if (!HudAutoStartGate.comesBack(openedItself, riderActed, returns, screenOn) || !isOn(context)) return
+        returns++
+        watchUntil = SystemClock.elapsedRealtime() + (HudAutoStartGate.CHECK_SECONDS + 30) * 1000L
+        note("another screen took over, opening the app again in ${HudAutoStartGate.CHECK_SECONDS} s")
+        schedule(context, HudAutoStartGate.CHECK_SECONDS, slot = RETURN_SLOT, kind = KIND_REOPEN, start = watchStart)
     }
 
     /**
@@ -106,15 +155,17 @@ object HudAutoStart {
      * steers the app with is it.
      */
     fun noteRemoteKey(context: Context, deviceId: Int) {
+        riderActed = true
         if (deviceId == lastKeyDevice) return
         lastKeyDevice = deviceId
-        val device = InputDevice.getDevice(deviceId) ?: return
-        if (device.isVirtual) {
+        val device = InputDevice.getDevice(deviceId)
+        if (device == null || device.isVirtual) {
             // Keys the MotoEye passes on itself. Such a device is always
             // there, so it says nothing about the remote.
             if (!virtualNoted) {
                 virtualNoted = true
-                note("keys come from a virtual device, the remote cannot be waited for")
+                val kind = if (device == null) "an unknown" else "a virtual"
+                note("keys come from $kind device, the remote cannot be waited for")
             }
             return
         }
@@ -155,7 +206,17 @@ object HudAutoStart {
         val remoteName = prefs.getString(KEY_REMOTE_NAME, null).orEmpty()
         val remoteKnown = remoteId.isNotEmpty() || remoteName.isNotEmpty()
         val remoteIn = remoteKnown && remoteIn(remoteId, remoteName)
-        val missing = HudAutoStartGate.missing(since, remoteKnown, remoteIn, HudWifi.joined(context))
+        val wifiIn = HudWifi.joined(context)
+        val missing = HudAutoStartGate.missing(since, remoteKnown, remoteIn, wifiIn)
+        if (!waited) {
+            val remote = when {
+                !remoteKnown -> "no remote known yet"
+                remoteIn -> "remote \"$remoteName\" in"
+                else -> "remote \"$remoteName\" out"
+            }
+            note("$remote, Wi-Fi ${if (wifiIn) "in" else "out"}")
+        }
+        noteDevices()
 
         val remoteGivenUp = missingBefore and HudAutoStartGate.REMOTE != 0 &&
             missing and HudAutoStartGate.REMOTE == 0 && !remoteIn
@@ -165,6 +226,8 @@ object HudAutoStart {
             HudAutoStartGate.Step.OPEN -> {
                 note("opening the app")
                 watchUntil = now + (REOPEN_SECONDS.last() + 30) * 1000L
+                openedItself = true
+                riderActed = false
                 open(context)
                 REOPEN_SECONDS.forEachIndexed { i, s ->
                     schedule(context, s, slot = i + 1, kind = KIND_REOPEN, start = start)
@@ -199,6 +262,25 @@ object HudAutoStart {
                 ((id.isNotEmpty() && device.descriptor == id) || (name.isNotEmpty() && device.name == name))
         }
     }.getOrDefault(false)
+
+    /** Notes the input devices when they changed. With the remote off and
+     *  then on, the log shows whether this HUD lists its remote at all. */
+    private fun noteDevices() {
+        val now = runCatching {
+            InputDevice.getDeviceIds().toList()
+                .mapNotNull { InputDevice.getDevice(it) }
+                .filter { !it.isVirtual }
+                .map { "\"${it.name.orEmpty().take(DEVICE_NAME_CHARS)}\"" }
+                .distinct()
+                .sorted()
+                .take(DEVICES_NOTED)
+                .joinToString(", ")
+                .ifEmpty { "none" }
+        }.getOrDefault("unknown")
+        if (now == devicesNoted) return
+        devicesNoted = now
+        note("input devices: $now")
+    }
 
     private fun note(msg: String) {
         val at = (SystemClock.elapsedRealtime() - watchStart) / 1000

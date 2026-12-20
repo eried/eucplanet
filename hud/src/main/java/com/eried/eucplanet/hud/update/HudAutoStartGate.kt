@@ -8,6 +8,10 @@ package com.eried.eucplanet.hud.update
  * screen when the remote connects, so an app opened before that ends up
  * behind it. And an app opened before the HUD joined the phone's hotspot was
  * reported to slow the join down.
+ *
+ * Not every MotoEye shows its remote as an input device, and a remote not
+ * used in the app yet is not known. There the app opens without it, and
+ * [comesBack] brings it back after the MotoEye's jump.
  */
 internal object HudAutoStartGate {
     /** Seconds between checks. Android runs no alarm sooner than this. */
@@ -20,6 +24,10 @@ internal object HudAutoStartGate {
     /** Without Wi-Fi the app has no phone to show. Past this the checks end,
      *  and the rider opens the app by hand. */
     const val WIFI_WAIT_SECONDS = 600
+
+    /** Times the app comes back by itself. A rider who leaves the app by a
+     *  way of the MotoEye's own is past it soon. */
+    const val MAX_RETURNS = 3
 
     const val REMOTE = 1
     const val WIFI = 2
@@ -59,4 +67,13 @@ internal object HudAutoStartGate {
         sinceStartS >= WIFI_WAIT_SECONDS -> Step.STOP
         else -> Step.WAIT
     }
+
+    /**
+     * Whether the app comes back after another screen took its place. Only
+     * an app this start opened itself does, and only until the rider acts
+     * (a key of the remote, leaving the app): from then on where the app is
+     * is the rider's doing. [returns] counts the times it came back so far.
+     */
+    fun comesBack(openedItself: Boolean, riderActed: Boolean, returns: Int, screenOn: Boolean): Boolean =
+        openedItself && !riderActed && returns < MAX_RETURNS && screenOn
 }

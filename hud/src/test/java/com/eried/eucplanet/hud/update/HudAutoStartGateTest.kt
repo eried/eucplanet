@@ -4,6 +4,8 @@ import com.eried.eucplanet.hud.update.HudAutoStartGate.REMOTE
 import com.eried.eucplanet.hud.update.HudAutoStartGate.Step
 import com.eried.eucplanet.hud.update.HudAutoStartGate.WIFI
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** When the HUD app may open after the HUD started. */
@@ -77,5 +79,40 @@ class HudAutoStartGateTest {
     @Test
     fun theRemoteWaitEndsBeforeTheWifiWait() {
         assert(HudAutoStartGate.REMOTE_WAIT_SECONDS < HudAutoStartGate.WIFI_WAIT_SECONDS)
+    }
+
+    private fun comesBack(
+        openedItself: Boolean = true,
+        riderActed: Boolean = false,
+        returns: Int = 0,
+        screenOn: Boolean = true,
+    ) = HudAutoStartGate.comesBack(openedItself, riderActed, returns, screenOn)
+
+    @Test
+    fun anAppTheStartOpenedComesBackWhenAnotherScreenTookOver() {
+        // The remote connected after the app opened and the MotoEye jumped
+        // to its own screen.
+        assertTrue(comesBack())
+    }
+
+    @Test
+    fun anAppTheRiderOpenedStaysWhereTheRiderLeftIt() {
+        assertFalse(comesBack(openedItself = false))
+    }
+
+    @Test
+    fun afterTheRidersFirstKeyTheAppStaysAway() {
+        assertFalse(comesBack(riderActed = true))
+    }
+
+    @Test
+    fun theAppComesBackAFewTimesOnly() {
+        assertTrue(comesBack(returns = HudAutoStartGate.MAX_RETURNS - 1))
+        assertFalse(comesBack(returns = HudAutoStartGate.MAX_RETURNS))
+    }
+
+    @Test
+    fun aDarkScreenBringsNothingBack() {
+        assertFalse(comesBack(screenOn = false))
     }
 }
