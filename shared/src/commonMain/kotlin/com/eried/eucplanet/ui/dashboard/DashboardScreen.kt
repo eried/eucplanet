@@ -3337,7 +3337,7 @@ fun DashboardScreen(
                                                     "Amoenus" to "NOSFET compatibility.",
                                                     "Reimus" to "Sherman Max compatibility.",
                                                     "ZiraiMode" to "The Wear OS map: tile streaming from the phone and the watch-side drawing.",
-                                                    "Klaus" to "InMotion V6 testing: tilt-back and the bigger watch layout. TPMS research on a lab power supply.",
+                                                    "Klaus" to "InMotion V6 testing: tilt-back and the bigger watch layout. TPMS research on a lab power supply, and the ride logs behind the tire cap fix.",
                                                     "Ilya Shkolnik" to "Advice and help, and maintains DarknessBot.",
                                                     "InMotion" to "For making my awesome V14."
                                                 )
