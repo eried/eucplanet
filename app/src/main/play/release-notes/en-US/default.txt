@@ -1,7 +1,5 @@
-- Tire sensors: "BR" caps (Pecham, SYTPMS) work, and the cap's battery shows as a tile and alarm.
-- Watches: a Clock switch shows the time on the dial.
-- Garmin Instinct and other black and white watches show the dial again.
-- Amazfit: square Bip 6 and Active 2 Square.
-- Speed unit and batteries stay inside the arc on every watch.
-- The app opens faster.
-- Clearer words in many languages.
+- Tire sensors: readings keep coming during a ride, and the last one shows as soon as you open the app.
+- Tire temperature: a new dashboard tile and voice item.
+- Bluetooth manager: your wheels, tire caps and Flic buttons in one list. Hold the dashboard Bluetooth icon for a quick menu.
+- NOSFET: the Xeno saves its speed alarm, and Lock no longer shows on Apex, Aero, Aeon and Xeno.
+- Reliability fixes.
