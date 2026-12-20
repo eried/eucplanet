@@ -451,10 +451,10 @@
     <string name="action_chip_media_prev">Predch. skladba</string>
     <string name="action_chip_music_start">Spustiť hudbu</string>
     <string name="action_chip_media_pause">Pozastaviť hudbu</string>
-    <string name="action_chip_phone_volume_up">Zvýšiť hlasitosť</string>
-    <string name="action_chip_phone_volume_down">Znížiť hlasitosť</string>
+    <string name="action_chip_phone_volume_up">Hlasitejšie</string>
+    <string name="action_chip_phone_volume_down">Tichšie</string>
     <string name="action_chip_phone_mute">Stlmiť</string>
-    <string name="action_chip_phone_torch">Baterka telefónu</string>
+    <string name="action_chip_phone_torch">Baterka</string>
     <string name="action_chip_open_navigation">Zobraziť mapu</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">O aplikácii</string>
@@ -1849,7 +1849,7 @@
     <string name="online_upload_site_url">https://eucstats.ried.no/</string>
     <string name="online_upload_unlink">Odpojiť</string>
     <string name="online_unlink_title">Odpojiť od rebríčka?</string>
-    <string name="online_unlink_body">Tento telefón prestane odosielať jazdy. Vaše ID jazdca zostane uložené, takže sa môžete vrátiť ako ten istý jazdec. Štatistiky zostanú na EUC Stats, ak ich chcete odstrániť, použite Odstrániť účet.</string>
+    <string name="online_unlink_body">Tento telefón prestane odosielať jazdy. Vaše ID jazdca zostane uložené, takže sa môžete vrátiť ako ten istý jazdec. Štatistiky zostanú na EUC Stats. Ak ich chcete odstrániť, použite Odstrániť účet.</string>
     <string name="online_unlink_confirm">Odpojiť</string>
 
     <!-- Online profile (edit/GDPR) -->
@@ -1864,7 +1864,7 @@
     <string name="online_profile_save_rate_limited">Príliš veľa požiadaviek, skúste to neskôr.</string>
     <string name="online_profile_save_failed">Uloženie zlyhalo (HTTP %1$d). Skúste to znova.</string>
     <string name="online_restore_title">Našiel sa uložený profil</string>
-    <string name="online_restore_body_new">Našli sme tu uložený profil: %1$s. Pokračovaním sa znova pridáte do verejného rebríčka ako tento jazdec, jeho meno, vlajka, fotka a štatistiky jázd sú verejné. Nevytvorí sa nový profil.</string>
+    <string name="online_restore_body_new">Našli sme tu uložený profil: %1$s. Pokračovaním sa znova pridáte do verejného rebríčka ako tento jazdec. Jeho meno, vlajka, fotka a štatistiky jázd sú verejné. Nevytvorí sa nový profil.</string>
     <string name="online_restore_body_switch">Našli sme iný uložený profil: %1$s. Pokračovaním prepnete tento telefón na tohto jazdca, váš aktuálny profil sa najprv zálohuje.</string>
     <string name="online_restore_confirm">Pokračovať ako %1$s</string>
     <string name="online_rejoin_title">Znova aktivovať profil</string>
@@ -2581,13 +2581,13 @@
     <string name="studio_cfg_border_colour">Farba okraja</string>
     <string name="studio_cfg_border_width">Hrúbka okraja</string>
     <string name="studio_cfg_g_scale">Mierka</string>
-    <string name="studio_export_force_opaque_hint">Nepriehľadné formáty použijú farbu chroma key, na polopriehľadných vrstvách to môže vyzerať zvláštne.</string>
+    <string name="studio_export_force_opaque_hint">Nepriehľadné formáty použijú farbu chroma key. Na polopriehľadných vrstvách to môže vyzerať zvláštne.</string>
     <string name="studio_cfg_filter_vivid">Živé</string>
     <string name="studio_cfg_filter_noir">Noir</string>
     <string name="studio_cfg_filter_vintage">Vintage</string>
     <string name="studio_cfg_filter_matte">Matné</string>
     <string name="dash_external_gps_settings">Nastavenia externej GPS</string>
-    <string name="external_gps_caption">Zapnite zariadenie a klepnite na Spárovať, aby posielalo rýchlosť a preťaženie G naživo, ukladajú sa aj do CSV každej jazdy.</string>
+    <string name="external_gps_caption">Zapnite zariadenie a klepnite na Spárovať, aby posielalo rýchlosť a preťaženie G naživo. Údaje sa ukladajú aj do CSV každej jazdy.</string>
     <string name="gps_prioritize_external_desc">Pre rýchlosť, polohu a preťaženie G uprednostní pripojené zariadenie pred telefónom.</string>
     <string name="studio_cfg_show_value">Zobraziť hodnotu</string>
     <string name="studio_cfg_unit_position">Jednotka</string>

@@ -528,8 +528,8 @@
     <string name="hud_discovery_both">И двата</string>
     <string name="hud_discovery_desc">Авто сам намира HUD. Фиксиран използва само адреса по-долу.</string>
     <string name="hud_server_port">Порт</string>
-    <string name="hud_hotspot_unknown_hint">Уверете се, че HUD и телефонът са в една и съща WiFi мрежа. Ако използвате точката за достъп на телефона, първо я включете.</string>
-    <string name="hud_hotspot_on_hint">Точката за достъп на телефона е активна. Свържете HUD към WiFi мрежата на този телефон, за да активирате връзката.</string>
+    <string name="hud_hotspot_unknown_hint">Уверете се, че HUD и телефонът са в една и съща Wi-Fi мрежа. Ако използвате точката за достъп на телефона, първо я включете.</string>
+    <string name="hud_hotspot_on_hint">Точката за достъп на телефона е активна. Свържете HUD към Wi-Fi мрежата на този телефон, за да активирате връзката.</string>
     <string name="hud_setup_hint_iphone">Свържете HUD и iPhone към една и съща Wi-Fi мрежа или свържете HUD към личната точка за достъп на този iPhone. Когато iOS попита, разрешете на EUC Planet да намира устройства в локалната мрежа.</string>
     <string name="hud_overlay_subsection">Персонално наслагване</string>
     <string name="hud_overlay_subsection_desc">Импортира шаблон от Overlay Studio в екраните с наслагване на HUD, без фонове. Шаблонът се копира тук, така че по-късните промени в студиото няма да променят HUD, докато не импортирате отново.</string>
@@ -2934,9 +2934,9 @@
     <string name="offline_ride_never">Не питай повече</string>
     <string name="offline_remind_before_ride">Проверка на офлайн картите преди каране</string>
     <string name="bt_devices_title">Bluetooth мениджър</string>
-    <string name="bt_devices_wheels">Колела</string>
+    <string name="bt_devices_wheels">Моноколела</string>
     <string name="bt_devices_others">Радар, GPS и очила</string>
-    <string name="bt_devices_add_wheel">Добави колело</string>
+    <string name="bt_devices_add_wheel">Добави моноколело</string>
     <string name="bt_devices_connect_as">Свържи като</string>
     <string name="bt_devices_auto">Авто</string>
     <string name="bt_devices_manual">Ръчно</string>

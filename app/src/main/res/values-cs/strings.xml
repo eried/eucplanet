@@ -426,10 +426,10 @@
     <string name="action_chip_media_prev">Předchozí skladba</string>
     <string name="action_chip_music_start">Spustit hudbu</string>
     <string name="action_chip_media_pause">Pozastavit hudbu</string>
-    <string name="action_chip_phone_volume_up">Zvýšit hlasitost</string>
-    <string name="action_chip_phone_volume_down">Snížit hlasitost</string>
+    <string name="action_chip_phone_volume_up">Hlasitěji</string>
+    <string name="action_chip_phone_volume_down">Tišeji</string>
     <string name="action_chip_phone_mute">Ztlumit</string>
-    <string name="action_chip_phone_torch">Svítilna telefonu</string>
+    <string name="action_chip_phone_torch">Svítilna</string>
     <string name="action_chip_open_navigation">Zobrazit mapu</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">O aplikaci</string>
@@ -459,8 +459,8 @@
     <string name="hud_ip_incomplete">Zadejte celou adresu, například 192.168.43.42</string>
     <string name="hud_ip_label_autodetect">IP adresa zařízení (automaticky)</string>
     <string name="hud_server_port">Port</string>
-    <string name="hud_hotspot_unknown_hint">HUD i telefon musí být na stejné síti WiFi. Pokud používáte hotspot telefonu, nejdřív ho zapněte.</string>
-    <string name="hud_hotspot_on_hint">Hotspot telefonu vysílá. Připojte HUD k WiFi tohoto telefonu a spojení se naváže.</string>
+    <string name="hud_hotspot_unknown_hint">HUD i telefon musí být na stejné síti Wi-Fi. Pokud používáte hotspot telefonu, nejdřív ho zapněte.</string>
+    <string name="hud_hotspot_on_hint">Hotspot telefonu vysílá. Připojte HUD k Wi-Fi tohoto telefonu a spojení se naváže.</string>
     <string name="hud_setup_hint_iphone">Připojte HUD a iPhone ke stejné Wi-Fi, nebo připojte HUD k osobnímu hotspotu tohoto iPhonu. Až se iOS zeptá, povolte aplikaci EUC Planet hledat zařízení v místní síti.</string>
     <string name="hud_overlay_subsection">Vlastní překryv</string>
     <string name="hud_overlay_subsection_desc">Naimportuje předvolbu z Overlay Studia na obrazovky Vlastní překryv v HUD, bez pozadí. Předvolba se sem zkopíruje, takže pozdější úpravy ve studiu HUD nezmění, dokud ji neimportujete znovu.</string>
@@ -2783,9 +2783,9 @@
     <string name="offline_ride_never">Už se neptat</string>
     <string name="offline_remind_before_ride">Zkontrolovat offline mapy před jízdou</string>
     <string name="bt_devices_title">Správce Bluetooth</string>
-    <string name="bt_devices_wheels">Kola</string>
+    <string name="bt_devices_wheels">Monokola</string>
     <string name="bt_devices_others">Radar, GPS a brýle</string>
-    <string name="bt_devices_add_wheel">Přidat kolo</string>
+    <string name="bt_devices_add_wheel">Přidat monokolo</string>
     <string name="bt_devices_connect_as">Připojit jako</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Ručně</string>

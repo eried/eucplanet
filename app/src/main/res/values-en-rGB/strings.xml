@@ -470,7 +470,7 @@
     <string name="action_chip_phone_volume_up">Vol up</string>
     <string name="action_chip_phone_volume_down">Vol down</string>
     <string name="action_chip_phone_mute">Mute</string>
-    <string name="action_chip_phone_torch">Flashlight</string>
+    <string name="action_chip_phone_torch">Torch</string>
     <string name="action_chip_open_navigation">Show map</string>
     <string name="action_chip_open_studio">Overlay studio</string>
     <string name="action_chip_open_about">About</string>

@@ -1946,7 +1946,7 @@
     <string name="weather_hot">Calor por encima de</string>
     <string name="weather_breezy">Brisa por encima de</string>
     <string name="weather_windy">Mucho viento por encima de</string>
-    <string name="weather_source_credit">El pronóstico viene de la fuente que elijas. Una ventana más corta puede venir en intervalos más cortos, si la fuente los ofrece.</string>
+    <string name="weather_source_credit">El pronóstico viene de la fuente que elijas. Una ventana más corta puede venir en intervalos más finos, si la fuente los ofrece.</string>
     <string name="weather_title_1">¿Clima para rodar?</string>
     <string name="weather_title_2">¿Hora de EUC?</string>
     <string name="weather_title_3">¿Hora de rodar?</string>
@@ -2496,7 +2496,7 @@
     <string name="alarm_fx_crush">Bitcrush</string>
     <string name="section_accel_splits">Parciales de velocidad</string>
     <string name="accel_splits_enabled">Anunciar tiempos</string>
-    <string name="accel_splits_desc">Dice el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
+    <string name="accel_splits_desc">Anuncia el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
     <string name="accel_split_decel_prefix">frenando, </string>
     <string name="accel_splits_from">Desde</string>
     <string name="accel_splits_step">Paso</string>
@@ -2841,7 +2841,7 @@
     <string name="crews_access">Acceso: %1$s</string>
     <string name="crews_scope_crew">Crews</string>
     <string name="crews_scope_admin">Consola de administración</string>
-    <string name="crews_grant">Emite este pase solo si hiciste la solicitud tú mismo.</string>
+    <string name="crews_grant">Emite este pase solo si tú hiciste la solicitud.</string>
     <string name="crews_noprofile_title">Primero únete a la clasificación</string>
     <string name="crews_noprofile_body">Los pases necesitan un perfil en la clasificación, y este teléfono todavía no tiene uno. Únete en %1$s y vuelve a escanear.</string>
     <string name="crews_issue">Permitir</string>
@@ -2999,7 +2999,7 @@
     <string name="bt_devices_connect_as">Conectar como</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manual</string>
-    <string name="bt_devices_in_range">En alcance</string>
+    <string name="bt_devices_in_range">Al alcance</string>
     <string name="bt_devices_away">Fuera de alcance</string>
     <string name="bt_devices_glasses">Lentes</string>
     <string name="bt_devices_forget_title">¿Olvidar este dispositivo?</string>

@@ -396,7 +396,7 @@
     <string name="gps_show_on_dashboard">Mostra velocità sulla dashboard</string>
     <string name="gps_show_on_dashboard_desc">Aggiunge un puntino colorato sul tachimetro con la lettura GPS.</string>
     <string name="section_volume_keys">Tasti volume</string>
-    <string name="volume_keys_caption">Tasti volume come scorciatoie finché l\'app è sullo schermo.</string>
+    <string name="volume_keys_caption">Usa i tasti del volume come scorciatoie finché l\'app è sullo schermo.</string>
     <string name="volume_keys_enable">Attiva azioni dei tasti volume</string>
     <string name="volume_keys_screen_off">Anche a schermo spento</string>
     <string name="volume_keys_screen_off_caption">Finché EUC Planet è in esecuzione, funziona a telefono bloccato o con un\'altra app in primo piano. I tasti non cambiano più il volume del telefono.</string>
@@ -615,7 +615,7 @@
 
     <!-- Alarms tab -->
     <string name="alarm_help">La priorità di attivazione segue l\'ordine dei gruppi di metriche qui sotto.</string>
-    <string name="alarm_empty">Nessuna regola ancora</string>
+    <string name="alarm_empty">Ancora nessuna regola</string>
     <string name="alarm_add">Nuovo allarme</string>
     <string name="alarm_summary_predict_fmt">prevede con %1$s s di anticipo</string>
     <string name="alarm_new">Nuovo allarme</string>

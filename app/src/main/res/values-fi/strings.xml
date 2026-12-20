@@ -225,11 +225,11 @@
     <string name="metric_chip_tire_pressure">Rengaspaine</string>
     <string name="metric_chip_tire_pressure_tile">Rengas</string>
     <string name="metric_chip_tpms_battery">Rengasanturin paristo</string>
-    <string name="metric_chip_tpms_battery_tile">Rengas paristo</string>
+    <string name="metric_chip_tpms_battery_tile">Rengasparisto</string>
     <string name="metric_desc_tire_pressure">Renkaan paine omasta anturistasi tai yksipyöräisen välittämänä.</string>
     <string name="metric_desc_tpms_battery">Rengaspaineanturin paristo, jotta vaihdat sen ennen kuin anturi hiljenee.</string>
     <string name="metric_chip_tire_temp">Renkaan lämpötila</string>
-    <string name="metric_chip_tire_temp_tile">Rengas lämpö</string>
+    <string name="metric_chip_tire_temp_tile">Rengaslämpö</string>
     <string name="metric_desc_tire_temp">Lämpötila rengaspaineanturista. Kylmempi rengas näyttää pienempää painetta menettämättä ilmaa.</string>
     <string name="metric_chip_trip_time">Matka-aika</string>
     <string name="metric_chip_trip_max_speed">Matkan maksimi</string>
@@ -426,8 +426,8 @@
     <string name="action_chip_media_prev">Edellinen kappale</string>
     <string name="action_chip_music_start">Aloita musiikki</string>
     <string name="action_chip_media_pause">Keskeytä musiikki</string>
-    <string name="action_chip_phone_volume_up">Ääni kovemmalle</string>
-    <string name="action_chip_phone_volume_down">Ääni hiljemmalle</string>
+    <string name="action_chip_phone_volume_up">Kovemmalle</string>
+    <string name="action_chip_phone_volume_down">Hiljemmalle</string>
     <string name="action_chip_phone_mute">Mykistä</string>
     <string name="action_chip_phone_torch">Taskulamppu</string>
     <string name="action_chip_open_navigation">Näytä kartta</string>
@@ -556,7 +556,7 @@
     <string name="adv_gps_idle_off_delay">GPS pois levon jälkeen</string>
     <string name="adv_gps_idle_off_delay_desc">Kun sovellus on taustalla, yksipyöräistä ei ole yhdistetty eikä mitään tallenneta, GPS sammuu akun säästämiseksi. 0 sammuttaa heti; suurempi pitää ensin vähävirtaisen paikannuksen päällä sen ajan, jotta nopea sovellusvaihto ei katkaise GPS:ää.</string>
     <string name="adv_gps_parked_delay">Hitaampi GPS pysäköitynä</string>
-    <string name="adv_gps_parked_delay_desc">Kun yksipyöräinen on yhdistetty ja sovellus on taustalla, GPS siirtyy lepoväliin, kun pyörä on seissyt paikallaan näin kauan, tai heti latauksen ajaksi. Ensimmäinen liike palauttaa täyden tahdin. 0 ei hidasta koskaan.</string>
+    <string name="adv_gps_parked_delay_desc">Kun yksipyöräinen on yhdistetty ja sovellus on taustalla, GPS siirtyy lepoväliin, kun yksipyöräinen on seissyt paikallaan näin kauan, tai heti latauksen ajaksi. Ensimmäinen liike palauttaa täyden tahdin. 0 ei hidasta koskaan.</string>
     <string name="adv_gps_fix_max_age">GPS-paikannuksen enimmäisikä</string>
     <string name="adv_gps_fix_max_age_desc">Tätä vanhempi sijainti lasketaan puuttuvaksi paikannukseksi, jotta ennen GPS:n valmistumista aloitettu tallennus ei ala vanhentuneesta pisteestä.</string>
     <string name="adv_hud_report_interval">HUDin raportointitiheys</string>
@@ -1228,7 +1228,7 @@
     <string name="alarm_metric_temperature">Lämpötila</string>
     <string name="alarm_metric_tire_pressure">Rengaspaine</string>
     <string name="alarm_metric_tpms_battery">Rengasanturin paristo</string>
-    <string name="alarm_metric_tpms_battery_short">Rengas paristo</string>
+    <string name="alarm_metric_tpms_battery_short">Rengasparisto</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signaali</string>
     <string name="alarm_metric_lateral_g">Sivuttais-G</string>
     <string name="alarm_metric_g_force">G-voima</string>
@@ -1352,7 +1352,7 @@
     <string name="recording_summary_max_current">Maks virta</string>
     <string name="recording_summary_max_power">Maks teho</string>
     <string name="recording_summary_max_torque">Maks vääntö</string>
-    <string name="recording_summary_max_phase_current">Maks vaihe A</string>
+    <string name="recording_summary_max_phase_current">Maks vaihevirta</string>
     <string name="recording_chart_speed">Nopeus (%1$s)</string>
     <string name="recording_chart_battery" formatted="false">Akku (%)</string>
     <string name="recording_chart_battery_envelope" formatted="false">Akun verhokäyrä (%)</string>
@@ -1615,7 +1615,7 @@
     <string name="about_license">Lisenssi</string>
     <string name="service_mode_title">Huoltotila</string>
     <string name="service_mode_caution">VAROITUS: Huoltotilan virheellinen käyttö voi johtaa yksipyöräisen toiminnan menetykseen, vakavaan loukkaantumiseen tai kuolemaan</string>
-    <string name="service_mode_purpose">Huoltotila on tarkoitettu päteville ammattilaisille diagnostiikkaan, korjauksiin, kalibrointiin ja protokollatutkimukseen</string>
+    <string name="service_mode_purpose">Huoltotila on tarkoitettu päteville EUC-ammattilaisille diagnostiikkaan, korjauksiin, kalibrointiin ja protokollatutkimukseen</string>
     <string name="service_mode_recording">Kun tila on päällä, sovellus tallentaa jokaisen yksipyöräiselle lähetetyn ja siltä vastaanotetun BLE-tavun sekä kaikki lähettämäsi testikomennot. Loki säilyy muistissa, kunnes sovellus suljetaan.</string>
     <string name="service_mode_link">Lisätietoja osoitteessa eucplanet.ried.no/service.</string>
     <string name="service_mode_enter">Siirry</string>
@@ -2146,7 +2146,7 @@
     <string name="nav_turn_sharp_right">Jyrkästi oikealle</string>
     <string name="nav_continue">Jatka suoraan</string>
     <string name="nav_roundabout">Aja liikenneympyrään</string>
-    <string name="nav_roundabout_exit">Liikenneympyrästä liittymä %1$d</string>
+    <string name="nav_roundabout_exit">Poistu liikenneympyrästä %1$d. liittymästä</string>
     <string name="nav_uturn">Käänny ympäri</string>
     <string name="nav_depart">Lähde liikkeelle</string>
     <string name="nav_dir_ahead">edessä</string>
@@ -2775,9 +2775,9 @@
     <string name="offline_ride_never">Älä kysy uudelleen</string>
     <string name="offline_remind_before_ride">Tarkista offline-kartat ennen ajoa</string>
     <string name="bt_devices_title">Bluetooth-hallinta</string>
-    <string name="bt_devices_wheels">Pyörät</string>
+    <string name="bt_devices_wheels">Yksipyöräiset</string>
     <string name="bt_devices_others">Tutka, GPS ja lasit</string>
-    <string name="bt_devices_add_wheel">Lisää pyörä</string>
+    <string name="bt_devices_add_wheel">Lisää yksipyöräinen</string>
     <string name="bt_devices_connect_as">Yhdistä tyyppinä</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manuaalinen</string>

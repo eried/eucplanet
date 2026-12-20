@@ -250,7 +250,7 @@
     <string name="metric_chip_tpms_battery">タイヤセンサー電池</string>
     <string name="metric_chip_tpms_battery_tile">タイヤ電池</string>
     <string name="metric_desc_tire_pressure">自分のセンサー、またはホイールが中継するセンサーのタイヤ空気圧。</string>
-    <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池。止まる前に交換できます。</string>
+    <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池残量。切れる前に交換できます。</string>
     <string name="metric_chip_tire_temp">タイヤ温度</string>
     <string name="metric_chip_tire_temp_tile">タイヤ温度</string>
     <string name="metric_desc_tire_temp">タイヤ空気圧センサーが測る温度。タイヤが冷えると、空気が抜けていなくても空気圧は低く表示されます。</string>
@@ -341,7 +341,7 @@
     <string name="voice_commands_title">音声コマンド</string>
     <string name="voice_commands_enable_desc">音声でアプリを使えます。ダッシュボードの音声ボタンを長押しして、「音声コマンドを聞き取る」を選びます。</string>
     <string name="voice_commands_bind_desc">聞き取りは Flic、音量キー、ウォッチ、HUD に割り当てられます。</string>
-    <string name="voice_commands_bind_desc_iphone">聞き取りは Flic と HUD に割り当てられます。</string>
+    <string name="voice_commands_bind_desc_iphone">聞き取りを Flic または HUD に割り当てられます。</string>
     <string name="voice_prompt_cue">聞き取り時の合図</string>
     <string name="voice_music_listening">聞き取り中の音楽</string>
     <string name="voice_music_pause">一時停止</string>
@@ -2308,8 +2308,8 @@
     <string name="adv_phone_gps_idle_interval_desc">記録もナビもしていないときの GPS 更新間隔です。ナビゲーターを開いたときやホイールをつないだときにすぐ使えるよう、GPS を動かしたままにします。大きいほどバッテリーを節約できます。</string>
     <string name="adv_gps_idle_off_delay">アイドル時に GPS を切る</string>
     <string name="adv_gps_idle_off_delay_desc">アプリがバックグラウンドにあり、ホイールが未接続で記録もしていないときは、GPS を切ってバッテリーを節約します。0 にするとすぐに切ります。大きくすると、その時間だけ低電力で測位を続けるので、アプリを少し切り替えただけでは GPS が途切れません。</string>
-    <string name="adv_gps_parked_delay">駐輪中は GPS を遅くする</string>
-    <string name="adv_gps_parked_delay_desc">ホイールを接続したままアプリがバックグラウンドにあるとき、ホイールがこの時間止まっているか充電中であれば、GPS をアイドル間隔に落とします。動き出すとすぐに元の間隔に戻ります。0 にすると遅くしません。</string>
+    <string name="adv_gps_parked_delay">駐輪中は GPS の頻度を下げる</string>
+    <string name="adv_gps_parked_delay_desc">ホイールを接続したままアプリがバックグラウンドにあるとき、ホイールがこの時間止まっているか充電中であれば、GPS をアイドル間隔に落とします。動き出すとすぐに元の間隔に戻ります。0 にすると頻度を下げません。</string>
     <string name="adv_gps_fix_max_age">GPS 測位の最大経過時間</string>
     <string name="adv_gps_fix_max_age_desc">これより古い位置は測位なしとして扱います。GPS の準備ができる前に記録を始めても、古い地点から始まることがなくなります。</string>
     <string name="adv_pushonly_note">一部のデバイスは独自の固定レートで送信するため、これらの設定は適用されません: プッシュ専用のホイール（Begode、Gotway、Veteran、KingSong）、外部 GPS（RaceBox、Dragy）、レーダー、Flic ボタン。</string>
@@ -2977,7 +2977,7 @@
     <string name="bt_devices_in_range">圏内</string>
     <string name="bt_devices_away">圏外</string>
     <string name="bt_devices_glasses">グラス</string>
-    <string name="bt_devices_forget_title">このデバイスを削除しますか？</string>
+    <string name="bt_devices_forget_title">このデバイスの登録を解除しますか？</string>
     <string name="bt_devices_last_connected">最終接続</string>
     <string name="bt_devices_serial">シリアル番号</string>
     <string name="bt_devices_firmware">ファームウェア</string>

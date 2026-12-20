@@ -2847,7 +2847,7 @@
     <string name="engo_scan_hint">Allumez les lunettes. Elles ne se lient qu’à un appareil à la fois : déconnectez-les d’abord de votre montre ou de l’appli ActiveLook.</string>
     <string name="engo_pages_title">Personnaliser</string>
     <string name="engo_nav_takeover">Afficher les virages en navigation</string>
-    <string name="engo_element_none">Appuyez sur une valeur dans l\'aperçu ci-dessus pour le configurer ici.</string>
+    <string name="engo_element_none">Appuyez sur une valeur dans l\'aperçu ci-dessus pour la configurer ici.</string>
     <string name="engo_preview_label">Aperçu de la page des lunettes</string>
     <string name="engo_preview_mode">Aperçu</string>
     <string name="engo_preview_zeros">Zéros</string>
@@ -2973,7 +2973,7 @@
     <string name="offline_data_no_route">Planifiez d\'abord un itinéraire.</string>
     <string name="offline_data_route_all_here">Toutes les zones de votre itinéraire sont téléchargées.</string>
     <string name="offline_ride_title">Télécharger les cartes hors ligne ?</string>
-    <string name="offline_ride_body">Une partie de cet itinéraire est hors de vos cartes hors ligne. On peut les télécharger maintenant pour que la carte et le recalcul fonctionnent sans réseau.</string>
+    <string name="offline_ride_body">Une partie de cet itinéraire est hors de vos cartes hors ligne. Nous pouvons les télécharger maintenant pour que la carte et le recalcul fonctionnent sans réseau.</string>
     <string name="offline_ride_download">Télécharger les cartes</string>
     <string name="offline_ride_start">Démarrer quand même</string>
     <string name="offline_ride_never">Ne plus demander</string>

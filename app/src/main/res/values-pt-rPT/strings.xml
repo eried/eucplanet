@@ -1243,7 +1243,7 @@
     <string name="volume_keys_screen_off_caption">Enquanto o EUC Planet estiver em execução, funciona com o telemóvel bloqueado ou com outra app à frente. Os botões deixam de alterar o volume do telemóvel.</string>
     <string name="volume_keys_screen_off_warn">O Android só envia os botões de volume à app que está no ecrã. Para os receber com o ecrã desligado, o EUC Planet regista-se como o leitor multimédia ativo do telemóvel, e o Android envia-lhe os botões de volume em vez de alterar o volume.</string>
     <string name="volume_keys_screen_off_confirm">Ativar</string>
-    <string name="volume_keys_screen_off_title">Ficar com os botões de volume?</string>
+    <string name="volume_keys_screen_off_title">Assumir o controlo dos botões de volume?</string>
     <string name="volume_up">Aumentar volume</string>
     <string name="volume_down">Diminuir volume</string>
 
@@ -1261,9 +1261,9 @@
     <string name="radar_battery_fmt">Bateria %1$d%%</string>
     <string name="radar_clear">Faixa livre</string>
     <plurals name="radar_threats_count">
-        <item quantity="one">A seguir %1$d veículo:</item>
-        <item quantity="many">A seguir %1$d veículos:</item>
-        <item quantity="other">A seguir %1$d veículos:</item>
+        <item quantity="one">%1$d veículo detetado:</item>
+        <item quantity="many">%1$d veículos detetados:</item>
+        <item quantity="other">%1$d veículos detetados:</item>
     </plurals>
     <string name="radar_show_overlay">Mostrar overlay de ameaças</string>
     <string name="radar_show_overlay_desc">Faixa fina de radar nas margens do dashboard.</string>
@@ -1357,7 +1357,7 @@
     <string name="scan_bluetooth_off_title">O Bluetooth está desligado</string>
     <string name="scan_bluetooth_off_body">Ative o Bluetooth para procurar rodas.</string>
     <string name="scan_enable_bluetooth">Ativar Bluetooth</string>
-    <string name="bluetooth_turn_on_control_center">Ative o Bluetooth na Central de controlo</string>
+    <string name="bluetooth_turn_on_control_center">Ative o Bluetooth no Centro de controlo</string>
     <string name="platform_feature_not_yet">Ainda não disponível no iPhone</string>
     <string name="scan_show_all_title">Mostrar todos os dispositivos</string>
     <string name="scan_show_all_subtitle">Ative se a sua roda não aparecer.</string>
@@ -2541,7 +2541,7 @@
     <string name="warnings_storage_full_title">O armazenamento do telemóvel está cheio</string>
     <string name="warnings_storage_full_body">Não é possível gravar percursos nem guardar alterações. Os percursos já gravados estão seguros. Liberte espaço para continuar.</string>
     <string name="warnings_settings_reset_title">As definições foram repostas</string>
-    <string name="warnings_settings_reset_body">O ficheiro de definições estava danificado, por isso a app começou com os valores predefinidos. Os percursos e os alarmes não foram afetados. Restaura uma cópia das definições, se tiveres uma.</string>
+    <string name="warnings_settings_reset_body">O ficheiro de definições estava danificado, por isso a app começou com os valores predefinidos. Os percursos e os alarmes não foram afetados. Reponha uma cópia das definições, se tiver uma.</string>
     <string name="warnings_hud_blocked_title">O HUD do telemóvel não consegue desenhar</string>
     <string name="warnings_hud_blocked_body">A autorização para desenhar sobre outras apps foi retirada, por isso o overlay não aparece por cima de mapas ou música.</string>
     <string name="warnings_no_backup_title">Os percursos não têm cópia</string>
@@ -2871,5 +2871,5 @@
     <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Protocolo</string>
     <string name="bt_devices_added">Adicionado</string>
-    <string name="bt_devices_presses">Pressões</string>
+    <string name="bt_devices_presses">Cliques</string>
 </resources>

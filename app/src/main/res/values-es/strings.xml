@@ -499,8 +499,8 @@
     <string name="hud_ip_incomplete">Escribe una dirección completa, por ejemplo 192.168.43.42</string>
     <string name="hud_ip_label_autodetect">IP del dispositivo (automática)</string>
     <string name="hud_server_port">Puerto</string>
-    <string name="hud_hotspot_unknown_hint">Asegúrate de que el HUD y el móvil estén en la misma red WiFi. Si usas el punto de acceso del móvil, actívalo primero.</string>
-    <string name="hud_hotspot_on_hint">El punto de acceso del móvil está activo. Conecta el HUD a la WiFi de este móvil para activar el enlace.</string>
+    <string name="hud_hotspot_unknown_hint">Asegúrate de que el HUD y el móvil estén en la misma red Wi-Fi. Si usas el punto de acceso del móvil, actívalo primero.</string>
+    <string name="hud_hotspot_on_hint">El punto de acceso del móvil está activo. Conecta el HUD a la Wi-Fi de este móvil para activar el enlace.</string>
     <string name="hud_setup_hint_iphone">Conecta el HUD y el iPhone a la misma red Wi-Fi, o une el HUD al Punto de acceso personal de este iPhone. Cuando iOS pregunte, permite que EUC Planet busque dispositivos en la red local.</string>
     <string name="hud_overlay_subsection">Overlay personalizado</string>
     <string name="hud_overlay_subsection_desc">Importa un preset de Overlay Studio en las pantallas Overlay personalizado del HUD, sin fondos. El preset se copia aquí, así que los cambios que hagas después en el estudio no afectan al HUD hasta que lo vuelvas a importar.</string>
@@ -1903,7 +1903,7 @@
     <string name="weather_hot">Calor por encima de</string>
     <string name="weather_breezy">Brisa por encima de</string>
     <string name="weather_windy">Mucho viento por encima de</string>
-    <string name="weather_source_credit">La previsión viene de la fuente que elijas. Un periodo más corto puede venir en intervalos más cortos, si la fuente los ofrece.</string>
+    <string name="weather_source_credit">La previsión viene de la fuente que elijas. Un periodo más corto puede venir en intervalos más finos, si la fuente los ofrece.</string>
     <string name="weather_title_1">¿Hace tiempo para rodar?</string>
     <string name="weather_title_2">¿Hora de EUC?</string>
     <string name="weather_title_3">¿Hora de rodar?</string>
@@ -2475,7 +2475,7 @@
     <string name="alarm_fx_crush">Bitcrush</string>
     <string name="section_accel_splits">Parciales de velocidad</string>
     <string name="accel_splits_enabled">Anunciar tiempos</string>
-    <string name="accel_splits_desc">Dice el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
+    <string name="accel_splits_desc">Anuncia el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
     <string name="accel_split_decel_prefix">frenando, </string>
     <string name="accel_splits_from">Desde</string>
     <string name="accel_splits_step">Paso</string>
@@ -2978,7 +2978,7 @@
     <string name="bt_devices_connect_as">Conectar como</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manual</string>
-    <string name="bt_devices_in_range">En alcance</string>
+    <string name="bt_devices_in_range">Al alcance</string>
     <string name="bt_devices_away">Fuera de alcance</string>
     <string name="bt_devices_glasses">Gafas</string>
     <string name="bt_devices_forget_title">¿Olvidar este dispositivo?</string>

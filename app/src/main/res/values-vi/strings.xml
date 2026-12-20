@@ -2417,7 +2417,7 @@
     <string name="studio_cfg_border_colour">Màu viền</string>
     <string name="studio_cfg_border_width">Độ dày viền</string>
     <string name="studio_cfg_g_scale">Tỷ lệ</string>
-    <string name="studio_export_force_opaque_hint">Định dạng không trong suốt sẽ dùng màu phông; có thể trông không đúng trên các lớp bán trong suốt.</string>
+    <string name="studio_export_force_opaque_hint">Định dạng không trong suốt sẽ dùng màu chroma key; có thể trông không đúng trên các lớp bán trong suốt.</string>
     <string name="studio_cfg_filter_vivid">Sống động</string>
     <string name="studio_cfg_filter_noir">Noir</string>
     <string name="studio_cfg_filter_vintage">Cổ điển</string>
@@ -2777,7 +2777,7 @@
     <string name="bt_devices_forget_title">Quên thiết bị này?</string>
     <string name="bt_devices_last_connected">Kết nối lần cuối</string>
     <string name="bt_devices_serial">Số sê-ri</string>
-    <string name="bt_devices_firmware">Phần mềm</string>
+    <string name="bt_devices_firmware">Firmware</string>
     <string name="bt_devices_protocol">Giao thức</string>
     <string name="bt_devices_added">Đã thêm</string>
     <string name="bt_devices_presses">Số lần nhấn</string>

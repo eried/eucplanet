@@ -9,4 +9,4 @@
 "NSSpeechRecognitionUsageDescription" = "Το EUC Planet μετατρέπει τις φωνητικές σας εντολές σε κείμενο για να απαντά σε αυτές.";
 /* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
 "EUCIntentListen" = "Ακρόαση";
-"NSBluetoothPeripheralUsageDescription" = "Το EUC Planet στέλνει τα δεδομένα της διαδρομής σου στο ρολόι Garmin μέσω του Garmin Connect.";
+"NSBluetoothPeripheralUsageDescription" = "Το EUC Planet στέλνει τα δεδομένα της διαδρομής σας στο ρολόι Garmin μέσω του Garmin Connect.";

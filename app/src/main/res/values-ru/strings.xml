@@ -466,7 +466,7 @@
     <string name="action_chip_phone_volume_up">Громче</string>
     <string name="action_chip_phone_volume_down">Тише</string>
     <string name="action_chip_phone_mute">Без звука</string>
-    <string name="action_chip_phone_torch">Фонарик телефона</string>
+    <string name="action_chip_phone_torch">Фонарик</string>
     <string name="action_chip_open_navigation">Показать карту</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">О приложении</string>

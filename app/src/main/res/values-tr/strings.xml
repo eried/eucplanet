@@ -2308,7 +2308,7 @@
     <string name="adv_gps_idle_off_delay">Boşta GPS kapatma</string>
     <string name="adv_gps_idle_off_delay_desc">Uygulama arka plandayken, teker bağlı değilken ve kayıt yokken pili korumak için GPS kapanır. 0 hemen kapatır; daha yüksek değerde GPS önce o süre boyunca düşük güçte açık kalır, böylece uygulamalar arasında kısa bir geçiş GPS\'i koparmaz.</string>
     <string name="adv_gps_parked_delay">Park halinde yavaş GPS</string>
-    <string name="adv_gps_parked_delay_desc">Teker bağlıyken ve uygulama arka plandayken, teker bu süre boyunca durduğunda ya da şarj olurken hemen GPS boşta aralığına iner. İlk harekette tam hıza döner. 0 hiç yavaşlatmaz.</string>
+    <string name="adv_gps_parked_delay_desc">Teker bağlıyken ve uygulama arka plandayken, teker bu süre boyunca hareketsiz kalınca GPS boşta aralığına iner, şarj olurken ise hemen iner. İlk harekette tam hıza döner. 0 hiç yavaşlatmaz.</string>
     <string name="adv_gps_fix_max_age">Maks. GPS konum yaşı</string>
     <string name="adv_gps_fix_max_age_desc">Bundan eski bir konum geçersiz sayılır; böylece GPS hazır olmadan başlayan bir kayıt eski bir noktayla başlamaz.</string>
     <string name="adv_pushonly_note">Bazı cihazlar kendi sabit hızlarında veri gönderir ve bu ayarları yok sayar: veriyi kendiliğinden gönderen tekerler (Begode, Gotway, Veteran, KingSong), harici GPS (RaceBox, Dragy), radar ve Flic düğmeleri.</string>
@@ -2968,9 +2968,9 @@
     <string name="offline_ride_never">Bir daha sorma</string>
     <string name="offline_remind_before_ride">Sürüşten önce çevrimdışı haritaları kontrol et</string>
     <string name="bt_devices_title">Bluetooth yöneticisi</string>
-    <string name="bt_devices_wheels">Tekerlekler</string>
+    <string name="bt_devices_wheels">Tekerler</string>
     <string name="bt_devices_others">Radar, GPS ve gözlük</string>
-    <string name="bt_devices_add_wheel">Tekerlek ekle</string>
+    <string name="bt_devices_add_wheel">Teker ekle</string>
     <string name="bt_devices_connect_as">Şu olarak bağlan</string>
     <string name="bt_devices_auto">Otomatik</string>
     <string name="bt_devices_manual">Manuel</string>

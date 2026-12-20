@@ -466,7 +466,7 @@
     <string name="action_chip_phone_volume_up">Głośniej</string>
     <string name="action_chip_phone_volume_down">Ciszej</string>
     <string name="action_chip_phone_mute">Wycisz</string>
-    <string name="action_chip_phone_torch">Latarka telefonu</string>
+    <string name="action_chip_phone_torch">Latarka</string>
     <string name="action_chip_open_navigation">Pokaż mapę</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">O aplikacji</string>

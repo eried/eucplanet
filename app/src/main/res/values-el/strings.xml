@@ -237,7 +237,7 @@
     <string name="metric_chip_tire_pressure">Πίεση ελαστικού</string>
     <string name="metric_chip_tire_pressure_tile">Ελαστικό</string>
     <string name="metric_chip_tpms_battery">Μπαταρία αισθητήρα ελαστικού</string>
-    <string name="metric_chip_tpms_battery_tile">Μπατ ελαστ.</string>
+    <string name="metric_chip_tpms_battery_tile">Μπατ. ελαστ.</string>
     <string name="metric_desc_tire_pressure">Πίεση ελαστικού από δικό σας αισθητήρα ή από αισθητήρα που μεταδίδει το μονότροχο.</string>
     <string name="metric_desc_tpms_battery">Η μπαταρία του αισθητήρα πίεσης ελαστικού, για να την αλλάξετε πριν σωπάσει.</string>
     <string name="metric_chip_tire_temp">Θερμοκρασία ελαστικού</string>
@@ -444,7 +444,7 @@
     <string name="action_chip_phone_volume_up">Αύξηση έντασης</string>
     <string name="action_chip_phone_volume_down">Μείωση έντασης</string>
     <string name="action_chip_phone_mute">Σίγαση</string>
-    <string name="action_chip_phone_torch">Φακός τηλεφώνου</string>
+    <string name="action_chip_phone_torch">Φακός</string>
     <string name="action_chip_open_navigation">Χάρτης</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">Πληροφορίες</string>
@@ -470,7 +470,7 @@
     <string name="section_hud_companion">Motoeye HUD</string>
     <string name="hud_server_enabled">Ενεργοποίηση σύνδεσης δεδομένων</string>
     <string name="hud_auto_start">Αυτόματο άνοιγμα της εφαρμογής HUD</string>
-    <string name="hud_auto_start_desc">Ανοίγει την εφαρμογή HUD όταν ανάβει το HUD. Μετά την εγκατάσταση, ανοίξτε την χειροκίνητα μία φορά.</string>
+    <string name="hud_auto_start_desc">Ανοίγει την εφαρμογή HUD όταν ανάβει το HUD. Μετά την εγκατάσταση, ανοίξτε τη χειροκίνητα μία φορά.</string>
     <string name="engo_hud_enabled">HUD γυαλιών ENGO</string>
     <string name="engo_scan_hint">Ανάψτε τα γυαλιά. Συνδέονται με μία συσκευή τη φορά, οπότε αποσυνδέστε τα πρώτα από το ρολόι ή την εφαρμογή ActiveLook.</string>
     <string name="engo_pages_title">Προσαρμογή</string>
@@ -1191,7 +1191,7 @@
     <string name="flic_start_scan">Αναζήτηση συσκευών</string>
     <string name="flic_forget">Διαγραφή</string>
     <string name="flic_forget_title">Διαγραφή αυτού του κουμπιού;</string>
-    <string name="flic_forget_body">Το %1$s θα αφαιρεθεί.</string>
+    <string name="flic_forget_body">Η σύζευξη με το %1$s θα καταργηθεί.</string>
     <string name="flic_rename">Μετονομασία</string>
     <string name="flic_click">Πάτημα</string>
     <string name="flic_double_click">Διπλό πάτημα</string>
@@ -1301,7 +1301,7 @@
     <string name="alarm_metric_temperature">Θερμοκρασία</string>
     <string name="alarm_metric_tire_pressure">Πίεση ελαστικού</string>
     <string name="alarm_metric_tpms_battery">Μπαταρία αισθητήρα ελαστικού</string>
-    <string name="alarm_metric_tpms_battery_short">Μπατ ελαστ.</string>
+    <string name="alarm_metric_tpms_battery_short">Μπατ. ελαστ.</string>
     <string name="alarm_metric_bt_rssi">Σήμα Bluetooth</string>
     <string name="alarm_metric_lateral_g">Πλευρική G</string>
     <string name="alarm_metric_g_force">Δύναμη G</string>
@@ -2498,7 +2498,7 @@
     <string name="studio_cfg_border_colour">Χρώμα περιγράμματος</string>
     <string name="studio_cfg_border_width">Πάχος περιγράμματος</string>
     <string name="studio_cfg_g_scale">Κλίμακα</string>
-    <string name="studio_export_force_opaque_hint">Οι μη διαφανείς μορφές χρησιμοποιούν το χρώμα chroma key, τα ημιδιαφανή επίπεδα μπορεί να μη φαίνονται σωστά.</string>
+    <string name="studio_export_force_opaque_hint">Οι μη διαφανείς μορφές χρησιμοποιούν το χρώμα chroma key. Τα ημιδιαφανή επίπεδα μπορεί να μη φαίνονται σωστά.</string>
     <string name="studio_cfg_filter_vivid">Ζωντανό</string>
     <string name="studio_cfg_filter_noir">Noir</string>
     <string name="studio_cfg_filter_vintage">Vintage</string>
@@ -2849,12 +2849,12 @@
     <string name="offline_ride_body">Μέρος αυτού του δρομολογίου δεν καλύπτεται από τους χάρτες σας εκτός σύνδεσης. Μπορούμε να τους κατεβάσουμε τώρα, ώστε ο χάρτης και ο επανυπολογισμός να λειτουργούν και χωρίς σήμα.</string>
     <string name="offline_ride_download">Λήψη χαρτών</string>
     <string name="offline_ride_start">Έναρξη ούτως ή άλλως</string>
-    <string name="offline_ride_never">Να μην ξαναρωτηθώ</string>
+    <string name="offline_ride_never">Να μην ερωτηθώ ξανά</string>
     <string name="offline_remind_before_ride">Έλεγχος χαρτών εκτός σύνδεσης πριν από βόλτα</string>
     <string name="bt_devices_title">Διαχείριση Bluetooth</string>
-    <string name="bt_devices_wheels">Τροχοί</string>
+    <string name="bt_devices_wheels">Μονότροχα</string>
     <string name="bt_devices_others">Ραντάρ, GPS και γυαλιά</string>
-    <string name="bt_devices_add_wheel">Προσθήκη τροχού</string>
+    <string name="bt_devices_add_wheel">Προσθήκη μονότροχου</string>
     <string name="bt_devices_connect_as">Σύνδεση ως</string>
     <string name="bt_devices_auto">Αυτόματο</string>
     <string name="bt_devices_manual">Χειροκίνητο</string>
