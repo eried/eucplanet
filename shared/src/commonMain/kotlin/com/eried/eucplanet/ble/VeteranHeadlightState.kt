@@ -15,16 +15,16 @@ internal class VeteranHeadlightState {
     @Volatile var snapshot = Snapshot()
         private set
 
-    fun commanded(model: VeteranModel?, on: Boolean) {
+    fun commanded(measuresHeadlight: Boolean, on: Boolean) {
         synchronized(lock) {
-            if (model?.brandOverride == "NOSFET") return
+            if (measuresHeadlight) return
             snapshot = snapshot.copy(lightOn = on)
         }
     }
 
-    fun acceptFrame(frame: ByteArray, model: VeteranModel?) {
+    fun acceptFrame(frame: ByteArray, measuresHeadlight: Boolean) {
         synchronized(lock) {
-            if (model?.brandOverride != "NOSFET") {
+            if (!measuresHeadlight) {
                 endReadback()
                 return
             }

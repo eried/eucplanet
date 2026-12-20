@@ -32,6 +32,12 @@ data class AppSettings(
     val lastDeviceAddress: String? = null,
     val lastDeviceName: String? = null,
     val autoConnect: Boolean = true,
+    /**
+     * Bluetooth devices in Advanced: the wheels this phone connected and when
+     * each device was added. This phone's hardware, so a shared settings
+     * file never carries it. Nested to keep AppSettings under the arg limit.
+     */
+    val bluetooth: BluetoothDevicesSettings = BluetoothDevicesSettings(),
 
     /**
      * What the dashboard shows as the connected wheel's name: "MODEL" (the
@@ -497,83 +503,8 @@ data class AppSettings(
     /** Prefer paved roads, avoid unpaved / bad surfaces (CYCLING). */
     val navAvoidUnpaved: Boolean = false,
 
-    // --- Wear OS companion (only takes effect when a Wear OS watch is paired) ---
-    val watchKeepScreenOn: Boolean = true,
-    val watchAutoStart: Boolean = true,
-    /**
-     * When the user picks "Stop all" from the phone exit dialog, also close
-     * the watch companion app so its dial doesn't sit on a stale frame after
-     * the phone tears the session down. On by default since the watch app
-     * has no value without the phone feeding it telemetry.
-     */
-    val watchCloseOnExit: Boolean = true,
-    val watchShowWheelBattery: Boolean = true,
-    val watchShowPhoneBattery: Boolean = true,
-    val watchShowWatchBattery: Boolean = true,
-    /** "BAR", "NUMBERS", or "BOTH". */
-    val watchPwmDisplay: String = "BOTH",
-    val watchShowSpeedUnit: Boolean = true,
-    /** Show the time on the watch dial, in the watch's own 12/24 h format. */
-    val watchShowClock: Boolean = false,
-    val watchEnableGpsSpeed: Boolean = false,
-    /**
-     * When true the watch dial inverts the size hierarchy on its first screen:
-     * the PWM bar + number become the focal element, the speed reading shrinks.
-     * Useful when the rider cares more about cutout headroom than current speed.
-     */
-    val watchPrioritizePwm: Boolean = false,
-    /**
-     * Virtual rotation applied to the watch's first screen only, in degrees
-     * (–90..+90, step 5). Lets the rider tilt the dial so it reads naturally with
-     * their wrist orientation when the wheel is in motion. Doesn't affect the
-     * other watch screens or any phone UI.
-     */
-    val watchDialRotationDeg: Int = 0,
-
-    /**
-     * Hardware-button bindings on the watch (Galaxy Watch Ultra exposes the
-     * orange Action button as STEM_1 and the bottom side button as STEM_2;
-     * Pixel Watch only has one). Stored as an [ActionCatalog] key so the
-     * picker can reuse the same UI/string set as Flic and Volume keys. The
-     * Wear OS side reads these via the Data Layer publish, intercepts
-     * KEYCODE_STEM_* in MainActivity, and either fires a local control
-     * intent or routes to the phone over /euc/control.
-     */
-    val watchStem1Click: String = "NONE",
-    val watchStem1Hold: String = "NONE",
-    val watchStem2Click: String = "NONE",
-    // Third hardware button. Garmin only (the Down key); Wear watches have
-    // two stems, so the wear bridge never sends it. Click only: the watch
-    // system can claim Down's long press for its own shortcut.
-    val watchStem3Click: String = "NONE",
-    val watchStem2Hold: String = "NONE",
-
-    /**
-     * On-screen watch button bindings. Two configurable buttons; tap fires the
-     * "click" action, long-press fires the "hold" action. Same [ActionCatalog]
-     * key vocabulary as Flic / Volume / Stem buttons. Defaults match the wheel's
-     * most-used controls (Horn, Light) so out-of-the-box behavior matches
-     * the previous hardcoded buttons.
-     */
-    val watchScreen1Click: String = "HORN",
-    val watchScreen1Hold: String = "NONE",
-    val watchScreen2Click: String = "LIGHT_TOGGLE",
-    val watchScreen2Hold: String = "NONE",
-
-    /**
-     * If true, the watch vibrates briefly whenever a button-bound action
-     * fires (tap or hold) so the user gets tactile confirmation.
-     */
-    val watchHapticOnAction: Boolean = true,
-
-    /**
-     * Live-data update rate for the dashboard and watch. Drives the realtime
-     * poll-and-push loop interval: "CONSERVATIVE" (750 ms, easiest on phone /
-     * watch battery), "NORMAL" (250 ms, the default) or "FAST" (150 ms, most
-     * responsive). Stored as a stable key so the millisecond mapping can be
-     * retuned later without a settings migration.
-     */
-    val watchUpdateRate: String = "NORMAL",
+    // --- Watch companions (Wear OS, Garmin, Amazfit), see [WatchSettings] ---
+    val watch: WatchSettings = WatchSettings(),
     /**
      * Advanced power-user timing / threshold settings, grouped into a nested
      * object on purpose. As 46 more top-level fields, AppSettings' generated
@@ -586,12 +517,6 @@ data class AppSettings(
     /** Settings-screen layout the rider arranged: section display order and which
      *  sections are tucked into the "More" bucket. See [SettingsLayout]. */
     val settingsLayout: SettingsLayout = SettingsLayout(),
-    /**
-     * Mirror the live navigation popup (turn arrow + distance) on the paired
-     * watch. On by default; the rider can turn it off to keep the watch dial
-     * as the only glance surface.
-     */
-    val watchShowNavigation: Boolean = true,
     val watchMap: WatchMapSettings = WatchMapSettings(),
 
     // --- HUD companion (see HudServer and HudDiscoveryMode) ---
@@ -1016,7 +941,123 @@ data class AppSettings(
     val engineHeadphonesOnly get() = engineSound.headphonesOnly
     val kingsongUnlockCode: Int get() = advanced.kingsongUnlockCode
     val kingsongPassword: Int get() = advanced.kingsongPassword
+    val watchKeepScreenOn get() = watch.keepScreenOn
+    val watchAutoStart get() = watch.autoStart
+    val watchCloseOnExit get() = watch.closeOnExit
+    val watchShowWheelBattery get() = watch.showWheelBattery
+    val watchShowPhoneBattery get() = watch.showPhoneBattery
+    val watchShowWatchBattery get() = watch.showWatchBattery
+    val watchPwmDisplay get() = watch.pwmDisplay
+    val watchShowSpeedUnit get() = watch.showSpeedUnit
+    val watchShowClock get() = watch.showClock
+    val watchEnableGpsSpeed get() = watch.enableGpsSpeed
+    val watchPrioritizePwm get() = watch.prioritizePwm
+    val watchDialRotationDeg get() = watch.dialRotationDeg
+    val watchStem1Click get() = watch.stem1Click
+    val watchStem1Hold get() = watch.stem1Hold
+    val watchStem2Click get() = watch.stem2Click
+    val watchStem3Click get() = watch.stem3Click
+    val watchStem2Hold get() = watch.stem2Hold
+    val watchScreen1Click get() = watch.screen1Click
+    val watchScreen1Hold get() = watch.screen1Hold
+    val watchScreen2Click get() = watch.screen2Click
+    val watchScreen2Hold get() = watch.screen2Hold
+    val watchHapticOnAction get() = watch.hapticOnAction
+    val watchUpdateRate get() = watch.updateRate
+    val watchShowNavigation get() = watch.showNavigation
 }
+/**
+ * Watch companion settings (Wear OS, Garmin, Amazfit), grouped so they take one
+ * AppSettings constructor slot instead of one each (CLAUDE.md rule 8). Stored
+ * under the same flat `watch*` JSON keys as before, so saved settings and old
+ * backups load unchanged. The `watch*` getters on [AppSettings] keep reads as
+ * they were.
+ */
+data class WatchSettings(
+    val keepScreenOn: Boolean = true,
+    val autoStart: Boolean = true,
+    /**
+     * When the user picks "Stop all" from the phone exit dialog, also close
+     * the watch companion app so its dial doesn't sit on a stale frame after
+     * the phone tears the session down. On by default since the watch app
+     * has no value without the phone feeding it telemetry.
+     */
+    val closeOnExit: Boolean = true,
+    val showWheelBattery: Boolean = true,
+    val showPhoneBattery: Boolean = true,
+    val showWatchBattery: Boolean = true,
+    /** "BAR", "NUMBERS", or "BOTH". */
+    val pwmDisplay: String = "BOTH",
+    val showSpeedUnit: Boolean = true,
+    /** Show the time on the watch dial, in the watch's own 12/24 h format. */
+    val showClock: Boolean = false,
+    val enableGpsSpeed: Boolean = false,
+    /**
+     * When true the watch dial inverts the size hierarchy on its first screen:
+     * the PWM bar + number become the focal element, the speed reading shrinks.
+     * Useful when the rider cares more about cutout headroom than current speed.
+     */
+    val prioritizePwm: Boolean = false,
+    /**
+     * Virtual rotation applied to the watch's first screen only, in degrees
+     * (–90..+90, step 5). Lets the rider tilt the dial so it reads naturally with
+     * their wrist orientation when the wheel is in motion. Doesn't affect the
+     * other watch screens or any phone UI.
+     */
+    val dialRotationDeg: Int = 0,
+
+    /**
+     * Hardware-button bindings on the watch (Galaxy Watch Ultra exposes the
+     * orange Action button as STEM_1 and the bottom side button as STEM_2;
+     * Pixel Watch only has one). Stored as an [ActionCatalog] key so the
+     * picker can reuse the same UI/string set as Flic and Volume keys. The
+     * Wear OS side reads these via the Data Layer publish, intercepts
+     * KEYCODE_STEM_* in MainActivity, and either fires a local control
+     * intent or routes to the phone over /euc/control.
+     */
+    val stem1Click: String = "NONE",
+    val stem1Hold: String = "NONE",
+    val stem2Click: String = "NONE",
+    // Third hardware button. Garmin only (the Down key); Wear watches have
+    // two stems, so the wear bridge never sends it. Click only: the watch
+    // system can claim Down's long press for its own shortcut.
+    val stem3Click: String = "NONE",
+    val stem2Hold: String = "NONE",
+
+    /**
+     * On-screen watch button bindings. Two configurable buttons; tap fires the
+     * "click" action, long-press fires the "hold" action. Same [ActionCatalog]
+     * key vocabulary as Flic / Volume / Stem buttons. Defaults match the wheel's
+     * most-used controls (Horn, Light) so out-of-the-box behavior matches
+     * the previous hardcoded buttons.
+     */
+    val screen1Click: String = "HORN",
+    val screen1Hold: String = "NONE",
+    val screen2Click: String = "LIGHT_TOGGLE",
+    val screen2Hold: String = "NONE",
+
+    /**
+     * If true, the watch vibrates briefly whenever a button-bound action
+     * fires (tap or hold) so the user gets tactile confirmation.
+     */
+    val hapticOnAction: Boolean = true,
+
+    /**
+     * Live-data update rate for the dashboard and watch. Drives the realtime
+     * poll-and-push loop interval: "CONSERVATIVE" (750 ms, easiest on phone /
+     * watch battery), "NORMAL" (250 ms, the default) or "FAST" (150 ms, most
+     * responsive). Stored as a stable key so the millisecond mapping can be
+     * retuned later without a settings migration.
+     */
+    val updateRate: String = "NORMAL",
+    /**
+     * Mirror the live navigation popup (turn arrow + distance) on the paired
+     * watch. On by default; the rider can turn it off to keep the watch dial
+     * as the only glance surface.
+     */
+    val showNavigation: Boolean = true,
+)
+
 /** Watch map display settings, grouped to preserve AppSettings copy() headroom. */
 data class WatchMapSettings(
     val enabled: Boolean = false,
@@ -1862,4 +1903,53 @@ data class OfflineRoutingSettings(
         const val GITHUB_MIRROR_URL = "https://raw.githubusercontent.com/eried/eucplanet-maps/main/routing/index.json"
         const val BROUTER_URL = "https://brouter.de/brouter"
     }
+}
+
+/**
+ * A wheel this phone has connected. [protocol] is a wheel family name
+ * (VETERAN, KINGSONG...) the rider picked with Connect as, or null for Auto,
+ * where the app picks it from the Bluetooth name.
+ */
+data class KnownWheel(
+    val address: String,
+    val name: String?,
+    val protocol: String? = null,
+    val lastConnectedMs: Long = 0L,
+)
+
+/**
+ * [knownWheels]: every wheel the rider has connected from Scan; a wheel's
+ * protocol can be set by hand, null is Auto. [addedMs]: when each wheel or
+ * accessory first appeared, by address; 0 for one paired before the app
+ * kept dates, and null until the first save stamps them.
+ */
+data class BluetoothDevicesSettings(
+    val knownWheels: List<KnownWheel> = emptyList(),
+    val addedMs: Map<String, Long>? = null,
+)
+
+/** The wheels this phone connected, see [BluetoothDevicesSettings.knownWheels]. */
+val AppSettings.knownWheels: List<KnownWheel> get() = bluetooth.knownWheels
+
+/** Every Bluetooth address the rider has paired or connected, wheels and accessories. */
+fun AppSettings.bluetoothAddresses(): List<String> = buildList {
+    addAll(bluetooth.knownWheels.map { it.address })
+    lastDeviceAddress?.let { add(it) }
+    addAll(tpms.pairedAddresses)
+    listOfNotNull(flic1Address, flic2Address, flic3Address, flic4Address).forEach { add(it) }
+    radarAddress?.let { add(it) }
+    externalGpsAddress?.let { add(it) }
+    engoHud.pairedAddress?.let { add(it) }
+}.distinct()
+
+/**
+ * Stamps [nowMs] on every address that is new since the last save and drops
+ * the ones that are gone. The first time (no dates yet) every device already
+ * paired gets 0, so it is not dated to the day of the update.
+ */
+fun AppSettings.withAddedDates(nowMs: Long): AppSettings {
+    val old = bluetooth.addedMs
+    val addresses = bluetoothAddresses()
+    val next = addresses.associateWith { a -> old?.get(a) ?: if (old == null) 0L else nowMs }
+    return if (next == old) this else copy(bluetooth = bluetooth.copy(addedMs = next))
 }

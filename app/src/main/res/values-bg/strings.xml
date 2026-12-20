@@ -249,6 +249,9 @@
     <string name="metric_chip_tpms_battery_tile">Бат. гума</string>
     <string name="metric_desc_tire_pressure">Налягане в гумата от ваш сензор или от такъв, чиито данни предава моноколелото.</string>
     <string name="metric_desc_tpms_battery">Батерията на датчика за налягане в гумата, за да смените елемента, преди да замлъкне.</string>
+    <string name="metric_chip_tire_temp">Температура на гумата</string>
+    <string name="metric_chip_tire_temp_tile">Темп. гума</string>
+    <string name="metric_desc_tire_temp">Температура от сензора за налягане в гумата. По-студена гума показва по-ниско налягане, без да губи въздух.</string>
     <string name="metric_chip_trip_time">Време на пътуване</string>
     <string name="metric_chip_trip_max_speed">Макс. пътуване</string>
     <string name="metric_chip_avg_trip_speed">Ср. скорост</string>
@@ -466,9 +469,10 @@
     <string name="section_watch_device">Устройства</string>
     <string name="watch_paired_none">Няма сдвоени часовници</string>
     <string name="watch_paired_none_desc">Инсталирайте приложението EUC Planet на часовник с Wear OS, Garmin или Amazfit, за да започнете да получавате данни тук.</string>
-    <string name="watch_paired_none_desc_ios">Инсталирайте приложението EUC Planet на Apple Watch или часовник Amazfit, за да започнете да получавате данни тук.</string>
+    <string name="watch_paired_none_desc_ios">Инсталирайте приложението EUC Planet на Apple Watch, Garmin или часовник Amazfit, за да започнете да получавате данни тук.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Избор на часовник Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Активен</string>
@@ -2929,4 +2933,21 @@
     <string name="offline_ride_start">Започни все пак</string>
     <string name="offline_ride_never">Не питай повече</string>
     <string name="offline_remind_before_ride">Проверка на офлайн картите преди каране</string>
+    <string name="bt_devices_title">Bluetooth мениджър</string>
+    <string name="bt_devices_wheels">Колела</string>
+    <string name="bt_devices_others">Радар, GPS и очила</string>
+    <string name="bt_devices_add_wheel">Добави колело</string>
+    <string name="bt_devices_connect_as">Свържи като</string>
+    <string name="bt_devices_auto">Авто</string>
+    <string name="bt_devices_manual">Ръчно</string>
+    <string name="bt_devices_in_range">В обхват</string>
+    <string name="bt_devices_away">Извън обхват</string>
+    <string name="bt_devices_glasses">Очила</string>
+    <string name="bt_devices_forget_title">Да се забрави ли това устройство?</string>
+    <string name="bt_devices_last_connected">Последна връзка</string>
+    <string name="bt_devices_serial">Сериен номер</string>
+    <string name="bt_devices_firmware">Фърмуер</string>
+    <string name="bt_devices_protocol">Протокол</string>
+    <string name="bt_devices_added">Добавено</string>
+    <string name="bt_devices_presses">Натискания</string>
 </resources>

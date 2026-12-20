@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.scan
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.ble.BleDevice
 import com.eried.eucplanet.ble.WheelLink
 import com.eried.eucplanet.data.repository.AppNotices
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,7 +27,36 @@ class ScanViewModel(
     private val appNotifier: AppNotices,
     private val phone: PhoneDevice,
     private val platform: ScanPlatform,
+    private val wheelAdapter: com.eried.eucplanet.ble.WheelAdapter,
 ) : ViewModel() {
+
+    /** The protocol picked by hand for each known wheel, by address, for the long-press menu's tick. */
+    val protocolByAddress: StateFlow<Map<String, com.eried.eucplanet.ble.WheelFamily>> =
+        settingsRepository.settings.map { s ->
+            s.knownWheels.mapNotNull { w ->
+                val f = com.eried.eucplanet.ble.WheelFamily.entries.firstOrNull { it.name == w.protocol }
+                    ?: return@mapNotNull null
+                w.address to f
+            }.toMap()
+        }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** Long-press: remembers [family] (null for Auto) for this wheel; Connect then uses it. */
+    fun setProtocol(device: BleDevice, family: com.eried.eucplanet.ble.WheelFamily?) {
+        viewModelScope.launch {
+            settingsRepository.setWheelProtocol(device.address, device.name, family?.name)
+            com.eried.eucplanet.ui.settings.btdevices.applyProtocolNow(wheelAdapter, device.name, family)
+        }
+    }
+
+    /** Long-press, Connect as: remembers [family] (null for Auto) for this wheel, then connects. */
+    fun connectAs(device: BleDevice, family: com.eried.eucplanet.ble.WheelFamily?, onDone: () -> Unit) {
+        viewModelScope.launch {
+            settingsRepository.setWheelProtocol(device.address, device.name, family?.name)
+            com.eried.eucplanet.ui.settings.btdevices.applyProtocolNow(wheelAdapter, device.name, family)
+            selectDevice(device)
+            onDone()
+        }
+    }
 
     // Set once the rider picks a wheel here, so the dismiss-time reconnect
     // doesn't pull them back to the old one. The cached last-wheel snapshot

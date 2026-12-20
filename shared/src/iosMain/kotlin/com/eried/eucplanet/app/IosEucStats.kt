@@ -11,6 +11,7 @@ import com.eried.eucplanet.data.eucstats.StubAppAttest
 import com.eried.eucplanet.data.eucstats.SyncResult
 import com.eried.eucplanet.data.model.AppSettings
 import com.eried.eucplanet.data.model.TripRecord
+import com.eried.eucplanet.data.sync.UploadChain
 import com.eried.eucplanet.data.sync.EucStatsSweep
 import com.eried.eucplanet.data.sync.eucStatsUploadsOn
 import com.eried.eucplanet.data.sync.sweepEucStatsUploads
@@ -23,7 +24,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,10 +62,6 @@ import platform.UIKit.UIDevice
 internal object IosEucStats {
     private const val TAG = "IosEucStats"
     private const val RIDER_FILE = "eucstats_riderid.txt"
-
-    // SyncManager's retry curve: 15 s doubling, at most 5 min.
-    private const val BACKOFF_BASE_SECONDS = 15L
-    private const val BACKOFF_MAX_SECONDS = 300L
 
     /**
      * The API base: production on an iPhone, unless a dev build says
@@ -151,7 +147,6 @@ internal object IosEucStats {
     fun uploadsOn(settings: AppSettings) = eucStatsUploadsOn(settings, _riderStoreId.value)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var sweepJob: Job? = null
 
     // One sweep at a time: the in-process chain and a background task may meet.
     private val sweepLock = Mutex()
@@ -179,31 +174,18 @@ internal object IosEucStats {
         false
     }
 
-    /**
-     * One sweep and its retry chain, replacing any chain already waiting, as
-     * Android's unique work with REPLACE does.
-     */
-    fun sweep() {
-        sweepJob?.cancel()
-        sweepJob = scope.launch {
-            var attempt = 0
-            while (true) {
-                val result = runCatching { sweepLocked() }
-                    .onFailure { Log.w(TAG, "Sweep failed", it) }.getOrNull()
-                if (result?.retry != true) break
-                attempt++
-                val secs = (BACKOFF_BASE_SECONDS * (1L shl (attempt - 1).coerceAtMost(20)))
-                    .coerceAtMost(BACKOFF_MAX_SECONDS)
-                Log.i(TAG, "Scheduling retry attempt $attempt in ${secs}s")
-                delay(secs * 1000)
-            }
-        }
+    /** EucStatsUploadWorker's chain: the shared curve, as Android's SyncManager.delayForAttempt. */
+    private val sweeps = UploadChain(scope, TAG) {
+        if (sweepLocked().retry) UploadChain.Outcome.RETRY else UploadChain.Outcome.DONE
     }
 
-    fun cancel() {
-        sweepJob?.cancel()
-        sweepJob = null
-    }
+    /**
+     * One sweep and its retry chain, replacing any sweep already waiting, as
+     * Android's unique work with REPLACE does.
+     */
+    fun sweep() = sweeps.schedule()
+
+    fun cancel() = sweeps.cancelAll()
 
     private var started = false
 
@@ -213,8 +195,8 @@ internal object IosEucStats {
         started = true
         EucStatsServer.apiBaseUrl = baseUrl
         scope.launch {
-            // As Android's reconcile: a moment in, once settings have loaded.
-            delay(3_000)
+            // As the backup folder and Dropbox, Android's cold-start reconcile: 10 s in.
+            delay(10_000)
             if (uploadsOn(IosAppGraph.settings.get())) sweep()
         }
         NSNotificationCenter.defaultCenter.addObserverForName(

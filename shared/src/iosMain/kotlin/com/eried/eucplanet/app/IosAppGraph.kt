@@ -21,6 +21,7 @@ import com.eried.eucplanet.data.repository.RadarRepository
 import com.eried.eucplanet.ui.dashboard.sources.DataSourcesViewModel
 import com.eried.eucplanet.ui.settings.ExternalGpsViewModel
 import com.eried.eucplanet.tpms.IosTpmsRadio
+import com.eried.eucplanet.tpms.DataStoreTpmsReadingCache
 import com.eried.eucplanet.tpms.SettingsTpmsPairingStore
 import com.eried.eucplanet.tpms.TpmsRepository
 import com.eried.eucplanet.tpms.TpmsScanner
@@ -213,7 +214,19 @@ object IosAppGraph {
      * settings, the shared repository and scanner, and the CoreBluetooth radio
      * (IosTpmsRadio, which reads each cap's MAC from its payload).
      */
-    val tpms: TpmsRepository by lazy { TpmsRepository(SettingsTpmsPairingStore(settings)) }
+    val tpms: TpmsRepository by lazy {
+        TpmsRepository(
+            SettingsTpmsPairingStore(settings),
+            DataStoreTpmsReadingCache(
+                PreferenceDataStoreFactory.createWithPath(
+                    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                    produceFile = {
+                        "$documents/datastore/${DataStoreTpmsReadingCache.FILE_NAME}.preferences_pb".toPath()
+                    },
+                ),
+            ),
+        )
+    }
     val tpmsScanner: TpmsScanner by lazy { TpmsScanner(IosTpmsRadio(), tpms) }
 
     /**
@@ -600,7 +613,32 @@ object IosAppGraph {
         appNotifier = notices,
         phone = IosPhoneDevice,
         platform = IosScanPlatform(link),
+        wheelAdapter = adapter,
     )
+
+    /** The "in range" scan of Bluetooth devices, made once like Android's single. */
+    val nearbyBluetooth: com.eried.eucplanet.ble.IosNearbyBluetooth by lazy {
+        com.eried.eucplanet.ble.IosNearbyBluetooth()
+    }
+
+    /** Bluetooth devices in Advanced, as Koin's viewModelOf builds it on Android. */
+    fun bluetoothDevicesViewModel(): com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel =
+        com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel(
+            settingsRepository = settings,
+            wheelLink = link,
+            scanPlatform = IosScanPlatform(link),
+            tpms = tpms,
+            radar = radarLink,
+            gps = externalGpsLink,
+            engo = engoGlasses,
+            nearbyBluetooth = nearbyBluetooth,
+            wheelAdapter = adapter,
+            radarRepository = radar,
+            gpsRepository = externalGps,
+            flicPairing = IosFlic,
+            tripDao = database.tripDao(),
+            wheelProfileDao = database.wheelProfileDao(),
+        )
 
     suspend fun seed() {
         settingsStore.seedDefaultsIfAbsent()

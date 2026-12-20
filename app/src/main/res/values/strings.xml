@@ -257,6 +257,9 @@
     <string name="metric_chip_tpms_battery_tile">Tire battery</string>
     <string name="metric_desc_tire_pressure">Tire pressure from your own sensor or one the wheel relays.</string>
     <string name="metric_desc_tpms_battery">Battery of your tire pressure cap, so you can change the cell before it goes quiet.</string>
+    <string name="metric_chip_tire_temp">Tire temperature</string>
+    <string name="metric_chip_tire_temp_tile">Tire temp</string>
+    <string name="metric_desc_tire_temp">Temperature from your tire pressure cap. A colder tire reads lower pressure without losing air.</string>
     <string name="metric_chip_trip_time">Trip time</string>
     <string name="metric_chip_trip_max_speed">Trip max</string>
     <string name="metric_chip_avg_trip_speed">Avg speed</string>
@@ -482,9 +485,10 @@
     <string name="section_watch_device">Devices</string>
     <string name="watch_paired_none">No watches paired</string>
     <string name="watch_paired_none_desc">Install the EUC Planet companion app on a Wear OS, Garmin or Amazfit watch to start receiving the dial here.</string>
-    <string name="watch_paired_none_desc_ios">Install the EUC Planet companion app on an Apple Watch or Amazfit watch to start receiving the dial here.</string>
+    <string name="watch_paired_none_desc_ios">Install the EUC Planet companion app on an Apple Watch, Garmin or Amazfit watch to start receiving the dial here.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Choose Garmin watch</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -2994,4 +2998,21 @@
     <string name="offline_ride_start">Start anyway</string>
     <string name="offline_ride_never">Don\'t ask again</string>
     <string name="offline_remind_before_ride">Check offline maps before a ride</string>
+    <string name="bt_devices_title">Bluetooth manager</string>
+    <string name="bt_devices_wheels">Wheels</string>
+    <string name="bt_devices_others">Radar, GPS and glasses</string>
+    <string name="bt_devices_add_wheel">Add wheel</string>
+    <string name="bt_devices_connect_as">Connect as</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manual</string>
+    <string name="bt_devices_in_range">In range</string>
+    <string name="bt_devices_away">Not in range</string>
+    <string name="bt_devices_glasses">Glasses</string>
+    <string name="bt_devices_forget_title">Forget this device?</string>
+    <string name="bt_devices_last_connected">Last connected</string>
+    <string name="bt_devices_serial">Serial</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
+    <string name="bt_devices_added">Added</string>
+    <string name="bt_devices_presses">Presses</string>
 </resources>

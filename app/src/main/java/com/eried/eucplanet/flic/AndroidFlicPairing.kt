@@ -17,6 +17,18 @@ class AndroidFlicPairing(private val flic: FlicManager) : FlicPairing {
         .map { list -> list.map { FlicButtonInfo(it.bdAddr, it.name) } }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
+    override fun details(address: String): FlicButtonInfo? {
+        val b = flic.pairedButtons.value.find { it.bdAddr == address } ?: return null
+        return FlicButtonInfo(
+            address = b.bdAddr,
+            name = b.name,
+            batteryPercent = runCatching { b.lastKnownBatteryLevel?.estimatedPercentage }.getOrNull(),
+            serial = runCatching { b.serialNumber }.getOrNull()?.takeIf { it.isNotBlank() },
+            firmware = runCatching { b.firmwareVersion }.getOrNull()?.takeIf { it > 0 },
+            pressCount = runCatching { b.pressCount }.getOrNull(),
+        )
+    }
+
     override fun startScan() = flic.startScan()
     override fun stopScan() = flic.stopScan()
 

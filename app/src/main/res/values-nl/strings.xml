@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Band-bat</string>
     <string name="metric_desc_tire_pressure">Bandenspanning van je eigen sensor of een die het wiel doorgeeft.</string>
     <string name="metric_desc_tpms_battery">Batterij van je bandenspanningssensor, zodat je de cel vervangt voordat hij stil valt.</string>
+    <string name="metric_chip_tire_temp">Bandtemperatuur</string>
+    <string name="metric_chip_tire_temp_tile">Bandtemp</string>
+    <string name="metric_desc_tire_temp">Temperatuur van je bandenspanningssensor. Een koudere band toont minder spanning zonder lucht te verliezen.</string>
     <string name="studio_metric_tire_pressure">Bandenspanning</string>
     <string name="studio_metric_tpms_battery">Batterij bandensensor</string>
     <string name="metric_chip_trip_time">Rittijd</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">Apparaten</string>
     <string name="watch_paired_none">Geen horloges gekoppeld</string>
     <string name="watch_paired_none_desc">Installeer de EUC Planet-app op een Wear OS-, Garmin- of Amazfit-horloge om hier de wijzerplaat te ontvangen.</string>
-    <string name="watch_paired_none_desc_ios">Installeer de EUC Planet-app op een Apple Watch- of Amazfit-horloge om hier de wijzerplaat te ontvangen.</string>
+    <string name="watch_paired_none_desc_ios">Installeer de EUC Planet-app op een Apple Watch-, Garmin- of Amazfit-horloge om hier de wijzerplaat te ontvangen.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin-horloge kiezen</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -2968,4 +2972,21 @@
     <string name="offline_ride_start">Toch starten</string>
     <string name="offline_ride_never">Niet meer vragen</string>
     <string name="offline_remind_before_ride">Offline kaarten controleren vóór een rit</string>
+    <string name="bt_devices_title">Bluetooth-beheer</string>
+    <string name="bt_devices_wheels">Wielen</string>
+    <string name="bt_devices_others">Radar, GPS en bril</string>
+    <string name="bt_devices_add_wheel">Wiel toevoegen</string>
+    <string name="bt_devices_connect_as">Verbinden als</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Handmatig</string>
+    <string name="bt_devices_in_range">Binnen bereik</string>
+    <string name="bt_devices_away">Buiten bereik</string>
+    <string name="bt_devices_glasses">Bril</string>
+    <string name="bt_devices_forget_title">Dit apparaat vergeten?</string>
+    <string name="bt_devices_last_connected">Laatst verbonden</string>
+    <string name="bt_devices_serial">Serienummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
+    <string name="bt_devices_added">Toegevoegd</string>
+    <string name="bt_devices_presses">Drukken</string>
 </resources>

@@ -2,7 +2,7 @@ package com.eried.eucplanet.ble.virtual
 
 /**
  * Registry of the virtual wheels (InMotion V14, P6, V6, V8S, Begode Master,
- * KingSong 18XL). The pseudo-address
+ * KingSong 18XL, NOSFET Aeon and Xeno). The pseudo-address
  * "VIRTUAL:<id>" is what BleConnectionManager.connect() recognises to route
  * to the simulator instead of real GATT.
  */
@@ -23,6 +23,11 @@ object VirtualWheelRegistry {
         // A KS-18XL replaying the frames of the issue #19 capture, with the
         // lock handshake (0x5D / 0x5E / 0x5F) and the code "123456".
         "KS18XL" to ::KingsongVirtualWheel,
+        // NOSFET wheels from the Aeon capture and the #41/#43 firmware
+        // findings: the Aeon names itself generically and is identified from
+        // telemetry, the Xeno by name. See NosfetVirtualWheel.
+        "NOSFET_AEON" to NosfetVirtualWheel::aeon,
+        "NOSFET_XENO" to NosfetVirtualWheel::xeno,
     )
 
     fun all(): List<VirtualWheelInfo> =

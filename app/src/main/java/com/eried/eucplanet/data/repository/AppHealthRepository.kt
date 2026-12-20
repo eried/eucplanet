@@ -112,7 +112,7 @@ class AppHealthRepository(
             val granted = ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
-            if (granted) {
+            if (!HealthRules.notificationsOff(HealthState(notificationsDenied = !granted), HealthPhone.ANDROID)) {
                 dismiss(PERM_NOTIFICATIONS_ID)
             } else {
                 upsert(
@@ -183,7 +183,16 @@ class AppHealthRepository(
                 context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
             )
         }.getOrDefault(true)
-        if (anyLocation && !locationServicesOn) {
+        // The rule both phones share (HealthRules): on Android the permission
+        // is named before the switch.
+        val locationWarning = HealthRules.location(
+            HealthState(
+                location = if (anyLocation) LocationAccess.ALWAYS else LocationAccess.DENIED,
+                locationServicesOn = locationServicesOn,
+            ),
+            HealthPhone.ANDROID,
+        )
+        if (locationWarning == HealthWarning.LOCATION_SERVICES_OFF) {
             dismiss(PERM_LOCATION_ID)
             upsert(
                 AppWarning(
@@ -193,7 +202,7 @@ class AppHealthRepository(
                     fix = { openLocationSettings() }
                 )
             )
-        } else if (anyLocation) {
+        } else if (locationWarning == null) {
             dismiss(PERM_LOCATION_ID)
             dismiss(LOCATION_SERVICES_ID)
         } else {
@@ -325,7 +334,7 @@ class AppHealthRepository(
      * has no problem worth naming.
      */
     fun refreshBackupWarning(hasFolder: Boolean, hasTrips: Boolean) {
-        if (!hasFolder && hasTrips) {
+        if (HealthRules.noBackup(HealthState(hasTrips = hasTrips, hasFolder = hasFolder), HealthPhone.ANDROID)) {
             upsert(
                 AppWarning(
                     id = BACKUP_FOLDER_ID,
@@ -411,14 +420,15 @@ class AppHealthRepository(
     }
 
     companion object {
-        private const val PERM_NOTIFICATIONS_ID = "perm.notifications"
-        private const val PERM_LOCATION_ID = "perm.location"
-        private const val LOCATION_SERVICES_ID = "location.services-off"
+        // The ids both phones use, from the shared rules.
+        private val PERM_NOTIFICATIONS_ID = HealthWarning.NOTIFICATIONS_OFF.id
+        private val PERM_LOCATION_ID = HealthWarning.LOCATION_DENIED.id
+        private val LOCATION_SERVICES_ID = HealthWarning.LOCATION_SERVICES_OFF.id
         private const val PERM_PIP_ID = "perm.pip"
         private const val PERM_OVERLAY_ID = "perm.overlay"
         private const val PERM_MIC_ID = "perm.microphone"
         private const val PERM_BLUETOOTH_ID = "perm.bluetooth"
         private const val BATTERY_OPT_ID = "power.battery-optimised"
-        private const val BACKUP_FOLDER_ID = "backup.folder"
+        private val BACKUP_FOLDER_ID = HealthWarning.NO_BACKUP.id
     }
 }

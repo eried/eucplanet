@@ -14,8 +14,18 @@ final class FlicBridge: NSObject, FlicSdk, FLICManagerDelegate, FLICButtonDelega
     }
 
     private func report() {
-        let list = (manager?.buttons() ?? []).map {
-            FlicButtonInfo(address: $0.bluetoothAddress, name: $0.nickname ?? $0.name)
+        // Serial, firmware and presses as the SDK knows them, for Bluetooth
+        // devices. The iOS SDK gives the battery only in volts, and Android's
+        // percent is the Flic library's own estimate, so it is left out here.
+        let list = (manager?.buttons() ?? []).map { b in
+            FlicButtonInfo(
+                address: b.bluetoothAddress,
+                name: b.nickname ?? b.name,
+                batteryPercent: nil,
+                serial: b.serialNumber.isEmpty ? nil : b.serialNumber,
+                firmware: b.firmwareRevision > 0 ? KotlinInt(int: Int32(b.firmwareRevision)) : nil,
+                pressCount: KotlinInt(int: Int32(truncatingIfNeeded: b.pressCount))
+            )
         }
         IosFlic.shared.onButtons(buttons: list)
     }

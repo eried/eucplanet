@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.repository.LocationAccess
 import com.eried.eucplanet.ui.navigator.toBase64DataUrl
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box

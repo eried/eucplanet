@@ -34,7 +34,7 @@ class MetricRegistryTest {
             battery1Percent = 71.5f, battery2Percent = 73.2f, pwm = 41.2f, torque = 22.5f,
             phaseCurrent = 64.1f, temperatures = listOf(48.5f, 42.25f, 31f), maxTemperature = 48.5f,
             tripDistance = 12.345f, totalDistance = 4321.987f, pitchAngle = 2.35f, rollAngle = -1.2f,
-            latitude = 59.91, longitude = 10.75, externalGpsBatteryPercent = 88, tpmsBatteryPercent = 64,
+            latitude = 59.91, longitude = 10.75, externalGpsBatteryPercent = 88, tpmsBatteryPercent = 64, tireTempC = 12.5f,
             externalGpsSpeedKmh = 32.1f, gpsSpeedKmh = 31.9f, gpsAltitudeM = 123.4f, tripMeterKm = 5.5f,
             gForce = 1.12f, accelX = 0.21f, accelY = 0.1f, forwardGFromSpeed = 0.08f,
             batteryPower = 1800, motorPower = 1650, whConsumed = 245.6f, whRegen = 12.3f,
@@ -190,6 +190,7 @@ class MetricRegistryTest {
         "BT_RSSI" to { it.rssiDbm.toFloat().takeIf { v -> v != 0f } },
         "EXTERNAL_GPS_BATTERY" to { it.externalGpsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
         "TPMS_BATTERY" to { it.tpmsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
+        "TIRE_TEMP" to { it.tireTempC.takeIf { t -> MetricSanity.isPlausibleTempC(t) } },
     )
 
     /** WheelRepository.EXTRA_HISTORY_METRICS before the registry. */
@@ -214,6 +215,7 @@ class MetricRegistryTest {
         "BATTERY_TEMP" to { it.temperatures.getOrNull(2)?.takeIf { t -> MetricSanity.isPlausibleTempC(t) } },
         "TIRE_PRESSURE" to { w -> w.tirePressureKpa.takeIf { w.hasTirePressure } },
         "TPMS_BATTERY" to { it.tpmsBatteryPercent.toFloat().takeIf { v -> v >= 0f } },
+        "TIRE_TEMP" to { it.tireTempC.takeIf { t -> MetricSanity.isPlausibleTempC(t) } },
         "BT_RSSI" to { it.rssiDbm.takeIf { r -> r != 0 }?.toFloat() },
         "WH_PER_KM" to { it.whPerKmRecent.takeIf { v -> !v.isNaN() } },
         "RANGE_ESTIMATE" to { it.rangeKmEstimate.takeIf { v -> !v.isNaN() } },

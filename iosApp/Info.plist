@@ -139,6 +139,18 @@
                 <string>eucplanet</string>
             </array>
         </dict>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.eried.eucplanet.garmin</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>eucplanet-ciq</string>
+            </array>
+        </dict>
+    </array>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>gcm-ciq</string>
     </array>
     <key>NSCameraUsageDescription</key>
     <string>EUC Planet uses the camera for the Overlay Studio and to read the crew pass QR code shown on eucstats.</string>
@@ -148,6 +160,8 @@
     <string>EUC Planet turns your voice commands into text to answer them.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>EUC Planet saves the Overlay Studio's photos, clips and videos to your photo library.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>EUC Planet sends your ride data to your Garmin watch through Garmin Connect.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>EUC Planet connects to your wheel over Bluetooth to show live ride data.</string>
     <key>NSLocationWhenInUseUsageDescription</key>

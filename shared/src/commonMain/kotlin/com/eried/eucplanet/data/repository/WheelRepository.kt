@@ -1,5 +1,6 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.data.model.knownWheels
 import com.eried.eucplanet.ble.WheelLink
 import com.eried.eucplanet.service.addToWindow
 import com.eried.eucplanet.ble.ConnectionState
@@ -180,6 +181,8 @@ val EXTRA_HISTORY_METRICS: List<Pair<String, (com.eried.eucplanet.data.model.Whe
         "TIRE_PRESSURE",
         // The cap's battery percent; null (skip) while no cap says.
         "TPMS_BATTERY",
+        // The cap's temperature in °C; null (skip) while no cap says.
+        "TIRE_TEMP",
         // BLE link RSSI in dBm; null (skip) until the first read so 0 doesn't skew stats.
         "BT_RSSI",
         // Ride efficiency and range, both computed over the rider's rolling window
@@ -822,6 +825,7 @@ class WheelRepository(
                 val kpa = reading?.kpa ?: 0f
                 val has = reading != null
                 val battery = reading?.batteryPercent ?: -1
+                val tireTemp = reading?.tempC ?: Float.NaN
                 val current = _wheelData.value
                 // Only when it actually moved. A wheel relaying its own sensor
                 // submits on every frame, so without this the frame the parser
@@ -829,12 +833,15 @@ class WheelRepository(
                 // times a second for no change at all - and each of those is a
                 // chance to write back a frame that has since been replaced.
                 if (current.tirePressureKpa != kpa || current.hasTirePressure != has ||
-                    current.tpmsBatteryPercent != battery
+                    current.tpmsBatteryPercent != battery ||
+                    // NaN never equals itself, so compare the bits.
+                    current.tireTempC.toRawBits() != tireTemp.toRawBits()
                 ) {
                     _wheelData.value = current.copy(
                         tirePressureKpa = kpa,
                         hasTirePressure = has,
                         tpmsBatteryPercent = battery,
+                        tireTempC = tireTemp,
                     )
                 }
             }
@@ -1003,6 +1010,16 @@ class WheelRepository(
                 // formatted back with leading zeros (0 -> "000000").
                 (wheelAdapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)
                     ?.setInmotionV1Pin(com.eried.eucplanet.data.model.pinFormat(s.inmotionV1Pin))
+                // Protocols picked by hand in Bluetooth devices (Connect as),
+                // read by the adapter router on the next connect.
+                (wheelAdapter as? com.eried.eucplanet.ble.CompositeWheelAdapter)
+                    ?.setProtocolOverrides(
+                        s.knownWheels.mapNotNull { w ->
+                            val n = w.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                            val p = w.protocol ?: return@mapNotNull null
+                            n to p
+                        }.toMap()
+                    )
                 // Push the rider's charging-ETA tuning into the live estimator; it
                 // reads these each estimate() so a change applies without losing the
                 // running session. Taper factors are stored x100.
@@ -2249,6 +2266,9 @@ class WheelRepository(
                 pendingAuthConfirmDeferred?.complete(result.success)
             }
             is DecodeResult.Telemetry -> {
+                if (wheelAdapter.familyId == "veteran" && wheelConnected()) {
+                    _wheelHasLock.value = wheelAdapter.capabilities.hasLock
+                }
                 val previous = _wheelData.value
                 // Families whose realtime frames can't recover the headlight state
                 // (P6 and V6 have no live byte). For these the optimistic lightOn is
@@ -2348,6 +2368,7 @@ class WheelRepository(
                     tirePressureKpa = tyre?.kpa ?: 0f,
                     hasTirePressure = tyre != null,
                     tpmsBatteryPercent = tyre?.batteryPercent ?: -1,
+                    tireTempC = tyre?.tempC ?: Float.NaN,
                     // Link RSSI comes from the GATT layer, not the wheel frame;
                     // fold in the latest read (keep the last value between reads).
                     rssiDbm = bleManager.rssiDbm.value ?: previous.rssiDbm,

@@ -393,7 +393,15 @@ class WheelService : LifecycleService() {
 
         // Start listening for a paired tyre cap. Touching the injected scanner
         // is what creates it; it then follows the pairing on its own.
+        tpmsScanner.setScreenOn(screenOn)
         tpmsScanner.startMonitoring()
+        // A cap speaks in short bursts, so the scanner listens at full duty
+        // while a wheel is connected (TpmsScanner.setWheelConnected).
+        lifecycleScope.launch {
+            wheelRepository.connectionState.collect {
+                tpmsScanner.setWheelConnected(it == ConnectionState.CONNECTED)
+            }
+        }
 
         if (!promoteWithAvailableTypes()) {
             Log.e(TAG, "No permission for either location or bluetooth FGS type, stopping")
@@ -814,6 +822,9 @@ class WheelService : LifecycleService() {
 
     override fun onDestroy() {
         isRunning = false
+        // Nothing reports the wheel's link once this is gone, so the tyre
+        // scan goes back to its quiet mode.
+        tpmsScanner.setWheelConnected(false)
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { volumeKeySession?.stop() }
         volumeKeySession = null
@@ -982,28 +993,23 @@ class WheelService : LifecycleService() {
         val pendingIntent = openAppIntent
 
         val nav = navigationEngine.navState.value
-        val text = if (nav.active) {
-            // Navigation takes over the notification text so a pocketed phone
-            // still shows the next move.
-            listOf(nav.primaryText, nav.distanceText)
-                .filter { it.isNotBlank() }
-                .joinToString("  ·  ")
-                .ifBlank { getString(R.string.nav_title) }
-        } else if (data != null && data.speed > 0) {
-            val displaySpeed = com.eried.eucplanet.util.Units.speed(data.speed, speedUnitCached)
-            val speedUnit = com.eried.eucplanet.util.Units.speedUnit(this, speedUnitCached)
-            RideNotificationText.telemetry(displaySpeed, speedUnit, data.batteryPercent, data.voltage)
-        } else {
-            RideNotificationText.state(wheelRepository.connectionState.value)
-        }
-
-        // Title = the wheel's name (Tesla shows the car name here), so the
-        // expanded notification doesn't repeat the app name that's already in
-        // the header. Prefer the actively-connected name; fall back to the last
-        // paired wheel; only show the app name when we've never paired one.
-        val wheelName = wheelRepository.connectedDeviceName.value
-            ?: lastDeviceNameCached
-            ?: getString(R.string.app_name)
+        // The same title and line as the iPhone's Live Activity (RideNotificationText).
+        val text = RideNotificationText.text(
+            navigating = nav.active,
+            navPrimary = nav.primaryText,
+            navDistance = nav.distanceText,
+            navTitle = getString(R.string.nav_title),
+            moving = data != null && data.speed > 0,
+            telemetry = {
+                val displaySpeed = com.eried.eucplanet.util.Units.speed(data!!.speed, speedUnitCached)
+                val speedUnit = com.eried.eucplanet.util.Units.speedUnit(this, speedUnitCached)
+                RideNotificationText.telemetry(displaySpeed, speedUnit, data.batteryPercent, data.voltage)
+            },
+            state = wheelRepository.connectionState.value,
+        )
+        val wheelName = RideNotificationText.title(
+            wheelRepository.connectedDeviceName.value, lastDeviceNameCached, getString(R.string.app_name),
+        )
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(wheelName)
@@ -1099,6 +1105,10 @@ class WheelService : LifecycleService() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action == Intent.ACTION_SCREEN_ON
             if (screenOn) lastNotificationUpdate = 0L  // fresh numbers on the next frame
+            // Android scans less with the screen off, so a capture needs this
+            // to tell a quiet tyre cap from one the phone was not listening for.
+            DiagnosticsLogger.note(if (screenOn) "Screen on" else "Screen off")
+            tpmsScanner.setScreenOn(screenOn)
         }
     }
 

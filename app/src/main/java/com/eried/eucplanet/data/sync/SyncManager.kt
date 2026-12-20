@@ -554,37 +554,6 @@ class SyncManager(
         )
     }
 
-    /**
-     * Push one edited trip to every configured backup, right now, in-process.
-     *
-     * The rider who renames a trip is looking at the row while it says
-     * "Backing up", and that promise used to be handed to WorkManager -
-     * which is free to sit on the job for minutes even with the network up
-     * (seen on a Pixel: renamed trip parked at "Backing up", JobScheduler
-     * holding the job on an unsatisfied network bit, on AC power with wifi).
-     * The app is in the foreground with the network right there; use it.
-     * The workers stay behind this as the retry net for everything that
-     * fails or happens with the app gone.
-     *
-     * Overwrites the Dropbox copy without asking who changed it last, which
-     * is correct here and only here: the rider has just edited this trip on
-     * this phone, so this copy is the newest by definition.
-     */
-    fun pushEditedTripNow(tripId: Long) {
-        scope.launch {
-            val settings = settingsRepository.get()
-            val trip = tripDao.getById(tripId) ?: return@launch
-            val file = File(getTripsDir(), trip.fileName)
-            if (!file.exists()) return@launch
-            // The folder half is shared: upload under the pass lock, mark the
-            // row, and on failure queue the worker's first retry.
-            if (!folderSync.pushEditedTrip(settings, trip)) return@launch
-            if (settings.dropboxAccessToken.isNotBlank()) {
-                dropboxTrips.pushEditedTrip(trip.fileName)
-            }
-        }
-    }
-
     /** Initial enqueue of the Dropbox sync worker. Retries reschedule
      *  themselves via [scheduleDropboxSyncAttempt]. Caller should check
      *  the linked state before calling, this is unconditional. */

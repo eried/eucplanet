@@ -1,5 +1,6 @@
 package com.eried.eucplanet.ui.settings
 
+import androidx.compose.material.icons.filled.Bluetooth
 import com.eried.eucplanet.platform.PlatformFeature
 import com.eried.eucplanet.platform.available
 import com.eried.eucplanet.ui.common.NotYetSettingsRow
@@ -244,6 +245,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eried.eucplanet.data.model.ADVANCED_DEFAULTS
+import com.eried.eucplanet.resources.bt_devices_title
+import com.eried.eucplanet.resources.action_manage
 import com.eried.eucplanet.data.model.ADVANCED_SPECS
 import com.eried.eucplanet.data.model.BatteryPercentSettings
 import com.eried.eucplanet.data.model.HudDiscoveryMode
@@ -329,8 +332,13 @@ fun SettingsScreen(
     host: SettingsHost,
     /** Text already in the search box when the screen opens; empty for none. */
     initialQuery: String = "",
+    /** Opens Scan, for Add wheel in Bluetooth devices. */
+    onOpenBluetoothManager: () -> Unit = {},
 ) {
-    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsHost provides host) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSettingsHost provides host,
+        LocalOpenBluetoothManager provides onOpenBluetoothManager,
+    ) {
         SettingsScreenContent(onBack, initialTab, viewModel, initialQuery)
     }
 }
@@ -1765,6 +1773,18 @@ private fun AdvancedTab(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Bluetooth manager first: every device the app links, and a wheel's
+        // protocol by hand. Only on phones whose host lists the devices.
+        if (LocalSettingsHost.current.bluetoothDevicesViewModel() != null) {
+            val openManager = LocalOpenBluetoothManager.current
+            AdvSectionTitle(stringResource(Res.string.bt_devices_title))
+            LeftAlignedScanButton(
+                label = stringResource(Res.string.action_manage),
+                leadingIcon = Icons.Default.Bluetooth,
+                onClick = openManager,
+            )
+        }
+
         // "Settings visibility" section: a titled explanation plus a Reorganize
         // button that opens the staged dialog, so toggling a section off does not
         // shuffle the screen underneath while you edit. Hidden sections move into
@@ -5715,7 +5735,7 @@ private fun metricPlaceholderValue(
     "G_FORCE", "LATERAL_G", "FORWARD_G" -> "0.0 g"
     "TORQUE" -> "0 Nm"
     "PHASE_CURRENT" -> "0 A"
-    "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP" ->
+    "MOTOR_TEMP", "CONTROLLER_TEMP", "BATTERY_TEMP", "TIRE_TEMP" ->
         if (s.unitTemp == "F") "0°F" else "0°C"
     "TRIP_MAX_SPEED", "AVG_TRIP_SPEED", "GPS_SPEED" -> when (s.unitSpeed) {
         "mph" -> "0 mph"
@@ -7203,6 +7223,14 @@ private fun WatchTab(
         // this" before the actual toggles.
         SectionHeader(stringResource(Res.string.section_watch_device))
         DeviceRegion(pairedSurfaces)
+        // The iPhone gets no Garmin list on its own: the rider picks the
+        // watches in Garmin Connect.
+        if (viewModel.garminPickable) {
+            LeftAlignedScanButton(
+                label = stringResource(Res.string.watch_garmin_pick),
+                onClick = { viewModel.pickGarminWatches() }
+            )
+        }
 
         // General: the two settings every rider touches first (auto-launch
         // and auto-close).

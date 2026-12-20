@@ -139,16 +139,20 @@ object RideActivity {
             return
         }
         val settings = IosAppGraph.settings.current.value
-        val title = name ?: settings.lastDeviceName ?: getString(Res.string.app_name)
-        val text = if (nav != null) {
-            listOf(nav.primary, nav.distance).filter { it.isNotBlank() }.joinToString("  \u00b7  ")
-                .ifBlank { getString(Res.string.nav_title) }
-        } else if (data.speed > 0) {
-            val unit = Units.effectiveSpeedUnit(settings)
-            RideNotificationText.telemetry(
-                Units.speed(data.speed, unit), getString(Units.speedUnitRes(unit)), data.batteryPercent, data.voltage,
-            )
-        } else RideNotificationText.state(state)
+        val title = RideNotificationText.title(name, settings.lastDeviceName, getString(Res.string.app_name))
+        val unit = Units.effectiveSpeedUnit(settings)
+        val unitLabel = getString(Units.speedUnitRes(unit))
+        val text = RideNotificationText.text(
+            navigating = nav != null,
+            navPrimary = nav?.primary.orEmpty(),
+            navDistance = nav?.distance.orEmpty(),
+            navTitle = getString(Res.string.nav_title),
+            moving = data.speed > 0,
+            telemetry = {
+                RideNotificationText.telemetry(Units.speed(data.speed, unit), unitLabel, data.batteryPercent, data.voltage)
+            },
+            state = state,
+        )
         val quick = RideQuickActions.resolve(
             enabled = buttons.enabled,
             csv = buttons.csv,

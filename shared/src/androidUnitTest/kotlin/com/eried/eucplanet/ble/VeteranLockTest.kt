@@ -2,6 +2,9 @@ package com.eried.eucplanet.ble
 
 import com.eried.eucplanet.platform.LocalTimeParts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.zip.CRC32
 
@@ -96,7 +99,9 @@ class VeteranLockTest {
     @Test
     fun `adapter splits lock frame into 20 plus 5 byte writes`() {
         val adapter = VeteranAdapter()
-        val first = adapter.setLock(true)
+        adapter.notifyConnectingTo("Lynx S")
+        assertTrue(adapter.capabilities.hasLock)
+        val first = adapter.setLock(true)!!
         val tail = adapter.setLockFollowup(true)
         assertEquals("first ATT write is 20 bytes", 20, first.size)
         assertEquals("followup ATT write is 5 bytes", 5, tail!!.size)
@@ -126,12 +131,49 @@ class VeteranLockTest {
     @Test
     fun `followup tail matches the preceding setLock build`() {
         val adapter = VeteranAdapter()
-        val first = adapter.setLock(false)
+        val first = adapter.setLock(false)!!
         // Simulate the WheelRepository call order: setLock immediately, then
         // followup. The cache in the adapter holds the full frame.
         val tail = adapter.setLockFollowup(false)!!
         val full = first + tail
         // Repeat: state == 0 (UNLOCK) at payload byte 12 (offset 17 in frame).
         assertEquals(0x00.toByte(), full[17])
+    }
+
+    @Test
+    fun `NOSFET models hide lock and provide neither part of the command`() {
+        for (name in listOf("NOSFET Apex", "NOSFET Aero", "NOSFET Aeon", "NOSFET Xeno")) {
+            val adapter = VeteranAdapter()
+            adapter.notifyConnectingTo(name)
+            assertFalse(adapter.capabilities.hasLock)
+            for (locked in listOf(true, false)) {
+                assertNull(adapter.setLock(locked))
+                assertNull(adapter.setLockFollowup(locked))
+            }
+        }
+    }
+
+    @Test
+    fun `telemetry identification suppresses lock for a generic BLE name`() {
+        val adapter = VeteranAdapter()
+        adapter.notifyConnectingTo("NF7445")
+        assertTrue(adapter.capabilities.hasLock)
+        adapter.setLock(true)
+
+        // Aeon 503.0.02 owner capture with the original CRC.
+        val frame = ("dc5a5c4733f00000d4b20001d69e0001" +
+            "00000d22046b0000015e0190acda07b41f140000" +
+            "80c800008080808080800800008050002841231e" +
+            "00000000808028003e91328000808049e9cee1")
+            .chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        adapter.onRawNotification(frame)
+
+        assertFalse(adapter.capabilities.hasLock)
+        assertNull(adapter.setLockFollowup(true))
+        assertNull(adapter.setLock(true))
+        adapter.onDisconnect()
+        adapter.notifyConnectingTo("Lynx S")
+        assertTrue(adapter.capabilities.hasLock)
+        assertNull(adapter.setLockFollowup(true))
     }
 }

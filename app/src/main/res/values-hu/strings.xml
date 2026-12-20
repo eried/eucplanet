@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Gumi elem</string>
     <string name="metric_desc_tire_pressure">Guminyomás a saját érzékelődből, vagy abból, amit az egykerekű továbbít.</string>
     <string name="metric_desc_tpms_battery">A guminyomás-érzékelő eleme, hogy kicseréld, mielőtt elhallgat.</string>
+    <string name="metric_chip_tire_temp">Gumi hőmérséklete</string>
+    <string name="metric_chip_tire_temp_tile">Gumi hőm.</string>
+    <string name="metric_desc_tire_temp">A guminyomás-érzékelő által mért hőmérséklet. A hidegebb gumi kisebb nyomást mutat levegővesztés nélkül.</string>
     <string name="metric_chip_trip_time">Menetidő</string>
     <string name="metric_chip_trip_max_speed">Menet maximuma</string>
     <string name="metric_chip_avg_trip_speed">Átlagsebesség</string>
@@ -439,9 +442,10 @@
     <string name="section_watch_device">Eszközök</string>
     <string name="watch_paired_none">Nincs párosított óra</string>
     <string name="watch_paired_none_desc">Telepítsd az EUC Planet kísérőalkalmazást egy Wear OS, Garmin vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
-    <string name="watch_paired_none_desc_ios">Telepítsd az EUC Planet kísérőalkalmazást egy Apple Watch vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
+    <string name="watch_paired_none_desc_ios">Telepítsd az EUC Planet kísérőalkalmazást egy Apple Watch, Garmin vagy Amazfit órára, hogy itt megjelenjen a számlap.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin óra kiválasztása</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Élő</string>
@@ -2770,4 +2774,21 @@
     <string name="offline_ride_start">Indulás így is</string>
     <string name="offline_ride_never">Ne kérdezd újra</string>
     <string name="offline_remind_before_ride">Offline térképek ellenőrzése menet előtt</string>
+    <string name="bt_devices_title">Bluetooth-kezelő</string>
+    <string name="bt_devices_wheels">Kerekek</string>
+    <string name="bt_devices_others">Radar, GPS és szemüveg</string>
+    <string name="bt_devices_add_wheel">Kerék hozzáadása</string>
+    <string name="bt_devices_connect_as">Csatlakozás mint</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Kézi</string>
+    <string name="bt_devices_in_range">Hatótávon belül</string>
+    <string name="bt_devices_away">Hatótávon kívül</string>
+    <string name="bt_devices_glasses">Szemüveg</string>
+    <string name="bt_devices_forget_title">Elfelejted ezt az eszközt?</string>
+    <string name="bt_devices_last_connected">Utoljára csatlakozva</string>
+    <string name="bt_devices_serial">Sorozatszám</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Hozzáadva</string>
+    <string name="bt_devices_presses">Megnyomások</string>
 </resources>

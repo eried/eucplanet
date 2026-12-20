@@ -66,7 +66,7 @@ class TpmsScanKindTest {
     @Test fun `startMonitoring opens a monitor and start opens a search`() {
         assertTrue(
             "startMonitoring must open a monitor",
-            source.contains("openScan(lowPower = true, asMonitor = true)"),
+            source.contains("openScan(lowPower = plan.lowPower, asMonitor = true, filtered = plan.filtered)"),
         )
         assertTrue(
             "start must open a search",

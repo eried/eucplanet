@@ -257,6 +257,9 @@
     <string name="metric_chip_tpms_battery_tile">Tyre battery</string>
     <string name="metric_desc_tire_pressure">Tyre pressure from your own sensor or one the wheel relays.</string>
     <string name="metric_desc_tpms_battery">Battery of your tyre pressure cap, so you can change the cell before it goes quiet.</string>
+    <string name="metric_chip_tire_temp">Tyre temperature</string>
+    <string name="metric_chip_tire_temp_tile">Tyre temp</string>
+    <string name="metric_desc_tire_temp">Temperature from your tyre pressure cap. A colder tyre reads lower pressure without losing air.</string>
     <string name="metric_chip_trip_time">Trip time</string>
     <string name="metric_chip_trip_max_speed">Trip max</string>
     <string name="metric_chip_avg_trip_speed">Avg speed</string>
@@ -467,7 +470,7 @@
     <string name="action_chip_phone_volume_up">Vol up</string>
     <string name="action_chip_phone_volume_down">Vol down</string>
     <string name="action_chip_phone_mute">Mute</string>
-    <string name="action_chip_phone_torch">Torch</string>
+    <string name="action_chip_phone_torch">Flashlight</string>
     <string name="action_chip_open_navigation">Show map</string>
     <string name="action_chip_open_studio">Overlay studio</string>
     <string name="action_chip_open_about">About</string>
@@ -482,9 +485,10 @@
     <string name="section_watch_device">Devices</string>
     <string name="watch_paired_none">No watches paired</string>
     <string name="watch_paired_none_desc">Install the EUC Planet companion app on a Wear OS, Garmin or Amazfit watch to start receiving the dial here.</string>
-    <string name="watch_paired_none_desc_ios">Install the EUC Planet companion app on an Apple Watch or Amazfit watch to start receiving the dial here.</string>
+    <string name="watch_paired_none_desc_ios">Install the EUC Planet companion app on an Apple Watch, Garmin or Amazfit watch to start receiving the dial here.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Choose Garmin watch</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -760,7 +764,7 @@
     <string name="adv_radar_fallback">Fallback closing rate</string>
     <string name="adv_radar_fallback_desc">Affects the closing rate used to flag approaching when the radar\'s own speed looks unreliable.</string>
     <string name="adv_radar_min_frame">Min frame gap</string>
-    <string name="adv_radar_min_frame_desc">Affects the smallest time between frames used for the closing-rate maths. Danger: too low can over-react to jitter.</string>
+    <string name="adv_radar_min_frame_desc">Affects the smallest time between frames used for the closing-rate math. Danger: too low can over-react to jitter.</string>
     <string name="adv_group_charging">Charging ETA</string>
     <string name="adv_group_geometry">Screen geometry variables</string>
     <string name="adv_group_map_cache">Map cache</string>
@@ -1221,7 +1225,7 @@
     <string name="engine_preset_hover_bike">Hover bike</string>
     <string name="engine_preset_sampled_v8_cobra">V8 Cobra</string>
     <string name="engine_preset_sampled_vtwin_ducati">V-twin Ducati</string>
-    <string name="engine_preset_sampled_diesel_iveco">Diesel lorry</string>
+    <string name="engine_preset_sampled_diesel_iveco">Diesel truck</string>
     <string name="engine_preset_sampled_motorcycle">Small dirt bike</string>
     <string name="engine_preset_sampled_city_car">City car</string>
     <string name="engine_preset_sampled_steam_loco">Steam locomotive</string>
@@ -2517,13 +2521,13 @@
     <string name="nav_setting_full_path_desc">Off solves only the next stop and shows the rest as a dashed preview.</string>
     <string name="nav_setting_avoid">Avoid when routing</string>
     <string name="nav_setting_avoid_hint">Avoidances use a different routing service and apply where the travel mode supports them.</string>
-    <string name="nav_setting_avoid_highways">Avoid motorways</string>
+    <string name="nav_setting_avoid_highways">Avoid highways</string>
     <string name="nav_setting_avoid_tolls">Avoid toll roads</string>
     <string name="nav_setting_avoid_ferries">Avoid ferries</string>
     <string name="nav_setting_avoid_unpaved">Avoid unpaved roads</string>
     <string name="nav_avoid_router_failed">Route ignores your avoidances: their routing service did not answer.</string>
     <string name="nav_show_chargers">Show chargers</string>
-    <string name="nav_show_places">Show places (shops, food, sights)</string>
+    <string name="nav_show_places">Show places (stores, food, sights)</string>
     <string name="nav_pois_failed">Couldn\'t load places. Check your connection</string>
     <string name="nav_pois_none">Nothing found near this route</string>
     <string name="nav_poi_charger">Charging station</string>
@@ -2989,4 +2993,21 @@
     <string name="offline_ride_start">Start anyway</string>
     <string name="offline_ride_never">Don\'t ask again</string>
     <string name="offline_remind_before_ride">Check offline maps before a ride</string>
+    <string name="bt_devices_title">Bluetooth manager</string>
+    <string name="bt_devices_wheels">Wheels</string>
+    <string name="bt_devices_others">Radar, GPS and glasses</string>
+    <string name="bt_devices_add_wheel">Add wheel</string>
+    <string name="bt_devices_connect_as">Connect as</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manual</string>
+    <string name="bt_devices_in_range">In range</string>
+    <string name="bt_devices_away">Not in range</string>
+    <string name="bt_devices_glasses">Glasses</string>
+    <string name="bt_devices_forget_title">Forget this device?</string>
+    <string name="bt_devices_last_connected">Last connected</string>
+    <string name="bt_devices_serial">Serial</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protocol</string>
+    <string name="bt_devices_added">Added</string>
+    <string name="bt_devices_presses">Presses</string>
 </resources>

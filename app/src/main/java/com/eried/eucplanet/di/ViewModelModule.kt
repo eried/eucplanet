@@ -43,6 +43,7 @@ import com.eried.eucplanet.ui.recording.RecordingViewModel
 import com.eried.eucplanet.ui.scan.AndroidScanPlatform
 import com.eried.eucplanet.ui.scan.AndroidWheelScanner
 import com.eried.eucplanet.ui.scan.ScanPlatform
+import com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel
 import com.eried.eucplanet.ui.scan.ScanViewModel
 import com.eried.eucplanet.ui.scan.WheelScanner
 import com.eried.eucplanet.ui.settings.AndroidEngineSoundPreview
@@ -103,6 +104,9 @@ val viewModelModule = module {
     // And the scan screen's.
     singleOf(::AndroidWheelScanner) bind WheelScanner::class
     single<ScanPlatform> { AndroidScanPlatform(androidContext()) }
+    single<com.eried.eucplanet.ui.settings.btdevices.NearbyBluetooth> {
+        com.eried.eucplanet.ble.AndroidNearbyBluetooth(androidContext())
+    }
     // And the settings screen's.
     singleOf(::AndroidSettingsVoice) bind SettingsVoice::class
     singleOf(::AndroidPromptTones) bind PromptTones::class
@@ -147,6 +151,7 @@ val viewModelModule = module {
     viewModelOf(::AlarmViewModel)
     viewModelOf(::ExternalGpsViewModel)
     viewModelOf(::FlicViewModel)
+    viewModelOf(::BluetoothDevicesViewModel)
     viewModelOf(::RadarViewModel)
     viewModel {
         OfflineDataViewModel(

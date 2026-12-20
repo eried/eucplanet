@@ -1,5 +1,9 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.repository.HealthWarning
+import com.eried.eucplanet.data.repository.HealthState
+import com.eried.eucplanet.data.repository.HealthRules
+import com.eried.eucplanet.data.repository.HealthPhone
 import com.eried.eucplanet.data.repository.AppWarnings
 import com.eried.eucplanet.ble.BluetoothRadio
 import com.eried.eucplanet.data.model.AppSettings
@@ -35,57 +39,6 @@ import platform.UserNotifications.UNUserNotificationCenter
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
-/** What the iPhone's "Needs attention" list is decided from. */
-internal data class IosHealthState(
-    val location: LocationAccess = LocationAccess.NOT_ASKED,
-    val locationServicesOn: Boolean = true,
-    /** Auto-record starts trips on motion, often with the app in the background. */
-    val autoRecordOnMotion: Boolean = false,
-    val radio: BluetoothRadio = BluetoothRadio.UNKNOWN,
-    /** A wheel is remembered, so the app means to connect to one. */
-    val hasWheel: Boolean = false,
-    val notificationsDenied: Boolean = false,
-    val chargeAlertsOn: Boolean = false,
-    val hasTrips: Boolean = false,
-    val dropboxLinked: Boolean = false,
-    /** A backup folder is picked (Files app), as Android's syncFolderUri. */
-    val hasFolder: Boolean = false,
-)
-
-/** The iPhone's own warnings, in the order the list shows them. */
-internal enum class IosWarning(val id: String) {
-    // The ids Android's AppHealthRepository uses where the warning is the same.
-    LOCATION_SERVICES_OFF("location.services-off"),
-    LOCATION_DENIED("perm.location"),
-    LOCATION_NOT_ALWAYS("location.not-always"),
-    BLUETOOTH_NOT_ALLOWED("bluetooth.not-allowed"),
-    BLUETOOTH_OFF("bluetooth.off"),
-    NOTIFICATIONS_OFF("perm.notifications"),
-    NO_BACKUP("backup.folder"),
-}
-
-/**
- * Which warnings [s] raises. Android's rules where the iPhone has the same
- * thing (location, the trips with no backup), and the ones only the iPhone
- * needs: CoreBluetooth asks for its own permission, location has an "Always"
- * that background auto-record depends on, and notifications are asked for
- * only by the charge alerts, so only those make a refusal worth naming.
- */
-internal fun iosWarnings(s: IosHealthState): List<IosWarning> = buildList {
-    // One location warning at a time: with Location Services off the app's
-    // own grant reads as refused, and the switch is the thing to fix.
-    if (!s.locationServicesOn) add(IosWarning.LOCATION_SERVICES_OFF)
-    else if (s.location == LocationAccess.DENIED) add(IosWarning.LOCATION_DENIED)
-    else if (s.location == LocationAccess.WHILE_IN_USE && s.autoRecordOnMotion) add(IosWarning.LOCATION_NOT_ALWAYS)
-    // Not allowed outranks off: switching the radio on would not help.
-    if (s.radio == BluetoothRadio.NOT_ALLOWED) add(IosWarning.BLUETOOTH_NOT_ALLOWED)
-    else if (s.radio == BluetoothRadio.OFF && s.hasWheel) add(IosWarning.BLUETOOTH_OFF)
-    if (s.notificationsDenied && s.chargeAlertsOn) add(IosWarning.NOTIFICATIONS_OFF)
-    // Android's no-backup-folder warning. On the iPhone Dropbox needs no
-    // folder, so either one is a backup.
-    if (s.hasTrips && !s.hasFolder && !s.dropboxLinked) add(IosWarning.NO_BACKUP)
-}
-
 /**
  * The "Needs attention" list on the iPhone, Android's AppHealthRepository:
  * the same upsert / dismiss list the shared dashboard reads (its own
@@ -114,7 +67,7 @@ internal object IosAppHealth : AppWarnings(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    private val state = MutableStateFlow(IosHealthState())
+    private val state = MutableStateFlow(HealthState())
     private var started = false
 
     /**
@@ -179,7 +132,7 @@ internal object IosAppHealth : AppWarnings(
         val autoRecordOnMotion: Boolean, val hasWheel: Boolean,
         val chargeAlertsOn: Boolean, val dropboxLinked: Boolean, val hasFolder: Boolean,
     ) {
-        fun applyTo(s: IosHealthState) = s.copy(
+        fun applyTo(s: HealthState) = s.copy(
             autoRecordOnMotion = autoRecordOnMotion, hasWheel = hasWheel,
             chargeAlertsOn = chargeAlertsOn, dropboxLinked = dropboxLinked, hasFolder = hasFolder,
         )
@@ -206,41 +159,41 @@ internal object IosAppHealth : AppWarnings(
         }
     }
 
-    private fun apply(s: IosHealthState) {
-        val raised = iosWarnings(s).toSet()
-        for (w in IosWarning.entries) {
+    private fun apply(s: HealthState) {
+        val raised = HealthRules.warnings(s, HealthPhone.IPHONE).toSet()
+        for (w in HealthWarning.entries) {
             if (w in raised) upsert(warningFor(w)) else dismiss(w.id)
         }
     }
 
-    private fun warningFor(w: IosWarning): AppWarning = when (w) {
-        IosWarning.LOCATION_SERVICES_OFF -> AppWarning(
+    private fun warningFor(w: HealthWarning): AppWarning = when (w) {
+        HealthWarning.LOCATION_SERVICES_OFF -> AppWarning(
             w.id, Res.string.warnings_location_services_title, Res.string.warnings_location_services_body,
             fix = ::openAppSettings,
         )
-        IosWarning.LOCATION_DENIED -> AppWarning(
+        HealthWarning.LOCATION_DENIED -> AppWarning(
             w.id, Res.string.warnings_perm_location_title, Res.string.warnings_perm_location_body,
             fix = ::openAppSettings,
         )
-        IosWarning.LOCATION_NOT_ALWAYS -> AppWarning(
+        HealthWarning.LOCATION_NOT_ALWAYS -> AppWarning(
             w.id, Res.string.warnings_location_always_title, Res.string.warnings_location_always_body,
             fix = ::askForAlways,
         )
-        IosWarning.BLUETOOTH_NOT_ALLOWED -> AppWarning(
+        HealthWarning.BLUETOOTH_NOT_ALLOWED -> AppWarning(
             w.id, Res.string.warnings_bluetooth_denied_title, Res.string.warnings_bluetooth_denied_body,
             fix = ::openAppSettings,
         )
         // No public way to open the Bluetooth switch: iOS's own turn-on alert
         // goes there, and Control Center is named when iOS will not show it.
-        IosWarning.BLUETOOTH_OFF -> AppWarning(
+        HealthWarning.BLUETOOTH_OFF -> AppWarning(
             w.id, Res.string.scan_bluetooth_off_title, Res.string.warnings_bluetooth_off_body,
             fix = IosBluetoothPrompt::askToTurnOn,
         )
-        IosWarning.NOTIFICATIONS_OFF -> AppWarning(
+        HealthWarning.NOTIFICATIONS_OFF -> AppWarning(
             w.id, Res.string.warnings_perm_notifications_title, Res.string.warnings_perm_notifications_alerts_body,
             fix = ::openAppSettings,
         )
-        IosWarning.NO_BACKUP -> AppWarning(
+        HealthWarning.NO_BACKUP -> AppWarning(
             w.id, Res.string.warnings_no_backup_title, Res.string.warnings_no_backup_dropbox_body,
             settingsTab = SETTINGS_TAB_BACKUPS,
         )

@@ -27,6 +27,7 @@ import kotlin.concurrent.Volatile
  */
 class TpmsRepository(
     private val pairing: TpmsPairingStore,
+    private val readings: TpmsReadingCache = TpmsReadingCache.None,
 ) : TyrePressureFeed {
 
     /** For tests, which want the rules without a settings store behind them. */
@@ -64,6 +65,7 @@ class TpmsRepository(
         if (_sensors.value.isEmpty()) pairedReading = null
         _pairedAddress.value = _sensors.value.firstOrNull()?.address
         pairing.saveAll(_sensors.value.map { it.address })
+        persist()
         // The clock is passed in like everywhere else here, so the handover
         // back to the wheel can be argued with in a test instead of depending
         // on what time it happens to be.
@@ -105,25 +107,32 @@ class TpmsRepository(
     /** Every paired cap, in the order the rider added them. */
     val sensors: StateFlow<List<SensorState>> = _sensors.asStateFlow()
 
-    init {
-        // Below _sensors on purpose: initialisers run in declaration
-        // order, so loading from up beside the constructor read a field that
-        // did not exist yet and threw the moment a store answered straight
-        // away.
-        //
-        // A sensor paired on a previous run is still the rider's sensor.
-        // Merged into whatever a scan adopted while this was still loading.
-        pairing.load { saved ->
-            // Merged, not "only if empty". The read comes back on an IO
-            // thread and a scan can adopt before it lands, and the old rule
-            // then dropped every stored cap on the floor.
-            if (saved.isNotEmpty()) {
-                val known = _sensors.value.map { it.address }.toSet()
-                _sensors.value = _sensors.value + saved.filterNot { it in known }.map { SensorState(it) }
-                _pairedAddress.value = _sensors.value.firstOrNull()?.address
+    /**
+     * Brings back each paired cap's last reading from before the app closed,
+     * while it is still young enough to have been kept in memory.
+     *
+     * A parked cap can stay quiet for minutes, so without this a fresh app
+     * showed nothing and announced nothing until the cap happened to speak.
+     * A cap that was forgotten, a reading from the future (a clock that moved
+     * back) and one older than a reading heard since launch are skipped.
+     */
+    internal fun restore(saved: List<SensorState>, nowMs: Long) {
+        synchronized(lock) {
+            val list = _sensors.value.toMutableList()
+            for (s in saved) {
+                if (s.kpa == null || s.atMs > nowMs) continue
+                if (nowMs - s.atMs >= TpmsPolicy.PAIRED_STALE_AFTER_MS) continue
+                val i = list.indexOfFirst { it.address == s.address }
+                if (i < 0 || list[i].atMs >= s.atMs) continue
+                list[i] = s.copy(state = null)
             }
+            _sensors.value = list
         }
+        recompute(nowMs)
     }
+
+    /** Hands every cap that has a reading to the cache. */
+    private fun persist() = readings.save(_sensors.value.filter { it.kpa != null })
 
     private fun mutate(address: String, block: (SensorState) -> SensorState): Unit = synchronized(lock) {
         val list = _sensors.value
@@ -134,20 +143,25 @@ class TpmsRepository(
     }
 
     fun submitPairedTemp(address: String, celsius: Float?) {
-        if (celsius != null) mutate(address) { it.copy(tempC = celsius) }
+        if (celsius == null) return
+        mutate(address) { it.copy(tempC = celsius) }
+        republishExtras()
+        persist()
     }
 
     fun submitPairedVolts(address: String, volts: Float?) {
         if (volts == null) return
         mutate(address) { it.copy(volts = volts, batteryPercent = TpmsBattery.percentOf(volts)) }
-        republishBattery()
+        republishExtras()
+        persist()
     }
 
     /** A cap that sends its battery as a percent rather than volts. */
     fun submitPairedPercent(address: String, percent: Int?) {
         if (percent == null) return
         mutate(address) { it.copy(batteryPercent = percent) }
-        republishBattery()
+        republishExtras()
+        persist()
     }
 
     fun submitPairedState(address: String, state: LyTpmsDecoder.State?) {
@@ -155,18 +169,20 @@ class TpmsRepository(
     }
 
     /**
-     * Puts the active cap's battery on the published reading.
+     * Puts the active cap's battery and temperature on the published reading.
      *
-     * The battery arrives just after the pressure in the same packet, so
-     * without this it would wait for the next pressure. Which sensor is
-     * active is not looked at again here; that stays [recompute]'s job.
+     * Both arrive just after the pressure in the same packet, so without this
+     * they would wait for the next pressure. Which sensor is active is not
+     * looked at again here; that stays [recompute]'s job.
      */
-    private fun republishBattery() {
+    private fun republishExtras() {
         val cur = _current.value ?: return
         val address = _activeAddress.value ?: return
         if (cur.source != TpmsSource.PAIRED) return
-        val pct = _sensors.value.firstOrNull { it.address == address }?.batteryPercent
-        if (pct != cur.batteryPercent) _current.value = cur.copy(batteryPercent = pct)
+        val s = _sensors.value.firstOrNull { it.address == address } ?: return
+        if (s.batteryPercent != cur.batteryPercent || s.tempC != cur.tempC) {
+            _current.value = cur.copy(batteryPercent = s.batteryPercent, tempC = s.tempC)
+        }
     }
 
     /** Convenience for the surfaces that only want a number; 0 when silent. */
@@ -188,6 +204,7 @@ class TpmsRepository(
             // one with something to say.
             if (_sensors.value.none { it.address == address }) adopt(address)
             mutate(address) { it.copy(kpa = kpa, atMs = nowMs) }
+            persist()
         }
         pairedReading = TpmsPolicy.readingOf(kpa, TpmsSource.PAIRED, nowMs) ?: pairedReading
         recompute(nowMs)
@@ -206,6 +223,7 @@ class TpmsRepository(
         // Forgetting has to outlive the app too, or a deleted sensor comes
         // back on the next launch.
         pairing.saveAll(emptyList())
+        readings.save(emptyList())
         recompute(nowMs)
     }
 
@@ -265,7 +283,7 @@ class TpmsRepository(
             active.source == TpmsSource.WHEEL -> wheelReading
             active.address == null -> pairedReading
             else -> _sensors.value.firstOrNull { it.address == active.address }
-                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent) } }
+                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent, s.tempC) } }
         }
         _current.value = picked
         _pressureKpa.value = picked?.kpa ?: 0f
@@ -273,6 +291,28 @@ class TpmsRepository(
         // having a row rather than freezing one.
         _wheelSensor.value = wheelReading?.takeIf {
             nowMs - it.atMs < TpmsPolicy.STALE_AFTER_MS
+        }
+    }
+
+    init {
+        // Last in the class on purpose: initialisers run in declaration
+        // order, and a store that answers straight away runs restore() and
+        // recompute() from here, which read every field declared above.
+        // Loading from up beside the constructor threw exactly that way.
+        //
+        // A sensor paired on a previous run is still the rider's sensor.
+        // Merged into whatever a scan adopted while this was still loading.
+        pairing.load { saved ->
+            // Merged, not "only if empty". The read comes back on an IO
+            // thread and a scan can adopt before it lands, and the old rule
+            // then dropped every stored cap on the floor.
+            if (saved.isNotEmpty()) {
+                val known = _sensors.value.map { it.address }.toSet()
+                _sensors.value = _sensors.value + saved.filterNot { it in known }.map { SensorState(it) }
+                _pairedAddress.value = _sensors.value.firstOrNull()?.address
+            }
+            // After the pairing, so a saved reading finds its cap listed.
+            readings.load { restore(it, System.currentTimeMillis()) }
         }
     }
 }

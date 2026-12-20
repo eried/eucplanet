@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat ban</string>
     <string name="metric_desc_tire_pressure">Tekanan ban dari sensor Anda sendiri atau yang diteruskan EUC.</string>
     <string name="metric_desc_tpms_battery">Baterai sensor tekanan ban, agar sel bisa diganti sebelum sensor berhenti mengirim.</string>
+    <string name="metric_chip_tire_temp">Suhu ban</string>
+    <string name="metric_chip_tire_temp_tile">Suhu ban</string>
+    <string name="metric_desc_tire_temp">Suhu dari sensor tekanan ban. Ban yang lebih dingin menunjukkan tekanan lebih rendah tanpa kehilangan udara.</string>
     <string name="metric_chip_trip_time">Waktu trip</string>
     <string name="metric_chip_trip_max_speed">Maks trip</string>
     <string name="metric_chip_avg_trip_speed">Kec. rata-rata</string>
@@ -440,9 +443,10 @@
     <string name="section_watch_device">Perangkat</string>
     <string name="watch_paired_none">Belum ada jam tangan dipasangkan</string>
     <string name="watch_paired_none_desc">Instal aplikasi pendamping EUC Planet di jam tangan Wear OS, Garmin, atau Amazfit untuk mulai menerima tampilan di sini.</string>
-    <string name="watch_paired_none_desc_ios">Instal aplikasi pendamping EUC Planet di jam tangan Apple Watch atau Amazfit untuk mulai menerima tampilan di sini.</string>
+    <string name="watch_paired_none_desc_ios">Instal aplikasi pendamping EUC Planet di jam tangan Apple Watch, Garmin atau Amazfit untuk mulai menerima tampilan di sini.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Pilih jam Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktif</string>
@@ -2760,4 +2764,21 @@
     <string name="offline_ride_start">Tetap mulai</string>
     <string name="offline_ride_never">Jangan tanya lagi</string>
     <string name="offline_remind_before_ride">Periksa peta offline sebelum berkendara</string>
+    <string name="bt_devices_title">Pengelola Bluetooth</string>
+    <string name="bt_devices_wheels">Roda</string>
+    <string name="bt_devices_others">Radar, GPS, dan kacamata</string>
+    <string name="bt_devices_add_wheel">Tambah roda</string>
+    <string name="bt_devices_connect_as">Hubungkan sebagai</string>
+    <string name="bt_devices_auto">Otomatis</string>
+    <string name="bt_devices_manual">Manual</string>
+    <string name="bt_devices_in_range">Dalam jangkauan</string>
+    <string name="bt_devices_away">Di luar jangkauan</string>
+    <string name="bt_devices_glasses">Kacamata</string>
+    <string name="bt_devices_forget_title">Lupakan perangkat ini?</string>
+    <string name="bt_devices_last_connected">Terakhir terhubung</string>
+    <string name="bt_devices_serial">Nomor seri</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Ditambahkan</string>
+    <string name="bt_devices_presses">Tekanan</string>
 </resources>

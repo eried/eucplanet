@@ -1,25 +1,34 @@
 package com.eried.eucplanet.ble
 
-/** Model-specific command mapping; transport, capabilities and UI stay unchanged. */
-internal interface VeteranControlProfile {
-    fun setLight(on: Boolean): ByteArray
-    fun setLightFollowup(on: Boolean): ByteArray?
+/** Model-specific choices for the shared Veteran command and telemetry paths. */
+internal sealed class VeteranControlProfile(
+    private val lightWrite: LightWrite = LightWrite.HIGH_BEAM_PAIR,
+    val measuresHeadlight: Boolean = false,
+    val alarmWrite: AlarmWrite = AlarmWrite.LEGACY,
+    val capabilities: WheelCapabilities = WheelCapabilities.VETERAN,
+) {
+    enum class LightWrite { HIGH_BEAM_PAIR, ASCII }
+    enum class AlarmWrite { LEGACY, BANK_2 }
+
+    fun setLight(on: Boolean): ByteArray = when (lightWrite) {
+        LightWrite.HIGH_BEAM_PAIR -> VeteranCommands.setHighBeam(on)
+        LightWrite.ASCII -> VeteranCommands.setLight(on)
+    }
+
+    fun setLightFollowup(on: Boolean): ByteArray? = when (lightWrite) {
+        LightWrite.HIGH_BEAM_PAIR -> VeteranCommands.setHighBeamCompanion(on)
+        LightWrite.ASCII -> null
+    }
 
     companion object {
         fun forModel(model: VeteranModel?): VeteranControlProfile =
-            if (model == VeteranModel.SHERMAN || model == VeteranModel.SHERMAN_MAX ||
-                model?.brandOverride == "NOSFET"
-            ) NosfetControlProfile else DefaultVeteranControlProfile
+            NosfetControlProfile.forModel(model) ?: when (model) {
+                VeteranModel.SHERMAN, VeteranModel.SHERMAN_MAX -> LegacyShermanControlProfile
+                else -> DefaultVeteranControlProfile
+            }
     }
 }
 
-internal object DefaultVeteranControlProfile : VeteranControlProfile {
-    override fun setLight(on: Boolean): ByteArray = VeteranCommands.setHighBeam(on)
-    override fun setLightFollowup(on: Boolean): ByteArray = VeteranCommands.setHighBeamCompanion(on)
-}
+private object DefaultVeteranControlProfile : VeteranControlProfile()
 
-internal object NosfetControlProfile : VeteranControlProfile {
-    // NOSFET and legacy Sherman use one ASCII light write, no companion.
-    override fun setLight(on: Boolean): ByteArray = VeteranCommands.setLight(on)
-    override fun setLightFollowup(on: Boolean): ByteArray? = null
-}
+private object LegacyShermanControlProfile : VeteranControlProfile(lightWrite = VeteranControlProfile.LightWrite.ASCII)

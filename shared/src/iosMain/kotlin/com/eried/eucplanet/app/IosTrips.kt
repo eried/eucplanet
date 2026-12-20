@@ -20,6 +20,7 @@ import com.eried.eucplanet.service.RideRecorder
 import com.eried.eucplanet.data.repository.WheelChoice
 import com.eried.eucplanet.data.repository.recoverKilledRecordings
 import com.eried.eucplanet.data.repository.KilledTripResume
+import com.eried.eucplanet.data.repository.TripLibrary
 import com.eried.eucplanet.data.repository.TripTools
 import com.eried.eucplanet.data.repository.TripWheelLog
 import com.eried.eucplanet.ui.dashboard.DashboardTrips
@@ -201,14 +202,24 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
     override suspend fun insertTrip(trip: TripRecord): Long = dao.insert(trip)
     override suspend fun updateTrip(trip: TripRecord) = dao.update(trip)
 
+    /** Delete and the edited-trip push, shared with Android's TripRepository. */
+    private val library by lazy {
+        TripLibrary(
+            dao,
+            recordingTripId = { recorder.currentTripId.value },
+            forgetPending = recorder::forgetPending,
+            settings = { IosAppGraph.settings.get() },
+            folderSync = { IosFolderSync.sync },
+            dropboxTrips = { IosDropboxSync.trips },
+            fileExists = ::fileExists,
+            deleteFile = { name -> NSFileManager.defaultManager.removeItemAtPath("$tripsDir/$name", null) },
+            scope = scope,
+            tag = TAG,
+        )
+    }
+
     override suspend fun deleteTrip(trip: TripRecord) {
-        if (recorder.currentTripId.value == trip.id) return
-        // A trip deleted in its discard grace never reaches the folder.
-        recorder.forgetPending(trip.id)
-        NSFileManager.defaultManager.removeItemAtPath("$tripsDir/${trip.fileName}", null)
-        dao.delete(trip)
-        // The trip may have been one of the copies that differed.
-        IosFolderSync.sync.recountFolderConflictsIfWarned()
+        library.delete(trip)
     }
 
     /**
@@ -255,29 +266,7 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
     override suspend fun saveTripSection(source: TripRecord, startMs: Long, endMs: Long): TripRecord? =
         tools.saveTripSection(source, startMs, endMs)
 
-    /**
-     * As TripRepository.resyncEditedTrip and SyncManager.pushEditedTripNow:
-     * the row shows backing up at once, then the trip goes to the backup
-     * folder and up to Dropbox straight away rather than at the next pass.
-     */
-    private suspend fun resyncEdited(tripId: Long) {
-        val settings = IosAppGraph.settings.get()
-        val hasFolder = settings.syncFolderUri != null
-        val hasDropbox = settings.dropboxAccessToken.isNotBlank()
-        if (!hasFolder && !hasDropbox) return
-        if (hasFolder) runCatching { dao.markPendingFolderUpload(tripId) }
-        if (hasDropbox) runCatching { dao.setDropboxStatus(tripId, 1) }
-        val trip = dao.getById(tripId) ?: return
-        scope.launch {
-            if (!fileExists(trip.fileName)) return@launch
-            val carryOn = runCatching { IosFolderSync.sync.pushEditedTrip(settings, trip) }
-                .onFailure { Log.w(TAG, "folder push of edited ${trip.fileName} failed", it) }
-                .getOrDefault(true)
-            if (!carryOn || !hasDropbox) return@launch
-            runCatching { IosDropboxSync.trips.pushEditedTrip(trip.fileName) }
-                .onFailure { Log.w(TAG, "push of edited ${trip.fileName} failed", it) }
-        }
-    }
+    private suspend fun resyncEdited(tripId: Long) = library.resyncEditedTrip(tripId)
 
     private fun fileExists(name: String) = NSFileManager.defaultManager.fileExistsAtPath("$tripsDir/$name")
 

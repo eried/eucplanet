@@ -228,6 +228,9 @@
     <string name="metric_chip_tpms_battery_tile">Rengas paristo</string>
     <string name="metric_desc_tire_pressure">Renkaan paine omasta anturistasi tai yksipyöräisen välittämänä.</string>
     <string name="metric_desc_tpms_battery">Rengaspaineanturin paristo, jotta vaihdat sen ennen kuin anturi hiljenee.</string>
+    <string name="metric_chip_tire_temp">Renkaan lämpötila</string>
+    <string name="metric_chip_tire_temp_tile">Rengas lämpö</string>
+    <string name="metric_desc_tire_temp">Lämpötila rengaspaineanturista. Kylmempi rengas näyttää pienempää painetta menettämättä ilmaa.</string>
     <string name="metric_chip_trip_time">Matka-aika</string>
     <string name="metric_chip_trip_max_speed">Matkan maksimi</string>
     <string name="metric_chip_avg_trip_speed">Keskinopeus</string>
@@ -439,9 +442,10 @@
     <string name="section_watch_device">Laitteet</string>
     <string name="watch_paired_none">Ei pariliitettyjä kelloja</string>
     <string name="watch_paired_none_desc">Asenna EUC Planetin kellosovellus Wear OS-, Garmin- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
-    <string name="watch_paired_none_desc_ios">Asenna EUC Planetin kellosovellus Apple Watch- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
+    <string name="watch_paired_none_desc_ios">Asenna EUC Planetin kellosovellus Apple Watch-, Garmin- tai Amazfit-kelloon, niin kellotaulu alkaa näkyä täällä.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Valitse Garmin-kello</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -2770,4 +2774,21 @@
     <string name="offline_ride_start">Aloita silti</string>
     <string name="offline_ride_never">Älä kysy uudelleen</string>
     <string name="offline_remind_before_ride">Tarkista offline-kartat ennen ajoa</string>
+    <string name="bt_devices_title">Bluetooth-hallinta</string>
+    <string name="bt_devices_wheels">Pyörät</string>
+    <string name="bt_devices_others">Tutka, GPS ja lasit</string>
+    <string name="bt_devices_add_wheel">Lisää pyörä</string>
+    <string name="bt_devices_connect_as">Yhdistä tyyppinä</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manuaalinen</string>
+    <string name="bt_devices_in_range">Kantaman sisällä</string>
+    <string name="bt_devices_away">Kantaman ulkopuolella</string>
+    <string name="bt_devices_glasses">Lasit</string>
+    <string name="bt_devices_forget_title">Unohdetaanko tämä laite?</string>
+    <string name="bt_devices_last_connected">Viimeksi yhdistetty</string>
+    <string name="bt_devices_serial">Sarjanumero</string>
+    <string name="bt_devices_firmware">Laiteohjelmisto</string>
+    <string name="bt_devices_protocol">Protokolla</string>
+    <string name="bt_devices_added">Lisätty</string>
+    <string name="bt_devices_presses">Painallukset</string>
 </resources>

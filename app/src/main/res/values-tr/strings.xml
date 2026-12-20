@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Lastik pil</string>
     <string name="metric_desc_tire_pressure">Kendi sensörünüzden veya tekerin ilettiği sensörden gelen lastik basıncı.</string>
     <string name="metric_desc_tpms_battery">Lastik basınç sensörünün pili, susmadan önce değiştirebilmeniz için.</string>
+    <string name="metric_chip_tire_temp">Lastik sıcaklığı</string>
+    <string name="metric_chip_tire_temp_tile">Lastik sıc.</string>
+    <string name="metric_desc_tire_temp">Lastik basınç sensörünün ölçtüğü sıcaklık. Soğuyan lastik hava kaybetmeden daha düşük basınç gösterir.</string>
     <string name="studio_metric_tire_pressure">Lastik basıncı</string>
     <string name="studio_metric_tpms_battery">Lastik sensörü pili</string>
     <string name="metric_chip_trip_time">Sürüş süresi</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">Cihazlar</string>
     <string name="watch_paired_none">Eşleştirilmiş saat yok</string>
     <string name="watch_paired_none_desc">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Wear OS, Garmin veya Amazfit saate yükleyin.</string>
-    <string name="watch_paired_none_desc_ios">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Apple Watch veya Amazfit saate yükleyin.</string>
+    <string name="watch_paired_none_desc_ios">Kadranı burada görmeye başlamak için EUC Planet yardımcı uygulamasını bir Apple Watch, Garmin veya Amazfit saate yükleyin.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin saati seç</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Canlı</string>
@@ -2963,4 +2967,21 @@
     <string name="offline_ride_start">Yine de başlat</string>
     <string name="offline_ride_never">Bir daha sorma</string>
     <string name="offline_remind_before_ride">Sürüşten önce çevrimdışı haritaları kontrol et</string>
+    <string name="bt_devices_title">Bluetooth yöneticisi</string>
+    <string name="bt_devices_wheels">Tekerlekler</string>
+    <string name="bt_devices_others">Radar, GPS ve gözlük</string>
+    <string name="bt_devices_add_wheel">Tekerlek ekle</string>
+    <string name="bt_devices_connect_as">Şu olarak bağlan</string>
+    <string name="bt_devices_auto">Otomatik</string>
+    <string name="bt_devices_manual">Manuel</string>
+    <string name="bt_devices_in_range">Menzilde</string>
+    <string name="bt_devices_away">Menzil dışında</string>
+    <string name="bt_devices_glasses">Gözlük</string>
+    <string name="bt_devices_forget_title">Bu cihaz unutulsun mu?</string>
+    <string name="bt_devices_last_connected">Son bağlantı</string>
+    <string name="bt_devices_serial">Seri numarası</string>
+    <string name="bt_devices_firmware">Donanım yazılımı</string>
+    <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Eklendi</string>
+    <string name="bt_devices_presses">Basma sayısı</string>
 </resources>

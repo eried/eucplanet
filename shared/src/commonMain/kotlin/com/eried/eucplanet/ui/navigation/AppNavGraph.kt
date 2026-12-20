@@ -66,6 +66,7 @@ sealed class Screen(val route: String) {
     }
     data object RouteBuilder : Screen("route_builder")
     data object Flic : Screen("flic")
+    data object BluetoothDevices : Screen("bluetooth_devices")
     data object TripDetail : Screen("trip_detail/{tripId}") {
         fun createRoute(tripId: Long) = "trip_detail/$tripId"
 
@@ -163,6 +164,7 @@ fun AppNavGraph(
             host.DashboardShown(viewModel)
             DashboardScreen(
                 onNavigateToScan = { navController.navigateSingle(Screen.Scan.route) },
+                onNavigateToBluetoothDevices = { navController.navigateSingle(Screen.BluetoothDevices.route) },
                 onNavigateToSettings = { tab ->
                     navController.navigateSingle(Screen.Settings.createRoute(tab))
                 },
@@ -213,7 +215,21 @@ fun AppNavGraph(
                 viewModel = host.settingsViewModel(),
                 host = host.settingsHost(),
                 initialQuery = host.settingsInitialQuery,
+                onOpenBluetoothManager = { navController.navigateSingle(Screen.BluetoothDevices.route) },
             )
+        }
+        composable(Screen.BluetoothDevices.route) {
+            val btVm = host.settingsHost().bluetoothDevicesViewModel()
+            if (btVm == null) {
+                // A phone that does not list its devices yet: back to where the rider was.
+                androidx.compose.runtime.LaunchedEffect(Unit) { navController.popSingle() }
+            } else {
+                com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesScreen(
+                    viewModel = btVm,
+                    onBack = { navController.popSingle() },
+                    onAddWheel = { navController.navigateSingle(Screen.Scan.route) },
+                )
+            }
         }
         composable(Screen.Flic.route) {
             FlicScreen(

@@ -1,5 +1,10 @@
 package com.eried.eucplanet.ui.dashboard
 
+import androidx.compose.material.icons.filled.Check
+import com.eried.eucplanet.resources.scan_title
+import com.eried.eucplanet.resources.auto_connect_on_start
+import com.eried.eucplanet.resources.disconnect
+import com.eried.eucplanet.resources.bt_devices_title
 import com.eried.eucplanet.platform.PlatformFeature
 import com.eried.eucplanet.platform.available
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -187,6 +192,8 @@ private fun formatMetricStatValue(
 @Composable
 fun DashboardScreen(
     onNavigateToScan: () -> Unit,
+    /** Holding the Bluetooth icon: the Bluetooth devices list. */
+    onNavigateToBluetoothDevices: () -> Unit,
     onNavigateToSettings: (Int?) -> Unit,
     onNavigateToRecording: () -> Unit,
     onNavigateToStudio: () -> Unit = {},
@@ -814,22 +821,78 @@ fun DashboardScreen(
                             )
                         }
                     }
-                    IconButton(
-                        onClick = {
-                            if (connectionState == ConnectionState.CONNECTED) {
-                                showDisconnectDialog = true
-                            } else {
-                                onNavigateToScan()
-                            }
-                        },
-                        modifier = Modifier.coachmarkTarget(coachmark, TutorialTarget.BLUETOOTH)
+                    // Tap: Scan, or disconnect when connected. Hold: a menu with
+                    // Connect to wheel, the last wheel or Disconnect, and the manager.
+                    var btMenu by remember { mutableStateOf(false) }
+                    val lastWheel by viewModel.lastWheelName.collectAsState()
+                    Box {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .coachmarkTarget(coachmark, TutorialTarget.BLUETOOTH)
+                            .size(48.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .combinedClickable(
+                                role = androidx.compose.ui.semantics.Role.Button,
+                                onClick = {
+                                    if (connectionState == ConnectionState.CONNECTED) {
+                                        showDisconnectDialog = true
+                                    } else {
+                                        onNavigateToScan()
+                                    }
+                                },
+                                onLongClick = { btMenu = true },
+                            )
                     ) {
                         Icon(
                             if (connectionState == ConnectionState.DISCONNECTED)
                                 Icons.AutoMirrored.Filled.BluetoothSearching
                             else Icons.Default.Bluetooth,
-                            contentDescription = stringResource(Res.string.connection)
+                            contentDescription = stringResource(Res.string.connection),
                         )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = btMenu,
+                        onDismissRequest = { btMenu = false },
+                        containerColor = MaterialTheme.appColors.menuBackground,
+                    ) {
+                        val itemColor = MaterialTheme.appColors.textPrimary
+                        val autoConnect by viewModel.autoConnect.collectAsState()
+                        // The first items repeat the tap: Disconnect while connected,
+                        // otherwise Connect to wheel and the last wheel.
+                        if (connectionState == ConnectionState.CONNECTED) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.disconnect), color = itemColor) },
+                                onClick = { btMenu = false; showDisconnectDialog = true },
+                            )
+                        } else {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.scan_title), color = itemColor) },
+                                onClick = { btMenu = false; onNavigateToScan() },
+                            )
+                            if (connectionState == ConnectionState.DISCONNECTED) {
+                                lastWheel?.let { name ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text(name, color = itemColor) },
+                                        onClick = { btMenu = false; viewModel.connectToLastDevice() },
+                                    )
+                                }
+                            }
+                        }
+                        // A check like the other menus' toggles, next to the connect it affects.
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.auto_connect_on_start), color = itemColor) },
+                            onClick = { btMenu = false; viewModel.setAutoConnect(!autoConnect) },
+                            trailingIcon = {
+                                if (autoConnect) Icon(Icons.Filled.Check, contentDescription = null, tint = itemColor)
+                            },
+                        )
+                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.bt_devices_title), color = itemColor) },
+                            onClick = { btMenu = false; onNavigateToBluetoothDevices() },
+                        )
+                    }
                     }
                     Box {
                         Box(
@@ -3274,7 +3337,7 @@ fun DashboardScreen(
                                                     "Amoenus" to "NOSFET compatibility.",
                                                     "Reimus" to "Sherman Max compatibility.",
                                                     "ZiraiMode" to "The Wear OS map: tile streaming from the phone and the watch-side drawing.",
-                                                    "Klaus" to "InMotion V6 testing: tilt-back and the bigger watch layout. TPMS research on a lab power supply.",
+                                                    "Klaus" to "InMotion V6 testing: tilt-back and the bigger watch layout. TPMS research on a lab power supply, and the ride logs behind the tire cap fix.",
                                                     "Ilya Shkolnik" to "Advice and help, and maintains DarknessBot.",
                                                     "InMotion" to "For making my awesome V14."
                                                 )

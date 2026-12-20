@@ -52,6 +52,7 @@ object SettingsJson {
         share = s.share.copy(deviceSecret = ""),
         lastDeviceAddress = null,
         lastDeviceName = null,
+        bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(),
         flic1Address = null,
         flic2Address = null,
         flic3Address = null,
@@ -96,6 +97,21 @@ object SettingsJson {
         // via [stripDeviceBindings] before writing the cross-device backup.
         put("lastDeviceAddress", s.lastDeviceAddress)
         put("lastDeviceName", s.lastDeviceName)
+        // Only written when there is one, so a stripped file leaves the key
+        // out and an import keeps this phone's own list.
+        s.bluetooth.addedMs?.let { m ->
+            put("btAddedMs", JSONObject().apply { m.forEach { (a, t) -> put(a, t) } })
+        }
+        if (s.bluetooth.knownWheels.isNotEmpty()) put("knownWheels", JSONArray().apply {
+            s.bluetooth.knownWheels.forEach { w ->
+                put(JSONObject().apply {
+                    put("address", w.address)
+                    w.name?.let { put("name", it) }
+                    w.protocol?.let { put("protocol", it) }
+                    put("lastConnectedMs", w.lastConnectedMs)
+                })
+            }
+        })
         put("flic1Address", s.flic1Address)
         put("flic2Address", s.flic2Address)
         put("flic3Address", s.flic3Address)
@@ -486,6 +502,24 @@ object SettingsJson {
     fun fromJson(j: JSONObject, base: AppSettings = AppSettings()): AppSettings = base.copy(
         lastDeviceAddress = j.optStringOrNull("lastDeviceAddress", base.lastDeviceAddress),
         lastDeviceName = j.optStringOrNull("lastDeviceName", base.lastDeviceName),
+        bluetooth = com.eried.eucplanet.data.model.BluetoothDevicesSettings(
+        knownWheels = j.optJSONArray("knownWheels")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val address = o.optString("address", "")
+                if (address.isBlank()) return@mapNotNull null
+                com.eried.eucplanet.data.model.KnownWheel(
+                    address = address,
+                    name = o.optStringOrNull("name"),
+                    protocol = o.optStringOrNull("protocol"),
+                    lastConnectedMs = o.optLong("lastConnectedMs", 0L),
+                )
+            }
+        } ?: base.bluetooth.knownWheels,
+        addedMs = j.optJSONObject("btAddedMs")?.let { o ->
+            o.keys().asSequence().associateWith { k -> o.optLong(k, 0L) }
+        } ?: base.bluetooth.addedMs,
+        ),
         flic1Address = j.optStringOrNull("flic1Address", base.flic1Address),
         flic2Address = j.optStringOrNull("flic2Address", base.flic2Address),
         flic3Address = j.optStringOrNull("flic3Address", base.flic3Address),
@@ -809,39 +843,44 @@ object SettingsJson {
         gaugeRedThresholdPct = j.optInt("gaugeRedThresholdPct", base.gaugeRedThresholdPct),
         hapticFeedback = j.optBoolean("hapticFeedback", base.hapticFeedback),
         currentDisplayMode = j.optString("currentDisplayMode", base.currentDisplayMode),
-        watchKeepScreenOn = j.optBoolean("watchKeepScreenOn", base.watchKeepScreenOn),
-        watchAutoStart = j.optBoolean("watchAutoStart", base.watchAutoStart),
-        watchShowWheelBattery = j.optBoolean("watchShowWheelBattery", base.watchShowWheelBattery),
-        watchShowPhoneBattery = j.optBoolean("watchShowPhoneBattery", base.watchShowPhoneBattery),
-        watchShowWatchBattery = j.optBoolean("watchShowWatchBattery", base.watchShowWatchBattery),
-        watchPwmDisplay = j.optString("watchPwmDisplay", base.watchPwmDisplay),
-        watchShowSpeedUnit = j.optBoolean("watchShowSpeedUnit", base.watchShowSpeedUnit),
-        watchShowClock = j.optBoolean("watchShowClock", base.watchShowClock),
-        watchEnableGpsSpeed = j.optBoolean("watchEnableGpsSpeed", base.watchEnableGpsSpeed),
-        watchStem1Click = j.optString("watchStem1Click", base.watchStem1Click),
-        watchStem1Hold = j.optString("watchStem1Hold", base.watchStem1Hold),
-        watchStem2Click = j.optString("watchStem2Click", base.watchStem2Click),
-        watchStem3Click = j.optString("watchStem3Click", base.watchStem3Click),
-        watchStem2Hold = j.optString("watchStem2Hold", base.watchStem2Hold),
-        watchScreen1Click = j.optString("watchScreen1Click", base.watchScreen1Click),
-        watchScreen1Hold = j.optString("watchScreen1Hold", base.watchScreen1Hold),
-        watchScreen2Click = j.optString("watchScreen2Click", base.watchScreen2Click),
-        watchScreen2Hold = j.optString("watchScreen2Hold", base.watchScreen2Hold),
-        watchHapticOnAction = j.optBoolean("watchHapticOnAction", base.watchHapticOnAction),
-        watchUpdateRate = when {
-            j.has("watchUpdateRate") -> j.optString("watchUpdateRate", base.watchUpdateRate)
-            // Migrate the legacy boolean: ON was the 150 ms fast poll, OFF the
-            // 250 ms default. CONSERVATIVE (750 ms) is opt-in only.
-            j.has("fasterRefresh") -> if (j.optBoolean("fasterRefresh", false)) "FAST" else "NORMAL"
-            else -> base.watchUpdateRate
-        },
+        // Flat watch* keys, read into the nested group so stored settings and
+        // older backups load unchanged.
+        watch = base.watch.copy(
+            keepScreenOn = j.optBoolean("watchKeepScreenOn", base.watchKeepScreenOn),
+            autoStart = j.optBoolean("watchAutoStart", base.watchAutoStart),
+            closeOnExit = j.optBoolean("watchCloseOnExit", base.watchCloseOnExit),
+            showWheelBattery = j.optBoolean("watchShowWheelBattery", base.watchShowWheelBattery),
+            showPhoneBattery = j.optBoolean("watchShowPhoneBattery", base.watchShowPhoneBattery),
+            showWatchBattery = j.optBoolean("watchShowWatchBattery", base.watchShowWatchBattery),
+            pwmDisplay = j.optString("watchPwmDisplay", base.watchPwmDisplay),
+            showSpeedUnit = j.optBoolean("watchShowSpeedUnit", base.watchShowSpeedUnit),
+            showClock = j.optBoolean("watchShowClock", base.watchShowClock),
+            enableGpsSpeed = j.optBoolean("watchEnableGpsSpeed", base.watchEnableGpsSpeed),
+            prioritizePwm = j.optBoolean("watchPrioritizePwm", base.watchPrioritizePwm),
+            dialRotationDeg = j.optInt("watchDialRotationDeg", base.watchDialRotationDeg),
+            stem1Click = j.optString("watchStem1Click", base.watchStem1Click),
+            stem1Hold = j.optString("watchStem1Hold", base.watchStem1Hold),
+            stem2Click = j.optString("watchStem2Click", base.watchStem2Click),
+            stem3Click = j.optString("watchStem3Click", base.watchStem3Click),
+            stem2Hold = j.optString("watchStem2Hold", base.watchStem2Hold),
+            screen1Click = j.optString("watchScreen1Click", base.watchScreen1Click),
+            screen1Hold = j.optString("watchScreen1Hold", base.watchScreen1Hold),
+            screen2Click = j.optString("watchScreen2Click", base.watchScreen2Click),
+            screen2Hold = j.optString("watchScreen2Hold", base.watchScreen2Hold),
+            hapticOnAction = j.optBoolean("watchHapticOnAction", base.watchHapticOnAction),
+            updateRate = when {
+                j.has("watchUpdateRate") -> j.optString("watchUpdateRate", base.watchUpdateRate)
+                // Migrate the legacy boolean: ON was the 150 ms fast poll, OFF the
+                // 250 ms default. CONSERVATIVE (750 ms) is opt-in only.
+                j.has("fasterRefresh") -> if (j.optBoolean("fasterRefresh", false)) "FAST" else "NORMAL"
+                else -> base.watchUpdateRate
+            },
+            showNavigation = j.optBoolean("watchShowNavigation", base.watchShowNavigation),
+        ),
         // Advanced knobs, fold each spec's flat key over the defaults (registry-driven).
         advanced = com.eried.eucplanet.data.model.ADVANCED_SPECS.fold(base.advanced) { a, sp ->
             sp.set(a, j.optInt(sp.id, sp.get(a)))
         }.let { a -> if (j.has(REROUTE_RETUNED_KEY)) a else retuneReroute(a) },
-        watchCloseOnExit = j.optBoolean("watchCloseOnExit", base.watchCloseOnExit),
-        watchPrioritizePwm = j.optBoolean("watchPrioritizePwm", base.watchPrioritizePwm),
-        watchDialRotationDeg = j.optInt("watchDialRotationDeg", base.watchDialRotationDeg),
         backButtonAction = j.optString("backButtonAction", base.backButtonAction),
         // Flat engine* keys, read into the nested group so older backups load.
         engineSound = base.engineSound.copy(
@@ -891,7 +930,6 @@ object SettingsJson {
         navAvoidTolls = j.optBoolean("navAvoidTolls", base.navAvoidTolls),
         navAvoidFerries = j.optBoolean("navAvoidFerries", base.navAvoidFerries),
         navAvoidUnpaved = j.optBoolean("navAvoidUnpaved", base.navAvoidUnpaved),
-        watchShowNavigation = j.optBoolean("watchShowNavigation", base.watchShowNavigation),
         watchMap = j.optJSONObject("watchMap")?.let { w ->
             base.watchMap.copy(
                 enabled = w.optBoolean("enabled", base.watchMap.enabled),
@@ -1035,6 +1073,7 @@ object SettingsJson {
             ),
             lastDeviceAddress = current.lastDeviceAddress,
             lastDeviceName = current.lastDeviceName,
+            bluetooth = current.bluetooth,
             flic1Address = current.flic1Address,
             flic2Address = current.flic2Address,
             flic3Address = current.flic3Address,

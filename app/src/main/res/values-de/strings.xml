@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Reifen-Akku</string>
     <string name="metric_desc_tire_pressure">Reifendruck von deinem eigenen Sensor oder einem, den das Wheel weitergibt.</string>
     <string name="metric_desc_tpms_battery">Batterie deines Reifendrucksensors, damit du die Zelle wechselst, bevor er verstummt.</string>
+    <string name="metric_chip_tire_temp">Reifentemperatur</string>
+    <string name="metric_chip_tire_temp_tile">Reifentemp.</string>
+    <string name="metric_desc_tire_temp">Temperatur deines Reifendrucksensors. Ein kälterer Reifen zeigt weniger Druck, ohne Luft zu verlieren.</string>
     <string name="studio_metric_tire_pressure">Reifendruck</string>
     <string name="studio_metric_tpms_battery">Reifensensor-Akku</string>
     <string name="metric_chip_trip_time">Fahrtzeit</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">Geräte</string>
     <string name="watch_paired_none">Keine Uhren gekoppelt</string>
     <string name="watch_paired_none_desc">Installiere die Begleit-App von EUC Planet auf einer Wear OS-, Garmin- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
-    <string name="watch_paired_none_desc_ios">Installiere die Begleit-App von EUC Planet auf einer Apple Watch- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
+    <string name="watch_paired_none_desc_ios">Installiere die Begleit-App von EUC Planet auf einer Apple Watch-, Garmin- oder Amazfit-Uhr, um das Zifferblatt hier zu empfangen.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin-Uhr wählen</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -2986,4 +2990,21 @@
     <string name="offline_ride_start">Trotzdem starten</string>
     <string name="offline_ride_never">Nicht mehr fragen</string>
     <string name="offline_remind_before_ride">Offline-Karten vor einer Fahrt prüfen</string>
+    <string name="bt_devices_title">Bluetooth-Verwaltung</string>
+    <string name="bt_devices_wheels">Räder</string>
+    <string name="bt_devices_others">Radar, GPS und Brille</string>
+    <string name="bt_devices_add_wheel">Rad hinzufügen</string>
+    <string name="bt_devices_connect_as">Verbinden als</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manuell</string>
+    <string name="bt_devices_in_range">In Reichweite</string>
+    <string name="bt_devices_away">Außer Reichweite</string>
+    <string name="bt_devices_glasses">Brille</string>
+    <string name="bt_devices_forget_title">Dieses Gerät vergessen?</string>
+    <string name="bt_devices_last_connected">Zuletzt verbunden</string>
+    <string name="bt_devices_serial">Seriennummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Hinzugefügt</string>
+    <string name="bt_devices_presses">Tastendrücke</string>
 </resources>

@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">แบตยาง</string>
     <string name="metric_desc_tire_pressure">ความดันยางจากเซนเซอร์ของคุณเองหรือจากที่ล้อส่งต่อมา</string>
     <string name="metric_desc_tpms_battery">แบตเตอรี่ของเซ็นเซอร์ลมยาง เปลี่ยนได้ก่อนที่มันจะหยุดส่ง</string>
+    <string name="metric_chip_tire_temp">อุณหภูมิยาง</string>
+    <string name="metric_chip_tire_temp_tile">อุณหภูมิยาง</string>
+    <string name="metric_desc_tire_temp">อุณหภูมิจากเซนเซอร์วัดลมยาง ยางที่เย็นลงจะแสดงความดันต่ำลงโดยไม่ได้สูญเสียลม</string>
     <string name="metric_chip_trip_time">เวลาทริป</string>
     <string name="metric_chip_trip_max_speed">สูงสุดในทริป</string>
     <string name="metric_chip_avg_trip_speed">ความเร็วเฉลี่ย</string>
@@ -440,9 +443,10 @@
     <string name="section_watch_device">อุปกรณ์</string>
     <string name="watch_paired_none">ยังไม่ได้จับคู่นาฬิกา</string>
     <string name="watch_paired_none_desc">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Wear OS, Garmin หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
-    <string name="watch_paired_none_desc_ios">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Apple Watch หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
+    <string name="watch_paired_none_desc_ios">ติดตั้งแอปคู่หู EUC Planet บนนาฬิกา Apple Watch, Garmin หรือ Amazfit เพื่อเริ่มรับหน้าปัดที่นี่</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">เลือกนาฬิกา Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ใช้งานอยู่</string>
@@ -2760,4 +2764,21 @@
     <string name="offline_ride_start">เริ่มเลย</string>
     <string name="offline_ride_never">ไม่ต้องถามอีก</string>
     <string name="offline_remind_before_ride">ตรวจแผนที่ออฟไลน์ก่อนขี่</string>
+    <string name="bt_devices_title">ตัวจัดการบลูทูธ</string>
+    <string name="bt_devices_wheels">ล้อ</string>
+    <string name="bt_devices_others">เรดาร์ GPS และแว่น</string>
+    <string name="bt_devices_add_wheel">เพิ่มล้อ</string>
+    <string name="bt_devices_connect_as">เชื่อมต่อเป็น</string>
+    <string name="bt_devices_auto">อัตโนมัติ</string>
+    <string name="bt_devices_manual">กำหนดเอง</string>
+    <string name="bt_devices_in_range">อยู่ในระยะ</string>
+    <string name="bt_devices_away">อยู่นอกระยะ</string>
+    <string name="bt_devices_glasses">แว่น</string>
+    <string name="bt_devices_forget_title">ลืมอุปกรณ์นี้ไหม</string>
+    <string name="bt_devices_last_connected">เชื่อมต่อล่าสุด</string>
+    <string name="bt_devices_serial">หมายเลขซีเรียล</string>
+    <string name="bt_devices_firmware">เฟิร์มแวร์</string>
+    <string name="bt_devices_protocol">โปรโตคอล</string>
+    <string name="bt_devices_added">เพิ่มเมื่อ</string>
+    <string name="bt_devices_presses">จำนวนครั้งที่กด</string>
 </resources>

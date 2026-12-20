@@ -52,7 +52,7 @@ class PechamTpmsDecoderTest {
         assertEquals(2.7f, PechamTpmsDecoder.batteryVolts(rearLeft)!!, absoluteTolerance = 0.001f)
     }
 
-    @Test fun `a flat tyre reads zero, not nothing`() {
+    @Test fun `a flat tyre reads zero not nothing`() {
         assertEquals(0f, PechamTpmsDecoder.pressureKpa(flat)!!, absoluteTolerance = 1f)
         assertEquals(20f, PechamTpmsDecoder.temperatureC(flat))
     }
@@ -67,7 +67,7 @@ class PechamTpmsDecoderTest {
         assertTrue(PechamTpmsDecoder.isSensor(advert("0303A5270308425208FF101B0F026AB017", uuids = listOf("27A5"))))
     }
 
-    @Test fun `the name, the service and the length are all needed`() {
+    @Test fun `the name the service and the length are all needed`() {
         val r = "0303A5270308425208FF101B0F026AB017"
         assertTrue(PechamTpmsDecoder.isSensor(advert(r)))
         assertFalse(PechamTpmsDecoder.isSensor(advert(r, name = null)))

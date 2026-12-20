@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Бат. шины</string>
     <string name="metric_desc_tire_pressure">Давление в шине: с вашего датчика или то, что передаёт само моноколесо.</string>
     <string name="metric_desc_tpms_battery">Батарея датчика давления в шине, чтобы заменить элемент, пока он не замолчал.</string>
+    <string name="metric_chip_tire_temp">Температура шины</string>
+    <string name="metric_chip_tire_temp_tile">Темп. шины</string>
+    <string name="metric_desc_tire_temp">Температура с датчика давления в шине. Остывшая шина показывает меньшее давление, не теряя воздуха.</string>
     <string name="studio_metric_tire_pressure">Давление в шине</string>
     <string name="studio_metric_tpms_battery">Батарея датчика шины</string>
     <string name="metric_chip_trip_time">Время поездки</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">Устройства</string>
     <string name="watch_paired_none">Нет сопряжённых часов</string>
     <string name="watch_paired_none_desc">Установите приложение-компаньон EUC Planet на часы Wear OS, Garmin или Amazfit, чтобы получать циферблат здесь.</string>
-    <string name="watch_paired_none_desc_ios">Установите приложение-компаньон EUC Planet на часы Apple Watch или Amazfit, чтобы получать циферблат здесь.</string>
+    <string name="watch_paired_none_desc_ios">Установите приложение-компаньон EUC Planet на часы Apple Watch, Garmin или Amazfit, чтобы получать циферблат здесь.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Выбрать часы Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Активно</string>
@@ -2974,4 +2978,21 @@
     <string name="offline_ride_start">Всё равно начать</string>
     <string name="offline_ride_never">Больше не спрашивать</string>
     <string name="offline_remind_before_ride">Проверять офлайн-карты перед поездкой</string>
+    <string name="bt_devices_title">Менеджер Bluetooth</string>
+    <string name="bt_devices_wheels">Колёса</string>
+    <string name="bt_devices_others">Радар, GPS и очки</string>
+    <string name="bt_devices_add_wheel">Добавить колесо</string>
+    <string name="bt_devices_connect_as">Подключить как</string>
+    <string name="bt_devices_auto">Авто</string>
+    <string name="bt_devices_manual">Вручную</string>
+    <string name="bt_devices_in_range">В зоне</string>
+    <string name="bt_devices_away">Вне зоны</string>
+    <string name="bt_devices_glasses">Очки</string>
+    <string name="bt_devices_forget_title">Забыть это устройство?</string>
+    <string name="bt_devices_last_connected">Последнее подключение</string>
+    <string name="bt_devices_serial">Серийный номер</string>
+    <string name="bt_devices_firmware">Прошивка</string>
+    <string name="bt_devices_protocol">Протокол</string>
+    <string name="bt_devices_added">Добавлено</string>
+    <string name="bt_devices_presses">Нажатия</string>
 </resources>

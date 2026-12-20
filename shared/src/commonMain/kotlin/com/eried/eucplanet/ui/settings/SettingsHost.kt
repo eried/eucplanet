@@ -91,6 +91,10 @@ interface SettingsHost {
     @Composable
     fun flicViewModel(): FlicViewModel
 
+    /** Bluetooth devices in Advanced; null on a phone that does not list them yet. */
+    @Composable
+    fun bluetoothDevicesViewModel(): com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel? = null
+
     /**
      * The Navigation and weather section. A phone without the navigator still
      * draws the shared weather block ([WeatherSettingsContent]).
@@ -239,6 +243,10 @@ val SettingsHost.absentRows: Set<SettingsRow>
 
 /** A permission the rider grants outside the app. */
 class PermissionGate(val granted: Boolean, val request: () -> Unit)
+
+/** Opens Scan from inside Settings (Bluetooth devices, Add wheel). */
+/** Opens the Bluetooth manager from Advanced. */
+val LocalOpenBluetoothManager = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** The host of the SettingsScreen being drawn, for the sections deep inside it. */
 val LocalSettingsHost = staticCompositionLocalOf<SettingsHost> {

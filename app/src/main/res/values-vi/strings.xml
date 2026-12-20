@@ -229,6 +229,9 @@
     <string name="metric_chip_tpms_battery_tile">Pin lốp</string>
     <string name="metric_desc_tire_pressure">Áp suất lốp từ cảm biến riêng của bạn hoặc do xe chuyển tiếp.</string>
     <string name="metric_desc_tpms_battery">Pin của cảm biến áp suất lốp, để thay trước khi nó ngừng gửi.</string>
+    <string name="metric_chip_tire_temp">Nhiệt độ lốp</string>
+    <string name="metric_chip_tire_temp_tile">Nhiệt lốp</string>
+    <string name="metric_desc_tire_temp">Nhiệt độ từ cảm biến áp suất lốp. Lốp lạnh hơn sẽ hiện áp suất thấp hơn dù không mất hơi.</string>
     <string name="metric_chip_trip_time">Thời gian chuyến</string>
     <string name="metric_chip_trip_max_speed">Tối đa chuyến</string>
     <string name="metric_chip_avg_trip_speed">Tốc độ TB</string>
@@ -440,9 +443,10 @@
     <string name="section_watch_device">Thiết bị</string>
     <string name="watch_paired_none">Chưa ghép nối đồng hồ</string>
     <string name="watch_paired_none_desc">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Wear OS, Garmin hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
-    <string name="watch_paired_none_desc_ios">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Apple Watch hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
+    <string name="watch_paired_none_desc_ios">Cài ứng dụng đồng hành EUC Planet trên đồng hồ Apple Watch, Garmin hoặc Amazfit để bắt đầu nhận mặt đồng hồ tại đây.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Chọn đồng hồ Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Trực tiếp</string>
@@ -2760,4 +2764,21 @@
     <string name="offline_ride_start">Vẫn bắt đầu</string>
     <string name="offline_ride_never">Không hỏi lại</string>
     <string name="offline_remind_before_ride">Kiểm tra bản đồ ngoại tuyến trước khi đi</string>
+    <string name="bt_devices_title">Trình quản lý Bluetooth</string>
+    <string name="bt_devices_wheels">Xe</string>
+    <string name="bt_devices_others">Radar, GPS và kính</string>
+    <string name="bt_devices_add_wheel">Thêm xe</string>
+    <string name="bt_devices_connect_as">Kết nối dạng</string>
+    <string name="bt_devices_auto">Tự động</string>
+    <string name="bt_devices_manual">Thủ công</string>
+    <string name="bt_devices_in_range">Trong tầm</string>
+    <string name="bt_devices_away">Ngoài tầm</string>
+    <string name="bt_devices_glasses">Kính</string>
+    <string name="bt_devices_forget_title">Quên thiết bị này?</string>
+    <string name="bt_devices_last_connected">Kết nối lần cuối</string>
+    <string name="bt_devices_serial">Số sê-ri</string>
+    <string name="bt_devices_firmware">Phần mềm</string>
+    <string name="bt_devices_protocol">Giao thức</string>
+    <string name="bt_devices_added">Đã thêm</string>
+    <string name="bt_devices_presses">Số lần nhấn</string>
 </resources>

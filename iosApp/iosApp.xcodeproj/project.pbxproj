@@ -22,6 +22,8 @@
 		ED0000000000000000000039 /* EucPlanetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000034 /* EucPlanetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED0000000000000000000051 /* FlicBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000050 /* FlicBridge.swift */; };
 		ED0000000000000000000054 /* flic2lib in Frameworks */ = {isa = PBXBuildFile; productRef = ED0000000000000000000053 /* flic2lib */; };
+		ED0000000000000000000D01 /* GarminBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000D02 /* GarminBridge.swift */; };
+		ED0000000000000000000D03 /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = ED0000000000000000000D04 /* ConnectIQ */; };
 		ED0000000000000000000056 /* LocationBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000055 /* LocationBridge.swift */; };
 		ED0000000000000000000090 /* QrScannerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000091 /* QrScannerBridge.swift */; };
 		ED00000000000000000000C1 /* RideActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C0 /* RideActionIntent.swift */; };
@@ -138,6 +140,7 @@
 		ED0000000000000000000033 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		ED0000000000000000000034 /* EucPlanetWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EucPlanetWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED0000000000000000000050 /* FlicBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlicBridge.swift; sourceTree = "<group>"; };
+		ED0000000000000000000D02 /* GarminBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminBridge.swift; sourceTree = "<group>"; };
 		ED0000000000000000000055 /* LocationBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationBridge.swift; sourceTree = "<group>"; };
 		ED0000000000000000000091 /* QrScannerBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrScannerBridge.swift; sourceTree = "<group>"; };
 		ED00000000000000000000C0 /* RideActionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideActionIntent.swift; sourceTree = "<group>"; };
@@ -223,6 +226,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ED0000000000000000000054 /* flic2lib in Frameworks */,
+				ED0000000000000000000D03 /* ConnectIQ in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +260,7 @@
 				ED0000000000000000000005 /* AppDelegate.swift */,
 				ED00000000000000005CE0A1 /* SceneDelegate.swift */,
 				ED0000000000000000000050 /* FlicBridge.swift */,
+				ED0000000000000000000D02 /* GarminBridge.swift */,
 				ED0000000000000000000055 /* LocationBridge.swift */,
 				ED0000000000000000000091 /* QrScannerBridge.swift */,
 				ED0000000000000000000701 /* PipBridge.swift */,
@@ -348,6 +353,7 @@
 			name = EucPlanet;
 			packageProductDependencies = (
 				ED0000000000000000000053 /* flic2lib */,
+				ED0000000000000000000D04 /* ConnectIQ */,
 			);
 			productName = EucPlanet;
 			productReference = ED0000000000000000000007 /* EucPlanet.app */;
@@ -468,6 +474,7 @@
 			mainGroup = ED0000000000000000000002;
 			packageReferences = (
 				ED0000000000000000000052 /* XCRemoteSwiftPackageReference "flic2lib-ios" */,
+				ED0000000000000000000D05 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */,
 			);
 			productRefGroup = ED0000000000000000000003 /* Products */;
 			projectDirPath = "";
@@ -628,6 +635,7 @@
 				ED0000000000000000000006 /* AppDelegate.swift in Sources */,
 				ED00000000000000005CE0A0 /* SceneDelegate.swift in Sources */,
 				ED0000000000000000000051 /* FlicBridge.swift in Sources */,
+				ED0000000000000000000D01 /* GarminBridge.swift in Sources */,
 				ED0000000000000000000056 /* LocationBridge.swift in Sources */,
 				ED0000000000000000000090 /* QrScannerBridge.swift in Sources */,
 				ED0000000000000000000700 /* PipBridge.swift in Sources */,
@@ -865,6 +873,7 @@
 				MARKETING_VERSION = 0.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-ObjC",
 					"-framework",
 					Shared,
 				);
@@ -896,6 +905,7 @@
 				MARKETING_VERSION = 0.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-ObjC",
 					"-framework",
 					Shared,
 				);
@@ -1109,6 +1119,14 @@
 				version = 1.7.0;
 			};
 		};
+		ED0000000000000000000D05 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/garmin/connectiq-companion-app-sdk-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 1.8.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1116,6 +1134,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ED0000000000000000000052 /* XCRemoteSwiftPackageReference "flic2lib-ios" */;
 			productName = flic2lib;
+		};
+		ED0000000000000000000D04 /* ConnectIQ */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED0000000000000000000D05 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */;
+			productName = ConnectIQ;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

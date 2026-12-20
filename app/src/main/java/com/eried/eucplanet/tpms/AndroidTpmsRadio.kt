@@ -11,7 +11,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.ParcelUuid
 import androidx.core.content.ContextCompat
+import com.eried.eucplanet.diagnostics.DiagnosticsLogger
 
 /**
  * The Android side of [TpmsRadio]: the BLE scanner the tyre monitor listens
@@ -50,21 +52,28 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
                 // Low latency while hunting, because these broadcast in short
                 // bursts and a slower mode misses most of them.
                 //
-                // Balanced once the sensor is known, not low power. Low power
-                // listens about a tenth of the time, and a cap that speaks for
-                // a few seconds when the pressure moves and then says nothing
-                // for an hour is exactly the signal that slips through a duty
-                // cycle like that. The vendor's own app runs low latency the
-                // whole time; balanced is the middle that still catches a
-                // burst without holding the radio open all day.
+                // Balanced for a paired cap with no wheel connected, not low
+                // power, which listens about a tenth of the time. Balanced
+                // listens a quarter of it and still misses most of a cap's
+                // bursts, each about a tenth of a second long, so the scanner
+                // asks for low latency while a wheel is connected. The
+                // vendor's own app runs low latency the whole time; balanced
+                // is what does not hold the radio open all day.
                 if (lowPower) ScanSettings.SCAN_MODE_BALANCED
                 else ScanSettings.SCAN_MODE_LOW_LATENCY
             )
             .build()
         // An address the builder refuses drops the filter, so the scan hears
         // everything rather than nothing.
+        //
+        // Each cap's family ids ride along with its address. The address
+        // filter means a public address, Wicarlink caps use a random one, and
+        // the chip can then drop every packet; the content filter does not
+        // care which kind of address sent it.
         val filters = addresses?.let { list ->
-            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } }.getOrNull()
+            runCatching { list.map { ScanFilter.Builder().setDeviceAddress(it).build() } + familyFilters() }
+                .onFailure { DiagnosticsLogger.note("TPMS filter refused (${it.message}), listening to everything") }
+                .getOrNull()
         }
         synchronized(callbacks) { callbacks[listener] = cb }
         try {
@@ -74,6 +83,15 @@ class AndroidTpmsRadio(private val context: Context) : TpmsRadio {
             throw e
         }
     }
+
+    /** One filter per cap family: its manufacturer id, any payload, or its service. */
+    private fun familyFilters(): List<ScanFilter> =
+        TpmsFamilies.companyIds.map { ScanFilter.Builder().setManufacturerData(it, ByteArray(0)).build() } +
+            TpmsFamilies.serviceUuids16.map {
+                ScanFilter.Builder()
+                    .setServiceUuid(ParcelUuid.fromString("0000$it-0000-1000-8000-00805f9b34fb"))
+                    .build()
+            }
 
     @SuppressLint("MissingPermission")
     override fun stopScan(listener: TpmsRadio.Listener) {

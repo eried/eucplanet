@@ -1547,6 +1547,9 @@
     <string name="metric_chip_tpms_battery_tile">胎压电量</string>
     <string name="metric_desc_tire_pressure">胎压数据，来自你自己的传感器或由独轮车转发。</string>
     <string name="metric_desc_tpms_battery">胎压传感器的电量，在它停止发送前更换电池。</string>
+    <string name="metric_chip_tire_temp">胎温</string>
+    <string name="metric_chip_tire_temp_tile">胎温</string>
+    <string name="metric_desc_tire_temp">胎压传感器测得的温度。轮胎变冷时，即使没有漏气，胎压也会显示较低。</string>
     <string name="studio_metric_tire_pressure">胎压</string>
     <string name="studio_metric_tpms_battery">胎压传感器电量</string>
     <string name="metric_chip_bt_rssi">蓝牙信号</string>
@@ -1696,9 +1699,10 @@
     <string name="section_watch_device">设备</string>
     <string name="watch_paired_none">未配对手表</string>
     <string name="watch_paired_none_desc">在 Wear OS、Garmin 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
-    <string name="watch_paired_none_desc_ios">在 Apple Watch 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
+    <string name="watch_paired_none_desc_ios">在 Apple Watch、Garmin 或 Amazfit 手表上安装 EUC Planet 配套应用，即可在此接收表盘。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">选择 Garmin 手表</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">实时</string>
@@ -2828,4 +2832,21 @@
     <string name="offline_ride_start">直接开始</string>
     <string name="offline_ride_never">不再询问</string>
     <string name="offline_remind_before_ride">骑行前检查离线地图</string>
+    <string name="bt_devices_title">蓝牙管理器</string>
+    <string name="bt_devices_wheels">独轮车</string>
+    <string name="bt_devices_others">雷达、GPS 和眼镜</string>
+    <string name="bt_devices_add_wheel">添加独轮车</string>
+    <string name="bt_devices_connect_as">连接方式</string>
+    <string name="bt_devices_auto">自动</string>
+    <string name="bt_devices_manual">手动</string>
+    <string name="bt_devices_in_range">在范围内</string>
+    <string name="bt_devices_away">不在范围内</string>
+    <string name="bt_devices_glasses">眼镜</string>
+    <string name="bt_devices_forget_title">要移除此设备吗？</string>
+    <string name="bt_devices_last_connected">上次连接</string>
+    <string name="bt_devices_serial">序列号</string>
+    <string name="bt_devices_firmware">固件</string>
+    <string name="bt_devices_protocol">协议</string>
+    <string name="bt_devices_added">添加时间</string>
+    <string name="bt_devices_presses">按压次数</string>
 </resources>

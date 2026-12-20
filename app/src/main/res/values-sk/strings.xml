@@ -249,6 +249,9 @@
     <string name="metric_chip_tpms_battery_tile">Bat pneu</string>
     <string name="metric_desc_tire_pressure">Tlak v pneumatike z vášho senzora alebo z toho, ktorý posiela koleso.</string>
     <string name="metric_desc_tpms_battery">Batéria snímača tlaku v pneumatike, aby ste článok vymenili skôr, než stíchne.</string>
+    <string name="metric_chip_tire_temp">Teplota pneumatiky</string>
+    <string name="metric_chip_tire_temp_tile">Tepl. pneu</string>
+    <string name="metric_desc_tire_temp">Teplota zo snímača tlaku v pneumatike. Chladnejšia pneumatika ukazuje nižší tlak bez straty vzduchu.</string>
     <string name="metric_chip_trip_time">Čas jazdy</string>
     <string name="metric_chip_trip_max_speed">Max jazdy</string>
     <string name="metric_chip_avg_trip_speed">Priem. rýchlosť</string>
@@ -466,9 +469,10 @@
     <string name="section_watch_device">Zariadenia</string>
     <string name="watch_paired_none">Žiadne spárované hodinky</string>
     <string name="watch_paired_none_desc">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Wear OS, Garmin alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
-    <string name="watch_paired_none_desc_ios">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Apple Watch alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
+    <string name="watch_paired_none_desc_ios">Nainštalujte sprievodnú aplikáciu EUC Planet do hodiniek Apple Watch, Garmin alebo Amazfit a ciferník sa začne zobrazovať tu.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Vybrať hodinky Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Aktívne</string>
@@ -2936,4 +2940,21 @@
     <string name="offline_ride_start">Aj tak spustiť</string>
     <string name="offline_ride_never">Už sa nepýtať</string>
     <string name="offline_remind_before_ride">Skontrolovať offline mapy pred jazdou</string>
+    <string name="bt_devices_title">Správca Bluetooth</string>
+    <string name="bt_devices_wheels">Kolesá</string>
+    <string name="bt_devices_others">Radar, GPS a okuliare</string>
+    <string name="bt_devices_add_wheel">Pridať koleso</string>
+    <string name="bt_devices_connect_as">Pripojiť ako</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Ručne</string>
+    <string name="bt_devices_in_range">V dosahu</string>
+    <string name="bt_devices_away">Mimo dosahu</string>
+    <string name="bt_devices_glasses">Okuliare</string>
+    <string name="bt_devices_forget_title">Zabudnúť toto zariadenie?</string>
+    <string name="bt_devices_last_connected">Naposledy pripojené</string>
+    <string name="bt_devices_serial">Sériové číslo</string>
+    <string name="bt_devices_firmware">Firmvér</string>
+    <string name="bt_devices_protocol">Protokol</string>
+    <string name="bt_devices_added">Pridané</string>
+    <string name="bt_devices_presses">Stlačenia</string>
 </resources>

@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">타이어 배터리</string>
     <string name="metric_desc_tire_pressure">직접 연결한 센서나 휠이 중계하는 센서의 타이어 공기압입니다.</string>
     <string name="metric_desc_tpms_battery">타이어 공기압 센서의 배터리. 꺼지기 전에 교체할 수 있습니다.</string>
+    <string name="metric_chip_tire_temp">타이어 온도</string>
+    <string name="metric_chip_tire_temp_tile">타이어 온도</string>
+    <string name="metric_desc_tire_temp">타이어 공기압 센서가 측정한 온도. 타이어가 차가워지면 공기가 빠지지 않아도 공기압이 낮게 표시됩니다.</string>
     <string name="studio_metric_tire_pressure">타이어 공기압</string>
     <string name="studio_metric_tpms_battery">타이어 센서 배터리</string>
     <string name="metric_chip_trip_time">트립 시간</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">기기</string>
     <string name="watch_paired_none">페어링된 워치 없음</string>
     <string name="watch_paired_none_desc">Wear OS, Garmin 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
-    <string name="watch_paired_none_desc_ios">Apple Watch 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch, Garmin 또는 Amazfit 워치에 EUC Planet 컴패니언 앱을 설치하면 여기에서 다이얼을 받을 수 있습니다.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin 워치 선택</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">라이브</string>
@@ -2961,4 +2965,21 @@
     <string name="offline_ride_start">그래도 시작</string>
     <string name="offline_ride_never">다시 묻지 않기</string>
     <string name="offline_remind_before_ride">주행 전에 오프라인 지도 확인</string>
+    <string name="bt_devices_title">블루투스 관리자</string>
+    <string name="bt_devices_wheels">휠</string>
+    <string name="bt_devices_others">레이더, GPS, 글래스</string>
+    <string name="bt_devices_add_wheel">휠 추가</string>
+    <string name="bt_devices_connect_as">다음으로 연결</string>
+    <string name="bt_devices_auto">자동</string>
+    <string name="bt_devices_manual">수동</string>
+    <string name="bt_devices_in_range">범위 내</string>
+    <string name="bt_devices_away">범위 밖</string>
+    <string name="bt_devices_glasses">글래스</string>
+    <string name="bt_devices_forget_title">이 기기를 삭제할까요?</string>
+    <string name="bt_devices_last_connected">마지막 연결</string>
+    <string name="bt_devices_serial">일련번호</string>
+    <string name="bt_devices_firmware">펌웨어</string>
+    <string name="bt_devices_protocol">프로토콜</string>
+    <string name="bt_devices_added">추가됨</string>
+    <string name="bt_devices_presses">누른 횟수</string>
 </resources>

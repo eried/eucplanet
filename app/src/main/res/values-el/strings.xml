@@ -240,6 +240,9 @@
     <string name="metric_chip_tpms_battery_tile">Μπατ ελαστ.</string>
     <string name="metric_desc_tire_pressure">Πίεση ελαστικού από δικό σας αισθητήρα ή από αισθητήρα που μεταδίδει το μονότροχο.</string>
     <string name="metric_desc_tpms_battery">Η μπαταρία του αισθητήρα πίεσης ελαστικού, για να την αλλάξετε πριν σωπάσει.</string>
+    <string name="metric_chip_tire_temp">Θερμοκρασία ελαστικού</string>
+    <string name="metric_chip_tire_temp_tile">Θερμ. ελαστ.</string>
+    <string name="metric_desc_tire_temp">Θερμοκρασία από τον αισθητήρα πίεσης του ελαστικού. Ένα πιο κρύο ελαστικό δείχνει χαμηλότερη πίεση χωρίς να χάνει αέρα.</string>
     <string name="metric_chip_trip_time">Χρόνος διαδρομής</string>
     <string name="metric_chip_trip_max_speed">Μέγιστη διαδρομής</string>
     <string name="metric_chip_avg_trip_speed">Μέση ταχύτητα</string>
@@ -455,9 +458,10 @@
     <string name="section_watch_device">Συσκευές</string>
     <string name="watch_paired_none">Δεν υπάρχουν συζευγμένα ρολόγια</string>
     <string name="watch_paired_none_desc">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Wear OS, Garmin ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
-    <string name="watch_paired_none_desc_ios">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Apple Watch ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
+    <string name="watch_paired_none_desc_ios">Εγκαταστήστε τη συνοδευτική εφαρμογή EUC Planet σε ρολόι Apple Watch, Garmin ή Amazfit για να εμφανίζεται εδώ το καντράν.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Επιλογή ρολογιού Garmin</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Ενεργό</string>
@@ -2847,4 +2851,21 @@
     <string name="offline_ride_start">Έναρξη ούτως ή άλλως</string>
     <string name="offline_ride_never">Να μην ξαναρωτηθώ</string>
     <string name="offline_remind_before_ride">Έλεγχος χαρτών εκτός σύνδεσης πριν από βόλτα</string>
+    <string name="bt_devices_title">Διαχείριση Bluetooth</string>
+    <string name="bt_devices_wheels">Τροχοί</string>
+    <string name="bt_devices_others">Ραντάρ, GPS και γυαλιά</string>
+    <string name="bt_devices_add_wheel">Προσθήκη τροχού</string>
+    <string name="bt_devices_connect_as">Σύνδεση ως</string>
+    <string name="bt_devices_auto">Αυτόματο</string>
+    <string name="bt_devices_manual">Χειροκίνητο</string>
+    <string name="bt_devices_in_range">Εντός εμβέλειας</string>
+    <string name="bt_devices_away">Εκτός εμβέλειας</string>
+    <string name="bt_devices_glasses">Γυαλιά</string>
+    <string name="bt_devices_forget_title">Να ξεχαστεί αυτή η συσκευή;</string>
+    <string name="bt_devices_last_connected">Τελευταία σύνδεση</string>
+    <string name="bt_devices_serial">Σειριακός αριθμός</string>
+    <string name="bt_devices_firmware">Υλικολογισμικό</string>
+    <string name="bt_devices_protocol">Πρωτόκολλο</string>
+    <string name="bt_devices_added">Προστέθηκε</string>
+    <string name="bt_devices_presses">Πατήματα</string>
 </resources>

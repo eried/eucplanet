@@ -82,7 +82,7 @@ fun TpmsSection(viewModel: TpmsViewModel) {
                 title = stringResource(
                     Res.string.tpms_paired_sensor_fmt,
                     stringResource(Res.string.tpms_family_ly),
-                    shortAddress(sensor.address),
+                    capShortId(sensor.address),
                 ),
                 // What the sensor is telling us. A cap that has not spoken
                 // since the app started has nothing to say yet, and says so
@@ -188,7 +188,7 @@ private fun formatTemp(c: Float, unit: String): String =
  * Same characters the rider already sees in the app the cap was sold with, so
  * a sensor added in both places is recognisable in both.
  */
-private fun shortAddress(address: String?): String =
+internal fun capShortId(address: String?): String =
     address?.split(":")?.take(3)?.joinToString("")?.uppercase().orEmpty()
 
 /**

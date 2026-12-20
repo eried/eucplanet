@@ -215,15 +215,18 @@ internal object IosSettingsSync : SettingsSync, DashboardSync by IosDashboardSyn
 /** The iPhone's watches: the Apple Watch (IosWatchBridge) and Amazfit (IosAmazfit); no Wear OS or Garmin. */
 internal object IosWatchLinks : WatchLinks {
     override val wearNodes: StateFlow<List<String>> = MutableStateFlow(emptyList<String>()).asStateFlow()
-    override val garminDevices: StateFlow<List<String>> = MutableStateFlow(emptyList<String>()).asStateFlow()
-    override val garminRateHz: StateFlow<Double> = MutableStateFlow(0.0).asStateFlow()
-    override val garminLastSuccessAtMs: StateFlow<Long> = MutableStateFlow(0L).asStateFlow()
+    override val garminDevices: StateFlow<List<String>> get() = IosGarmin.names
+    override val garminRateHz: StateFlow<Double> get() = IosGarmin.rateHz
+    override val garminLastSuccessAtMs: StateFlow<Long> get() = IosGarmin.lastSuccessAtMs
     override val amazfitDevices: StateFlow<List<String>> get() = IosAmazfit.bridge.pairedDevices
     override val amazfitRateHz: StateFlow<Double> get() = IosAmazfit.bridge.deliveryRateHz
     override val amazfitLastSuccessAtMs: StateFlow<Long> get() = IosAmazfit.bridge.lastSuccessAtMs
     override val appleWatches: StateFlow<List<String>> get() = IosWatchBridge.watches
-    // Neither watch app can be woken from the phone.
-    override fun pingWatchesToWake() = Unit
+    // The Apple Watch and Amazfit apps cannot be woken from the phone; a Garmin's can.
+    override fun pingWatchesToWake() = IosGarmin.pingToWake()
+    // Garmin Connect Mobile hands over the watches on request (GarminBridge.swift).
+    override val garminPickable: Boolean get() = IosGarmin.sdk != null
+    override fun pickGarminWatches() = IosGarmin.pickWatches()
 }
 
 /** The Motor sound previews, played by the same engine the ride drives (Android's AndroidEngineSoundPreview). */

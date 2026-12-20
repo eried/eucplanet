@@ -153,6 +153,18 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
                 intent.getStringExtra(EXTRA_HUD_MODE)
                     ?.takeIf { it in com.eried.eucplanet.data.model.HudDiscoveryMode.VALUES }
                     ?.let { n = n.copy(hudDiscoveryMode = it) }
+                // Bluetooth devices: remembered wheels as "address|name|PROTOCOL;..."
+                // (PROTOCOL blank for Auto), since an emulator has none to scan.
+                intent.getStringExtra(EXTRA_KNOWN_WHEELS)?.let { list ->
+                    n = n.copy(bluetooth = n.bluetooth.copy(knownWheels = list.split(';').filter { it.isNotBlank() }.map { e ->
+                        val f = e.split('|')
+                        com.eried.eucplanet.data.model.KnownWheel(
+                            address = f[0], name = f.getOrNull(1)?.ifBlank { null },
+                            protocol = f.getOrNull(2)?.ifBlank { null },
+                        )
+                    }))
+                    Log.i(TAG, "SURVEY_SET knownWheels=$list")
+                }
                 intent.getStringExtra(EXTRA_ADV)?.split(',')?.forEach { pair ->
                     val id = pair.substringBefore('=').trim()
                     val value = pair.substringAfter('=', "").trim().toIntOrNull()
@@ -307,6 +319,7 @@ class SurveyControlReceiver : BroadcastReceiver(), KoinComponent {
         const val EXTRA_WARM_ROUTE_MS = "warm_route_ms"
         const val EXTRA_HUD_IP = "hud_ip"
         const val EXTRA_ADV = "adv"
+        const val EXTRA_KNOWN_WHEELS = "known_wheels"
         const val EXTRA_HUD_SCREENS = "hud_screens"
         const val EXTRA_HUD_MODE = "hud_mode"
         const val EXTRA_PHONE_HUD = "phone_hud"

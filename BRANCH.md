@@ -9,7 +9,17 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.28.0 (292) beta: everything below.
+- 0.29.0 (293) beta: the lines marked 0.29.0. The rest came with 0.28.0 or before.
+- Tyre sensors (0.29.0): a cap keeps reporting during a ride. The scan listens at full speed while a wheel is connected and restarts every 20 minutes. A Wicarlink cap at steady pressure reports every 3 minutes 20 seconds; on Klaus's 63 minute ride the app heard 17 of its 20 reports. Uses a little more phone battery on a ride.
+- Tyre sensors (0.29.0): each cap's last reading is kept when the app closes, so it shows (and the voice reports it) at once after a restart, for up to an hour. Scan for sensors runs four minutes, not three.
+- Tyre temperature (0.29.0): a new dashboard tile and voice item, read from your paired cap.
+- Bluetooth manager (0.29.0), at the top of Settings, Advanced: every wheel, tyre cap and Flic button the app knows, with its details and Forget. A remembered wheel can be set to a protocol by hand when the app picks the wrong one.
+- Dashboard Bluetooth icon (0.29.0): holding it shows a menu: Disconnect or Connect to wheel (and the last wheel), Auto-connect on start, and the Bluetooth manager.
+- NOSFET (0.29.0): Apex, Aero, Aeon and Xeno no longer show Lock/Unlock once the app identifies the wheel. The Xeno uses the wheel's settings command when you save a speed alarm. The Page 8 settings readback handles both frame lengths.
+- Service Mode (0.29.0): records the tyre cap scan's life: start, stop, failures, screen on and off, and each minute how many adverts and which caps the phone heard.
+- Watch settings (0.29.0): stored in a new shape. Your choices carry over.
+- Both phones (0.29.0): deleting a trip, backing up an edited trip, the ride notification's text, the Amazfit watch link's requests and the "Needs attention" rules run from one shared copy of the code. Nothing should look different; on Android the trip being recorded can no longer be deleted.
+- iPhone (0.29.0, TestFlight): Garmin watches (Settings, Watch, Choose Garmin watch), the Bluetooth manager and the hold menu, and BR caps keep reading with the app in the background.
 - Tyre sensors (0.28.0): the "BR" valve caps (Pecham, SYTPMS) are found by Scan and show pressure, temperature and battery volts, like the Wicarlink and ZEEPIN caps. Untested with a real BR cap.
 - Tyre sensor battery (0.28.0): the cap row shows volts and a percent (2.88 V (100%)), and "Tire battery" is a new dashboard tile, alarm metric, Studio and HUD item. The percent uses the same 100/75/50/25 steps as the ITPMS app, measured by Klaus on a lab power supply.
 - Helmet HUD with a MotoEye: the camera screens no longer cut a DVR clip, and the live picture comes back by itself after the recording stops (checked by Josh).
@@ -60,6 +70,13 @@ ride, this is the branch.
 
 ## Please test
 
+- **Tyre cap owners (0.29.0):** ride 20 minutes with the wheel connected: do pressure and temperature keep updating every few minutes? A Wicarlink cap reports every 3 minutes 20 seconds. If the reading freezes, ride with Service Mode on and send the file.
+- **Tyre cap owners (0.29.0):** close and reopen the app: is the last reading there straight away? Add the Tire temperature tile and voice item: do they match the cap's own app?
+- **Bluetooth manager (0.29.0):** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
+- **NOSFET Apex, Aero, Aeon or Xeno (0.29.0):** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
+- **NOSFET Xeno (0.29.0):** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
+- **Watch settings after updating (0.29.0):** before you update, note your Settings, Watch choices (batteries, clock, buttons, update rate); after the update, are they all the same, and does the watch dial follow them? Say any that changed.
+- **Renamed trip (0.29.0):** with a backup folder or Dropbox set, rename a trip: does it show backing up, then backed up, within a minute?
 - **Tyre cap owners (BR / SYTPMS, Wicarlink, ZEEPIN):** Settings, Tyre pressure, Scan: is the cap found, and do pressure, temperature and battery percent match its own app? Say the app and both numbers.
 - **Opening the app:** swipe it away, then open it: does it come up faster? Is anything missing right after start (Flic presses, the first voice report, the wheel reconnecting)?
 - **Clock on the watch (Garmin, Amazfit, Wear OS):** turn on Settings, Watch, Clock: does the time show on the dial without touching the arc or the speed? Say the watch.

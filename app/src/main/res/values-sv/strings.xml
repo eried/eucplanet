@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">Däck-bat</string>
     <string name="metric_desc_tire_pressure">Däcktryck från din egen sensor eller en som hjulet skickar vidare.</string>
     <string name="metric_desc_tpms_battery">Batteriet i däcktryckssensorn, så att du byter cellen innan den tystnar.</string>
+    <string name="metric_chip_tire_temp">Däcktemperatur</string>
+    <string name="metric_chip_tire_temp_tile">Däcktemp</string>
+    <string name="metric_desc_tire_temp">Temperatur från däcktryckssensorn. Ett kallare däck visar lägre tryck utan att tappa luft.</string>
     <string name="studio_metric_tire_pressure">Däcktryck</string>
     <string name="studio_metric_tpms_battery">Däcksensorns batteri</string>
     <string name="metric_chip_trip_time">Turtid</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">Enheter</string>
     <string name="watch_paired_none">Inga klockor parkopplade</string>
     <string name="watch_paired_none_desc">Installera EUC Planet-appen på en Wear OS-, Garmin- eller Amazfit-klocka för att börja ta emot urtavlan här.</string>
-    <string name="watch_paired_none_desc_ios">Installera EUC Planet-appen på en Apple Watch- eller Amazfit-klocka för att börja ta emot urtavlan här.</string>
+    <string name="watch_paired_none_desc_ios">Installera EUC Planet-appen på en Apple Watch-, Garmin- eller Amazfit-klocka för att börja ta emot urtavlan här.</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Välj Garmin-klocka</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">Live</string>
@@ -2966,4 +2970,21 @@
     <string name="offline_ride_start">Starta ändå</string>
     <string name="offline_ride_never">Fråga inte igen</string>
     <string name="offline_remind_before_ride">Kontrollera offlinekartor före en tur</string>
+    <string name="bt_devices_title">Bluetooth-hanterare</string>
+    <string name="bt_devices_wheels">Hjul</string>
+    <string name="bt_devices_others">Radar, GPS och glasögon</string>
+    <string name="bt_devices_add_wheel">Lägg till hjul</string>
+    <string name="bt_devices_connect_as">Anslut som</string>
+    <string name="bt_devices_auto">Auto</string>
+    <string name="bt_devices_manual">Manuell</string>
+    <string name="bt_devices_in_range">Inom räckvidd</string>
+    <string name="bt_devices_away">Utom räckvidd</string>
+    <string name="bt_devices_glasses">Glasögon</string>
+    <string name="bt_devices_forget_title">Glöm den här enheten?</string>
+    <string name="bt_devices_last_connected">Senast ansluten</string>
+    <string name="bt_devices_serial">Serienummer</string>
+    <string name="bt_devices_firmware">Firmware</string>
+    <string name="bt_devices_protocol">Protokoll</string>
+    <string name="bt_devices_added">Tillagd</string>
+    <string name="bt_devices_presses">Tryck</string>
 </resources>

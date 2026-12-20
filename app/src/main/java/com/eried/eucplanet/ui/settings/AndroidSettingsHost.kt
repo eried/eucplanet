@@ -170,6 +170,10 @@ private class AndroidSettingsHost(
     override fun flicViewModel(): FlicViewModel = koinViewModel()
 
     @Composable
+    override fun bluetoothDevicesViewModel(): com.eried.eucplanet.ui.settings.btdevices.BluetoothDevicesViewModel =
+        koinViewModel()
+
+    @Composable
     override fun NavigatorSettings(
         settings: AppSettings,
         viewModel: SettingsViewModel,

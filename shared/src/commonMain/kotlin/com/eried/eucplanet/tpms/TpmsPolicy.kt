@@ -24,6 +24,8 @@ data class TpmsReading(
     val atMs: Long,
     /** The sensor's battery, 0..100, or null when it does not say (the wheel's own). */
     val batteryPercent: Int? = null,
+    /** The sensor's temperature in °C, or null when it does not say (the wheel's own). */
+    val tempC: Float? = null,
 )
 
 /**

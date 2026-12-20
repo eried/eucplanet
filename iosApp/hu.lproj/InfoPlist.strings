@@ -9,3 +9,4 @@
 "NSSpeechRecognitionUsageDescription" = "Az EUC Planet szöveggé alakítja a hangparancsaidat, hogy válaszolni tudjon rájuk.";
 /* The Listen action in Shortcuts and for Siri, the dashboard's Listen tile. */
 "EUCIntentListen" = "Figyelés";
+"NSBluetoothPeripheralUsageDescription" = "Az EUC Planet a Garmin Connecten keresztül küldi a menetadataidat a Garmin órádra.";

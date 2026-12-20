@@ -1,6 +1,10 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.eried.eucplanet.ui.scan
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -243,17 +247,24 @@ fun ScanScreen(
             val diagEnabled by com.eried.eucplanet.diagnostics.DiagnosticsLogger.enabled.collectAsState()
             // Service Mode only, so fake wheels never show in a rider's scan list.
             val showVirtualPicker = diagEnabled
+            val protocols by viewModel.protocolByAddress.collectAsState()
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(devices) { device ->
+                  var menuOpen by remember { mutableStateOf(false) }
+                  Box {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                selecting = true
-                                viewModel.selectDevice(device)
-                                onDeviceSelected()
-                            },
+                            .combinedClickable(
+                                onClick = {
+                                    selecting = true
+                                    viewModel.selectDevice(device)
+                                    onDeviceSelected()
+                                },
+                                // Long-press: Connect, or Connect as a protocol picked by hand.
+                                onLongClick = { menuOpen = true },
+                            ),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
                         )
@@ -288,6 +299,30 @@ fun ScanScreen(
                             )
                         }
                     }
+                    if (menuOpen) {
+                        val rssiText = "${device.rssi} dBm"
+                        com.eried.eucplanet.ui.settings.btdevices.BtDeviceDialog(
+                            row = com.eried.eucplanet.ui.settings.btdevices.BtRow(
+                                address = device.address, name = device.name, detail = "",
+                                status = com.eried.eucplanet.ui.settings.btdevices.BtStatus.IN_RANGE,
+                                protocol = protocols[device.address],
+                            ),
+                            details = listOf(
+                                stringResource(Res.string.nav_ocm_address) to device.address,
+                                "RSSI" to rssiText,
+                            ),
+                            onDismiss = { menuOpen = false },
+                            onConnect = {
+                                menuOpen = false
+                                selecting = true
+                                viewModel.selectDevice(device)
+                                onDeviceSelected()
+                            },
+                            onProtocol = { family -> viewModel.setProtocol(device, family) },
+                            autoLabel = com.eried.eucplanet.ui.settings.btdevices.autoFamilyLabel(device.name),
+                        )
+                    }
+                  }
                 }
 
                 // Virtual-wheel picker. Sits below the real BLE list, riders looking

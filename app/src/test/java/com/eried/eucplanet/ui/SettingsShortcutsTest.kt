@@ -85,8 +85,11 @@ class SettingsShortcutsTest {
         assertTrue("SyncManager's pick skips the shared step",
             manager.substringAfter("suspend fun setSyncFolder").take(700).contains("folderSync.useFolder("))
         val repo = File("src/main/java/com/eried/eucplanet/data/repository/TripRepository.kt").readText()
+        val library = File("../shared/src/commonMain/kotlin/com/eried/eucplanet/data/repository/TripLibrary.kt").readText()
+        assertTrue("Android deletes through the shared library",
+            repo.substringAfter("suspend fun deleteTrip(").take(200).contains("library.delete(trip)"))
         assertTrue("deleting a trip leaves its conflict counted",
-            repo.substringAfter("suspend fun deleteTrip(").take(900).contains("recountFolderConflictsIfWarned()"))
+            library.substringAfter("suspend fun delete(").take(900).contains("recountFolderConflictsIfWarned()"))
         assertTrue("clearing the library leaves the conflicts counted",
             repo.substringAfter("suspend fun clearAll()").take(900).contains("recountFolderConflictsIfWarned()"))
     }

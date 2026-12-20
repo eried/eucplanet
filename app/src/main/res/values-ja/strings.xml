@@ -251,6 +251,9 @@
     <string name="metric_chip_tpms_battery_tile">タイヤ電池</string>
     <string name="metric_desc_tire_pressure">自分のセンサー、またはホイールが中継するセンサーのタイヤ空気圧。</string>
     <string name="metric_desc_tpms_battery">タイヤ空気圧センサーの電池。止まる前に交換できます。</string>
+    <string name="metric_chip_tire_temp">タイヤ温度</string>
+    <string name="metric_chip_tire_temp_tile">タイヤ温度</string>
+    <string name="metric_desc_tire_temp">タイヤ空気圧センサーが測る温度。タイヤが冷えると、空気が抜けていなくても空気圧は低く表示されます。</string>
     <string name="studio_metric_tire_pressure">タイヤ空気圧</string>
     <string name="studio_metric_tpms_battery">タイヤセンサー電池</string>
     <string name="metric_chip_trip_time">トリップ時間</string>
@@ -478,9 +481,10 @@
     <string name="section_watch_device">デバイス</string>
     <string name="watch_paired_none">ペアリング済みのウォッチはありません</string>
     <string name="watch_paired_none_desc">Wear OS、Garmin、Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
-    <string name="watch_paired_none_desc_ios">Apple Watch または Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
+    <string name="watch_paired_none_desc_ios">Apple Watch、Garmin または Amazfit のウォッチに EUC Planet のコンパニオンアプリをインストールすると、ここにダイヤルが届くようになります。</string>
     <string name="watch_paired_kind_wear">Wear OS</string>
     <string name="watch_paired_kind_garmin">Garmin Connect IQ</string>
+    <string name="watch_garmin_pick">Garmin ウォッチを選択</string>
     <string name="watch_paired_kind_amazfit">Amazfit (Zepp OS)</string>
     <string name="watch_paired_kind_apple">watchOS</string>
     <string name="watch_paired_active">ライブ</string>
@@ -2963,4 +2967,21 @@
     <string name="offline_ride_start">このまま開始</string>
     <string name="offline_ride_never">今後表示しない</string>
     <string name="offline_remind_before_ride">走行前にオフラインマップを確認</string>
+    <string name="bt_devices_title">Bluetoothマネージャー</string>
+    <string name="bt_devices_wheels">ホイール</string>
+    <string name="bt_devices_others">レーダー、GPS、グラス</string>
+    <string name="bt_devices_add_wheel">ホイールを追加</string>
+    <string name="bt_devices_connect_as">接続方式</string>
+    <string name="bt_devices_auto">自動</string>
+    <string name="bt_devices_manual">手動</string>
+    <string name="bt_devices_in_range">圏内</string>
+    <string name="bt_devices_away">圏外</string>
+    <string name="bt_devices_glasses">グラス</string>
+    <string name="bt_devices_forget_title">このデバイスを削除しますか？</string>
+    <string name="bt_devices_last_connected">最終接続</string>
+    <string name="bt_devices_serial">シリアル番号</string>
+    <string name="bt_devices_firmware">ファームウェア</string>
+    <string name="bt_devices_protocol">プロトコル</string>
+    <string name="bt_devices_added">追加日</string>
+    <string name="bt_devices_presses">押下回数</string>
 </resources>

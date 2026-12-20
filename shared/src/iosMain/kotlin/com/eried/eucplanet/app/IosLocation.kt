@@ -1,5 +1,6 @@
 package com.eried.eucplanet.app
 
+import com.eried.eucplanet.data.repository.LocationAccess
 import com.eried.eucplanet.data.repository.PhoneLocation
 import com.eried.eucplanet.platform.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -120,6 +121,3 @@ object IosLocation {
         IosGpsPower.signal.onFix()
     }
 }
-
-/** The app's location grant on the iPhone. Restricted (parental controls) counts as denied. */
-enum class LocationAccess { NOT_ASKED, DENIED, WHILE_IN_USE, ALWAYS }
