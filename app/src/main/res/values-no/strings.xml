@@ -404,7 +404,7 @@
     <string name="recording_summary_max_current">Maks strøm</string>
     <string name="recording_summary_max_power">Maks effekt</string>
     <string name="recording_summary_max_torque">Maks moment</string>
-    <string name="recording_summary_max_phase_current">Maks fase-A</string>
+    <string name="recording_summary_max_phase_current">Maks fasestrøm</string>
     <string name="recording_summary_max_temp">Maks temp</string>
     <string name="recording_summary_energy">Energi</string>
     <string name="recording_summary_consumption">Forbruk</string>
@@ -545,7 +545,7 @@
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Dekktrykk</string>
     <string name="alarm_metric_tpms_battery">Batteri i dekksensor</string>
-    <string name="alarm_metric_tpms_battery_short">Dekk-bat</string>
+    <string name="alarm_metric_tpms_battery_short">Dekkbatteri</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signal</string>
     <string name="alarm_metric_lateral_g">Sideveis G</string>
     <string name="alarm_metric_g_force">G-kraft</string>
@@ -1340,7 +1340,7 @@
     <string name="action_chip_phone_volume_up">Volum opp</string>
     <string name="action_chip_phone_volume_down">Volum ned</string>
     <string name="action_chip_phone_mute">Lyd av</string>
-    <string name="action_chip_phone_torch">Telefonens lommelykt</string>
+    <string name="action_chip_phone_torch">Lommelykt</string>
     <string name="action_chip_mute_alarms">Demp alarmer</string>
     <string name="action_chip_open_about">Om</string>
     <string name="action_chip_open_navigation">Vis kart</string>
@@ -1366,7 +1366,7 @@
     <string name="voice_commands_title">Talekommandoer</string>
     <string name="voice_commands_enable_desc">Bruk stemmen din i appen. Hold inne stemmeknappen på dashbordet og velg Lytt etter en talekommando.</string>
     <string name="voice_commands_bind_desc">Knytt lytting til en Flic, volumknappene, klokken din eller HUD-en.</string>
-    <string name="voice_commands_bind_desc_iphone">Knytt lytting til en Flic eller HUD-en.</string>
+    <string name="voice_commands_bind_desc_iphone">Knytt lytting til en Flic, klokken din eller HUD-en.</string>
     <string name="voice_prompt_cue">Signal ved lytting</string>
     <string name="voice_music_listening">Musikk under lytting</string>
     <string name="voice_music_pause">Pause</string>
@@ -1561,7 +1561,7 @@
     <string name="metric_chip_tire_pressure">Dekktrykk</string>
     <string name="metric_chip_tire_pressure_tile">Dekk</string>
     <string name="metric_chip_tpms_battery">Batteri i dekksensor</string>
-    <string name="metric_chip_tpms_battery_tile">Dekk-bat</string>
+    <string name="metric_chip_tpms_battery_tile">Dekkbatteri</string>
     <string name="metric_desc_tire_pressure">Dekktrykk fra din egen sensor eller fra en som hjulet sender videre.</string>
     <string name="metric_desc_tpms_battery">Batteriet i dekktrykksensoren, så du kan bytte cellen før den blir stille.</string>
     <string name="metric_chip_tire_temp">Dekktemperatur</string>
@@ -1680,7 +1680,7 @@
     <string name="welcome_tut_pd">Viser Park eller Kjør. Trykk for å stille inn %1$s</string>
     <string name="welcome_tut_outro_alarms">Utforsk den kraftige editoren for egendefinerte alarmer under Innstillinger → %1$s</string>
     <string name="welcome_tut_outro_integrations">Utforsk integrasjonene: hjelm-HUD-er, Wear OS-klokker, Flic-knapper, Garmin Connect IQ og bakradaren</string>
-    <string name="welcome_tut_outro_integrations_iphone">Utforsk integrasjonene: hjelm-HUD-er, Flic-knapper og bakradaren. Klokker finnes ikke på iPhone ennå</string>
+    <string name="welcome_tut_outro_integrations_iphone">Utforsk integrasjonene: hjelm-HUD-er, Apple Watch, Flic-knapper, Garmin Connect IQ og bakradaren</string>
     <string name="welcome_tut_share">Sikkerhetskopier turene dine i Innstillinger → %1$s. Se dem i %2$s, eller analyser sikkerhetskopiene på eucviewer.ried.no.\n\nI samme seksjon kan du bli med på de offentlige ledertavlene på eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Hold blikket på veien og vekk fra denne appen mens du kjører!</string>
 

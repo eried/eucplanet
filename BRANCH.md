@@ -9,7 +9,10 @@ ride, this is the branch.
 
 ## Worked on
 
-- 0.29.0 (293) beta: the lines marked 0.29.0. The rest came with 0.28.0 or before.
+- 0.29.1 (294) beta: the lines marked 0.29.1 and 0.29.0. The rest came with 0.28.0 or before.
+- Languages (0.29.1): a second review of the newer screens in every language (Bluetooth manager, tyre caps, ENGO, crews, watch). The wheel is no longer called a bicycle in Czech, Bulgarian, Greek, Finnish, Romanian, Hungarian and Turkish; no English left in Danish and Indonesian; shorter chip labels; clearer sentences in Slovak, Greek and Ukrainian.
+- Wear OS (0.29.1): a watch button set to Listen shows a microphone; before, it vanished. The button lists offer only what the phone can do.
+- iPhone (0.29.1, TestFlight): the Apple Watch buttons follow Settings, Watch (tap and hold), the Garmin report rate is back in Advanced, and the welcome tour names the Apple Watch and Garmin.
 - Tyre sensors (0.29.0): a cap keeps reporting during a ride. The scan listens at full speed while a wheel is connected and restarts every 20 minutes. A Wicarlink cap at steady pressure reports every 3 minutes 20 seconds; on Klaus's 63 minute ride the app heard 17 of its 20 reports. Uses a little more phone battery on a ride.
 - Tyre sensors (0.29.0): each cap's last reading is kept when the app closes, so it shows (and the voice reports it) at once after a restart, for up to an hour. Scan for sensors runs four minutes, not three.
 - Tyre temperature (0.29.0): a new dashboard tile and voice item, read from your paired cap.
@@ -70,6 +73,8 @@ ride, this is the branch.
 
 ## Please test
 
+- **Your language (0.29.1):** open the Bluetooth manager, the tyre cap screens and Settings, Watch: do the labels read naturally and fit? Say any line that sounds off.
+- **Wear OS watch (0.29.1):** in Settings, Watch, set a button to Listen: does the watch show a microphone, and does a tap start listening on the phone? Say the watch.
 - **Tyre cap owners (0.29.0):** ride 20 minutes with the wheel connected: do pressure and temperature keep updating every few minutes? A Wicarlink cap reports every 3 minutes 20 seconds. If the reading freezes, ride with Service Mode on and send the file.
 - **Tyre cap owners (0.29.0):** close and reopen the app: is the last reading there straight away? Add the Tire temperature tile and voice item: do they match the cap's own app?
 - **Bluetooth manager (0.29.0):** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?

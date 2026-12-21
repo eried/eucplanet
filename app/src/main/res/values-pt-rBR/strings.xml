@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_enable_desc">Use sua voz com o app. Segure o botão Voz no painel e escolha Ouvir um comando de voz.</string>
     <string name="voice_commands_bind_desc">Atribua a escuta a um Flic, às teclas de volume, ao seu relógio ou ao HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Atribua a escuta a um Flic ou ao HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Atribua a escuta a um Flic, ao seu relógio ou ao HUD.</string>
     <string name="voice_prompt_cue">Aviso ao ouvir</string>
     <string name="voice_music_listening">Música ao ouvir</string>
     <string name="voice_music_pause">Pausar</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Muitos botões têm ações extras, experimente tocar e segurar</string>
     <string name="welcome_tut_outro_alarms">Explore o poderoso editor de alarmes personalizados em Configurações → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explore as integrações: HUDs de capacete, relógios Wear OS, botões Flic, Garmin Connect IQ e o radar traseiro</string>
-    <string name="welcome_tut_outro_integrations_iphone">Explore as integrações: HUDs de capacete, botões Flic e o radar traseiro. Relógios ainda não estão disponíveis no iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explore as integrações: HUDs de capacete, Apple Watch, botões Flic, Garmin Connect IQ e o radar traseiro</string>
     <string name="welcome_tut_share">Faça backup das viagens em Configurações → %1$s. Veja-as em %2$s ou analise os backups em eucviewer.ried.no.\n\nNa mesma seção você pode entrar nos rankings públicos em eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Olhos na pista e longe deste app enquanto estiver na roda!</string>
     <string name="welcome_tut_speed">Sua velocidade em tempo real. Mude as unidades em Configurações → %1$s</string>

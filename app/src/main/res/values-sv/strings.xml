@@ -248,7 +248,7 @@
     <string name="metric_chip_tire_pressure">Däcktryck</string>
     <string name="metric_chip_tire_pressure_tile">Däck</string>
     <string name="metric_chip_tpms_battery">Däcksensorns batteri</string>
-    <string name="metric_chip_tpms_battery_tile">Däck-bat</string>
+    <string name="metric_chip_tpms_battery_tile">Däckbatteri</string>
     <string name="metric_desc_tire_pressure">Däcktryck från din egen sensor eller en som hjulet skickar vidare.</string>
     <string name="metric_desc_tpms_battery">Batteriet i däcktryckssensorn, så att du byter cellen innan den tystnar.</string>
     <string name="metric_chip_tire_temp">Däcktemperatur</string>
@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Röstkommandon</string>
     <string name="voice_commands_enable_desc">Styr appen med rösten. Tryck länge på knappen Röst på instrumentpanelen och välj Lyssna efter ett röstkommando.</string>
     <string name="voice_commands_bind_desc">Koppla lyssning till en Flic, volymknapparna, din klocka eller HUD:en.</string>
-    <string name="voice_commands_bind_desc_iphone">Koppla lyssning till en Flic eller HUD:en.</string>
+    <string name="voice_commands_bind_desc_iphone">Koppla lyssning till en Flic, din klocka eller HUD:en.</string>
     <string name="voice_prompt_cue">Signal vid lyssning</string>
     <string name="voice_music_listening">Musik under lyssning</string>
     <string name="voice_music_pause">Pausa</string>
@@ -806,7 +806,7 @@
     <string name="welcome_tut_outro_buttons">Många knappar har extra åtgärder, prova att trycka länge på dem</string>
     <string name="welcome_tut_outro_alarms">Utforska den kraftfulla larmredigeraren under Inställningar → %1$s</string>
     <string name="welcome_tut_outro_integrations">Utforska integrationerna: hjälm-HUD:ar, Wear OS-klockor, Flic-knappar, Garmin Connect IQ och bakåtradarn</string>
-    <string name="welcome_tut_outro_integrations_iphone">Utforska integrationerna: hjälm-HUD:ar, Flic-knappar och bakåtradarn. Klockor finns inte på iPhone än</string>
+    <string name="welcome_tut_outro_integrations_iphone">Utforska integrationerna: hjälm-HUD:ar, Apple Watch, Flic-knappar, Garmin Connect IQ och bakåtradarn</string>
     <string name="welcome_tut_share">Säkerhetskopiera dina turer i Inställningar → %1$s. Se dem i %2$s, eller analysera säkerhetskopiorna på eucviewer.ried.no.\n\nI samma avsnitt kan du gå med i de offentliga topplistorna på eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Håll blicken på vägen och bort från appen när du åker!</string>
     <string name="welcome_tut_speed">Din aktuella fart. Byt enheter under Inställningar → %1$s</string>
@@ -1026,7 +1026,7 @@
     <string name="alarm_metric_temperature">Temperatur</string>
     <string name="alarm_metric_tire_pressure">Däcktryck</string>
     <string name="alarm_metric_tpms_battery">Däcksensorns batteri</string>
-    <string name="alarm_metric_tpms_battery_short">Däck-bat</string>
+    <string name="alarm_metric_tpms_battery_short">Däckbatteri</string>
     <string name="alarm_metric_bt_rssi">Bluetooth-signal</string>
     <string name="alarm_metric_lateral_g">Sido-g</string>
     <string name="alarm_metric_g_force">G-kraft</string>

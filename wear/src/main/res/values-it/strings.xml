@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Modalità legale attiva</string>
     <string name="watch_action_safety_off">Modalità legale disattivata</string>
     <string name="watch_action_voice">Annuncio vocale</string>
+    <string name="watch_action_listen">Ascolta</string>
     <string name="watch_action_record">Registrazione</string>
     <string name="watch_action_record_start">Registrazione avviata</string>
     <string name="watch_action_record_stop">Registrazione fermata</string>
@@ -33,7 +34,7 @@
     <string name="watch_action_media_pause">Pausa musica</string>
     <string name="watch_action_phone_volume_up">Volume su</string>
     <string name="watch_action_phone_volume_down">Volume giù</string>
-    <string name="watch_action_phone_mute">Muto / audio</string>
+    <string name="watch_action_phone_mute">Muto / riattiva</string>
     <string name="watch_action_phone_torch">Torcia del telefono</string>
     <string name="watch_action_engine_sound">Suono del motore</string>
     <string name="watch_action_long_press_hint">Tieni premuto per %1$s</string>

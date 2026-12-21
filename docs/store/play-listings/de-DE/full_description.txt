@@ -1,0 +1,48 @@
+EUC Planet ist der Open-Source-Begleiter für dein Elektro-Einrad: Live-Telemetrie, Navigation, die auch offline funktioniert, Video-Overlays sowie Unterstützung für Uhren, Widgets, HUD und Datenbrillen in einer App. Keine Werbung, kein Abo, kein Konto, und nichts verlässt dein Handy, außer du teilst es. Kauf die App hier, um die Entwicklung zu unterstützen, oder hol sie dir kostenlos auf GitHub. In deiner Sprache.
+
+LIVE-TELEMETRIE
+• Großer Tacho mit optionalem Farbband für deine Schwellen sicher / Warnung / Gefahr.
+• Akku, Spannung, Strom, PWM, Temperatur, Trip und Gesamtstrecke, jeweils mit Verlaufsgrafik.
+• Wähle, welche Messwerte das Dashboard füllen, und erstelle eigene Schnellaktionen.
+• Metrisch, imperial oder gemischt.
+
+NAVIGATOR
+• Routen mit mehreren Stopps, die ruhige Straßen und Wege bevorzugen, mit Sprachansagen für jede Abbiegung und schneller Neuberechnung.
+• Ladestationen und Stopps entlang der Strecke, direkt auf der Karte.
+• Offline-Gebiete: Lade Karte und Routing für deine Gegend herunter, dann funktionieren Routen, Neuberechnungen und Abbiegehinweise auch ohne Empfang.
+• Fahr einen GPX-Track genau wie gezeichnet, teile eine Route per Link oder QR, oder suche im Schatzsuche-Modus nach unmarkierten Orten.
+
+OVERLAY STUDIO
+• Nimm Videos mit der Handykamera auf, mit anpassbarem Telemetrie-Overlay: Rundinstrumente, Anzeigen, Grafiken, Text, Minikarte und überlagerte Kameras.
+• Exportiere ein fertiges MP4 oder ein transparentes Overlay zum Einblenden über GoPro- / Drohnenaufnahmen.
+
+AM HANDGELENK
+• Wear OS: randloser Tacho, Karte, Akkus von Wheel / Handy / Uhr sowie Steuerung für Hupe / Licht / Sprache.
+• Garmin: Geschwindigkeit, Akku, PWM, Temperatur und Strecke auf Connect-IQ-Uhren und Edge.
+• Amazfit (Zepp OS): derselbe Tacho fürs Handgelenk.
+
+MEHR ANZEIGEMÖGLICHKEITEN
+• Widgets für den Startbildschirm und ein schwebendes Bild-im-Bild-Fenster.
+• Handy-HUD über anderen Apps, ein Helm-HUD auf einer Motoeye E6 oder ENGO-Datenbrillen.
+• Heckradar: Garmin Varia zeigt nahenden Verkehr und dessen Annäherungsgeschwindigkeit.
+
+ALARME & SPRACHE
+• Eigene Schwellenalarme für Geschwindigkeit, Akku, Temperatur, PWM, Spannung oder Strom, mit Pieptönen, Sprache und Vibration.
+• Gesprochene Berichte, Sprachbefehle, Ereignisansagen und ein optionaler Motorklang, der mit der Geschwindigkeit mitgeht.
+
+FAHRTAUFZEICHNUNG
+• GPS + Telemetrie als DarknessBot-kompatible CSV, automatisch aufgezeichnet, sobald die Verbindung steht.
+• Vergleiche zwei Fahrten nebeneinander und synchronisiere Fahrten und Einstellungen mit Dropbox.
+• Gruppenfahrten: Teile deine Fahrt live per Link oder QR-Code, Ende-zu-Ende-verschlüsselt.
+
+INTEGRATIONEN
+• Flic-2-Tasten und Lautstärketasten für freihändige Bedienung, auch bei ausgeschaltetem Bildschirm.
+• Externes BLE-GPS (RaceBox) für Geschwindigkeit und Höhe auf Zentimeterniveau.
+
+UNTERSTÜTZTE WHEELS
+Verifiziert: InMotion V14 (50GB / 50S), P6. Von Fahrern getestet: InMotion V6, V8S, LeaperKim Lynx S und Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Im Test: viele weitere Modelle von InMotion, Begode, LeaperKim, NOSFET und KingSong. Tester gesucht: InMotion V12 und V5 bis V10, Ninebot Z. Hilf mit, dein Wheel hinzuzufügen: Verbinde es und sende über das Banner in der App einen Wheel-Bericht.
+
+Fehlerberichte: github.com/eried/eucplanet/issues
+Ideen: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Quellcode: github.com/eried/eucplanet

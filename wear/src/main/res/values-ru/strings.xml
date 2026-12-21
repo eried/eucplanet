@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Легал. вкл.</string>
     <string name="watch_action_safety_off">Легал. выкл.</string>
     <string name="watch_action_voice">Голосовой отчёт</string>
+    <string name="watch_action_listen">Слушать</string>
     <string name="watch_action_record">Запись</string>
     <string name="watch_action_record_start">Запись начата</string>
     <string name="watch_action_record_stop">Запись остановлена</string>

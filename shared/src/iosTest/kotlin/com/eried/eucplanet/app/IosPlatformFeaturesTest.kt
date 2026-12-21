@@ -76,8 +76,8 @@ class IosPlatformFeaturesTest {
         assertTrue(com.eried.eucplanet.ui.settings.SettingsRow.PHONE_VOLUME in IosSettingsHost.hiddenRows)
         // It can pause another app's music but not start it or skip tracks.
         assertFalse(IosSettingsHost.drivesMusicPlayer)
-        // So the tour's last page names the HUDs, Flic and the radar, not the watches.
-        assertFalse(IosDashboardHost().supportsWatches)
+        // So the tour's last page names the Apple Watch, not Wear OS.
+        assertFalse(IosDashboardHost().wearOsWatches)
         // A window over other apps, and sending the HUD its app.
         val rows = IosSettingsHost.hiddenRows
         assertTrue(com.eried.eucplanet.ui.settings.SettingsRow.PHONE_HUD_WINDOW in rows)

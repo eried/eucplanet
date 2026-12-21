@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Голосовые команды</string>
     <string name="voice_commands_enable_desc">Управляйте приложением голосом. Удерживайте кнопку Голос на дашборде и выберите Слушать голосовую команду.</string>
     <string name="voice_commands_bind_desc">Назначьте прослушивание на Flic, кнопки громкости, часы или HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Назначьте прослушивание на Flic или HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Назначьте прослушивание на Flic, часы или HUD.</string>
     <string name="voice_prompt_cue">Сигнал при прослушивании</string>
     <string name="voice_music_listening">Музыка при прослушивании</string>
     <string name="voice_music_pause">Пауза</string>
@@ -466,7 +466,7 @@
     <string name="action_chip_phone_volume_up">Громче</string>
     <string name="action_chip_phone_volume_down">Тише</string>
     <string name="action_chip_phone_mute">Без звука</string>
-    <string name="action_chip_phone_torch">Фонарик телефона</string>
+    <string name="action_chip_phone_torch">Фонарик</string>
     <string name="action_chip_open_navigation">Показать карту</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">О приложении</string>
@@ -811,7 +811,7 @@
     <string name="welcome_tut_outro_alarms">Попробуйте мощный редактор сигналов: Настройки → %1$s</string>
     <string name="welcome_tut_outro_integrations">Изучите интеграции: HUD для шлема, часы Wear OS, кнопки Flic, Garmin Connect IQ и радар заднего вида</string>
     <string name="welcome_tut_share">Делайте резервные копии поездок в разделе Настройки → %1$s. Смотрите их в %2$s или анализируйте копии на eucviewer.ried.no.\n\nВ том же разделе можно присоединиться к публичным таблицам лидеров на eucstats.ried.no</string>
-    <string name="welcome_tut_outro_integrations_iphone">Изучите интеграции: HUD для шлема, кнопки Flic и радар заднего вида. Часов пока нет на iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Изучите интеграции: HUD для шлема, Apple Watch, кнопки Flic, Garmin Connect IQ и радар заднего вида</string>
     <string name="welcome_tut_outro_end">Следите за дорогой, а не за приложением, пока едете на моноколесе!</string>
     <string name="welcome_tut_speed">Ваша текущая скорость. Единицы меняются в разделе Настройки → %1$s</string>
     <string name="welcome_tut_metrics">Заряд, температура, напряжение и другое в реальном времени. Порядок меняется в разделе Настройки → %1$s</string>

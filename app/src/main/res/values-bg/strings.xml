@@ -329,7 +329,7 @@
     <string name="voice_commands_title">Гласови команди</string>
     <string name="voice_commands_enable_desc">Управлявайте приложението с глас. Задръжте бутона Глас на таблото и изберете Слушай за гласова команда.</string>
     <string name="voice_commands_bind_desc">Задайте слушането на Flic, бутоните за сила на звука, часовника или HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Задайте слушането на Flic или HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Задайте слушането на Flic, часовника или HUD.</string>
     <string name="voice_prompt_cue">Сигнал при слушане</string>
     <string name="voice_music_listening">Музика при слушане</string>
     <string name="voice_music_pause">Пауза</string>
@@ -528,8 +528,8 @@
     <string name="hud_discovery_both">И двата</string>
     <string name="hud_discovery_desc">Авто сам намира HUD. Фиксиран използва само адреса по-долу.</string>
     <string name="hud_server_port">Порт</string>
-    <string name="hud_hotspot_unknown_hint">Уверете се, че HUD и телефонът са в една и съща WiFi мрежа. Ако използвате точката за достъп на телефона, първо я включете.</string>
-    <string name="hud_hotspot_on_hint">Точката за достъп на телефона е активна. Свържете HUD към WiFi мрежата на този телефон, за да активирате връзката.</string>
+    <string name="hud_hotspot_unknown_hint">Уверете се, че HUD и телефонът са в една и съща Wi-Fi мрежа. Ако използвате точката за достъп на телефона, първо я включете.</string>
+    <string name="hud_hotspot_on_hint">Точката за достъп на телефона е активна. Свържете HUD към Wi-Fi мрежата на този телефон, за да активирате връзката.</string>
     <string name="hud_setup_hint_iphone">Свържете HUD и iPhone към една и съща Wi-Fi мрежа или свържете HUD към личната точка за достъп на този iPhone. Когато iOS попита, разрешете на EUC Planet да намира устройства в локалната мрежа.</string>
     <string name="hud_overlay_subsection">Персонално наслагване</string>
     <string name="hud_overlay_subsection_desc">Импортира шаблон от Overlay Studio в екраните с наслагване на HUD, без фонове. Шаблонът се копира тук, така че по-късните промени в студиото няма да променят HUD, докато не импортирате отново.</string>
@@ -1100,7 +1100,7 @@
     <string name="welcome_tut_outro_buttons">Много бутони имат допълнителни действия, опитайте да ги задържите</string>
     <string name="welcome_tut_outro_alarms">Разгледайте мощния редактор на персонални аларми в Настройки → %1$s</string>
     <string name="welcome_tut_outro_integrations">Разгледайте интеграциите: HUD за каска, часовници с Wear OS, бутони Flic, Garmin Connect IQ и радар за задно виждане</string>
-    <string name="welcome_tut_outro_integrations_iphone">Разгледайте интеграциите: HUD за каска, бутони Flic и радар за задно виждане. Часовниците още не са за iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Разгледайте интеграциите: HUD за каска, Apple Watch, бутони Flic, Garmin Connect IQ и радар за задно виждане</string>
     <string name="welcome_tut_outro_end">Гледайте пътя, а не това приложение, докато карате моноколелото!</string>
     <string name="welcome_tut_share">Архивирайте пътуванията си в Настройки → %1$s. Разгледайте ги в %2$s или анализирайте архивите на eucviewer.ried.no.\n\nВ същия раздел можете да се включите в публичните класации на eucstats.ried.no</string>
     <string name="welcome_tut_speed">Скоростта ви на живо. Сменете мерните единици в Настройки → %1$s</string>
@@ -2934,9 +2934,9 @@
     <string name="offline_ride_never">Не питай повече</string>
     <string name="offline_remind_before_ride">Проверка на офлайн картите преди каране</string>
     <string name="bt_devices_title">Bluetooth мениджър</string>
-    <string name="bt_devices_wheels">Колела</string>
+    <string name="bt_devices_wheels">Моноколела</string>
     <string name="bt_devices_others">Радар, GPS и очила</string>
-    <string name="bt_devices_add_wheel">Добави колело</string>
+    <string name="bt_devices_add_wheel">Добави моноколело</string>
     <string name="bt_devices_connect_as">Свържи като</string>
     <string name="bt_devices_auto">Авто</string>
     <string name="bt_devices_manual">Ръчно</string>

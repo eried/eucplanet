@@ -19,6 +19,7 @@
     <string name="watch_action_safety_on">Đã bật chế độ hợp luật</string>
     <string name="watch_action_safety_off">Đã tắt chế độ hợp luật</string>
     <string name="watch_action_voice">Báo cáo giọng nói</string>
+    <string name="watch_action_listen">Nghe</string>
     <string name="watch_action_record">Ghi hành trình</string>
     <string name="watch_action_record_start">Đã bắt đầu ghi</string>
     <string name="watch_action_record_stop">Đã dừng ghi</string>

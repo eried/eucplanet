@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">リーガルモード ON</string>
     <string name="watch_action_safety_off">リーガルモード OFF</string>
     <string name="watch_action_voice">音声レポート</string>
+    <string name="watch_action_listen">聞き取り</string>
     <string name="watch_action_record">記録中</string>
     <string name="watch_action_record_start">記録開始</string>
     <string name="watch_action_record_stop">記録停止</string>

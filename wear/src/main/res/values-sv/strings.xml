@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">Lagligt läge på</string>
     <string name="watch_action_safety_off">Lagligt läge av</string>
     <string name="watch_action_voice">Röstrapport</string>
+    <string name="watch_action_listen">Lyssna</string>
     <string name="watch_action_record">Inspelning</string>
     <string name="watch_action_record_start">Inspelningen startad</string>
     <string name="watch_action_record_stop">Inspelningen stoppad</string>

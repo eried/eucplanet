@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Polecenia głosowe</string>
     <string name="voice_commands_enable_desc">Steruj aplikacją głosem. Przytrzymaj przycisk Głos na pulpicie i wybierz Słuchaj polecenia głosowego.</string>
     <string name="voice_commands_bind_desc">Przypisz słuchanie do Flica, klawiszy głośności, zegarka lub HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Przypisz słuchanie do Flica lub HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Przypisz słuchanie do Flica, zegarka lub HUD.</string>
     <string name="voice_prompt_cue">Sygnał przy słuchaniu</string>
     <string name="voice_music_listening">Muzyka podczas słuchania</string>
     <string name="voice_music_pause">Wstrzymaj</string>
@@ -466,7 +466,7 @@
     <string name="action_chip_phone_volume_up">Głośniej</string>
     <string name="action_chip_phone_volume_down">Ciszej</string>
     <string name="action_chip_phone_mute">Wycisz</string>
-    <string name="action_chip_phone_torch">Latarka telefonu</string>
+    <string name="action_chip_phone_torch">Latarka</string>
     <string name="action_chip_open_navigation">Pokaż mapę</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">O aplikacji</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Wiele przycisków ma dodatkowe akcje, spróbuj je przytrzymać</string>
     <string name="welcome_tut_outro_alarms">Poznaj rozbudowany edytor własnych alarmów w Ustawienia → %1$s</string>
     <string name="welcome_tut_outro_integrations">Poznaj integracje: HUD-y na kask, zegarki Wear OS, przyciski Flic, Garmin Connect IQ i radar tylny</string>
-    <string name="welcome_tut_outro_integrations_iphone">Poznaj integracje: HUD-y na kask, przyciski Flic i radar tylny. Zegarki są jeszcze niedostępne na iPhonie</string>
+    <string name="welcome_tut_outro_integrations_iphone">Poznaj integracje: HUD-y na kask, Apple Watch, przyciski Flic, Garmin Connect IQ i radar tylny</string>
     <string name="welcome_tut_share">Twórz kopie zapasowe przejazdów w Ustawienia → %1$s. Przejrzyj je w %2$s lub przeanalizuj kopie na eucviewer.ried.no.\n\nW tej samej sekcji możesz dołączyć do publicznych rankingów na eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Podczas jazdy patrz na drogę, nie na tę aplikację!</string>
     <string name="welcome_tut_speed">Twoja bieżąca prędkość. Zmień jednostki w Ustawienia → %1$s</string>

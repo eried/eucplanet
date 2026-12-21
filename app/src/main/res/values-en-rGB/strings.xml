@@ -345,7 +345,7 @@
     <string name="voice_commands_title">Voice commands</string>
     <string name="voice_commands_enable_desc">Use your voice with the app. Hold the Voice button on the dashboard and pick Listen for a voice command.</string>
     <string name="voice_commands_bind_desc">Bind listening to a Flic, the volume keys, your watch or the HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Bind listening to a Flic or the HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Bind listening to a Flic, your watch or the HUD.</string>
     <string name="voice_prompt_cue">Cue when listening</string>
     <string name="voice_music_listening">Music while listening</string>
     <string name="voice_music_pause">Pause</string>
@@ -470,7 +470,7 @@
     <string name="action_chip_phone_volume_up">Vol up</string>
     <string name="action_chip_phone_volume_down">Vol down</string>
     <string name="action_chip_phone_mute">Mute</string>
-    <string name="action_chip_phone_torch">Flashlight</string>
+    <string name="action_chip_phone_torch">Torch</string>
     <string name="action_chip_open_navigation">Show map</string>
     <string name="action_chip_open_studio">Overlay studio</string>
     <string name="action_chip_open_about">About</string>
@@ -1138,7 +1138,7 @@
     <string name="welcome_tut_outro_buttons">Many buttons have extra actions, try long-pressing them</string>
     <string name="welcome_tut_outro_alarms">Explore the powerful custom alarm editor in Settings → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explore the integrations: helmet HUDs, Wear OS watches, Flic buttons, Garmin Connect IQ, and the rear-view radar</string>
-    <string name="welcome_tut_outro_integrations_iphone">Explore the integrations: helmet HUDs, Flic buttons and the rear-view radar. Watches are not on iPhone yet</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explore the integrations: helmet HUDs, Apple Watch, Flic buttons, Garmin Connect IQ, and the rear-view radar</string>
     <string name="welcome_tut_outro_end">Keep the eyes on the road and away from this app while unicycling!</string>
     <string name="welcome_tut_share">Back up your trips in Settings → %1$s. Check them in %2$s, or analyse the backups at eucviewer.ried.no.\n\nIn the same section you can join the public leaderboards at eucstats.ried.no</string>
     <string name="welcome_tut_speed">Your live speed. Change units in Settings → %1$s</string>

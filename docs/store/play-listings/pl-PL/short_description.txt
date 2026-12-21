@@ -1,0 +1,1 @@
+Aplikacja EUC open source: telemetria, nawigacja offline, rejestrator, zegarki.

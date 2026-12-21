@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Sprachbefehle</string>
     <string name="voice_commands_enable_desc">Nutze deine Stimme in der App. Halte die Taste Stimme im Dashboard gedrückt und wähle Auf einen Sprachbefehl hören.</string>
     <string name="voice_commands_bind_desc">Lege Zuhören auf einen Flic, die Lautstärketasten, deine Uhr oder das HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Lege Zuhören auf einen Flic oder das HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Lege Zuhören auf einen Flic, deine Uhr oder das HUD.</string>
     <string name="voice_prompt_cue">Signal beim Zuhören</string>
     <string name="voice_music_listening">Musik beim Zuhören</string>
     <string name="voice_music_pause">Pausieren</string>
@@ -807,7 +807,7 @@
     <string name="welcome_tut_outro_alarms">Entdecke den leistungsstarken Alarm-Editor unter Einstellungen → %1$s</string>
     <string name="welcome_tut_outro_integrations">Entdecke die Integrationen: Helm-HUDs, Wear OS-Uhren, Flic-Tasten, Garmin Connect IQ und das Heckradar</string>
     <string name="welcome_tut_share">Sichere deine Fahrten in Einstellungen → %1$s. Schau sie dir in %2$s an oder analysiere die Backups auf eucviewer.ried.no.\n\nIm selben Abschnitt kannst du den öffentlichen Bestenlisten auf eucstats.ried.no beitreten</string>
-    <string name="welcome_tut_outro_integrations_iphone">Entdecke die Integrationen: Helm-HUDs, Flic-Tasten und das Heckradar. Uhren gibt es noch nicht auf dem iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Entdecke die Integrationen: Helm-HUDs, Apple Watch, Flic-Tasten, Garmin Connect IQ und das Heckradar</string>
     <string name="welcome_tut_outro_end">Augen auf die Straße, nicht auf die App, wenn du fährst!</string>
     <string name="welcome_tut_speed">Deine aktuelle Geschwindigkeit. Einheiten ändern unter Einstellungen → %1$s</string>
     <string name="welcome_tut_metrics">Akku, Temperatur, Spannung und mehr in Echtzeit. Unter Einstellungen → %1$s neu anordnen</string>
@@ -2991,9 +2991,9 @@
     <string name="offline_ride_never">Nicht mehr fragen</string>
     <string name="offline_remind_before_ride">Offline-Karten vor einer Fahrt prüfen</string>
     <string name="bt_devices_title">Bluetooth-Verwaltung</string>
-    <string name="bt_devices_wheels">Räder</string>
+    <string name="bt_devices_wheels">Wheels</string>
     <string name="bt_devices_others">Radar, GPS und Brille</string>
-    <string name="bt_devices_add_wheel">Rad hinzufügen</string>
+    <string name="bt_devices_add_wheel">Wheel hinzufügen</string>
     <string name="bt_devices_connect_as">Verbinden als</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manuell</string>

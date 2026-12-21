@@ -20,6 +20,7 @@
     <string name="watch_action_safety_on">Modo legal ligado</string>
     <string name="watch_action_safety_off">Modo legal desligado</string>
     <string name="watch_action_voice">Relatório de voz</string>
+    <string name="watch_action_listen">Ouvir</string>
     <string name="watch_action_record">Gravação</string>
     <string name="watch_action_record_start">Gravação iniciada</string>
     <string name="watch_action_record_stop">Gravação parada</string>

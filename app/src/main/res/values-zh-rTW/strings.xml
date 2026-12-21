@@ -341,7 +341,7 @@
     <string name="voice_commands_title">語音指令</string>
     <string name="voice_commands_enable_desc">用語音操作應用程式。長按儀表板上的「語音」按鈕，選擇「聆聽語音指令」。</string>
     <string name="voice_commands_bind_desc">可將聆聽功能指派給 Flic、音量鍵、手錶或 HUD。</string>
-    <string name="voice_commands_bind_desc_iphone">可將聆聽功能指派給 Flic 或 HUD。</string>
+    <string name="voice_commands_bind_desc_iphone">可將聆聽功能指派給 Flic、手錶或 HUD。</string>
     <string name="voice_prompt_cue">聆聽時的提示</string>
     <string name="voice_music_listening">聆聽時的音樂</string>
     <string name="voice_music_pause">暫停</string>
@@ -558,7 +558,7 @@
     <string name="hud_app_resend_body">HUD 已經是這個版本。還是要傳送嗎？</string>
     <string name="hud_app_remove_title">解除安裝 HUD 應用程式？</string>
     <string name="hud_app_remove_body">HUD 會詢問是否解除安裝。重新安裝需要傳輸線。</string>
-    <string name="hud_app_failed">無法連線 HUD。請重試。</string>
+    <string name="hud_app_failed">無法連線到 HUD。請重試。</string>
     <!-- Wear OS companion settings -->
     <string name="section_watch_general">一般</string>
     <string name="section_watch_display">顯示</string>
@@ -807,7 +807,7 @@
     <string name="welcome_tut_outro_alarms">到設定 → %1$s 試試功能強大的自訂警報編輯器</string>
     <string name="welcome_tut_outro_integrations">也看看各種整合功能：安全帽 HUD、Wear OS 手錶、Flic 按鈕、Garmin Connect IQ 和後視雷達</string>
     <string name="welcome_tut_share">在設定 → %1$s 中備份你的行程。可以在 %2$s 中查看，或到 eucviewer.ried.no 分析備份。\n\n在同一個區段還可以加入 eucstats.ried.no 的公開排行榜</string>
-    <string name="welcome_tut_outro_integrations_iphone">也看看各種整合功能：安全帽 HUD、Flic 按鈕和後視雷達。iPhone 版尚未支援手錶</string>
+    <string name="welcome_tut_outro_integrations_iphone">也看看各種整合功能：安全帽 HUD、Apple Watch、Flic 按鈕、Garmin Connect IQ 和後視雷達</string>
     <string name="welcome_tut_outro_end">騎乘時請專心看路，別盯著這個應用程式！</string>
     <string name="welcome_tut_speed">你的即時速度。可在設定 → %1$s 中變更單位</string>
     <string name="welcome_tut_metrics">即時電池、溫度、電壓等資訊。在設定 → %1$s 中重新排列</string>
@@ -2309,7 +2309,7 @@
     <string name="adv_gps_idle_off_delay">閒置後關閉 GPS</string>
     <string name="adv_gps_idle_off_delay_desc">應用程式在背景執行、未連線獨輪車且未記錄時，GPS 會關閉以節省電量。0 會立即關閉；數值越大，會先以低耗電定位維持這段時間，快速切換應用程式時就不會中斷 GPS。</string>
     <string name="adv_gps_parked_delay">停放時降低 GPS 頻率</string>
-    <string name="adv_gps_parked_delay_desc">已連線獨輪車且應用程式在背景執行時，獨輪車靜止這麼久之後，或充電時立即，GPS 會降到閒置間隔。一開始移動就恢復全速。0 表示永不降低。</string>
+    <string name="adv_gps_parked_delay_desc">已連線獨輪車且應用程式在背景執行時，獨輪車靜止達到這段時間後，GPS 會降到閒置間隔，充電時則立即降低。一開始移動就恢復全速。0 表示永不降低。</string>
     <string name="adv_gps_fix_max_age">GPS 定位最長時效</string>
     <string name="adv_gps_fix_max_age_desc">超過這個時效的位置視為未定位，這樣在 GPS 就緒前開始的記錄，就不會從過期的點開始。</string>
     <string name="adv_pushonly_note">有些裝置會以自己的固定頻率傳送資料，不受這些設定影響：僅推送資料的獨輪車（Begode、Gotway、Veteran、KingSong）、外部 GPS（RaceBox、Dragy）、雷達和 Flic 按鈕。</string>

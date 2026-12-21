@@ -341,7 +341,7 @@
     <string name="voice_commands_title">음성 명령</string>
     <string name="voice_commands_enable_desc">음성으로 앱을 조작합니다. 대시보드의 음성 버튼을 길게 누르고 음성 명령 듣기를 선택하세요.</string>
     <string name="voice_commands_bind_desc">듣기를 Flic, 볼륨 버튼, 워치 또는 HUD에 지정할 수 있습니다.</string>
-    <string name="voice_commands_bind_desc_iphone">듣기를 Flic 또는 HUD에 지정할 수 있습니다.</string>
+    <string name="voice_commands_bind_desc_iphone">듣기를 Flic, 워치 또는 HUD에 지정할 수 있습니다.</string>
     <string name="voice_prompt_cue">듣기 시작 신호</string>
     <string name="voice_music_listening">듣는 동안 음악</string>
     <string name="voice_music_pause">일시정지</string>
@@ -806,7 +806,7 @@
     <string name="welcome_tut_outro_buttons">추가 기능이 숨어 있는 버튼이 많습니다. 길게 눌러 보세요</string>
     <string name="welcome_tut_outro_alarms">설정 → %1$s에서 강력한 맞춤 알람 편집기를 살펴보세요</string>
     <string name="welcome_tut_outro_integrations">헬멧 HUD, Wear OS 워치, Flic 버튼, Garmin Connect IQ, 후방 레이더 등 연동 기능을 살펴보세요</string>
-    <string name="welcome_tut_outro_integrations_iphone">헬멧 HUD, Flic 버튼, 후방 레이더 연동 기능을 살펴보세요. 워치는 아직 iPhone에서 지원되지 않습니다</string>
+    <string name="welcome_tut_outro_integrations_iphone">헬멧 HUD, Apple Watch, Flic 버튼, Garmin Connect IQ, 후방 레이더 등 연동 기능을 살펴보세요</string>
     <string name="welcome_tut_share">설정 → %1$s에서 주행 기록을 백업하세요. %2$s에서 확인하거나 eucviewer.ried.no에서 백업을 분석할 수 있습니다.\n\n같은 섹션에서 eucstats.ried.no의 공개 리더보드에 참여할 수 있습니다</string>
     <string name="welcome_tut_outro_end">주행 중에는 앱을 보지 말고 도로에 집중하세요!</string>
     <string name="welcome_tut_speed">실시간 속도입니다. 설정 → %1$s에서 단위를 바꾸세요</string>
@@ -2836,7 +2836,7 @@
     <string name="voice_volume">볼륨</string>
     <string name="beep_volume_by_speed">속도별 비프음 볼륨</string>
     <string name="engo_hud_enabled">ENGO 안경 HUD</string>
-    <string name="engo_scan_hint">안경을 켜세요. 한 번에 한 기기에만 연결되므로 먼저 시계나 ActiveLook 앱과의 연결을 끊으세요.</string>
+    <string name="engo_scan_hint">안경을 켜세요. 한 번에 한 기기에만 연결되므로 먼저 워치나 ActiveLook 앱과의 연결을 끊으세요.</string>
     <string name="engo_pages_title">사용자 지정</string>
     <string name="engo_nav_takeover">내비게이션 중 회전 표시</string>
     <string name="engo_element_none">위 미리보기의 숫자를 탭하면 여기에서 설정할 수 있습니다.</string>
@@ -2967,19 +2967,19 @@
     <string name="offline_remind_before_ride">주행 전에 오프라인 지도 확인</string>
     <string name="bt_devices_title">블루투스 관리자</string>
     <string name="bt_devices_wheels">휠</string>
-    <string name="bt_devices_others">레이더, GPS, 글래스</string>
+    <string name="bt_devices_others">레이더, GPS, 안경</string>
     <string name="bt_devices_add_wheel">휠 추가</string>
-    <string name="bt_devices_connect_as">다음으로 연결</string>
+    <string name="bt_devices_connect_as">연결 방식</string>
     <string name="bt_devices_auto">자동</string>
     <string name="bt_devices_manual">수동</string>
     <string name="bt_devices_in_range">범위 내</string>
     <string name="bt_devices_away">범위 밖</string>
-    <string name="bt_devices_glasses">글래스</string>
+    <string name="bt_devices_glasses">안경</string>
     <string name="bt_devices_forget_title">이 기기를 삭제할까요?</string>
     <string name="bt_devices_last_connected">마지막 연결</string>
     <string name="bt_devices_serial">일련번호</string>
     <string name="bt_devices_firmware">펌웨어</string>
     <string name="bt_devices_protocol">프로토콜</string>
-    <string name="bt_devices_added">추가됨</string>
+    <string name="bt_devices_added">추가일</string>
     <string name="bt_devices_presses">누른 횟수</string>
 </resources>

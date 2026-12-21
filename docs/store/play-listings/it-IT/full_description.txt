@@ -1,0 +1,48 @@
+EUC Planet è l'app open source per il tuo monoruota elettrico: telemetria in tempo reale, navigazione che funziona offline, overlay sui video e supporto per smartwatch, widget, HUD e occhiali smart in un'unica app. Niente pubblicità, niente abbonamento, niente account, e nulla lascia il tuo telefono se non lo condividi tu. Acquistala qui per sostenere lo sviluppo, oppure scaricala gratis da GitHub. Nella tua lingua.
+
+TELEMETRIA IN TEMPO REALE
+• Grande quadrante della velocità con una banda colorata opzionale sulle tue soglie sicura / avviso / pericolo.
+• Batteria, tensione, corrente, PWM, temperatura, viaggio e contachilometri, ognuno con il suo grafico storico.
+• Scegli quali metriche mostrare sul cruscotto e crea le tue azioni rapide.
+• Unità metriche, imperiali o miste.
+
+NAVIGATORE
+• Percorsi con più tappe che preferiscono strade tranquille e piste, con guida vocale svolta per svolta e ricalcolo rapido.
+• Stazioni di ricarica e soste lungo il tragitto, direttamente sulla mappa.
+• Aree offline: scarica la mappa e i dati di navigazione delle zone dove giri, e percorsi, ricalcoli e indicazioni continuano a funzionare anche senza segnale.
+• Segui una traccia GPX esattamente com'è disegnata, condividi un percorso tramite link o QR, oppure vai a caccia di luoghi non segnati in modalità caccia al tesoro.
+
+OVERLAY STUDIO
+• Registra video con la fotocamera del telefono e un overlay di telemetria personalizzabile: quadranti, indicatori, grafici, testo, minimappa e telecamere sovrapposte.
+• Esporta un MP4 finito, oppure un overlay trasparente da sovrapporre alle riprese GoPro / drone.
+
+AL POLSO
+• Wear OS: quadrante a tutto schermo, mappa, batterie di ruota / telefono / orologio e comandi clacson / luce / voce.
+• Garmin: velocità, batteria, PWM, temperatura e distanza su orologi Connect IQ ed Edge.
+• Amazfit (Zepp OS): lo stesso quadrante al polso.
+
+ALTRI MODI PER VEDERE I DATI
+• Widget per la schermata Home e una finestra mobile picture in picture.
+• HUD del telefono sopra le altre app, HUD per casco su un Motoeye E6, oppure occhiali smart ENGO.
+• Radar posteriore: il Garmin Varia mostra il traffico in arrivo e la velocità con cui si avvicina.
+
+ALLARMI E VOCE
+• Allarmi personalizzati a soglia su velocità, batteria, temperatura, PWM, tensione o corrente, con bip, voce e vibrazione.
+• Resoconti vocali, comandi vocali, annunci degli eventi e un suono del motore opzionale che segue la velocità.
+
+REGISTRAZIONE DEI VIAGGI
+• GPS + telemetria in CSV compatibile con DarknessBot, registrati automaticamente alla connessione.
+• Confronta due viaggi fianco a fianco e sincronizza viaggi e impostazioni con Dropbox.
+• Uscite di gruppo: condividi il tuo giro in diretta con un link o un QR, con crittografia end-to-end.
+
+INTEGRAZIONI
+• Pulsanti Flic 2 e tasti del volume per il controllo a mani libere, anche a schermo spento.
+• GPS BLE esterno (RaceBox) per velocità e altitudine con precisione centimetrica.
+
+RUOTE SUPPORTATE
+Verificate: InMotion V14 (50GB / 50S), P6. Testate dai rider: InMotion V6, V8S, LeaperKim Lynx S e Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. In test: molti altri modelli InMotion, Begode, LeaperKim, NOSFET e KingSong. In attesa di tester: InMotion V12 e da V5 a V10, Ninebot Z. Aiutaci ad aggiungere la tua: collegala e invia un report della ruota dal banner nell'app.
+
+Segnalazione bug: github.com/eried/eucplanet/issues
+Idee: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Codice sorgente: github.com/eried/eucplanet

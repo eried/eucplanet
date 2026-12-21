@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_enable_desc">Usa tu voz con la app. Mantén pulsado el botón Voz en el dashboard y elige Escuchar un comando de voz.</string>
     <string name="voice_commands_bind_desc">Asigna Escuchar a un Flic, las teclas de volumen, tu reloj o el HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Asigna Escuchar a un Flic o al HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Asigna Escuchar a un Flic, tu reloj o el HUD.</string>
     <string name="voice_prompt_cue">Aviso al escuchar</string>
     <string name="voice_music_listening">Música al escuchar</string>
     <string name="voice_music_pause">Pausar</string>
@@ -499,8 +499,8 @@
     <string name="hud_ip_incomplete">Escribe una dirección completa, por ejemplo 192.168.43.42</string>
     <string name="hud_ip_label_autodetect">IP del dispositivo (automática)</string>
     <string name="hud_server_port">Puerto</string>
-    <string name="hud_hotspot_unknown_hint">Asegúrate de que el HUD y el móvil estén en la misma red WiFi. Si usas el punto de acceso del móvil, actívalo primero.</string>
-    <string name="hud_hotspot_on_hint">El punto de acceso del móvil está activo. Conecta el HUD a la WiFi de este móvil para activar el enlace.</string>
+    <string name="hud_hotspot_unknown_hint">Asegúrate de que el HUD y el móvil estén en la misma red Wi-Fi. Si usas el punto de acceso del móvil, actívalo primero.</string>
+    <string name="hud_hotspot_on_hint">El punto de acceso del móvil está activo. Conecta el HUD a la Wi-Fi de este móvil para activar el enlace.</string>
     <string name="hud_setup_hint_iphone">Conecta el HUD y el iPhone a la misma red Wi-Fi, o une el HUD al Punto de acceso personal de este iPhone. Cuando iOS pregunte, permite que EUC Planet busque dispositivos en la red local.</string>
     <string name="hud_overlay_subsection">Overlay personalizado</string>
     <string name="hud_overlay_subsection_desc">Importa un preset de Overlay Studio en las pantallas Overlay personalizado del HUD, sin fondos. El preset se copia aquí, así que los cambios que hagas después en el estudio no afectan al HUD hasta que lo vuelvas a importar.</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Muchos botones tienen acciones extra; prueba a mantenerlos pulsados</string>
     <string name="welcome_tut_outro_alarms">Explora el potente editor de alarmas personalizadas en Ajustes → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explora las integraciones: HUD de casco, relojes Wear OS, botones Flic, Garmin Connect IQ y el radar trasero</string>
-    <string name="welcome_tut_outro_integrations_iphone">Explora las integraciones: HUD de casco, botones Flic y el radar trasero. Los relojes aún no están en iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explora las integraciones: HUD de casco, Apple Watch, botones Flic, Garmin Connect IQ y el radar trasero</string>
     <string name="welcome_tut_share">Haz copia de seguridad de tus viajes en Ajustes → %1$s. Míralos en %2$s, o analiza las copias en eucviewer.ried.no.\n\nEn la misma sección puedes unirte a las clasificaciones públicas en eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">¡Mantén la vista en la carretera y no en esta app mientras ruedas!</string>
     <string name="welcome_tut_speed">Tu velocidad en directo. Cambia las unidades en Ajustes → %1$s</string>
@@ -1903,7 +1903,7 @@
     <string name="weather_hot">Calor por encima de</string>
     <string name="weather_breezy">Brisa por encima de</string>
     <string name="weather_windy">Mucho viento por encima de</string>
-    <string name="weather_source_credit">La previsión viene de la fuente que elijas. Un periodo más corto puede venir en intervalos más cortos, si la fuente los ofrece.</string>
+    <string name="weather_source_credit">La previsión viene de la fuente que elijas. Un periodo más corto puede venir en intervalos más finos, si la fuente los ofrece.</string>
     <string name="weather_title_1">¿Hace tiempo para rodar?</string>
     <string name="weather_title_2">¿Hora de EUC?</string>
     <string name="weather_title_3">¿Hora de rodar?</string>
@@ -2475,7 +2475,7 @@
     <string name="alarm_fx_crush">Bitcrush</string>
     <string name="section_accel_splits">Parciales de velocidad</string>
     <string name="accel_splits_enabled">Anunciar tiempos</string>
-    <string name="accel_splits_desc">Dice el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
+    <string name="accel_splits_desc">Anuncia el tiempo que tardas en pasar cada tramo de velocidad, al acelerar o al frenar.</string>
     <string name="accel_split_decel_prefix">frenando, </string>
     <string name="accel_splits_from">Desde</string>
     <string name="accel_splits_step">Paso</string>
@@ -2978,7 +2978,7 @@
     <string name="bt_devices_connect_as">Conectar como</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manual</string>
-    <string name="bt_devices_in_range">En alcance</string>
+    <string name="bt_devices_in_range">Al alcance</string>
     <string name="bt_devices_away">Fuera de alcance</string>
     <string name="bt_devices_glasses">Gafas</string>
     <string name="bt_devices_forget_title">¿Olvidar este dispositivo?</string>

@@ -305,7 +305,7 @@
     <string name="voice_commands_title">คำสั่งเสียง</string>
     <string name="voice_commands_enable_desc">สั่งงานแอปด้วยเสียงของคุณ กดปุ่มเสียงบนแดชบอร์ดค้างไว้ แล้วเลือกฟังคำสั่งเสียง</string>
     <string name="voice_commands_bind_desc">ผูกการฟังคำสั่งกับปุ่ม Flic ปุ่มปรับเสียง นาฬิกา หรือ HUD</string>
-    <string name="voice_commands_bind_desc_iphone">ผูกการฟังคำสั่งกับปุ่ม Flic หรือ HUD</string>
+    <string name="voice_commands_bind_desc_iphone">ผูกการฟังคำสั่งกับปุ่ม Flic นาฬิกา หรือ HUD</string>
     <string name="voice_prompt_cue">สัญญาณเมื่อเริ่มฟัง</string>
     <string name="voice_music_listening">เพลงขณะฟังคำสั่ง</string>
     <string name="voice_music_pause">หยุดชั่วคราว</string>
@@ -455,7 +455,7 @@
     <string name="section_hud_companion">Motoeye HUD</string>
     <string name="hud_server_enabled">เปิดลิงก์ข้อมูล</string>
     <string name="hud_auto_start">เปิดแอป HUD อัตโนมัติ</string>
-    <string name="hud_auto_start_desc">เปิดแอป HUD เมื่อเปิด HUD หลังติดตั้งให้เปิดแอปเองหนึ่งครั้ง</string>
+    <string name="hud_auto_start_desc">เปิดแอป HUD เมื่อเปิดเครื่อง HUD หลังติดตั้ง ให้เปิดแอปเองหนึ่งครั้ง</string>
     <string name="engo_hud_enabled">HUD แว่นตา ENGO</string>
     <string name="engo_scan_hint">เปิดแว่น แว่นเชื่อมต่อได้ครั้งละหนึ่งอุปกรณ์ จึงต้องตัดการเชื่อมต่อจากนาฬิกาหรือแอป ActiveLook ก่อน</string>
     <string name="engo_pages_title">ปรับแต่ง</string>
@@ -1059,7 +1059,7 @@
     <string name="welcome_tut_speed">ความเร็วของคุณแบบเรียลไทม์ เปลี่ยนหน่วยได้ในการตั้งค่า → %1$s</string>
     <string name="welcome_tut_metrics">แบตเตอรี่ อุณหภูมิ แรงดัน และอื่นๆ แบบเรียลไทม์ จัดเรียงใหม่ได้ในการตั้งค่า → %1$s</string>
     <string name="welcome_tut_actions">ปุ่มควบคุมด่วน ปรับแต่งได้ที่เดียวกัน ในหัวข้อ %1$s</string>
-    <string name="welcome_tut_outro_integrations_iphone">ลองใช้การเชื่อมต่อต่างๆ: HUD บนหมวกกันน็อก ปุ่ม Flic และเรดาร์มองหลัง ส่วนนาฬิกายังไม่มีบน iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">ลองใช้การเชื่อมต่อต่างๆ: HUD บนหมวกกันน็อก Apple Watch ปุ่ม Flic, Garmin Connect IQ และเรดาร์มองหลัง</string>
     <string name="welcome_tut_map">เปิดตัวนำทางเพื่อวางแผนเส้นทาง รับการนำทางแบบเลี้ยวต่อเลี้ยว หรือแชร์ตำแหน่งสดสำหรับการขี่เป็นกลุ่ม</string>
     <string name="welcome_tut_gps">แตะเพื่อดูข้อมูลเรียลไทม์ที่นี่ จะปรับเทียบความเร็วล้อตามความเร็ว GPS ก็ได้ด้วย ดูค่าปรับเทียบทีหลังได้ที่ การตั้งค่า → %1$s</string>
     <string name="welcome_tut_camera">อัดวิดีโอพร้อมโอเวอร์เลย์ข้อมูลเรียลไทม์ สร้างโอเวอร์เลย์สวยๆ ของคุณเองและส่งออกไปทำวิดีโอด้วยข้อมูลจากทริปที่ผ่านมา</string>
@@ -2774,7 +2774,7 @@
     <string name="bt_devices_in_range">อยู่ในระยะ</string>
     <string name="bt_devices_away">อยู่นอกระยะ</string>
     <string name="bt_devices_glasses">แว่น</string>
-    <string name="bt_devices_forget_title">ลืมอุปกรณ์นี้ไหม</string>
+    <string name="bt_devices_forget_title">ลืมอุปกรณ์นี้ไหม?</string>
     <string name="bt_devices_last_connected">เชื่อมต่อล่าสุด</string>
     <string name="bt_devices_serial">หมายเลขซีเรียล</string>
     <string name="bt_devices_firmware">เฟิร์มแวร์</string>

@@ -382,30 +382,123 @@ struct WheelGlyph: View {
     }
 }
 
-/// Horn and light on the dial, as the Wear OS dial's two round buttons.
+/// The dial's two round buttons, bound in the phone's Watch settings as the
+/// Wear OS dial's: a tap runs the click action, a hold the hold action (a hold
+/// with none bound counts as a tap), horn and light unless the rider changed
+/// them. A button with nothing bound is left out. The first keeps the accent;
+/// the light shows whether it is on. They work with the phone there and no
+/// wheel (music, recording, the voice report), dimmed, as on Wear OS.
 struct ActionButtons: View {
     @ObservedObject var model: WatchModel
     private var pal: WatchPalette { model.palette }
     let dim: CGFloat
+    @State private var hint: String?
+    @State private var hintShown = 0
 
     var body: some View {
-        let enabled = model.wheelConnected
-        let lightOn = model.bool(WatchWire.lightOn)
         HStack(spacing: dim * 0.07) {
-            RoundAction(icon: "megaphone.fill", fill: model.accent, ink: pal.onAccent, size: dim * 0.2) {
-                model.send(WatchCommand.horn)
-            }
-            .accessibilityLabel(String(localized: "watch_action_horn"))
-            RoundAction(icon: lightOn ? "flashlight.on.fill" : "flashlight.off.fill",
-                        fill: lightOn ? model.accent : pal.track,
-                        ink: lightOn ? pal.onAccent : pal.secondary,
-                        size: dim * 0.2) {
-                model.send(lightOn ? WatchCommand.lightOff : WatchCommand.lightOn)
-            }
-            .accessibilityLabel(String(localized: "watch_action_light"))
+            button(WatchWire.screen1Click, "HORN", WatchWire.screen1Hold, primary: true)
+            button(WatchWire.screen2Click, "LIGHT_TOGGLE", WatchWire.screen2Hold, primary: false)
         }
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.45)
+        .opacity(model.wheelConnected ? 1 : 0.45)
+        .overlay(alignment: .top) {
+            if let hint {
+                Text(hint)
+                    .font(.system(size: dim * 0.06, weight: .medium))
+                    .foregroundStyle(pal.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, dim * 0.04)
+                    .padding(.vertical, dim * 0.015)
+                    .background(Capsule().fill(pal.track))
+                    .fixedSize()
+                    .offset(y: -dim * 0.1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func button(_ clickKey: String, _ clickDefault: String, _ holdKey: String, primary: Bool) -> some View {
+        let click = model.binding(clickKey, clickDefault)
+        let hold = model.binding(holdKey, WatchAction.none)
+        let isLight = click == "LIGHT_TOGGLE"
+        let lightOn = model.bool(WatchWire.lightOn)
+        if let icon = isLight ? (lightOn ? "flashlight.on.fill" : "flashlight.off.fill")
+            : WatchAction.icon(click) ?? WatchAction.icon(hold) {
+            RoundAction(icon: icon,
+                        fill: primary || (isLight && lightOn) ? model.accent : pal.track,
+                        ink: primary || (isLight && lightOn) ? pal.onAccent : pal.secondary,
+                        size: dim * 0.2,
+                        action: { tap(click, hold) },
+                        onHold: { held(click, hold) })
+                .accessibilityLabel(WatchAction.label(click) ?? WatchAction.label(hold) ?? "")
+        }
+    }
+
+    private func tap(_ click: String, _ hold: String) {
+        // No phone: a queued horn would sound whenever the link came back.
+        guard model.phoneHere else { return }
+        if click == WatchAction.none, hold != WatchAction.none {
+            let label = WatchAction.label(hold) ?? hold
+            show(String(format: NSLocalizedString("watch_action_long_press_hint", comment: ""), label))
+        } else {
+            model.debug("tapButton act=\(click)")
+            model.fire(click)
+        }
+    }
+
+    private func held(_ click: String, _ hold: String) {
+        guard model.phoneHere else { return }
+        guard hold != WatchAction.none else { return tap(click, hold) }
+        model.debug("holdButton act=\(hold)")
+        model.fire(hold)
+        show(WatchAction.label(hold) ?? hold)
+    }
+
+    /// A short line over the buttons, as the Wear OS dial's notice.
+    private func show(_ text: String) {
+        hintShown += 1
+        let mine = hintShown
+        hint = text
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            if hintShown == mine { hint = nil }
+        }
+    }
+}
+
+/// What a dial button shows for a bound action: the Wear OS dial's table
+/// (WatchActionMeta.kt), its Material icons as SF Symbols, its labels.
+enum WatchAction {
+    static let none = "NONE"
+
+    private static let table: [String: (icon: String, label: String)] = [
+        "HORN": ("megaphone.fill", "watch_action_horn"),
+        "LIGHT_TOGGLE": ("flashlight.on.fill", "watch_action_light"),
+        "LOCK_TOGGLE": ("lock.fill", "watch_action_lock"),
+        "SAFETY_TOGGLE": ("shield.fill", "watch_action_safety"),
+        "SAFETY_ON": ("shield.fill", "watch_action_safety_on"),
+        "SAFETY_OFF": ("shield.fill", "watch_action_safety_off"),
+        "VOICE_ANNOUNCE": ("person.wave.2.fill", "watch_action_voice"),
+        "VOICE_LISTEN": ("mic.fill", "watch_action_listen"),
+        "RECORD_TOGGLE": ("record.circle.fill", "watch_action_record"),
+        "RECORD_START": ("record.circle.fill", "watch_action_record_start"),
+        "RECORD_STOP": ("record.circle.fill", "watch_action_record_stop"),
+        "MUSIC_START": ("music.note.list", "watch_action_music_start"),
+        "MEDIA_PLAY_PAUSE": ("playpause.fill", "watch_action_media_play"),
+        "MEDIA_PAUSE": ("pause.fill", "watch_action_media_pause"),
+        "MEDIA_NEXT": ("forward.end.fill", "watch_action_media_next"),
+        "MEDIA_PREVIOUS": ("backward.end.fill", "watch_action_media_prev"),
+        "PHONE_VOLUME_UP": ("speaker.wave.3.fill", "watch_action_phone_volume_up"),
+        "PHONE_VOLUME_DOWN": ("speaker.wave.1.fill", "watch_action_phone_volume_down"),
+        "PHONE_MUTE_TOGGLE": ("speaker.slash.fill", "watch_action_phone_mute"),
+        "PHONE_TORCH_TOGGLE": ("flashlight.off.fill", "watch_action_phone_torch"),
+        "ENGINE_SOUND_TOGGLE": ("waveform", "watch_action_engine_sound"),
+    ]
+
+    static func icon(_ action: String) -> String? { table[action]?.icon }
+
+    static func label(_ action: String) -> String? {
+        table[action].map { NSLocalizedString($0.label, comment: "") }
     }
 }
 
@@ -415,16 +508,18 @@ struct RoundAction: View {
     let ink: Color
     let size: CGFloat
     let action: () -> Void
+    var onHold: (() -> Void)? = nil
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: size * 0.4, weight: .semibold))
-                .foregroundStyle(ink)
-                .frame(width: size, height: size)
-                .background(Circle().fill(fill))
-        }
-        .buttonStyle(.plain)
+        Image(systemName: icon)
+            .font(.system(size: size * 0.4, weight: .semibold))
+            .foregroundStyle(ink)
+            .frame(width: size, height: size)
+            .background(Circle().fill(fill))
+            .contentShape(Circle())
+            .onTapGesture(perform: action)
+            .onLongPressGesture(minimumDuration: 0.5) { (onHold ?? action)() }
+            .accessibilityAddTraits(.isButton)
     }
 }
 

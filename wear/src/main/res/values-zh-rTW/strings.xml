@@ -23,6 +23,7 @@
     <string name="watch_action_safety_on">限速模式 開</string>
     <string name="watch_action_safety_off">限速模式 關</string>
     <string name="watch_action_voice">語音播報</string>
+    <string name="watch_action_listen">聆聽</string>
     <string name="watch_action_record">記錄中</string>
     <string name="watch_action_record_start">已開始記錄</string>
     <string name="watch_action_record_stop">已停止記錄</string>

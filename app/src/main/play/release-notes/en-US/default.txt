@@ -2,4 +2,6 @@
 - Tire temperature: a new dashboard tile and voice item.
 - Bluetooth manager: your wheels, tire caps and Flic buttons in one list. Hold the dashboard Bluetooth icon for a quick menu.
 - NOSFET: the Xeno saves its speed alarm, and Lock no longer shows on Apex, Aero, Aeon and Xeno.
+- Languages: clearer wording in many languages.
+- Wear OS: a watch button set to Listen shows its icon.
 - Reliability fixes.

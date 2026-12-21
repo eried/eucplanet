@@ -190,7 +190,8 @@ object IosGarmin {
             while (delivered.isNotEmpty() && delivered.first() < now - RATE_WINDOW_MS) delivered.removeFirst()
             _rateHz.value = delivered.size * 1000.0 / RATE_WINDOW_MS
             val interval = IosAppGraph.settings.currentOrLoad().garminReportIntervalMs.toLong()
-            delay(interval.coerceAtLeast(MIN_INTERVAL_MS))
+                .coerceAtLeast(MIN_INTERVAL_MS)
+            delay(interval * garminQuietBackoff(_lastSuccessAtMs.value, System.currentTimeMillis()))
         }
     }
 
@@ -231,6 +232,21 @@ object IosGarmin {
     }
 
     private const val KIND_WAKE = "wake"
+}
+
+/**
+ * As Android's GarminBridge: while the watch has not answered for a while,
+ * publish two, then four times slower, so Garmin Connect's queue drains
+ * instead of growing. The first heartbeat back restores the rider's rate.
+ * Nothing heard yet ([lastAliveMs] 0) is not quiet.
+ */
+internal fun garminQuietBackoff(lastAliveMs: Long, nowMs: Long): Long {
+    val quietMs = if (lastAliveMs == 0L) 0L else nowMs - lastAliveMs
+    return when {
+        quietMs > 15_000L -> 4L
+        quietMs > 6_000L -> 2L
+        else -> 1L
+    }
 }
 
 /** Garmin's own control words, as Android's GarminControl and GarminKeys. */

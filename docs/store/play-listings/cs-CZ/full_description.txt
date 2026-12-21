@@ -1,0 +1,48 @@
+EUC Planet je open-source společník pro vaše elektrické monokolo: telemetrie v reálném čase, navigace, která funguje offline, překryvy videa a podpora hodinek, widgetů, HUD a chytrých brýlí v jedné aplikaci. Žádné reklamy, žádné předplatné, žádný účet a nic neopouští váš telefon, pokud to sami nesdílíte. Kupte si ji zde a podpořte vývoj, nebo si ji stáhněte zdarma z GitHubu. Ve vašem jazyce.
+
+TELEMETRIE V REÁLNÉM ČASE
+• Velký ukazatel rychlosti s volitelným barevným pásem podle vašich prahů bezpečí / varování / nebezpečí.
+• Baterie, napětí, proud, PWM, teplota, ujetá vzdálenost jízdy a odometr, vše s grafem historie.
+• Vyberte, které údaje zaplní palubní desku, a vytvořte si vlastní rychlé akce.
+• Metrické, imperiální nebo smíšené jednotky.
+
+NAVIGACE
+• Trasy s více zastávkami, které upřednostňují klidné ulice a cesty, s hlasovou navigací odbočku po odbočce a rychlým přepočtem trasy.
+• Nabíjecí stanice a zastávky po cestě přímo na mapě.
+• Offline oblasti: stáhněte si mapu a data pro plánování tras tam, kde jezdíte, a trasy, přepočty i pokyny k odbočení fungují i bez signálu.
+• Jeďte po GPX trase přesně podle nákresu, sdílejte trasu odkazem nebo QR kódem, nebo hledejte neoznačená místa v režimu hledání pokladu.
+
+OVERLAY STUDIO
+• Natáčejte video kamerou telefonu s nastavitelným překryvem telemetrie: ciferníky, ukazatele, grafy, text, minimapa a vrstvené kamery.
+• Exportujte hotové MP4, nebo průhledný překryv k vložení přes záběry z GoPro / dronu.
+
+NA ZÁPĚSTÍ
+• Wear OS: ciferník přes celý displej, mapa, baterie monokola / telefonu / hodinek a ovládání klaksonu / světla / hlasu.
+• Garmin: rychlost, baterie, PWM, teplota a vzdálenost na hodinkách Connect IQ a na Edge.
+• Amazfit (Zepp OS): stejný ciferník na zápěstí.
+
+DALŠÍ ZPŮSOBY ZOBRAZENÍ
+• Widgety na domovské obrazovce a plovoucí okno obraz v obraze.
+• HUD na telefonu přes jiné aplikace, HUD v helmě na Motoeye E6, nebo chytré brýle ENGO.
+• Zadní radar: Garmin Varia ukazuje blížící se provoz a rychlost přibližování.
+
+ALARMY A HLAS
+• Vlastní prahové alarmy pro rychlost, baterii, teplotu, PWM, napětí nebo proud, s pípáním, hlasem a vibracemi.
+• Hlasová hlášení, hlasové příkazy, oznámení událostí a volitelný zvuk motoru, který se mění s rychlostí.
+
+ZÁZNAM JÍZD
+• GPS + telemetrie v CSV kompatibilním s DarknessBot, automaticky nahrávané po připojení.
+• Porovnejte dvě jízdy vedle sebe a synchronizujte jízdy a nastavení přes Dropbox.
+• Skupinové jízdy: sdílejte svou jízdu živě odkazem nebo QR kódem, s koncovým šifrováním.
+
+INTEGRACE
+• Tlačítka Flic 2 a tlačítka hlasitosti pro ovládání bez rukou, i při zhasnuté obrazovce.
+• Externí BLE GPS (RaceBox) pro rychlost a nadmořskou výšku s centimetrovou přesností.
+
+PODPOROVANÁ MONOKOLA
+Ověřeno: InMotion V14 (50GB / 50S), P6. Otestováno jezdci: InMotion V6, V8S, LeaperKim Lynx S a Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. V testování: mnoho dalších modelů InMotion, Begode, LeaperKim, NOSFET a KingSong. Čeká na testery: InMotion V12 a V5 až V10, Ninebot Z. Pomozte přidat i to vaše: připojte se a odešlete hlášení o monokolu z banneru v aplikaci.
+
+Hlášení chyb: github.com/eried/eucplanet/issues
+Nápady: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Zdrojový kód: github.com/eried/eucplanet

@@ -1,0 +1,48 @@
+EUC Planet là người bạn đồng hành mã nguồn mở cho xe điện một bánh của bạn: dữ liệu đo trực tiếp, dẫn đường hoạt động cả khi ngoại tuyến, lớp phủ video, cùng hỗ trợ đồng hồ, tiện ích, HUD và kính thông minh trong một ứng dụng. Không quảng cáo, không thuê bao, không cần tài khoản và không dữ liệu nào rời khỏi điện thoại của bạn trừ khi bạn chia sẻ. Mua tại đây để ủng hộ phát triển, hoặc tải miễn phí trên GitHub. Bằng ngôn ngữ của bạn.
+
+DỮ LIỆU ĐO TRỰC TIẾP
+• Mặt đồng hồ tốc độ lớn với dải màu tùy chọn theo các ngưỡng an toàn / cảnh giác / nguy hiểm của bạn.
+• Pin, điện áp, dòng điện, PWM, nhiệt độ, chuyến đi và tổng quãng đường, mỗi chỉ số đều có biểu đồ lịch sử.
+• Tự chọn chỉ số hiển thị trên bảng điều khiển và tạo thao tác nhanh của riêng bạn.
+• Hệ mét, hệ Anh hoặc kết hợp.
+
+DẪN ĐƯỜNG
+• Lộ trình nhiều điểm dừng ưu tiên phố vắng và đường mòn, có hướng dẫn bằng giọng nói từng ngã rẽ và tính lại lộ trình nhanh.
+• Trạm sạc và điểm dừng dọc đường, hiển thị ngay trên bản đồ.
+• Khu vực ngoại tuyến: tải bản đồ và dữ liệu tìm đường cho nơi bạn chạy xe, để lộ trình, tính lại lộ trình và chỉ dẫn rẽ vẫn hoạt động khi mất sóng.
+• Chạy theo đúng tuyến GPX đã vẽ, chia sẻ lộ trình qua liên kết hoặc mã QR, hoặc săn những điểm không đánh dấu ở chế độ săn kho báu.
+
+STUDIO LỚP PHỦ
+• Quay video bằng camera điện thoại với lớp phủ dữ liệu đo tùy chỉnh: mặt đồng hồ, đồng hồ đo, biểu đồ, văn bản, bản đồ mini và nhiều lớp camera.
+• Xuất file MP4 hoàn chỉnh, hoặc lớp phủ trong suốt để ghép lên cảnh quay GoPro / drone.
+
+TRÊN CỔ TAY
+• Wear OS: mặt đồng hồ tràn viền, bản đồ, pin xe / điện thoại / đồng hồ, cùng điều khiển còi / đèn / giọng nói.
+• Garmin: tốc độ, pin, PWM, nhiệt độ và quãng đường trên đồng hồ Connect IQ và Edge.
+• Amazfit (Zepp OS): cùng mặt đồng hồ trên cổ tay.
+
+THÊM CÁCH ĐỂ THEO DÕI
+• Tiện ích màn hình chính và cửa sổ hình trong hình nổi.
+• HUD trên điện thoại hiển thị đè lên ứng dụng khác, HUD mũ bảo hiểm trên Motoeye E6, hoặc kính thông minh ENGO.
+• Radar chiếu hậu: Garmin Varia hiển thị xe đang đến gần và tốc độ tiếp cận.
+
+CẢNH BÁO & GIỌNG NÓI
+• Cảnh báo theo ngưỡng do bạn đặt cho tốc độ, pin, nhiệt độ, PWM, điện áp hoặc dòng điện, bằng tiếng bíp, giọng nói và rung.
+• Báo cáo bằng giọng nói, lệnh giọng nói, thông báo sự kiện và tiếng động cơ tùy chọn thay đổi theo tốc độ.
+
+GHI CHUYẾN ĐI
+• GPS + dữ liệu đo dạng CSV tương thích DarknessBot, tự động ghi khi kết nối.
+• So sánh hai chuyến đi cạnh nhau, đồng bộ chuyến đi và cài đặt với Dropbox.
+• Đi nhóm: chia sẻ chuyến đi trực tiếp qua liên kết hoặc mã QR, mã hóa đầu cuối.
+
+TÍCH HỢP
+• Nút Flic 2 và phím âm lượng để điều khiển rảnh tay, kể cả khi tắt màn hình.
+• GPS BLE ngoài (RaceBox) cho tốc độ và độ cao chính xác đến cấp centimet.
+
+XE ĐƯỢC HỖ TRỢ
+Đã xác minh: InMotion V14 (50GB / 50S), P6. Người chạy xe đã thử: InMotion V6, V8S, LeaperKim Lynx S và Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. Đang thử nghiệm: nhiều mẫu InMotion, Begode, LeaperKim, NOSFET và KingSong khác. Đang chờ người thử: InMotion V12 và V5 đến V10, Ninebot Z. Hãy giúp thêm xe của bạn: kết nối và gửi báo cáo xe từ biểu ngữ trong ứng dụng.
+
+Báo lỗi: github.com/eried/eucplanet/issues
+Ý tưởng: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Mã nguồn: github.com/eried/eucplanet

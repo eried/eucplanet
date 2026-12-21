@@ -227,7 +227,7 @@
     <string name="metric_chip_tpms_battery">Bateria senzorului de anvelopă</string>
     <string name="metric_chip_tpms_battery_tile">Bat anvelopă</string>
     <string name="metric_desc_tire_pressure">Presiunea în anvelopă, citită de la senzorul tău sau transmisă de monociclu.</string>
-    <string name="metric_desc_tpms_battery">Bateria senzorului de presiune din anvelopă, ca să o schimbați înainte să tacă.</string>
+    <string name="metric_desc_tpms_battery">Bateria senzorului de presiune din anvelopă, ca s-o schimbi înainte să tacă.</string>
     <string name="metric_chip_tire_temp">Temperatura anvelopei</string>
     <string name="metric_chip_tire_temp_tile">Temp. anvelopă</string>
     <string name="metric_desc_tire_temp">Temperatura de la senzorul de presiune al anvelopei. O anvelopă mai rece arată o presiune mai mică fără să piardă aer.</string>
@@ -304,7 +304,7 @@
     <string name="voice_commands_title">Comenzi vocale</string>
     <string name="voice_commands_enable_desc">Folosește-ți vocea în aplicație. Ține apăsat butonul Voce de pe tabloul de bord și alege Ascultă o comandă vocală.</string>
     <string name="voice_commands_bind_desc">Atribuie ascultarea unui Flic, butoanelor de volum, ceasului tău sau HUD-ului.</string>
-    <string name="voice_commands_bind_desc_iphone">Atribuie ascultarea unui Flic sau HUD-ului.</string>
+    <string name="voice_commands_bind_desc_iphone">Atribuie ascultarea unui Flic, ceasului tău sau HUD-ului.</string>
     <string name="voice_prompt_cue">Semnal la ascultare</string>
     <string name="voice_music_listening">Muzică în timpul ascultării</string>
     <string name="voice_music_pause">Pauză</string>
@@ -459,8 +459,8 @@
     <string name="hud_ip_incomplete">Introdu o adresă completă, de exemplu 192.168.43.42</string>
     <string name="hud_ip_label_autodetect">IP-ul dispozitivului (automat)</string>
     <string name="hud_server_port">Port</string>
-    <string name="hud_hotspot_unknown_hint">Asigură-te că HUD-ul și telefonul sunt în aceeași rețea WiFi. Dacă folosești hotspotul telefonului, pornește-l mai întâi.</string>
-    <string name="hud_hotspot_on_hint">Hotspotul telefonului emite. Conectează HUD-ul la WiFi-ul acestui telefon pentru a activa legătura.</string>
+    <string name="hud_hotspot_unknown_hint">Asigură-te că HUD-ul și telefonul sunt în aceeași rețea Wi-Fi. Dacă folosești hotspotul telefonului, pornește-l mai întâi.</string>
+    <string name="hud_hotspot_on_hint">Hotspotul telefonului emite. Conectează HUD-ul la Wi-Fi-ul acestui telefon pentru a activa legătura.</string>
     <string name="hud_setup_hint_iphone">Conectează HUD-ul și iPhone-ul la aceeași rețea Wi-Fi sau conectează HUD-ul la hotspotul personal al acestui iPhone. Când iOS întreabă, permite aplicației EUC Planet să găsească dispozitive în rețeaua locală.</string>
     <string name="hud_overlay_subsection">Suprapunere personalizată</string>
     <string name="hud_overlay_subsection_desc">Importă o presetare din Overlay Studio pe ecranele Suprapunere personalizată ale HUD-ului, fără fundaluri. Presetarea se copiază aici, așa că modificările ulterioare din studio nu schimbă HUD-ul până nu o imporți din nou.</string>
@@ -1012,7 +1012,7 @@
     <string name="welcome_tut_outro_buttons">Multe butoane au acțiuni suplimentare, încearcă să le apeși lung</string>
     <string name="welcome_tut_outro_alarms">Explorează editorul puternic de alarme personalizate în Setări → %1$s</string>
     <string name="welcome_tut_outro_integrations">Explorează integrările: HUD-uri de cască, ceasuri Wear OS, butoane Flic, Garmin Connect IQ și radarul pentru spate</string>
-    <string name="welcome_tut_outro_integrations_iphone">Explorează integrările: HUD-uri de cască, butoane Flic și radarul pentru spate. Ceasurile încă nu sunt pe iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Explorează integrările: HUD-uri de cască, Apple Watch, butoane Flic, Garmin Connect IQ și radarul pentru spate</string>
     <string name="welcome_tut_outro_end">Ține ochii pe drum și departe de această aplicație cât mergi pe monociclu!</string>
     <string name="welcome_tut_share">Salvează-ți cursele în Setări → %1$s. Vezi-le în %2$s sau analizează copiile de rezervă pe eucviewer.ried.no.\n\nÎn aceeași secțiune te poți alătura clasamentelor publice pe eucstats.ried.no</string>
     <string name="welcome_tut_speed">Viteza ta în timp real. Schimbă unitățile în Setări → %1$s</string>
@@ -1166,7 +1166,7 @@
     <string name="gps_show_on_dashboard">Arată viteza în tabloul de bord</string>
     <string name="gps_show_on_dashboard_desc">Adaugă pe cadranul vitezei un punct colorat cu viteza GPS.</string>
     <string name="section_volume_keys">Butoane de volum</string>
-    <string name="volume_keys_caption">Butoanele de volum ca scurtături cât timp aplicația e pe ecran.</string>
+    <string name="volume_keys_caption">Folosește butoanele de volum ca scurtături cât timp aplicația e pe ecran.</string>
     <string name="volume_keys_enable">Activează acțiunile butoanelor de volum</string>
     <string name="volume_keys_screen_off">Și cu ecranul stins</string>
     <string name="volume_keys_screen_off_caption">Cât timp EUC Planet rulează, funcționează cu telefonul blocat sau cu altă aplicație în față. Butoanele nu mai schimbă volumul telefonului.</string>
@@ -2779,13 +2779,13 @@
     <string name="offline_ride_never">Nu mai întreba</string>
     <string name="offline_remind_before_ride">Verifică hărțile offline înainte de o tură</string>
     <string name="bt_devices_title">Manager Bluetooth</string>
-    <string name="bt_devices_wheels">Roți</string>
+    <string name="bt_devices_wheels">Monocicluri</string>
     <string name="bt_devices_others">Radar, GPS și ochelari</string>
-    <string name="bt_devices_add_wheel">Adaugă roată</string>
+    <string name="bt_devices_add_wheel">Adaugă monociclu</string>
     <string name="bt_devices_connect_as">Conectează ca</string>
     <string name="bt_devices_auto">Auto</string>
     <string name="bt_devices_manual">Manual</string>
-    <string name="bt_devices_in_range">În raza</string>
+    <string name="bt_devices_in_range">În rază</string>
     <string name="bt_devices_away">În afara razei</string>
     <string name="bt_devices_glasses">Ochelari</string>
     <string name="bt_devices_forget_title">Uiți acest dispozitiv?</string>

@@ -21,6 +21,7 @@
     <string name="watch_action_safety_on">Legálny režim zap.</string>
     <string name="watch_action_safety_off">Legálny režim vyp.</string>
     <string name="watch_action_voice">Hlasové hlásenie</string>
+    <string name="watch_action_listen">Počúvať</string>
     <string name="watch_action_record">Nahrávanie</string>
     <string name="watch_action_record_start">Nahrávanie spustené</string>
     <string name="watch_action_record_stop">Nahrávanie zastavené</string>
@@ -31,7 +32,7 @@
     <string name="watch_action_media_pause">Pozastaviť hudbu</string>
     <string name="watch_action_phone_volume_up">Zvýšiť hlasitosť</string>
     <string name="watch_action_phone_volume_down">Znížiť hlasitosť</string>
-    <string name="watch_action_phone_mute">Stlmiť / zapnúť</string>
+    <string name="watch_action_phone_mute">Stlmiť / zapnúť zvuk</string>
     <string name="watch_action_phone_torch">Baterka telefónu</string>
     <string name="watch_action_engine_sound">Zvuk motora</string>
     <string name="watch_action_long_press_hint">Dlhým stlačením: %1$s</string>

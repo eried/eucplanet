@@ -341,7 +341,7 @@
     <string name="voice_commands_title">Голосові команди</string>
     <string name="voice_commands_enable_desc">Керуйте застосунком голосом. Утримуйте кнопку «Голос» на дашборді й виберіть «Слухати голосову команду».</string>
     <string name="voice_commands_bind_desc">Призначте прослуховування на Flic, кнопки гучності, годинник або HUD.</string>
-    <string name="voice_commands_bind_desc_iphone">Призначте прослуховування на Flic або HUD.</string>
+    <string name="voice_commands_bind_desc_iphone">Призначте прослуховування на Flic, годинник або HUD.</string>
     <string name="voice_prompt_cue">Сигнал під час слухання</string>
     <string name="voice_music_listening">Музика під час слухання</string>
     <string name="voice_music_pause">Пауза</string>
@@ -466,7 +466,7 @@
     <string name="action_chip_phone_volume_up">Гучніше</string>
     <string name="action_chip_phone_volume_down">Тихіше</string>
     <string name="action_chip_phone_mute">Без звуку</string>
-    <string name="action_chip_phone_torch">Ліхтарик телефона</string>
+    <string name="action_chip_phone_torch">Ліхтарик</string>
     <string name="action_chip_open_navigation">Показати карту</string>
     <string name="action_chip_open_studio">Overlay Studio</string>
     <string name="action_chip_open_about">Про застосунок</string>
@@ -766,7 +766,7 @@
     <string name="legal_mode_caption">Застосовується в легальному режимі, має бути нижчою за звичайний тілтбек.</string>
     <string name="speed_limits_disconnected">Підключіть колесо, щоб змінити калібрування та обмеження</string>
     <string name="speed_limits_unsupported">Обмеження цього колеса задаються на самому колесі</string>
-    <string name="speed_tiltback">Швидкість тілтбек</string>
+    <string name="speed_tiltback">Швидкість тілтбеку</string>
     <string name="speed_alarm">Швидкість тривоги</string>
     <string name="speed_legal_tiltback">Тілтбек (лег.)</string>
     <string name="speed_legal_alarm">Тривога (лег.)</string>
@@ -810,7 +810,7 @@
     <string name="welcome_tut_outro_buttons">Багато кнопок мають додаткові дії, спробуйте їх утримувати</string>
     <string name="welcome_tut_outro_alarms">Спробуйте потужний редактор власних тривог: Налаштування → %1$s</string>
     <string name="welcome_tut_outro_integrations">Спробуйте інтеграції: HUD для шолома, годинники Wear OS, кнопки Flic, Garmin Connect IQ і задній радар</string>
-    <string name="welcome_tut_outro_integrations_iphone">Спробуйте інтеграції: HUD для шолома, кнопки Flic і задній радар. Годинників поки немає на iPhone</string>
+    <string name="welcome_tut_outro_integrations_iphone">Спробуйте інтеграції: HUD для шолома, Apple Watch, кнопки Flic, Garmin Connect IQ і задній радар</string>
     <string name="welcome_tut_share">Створюйте резервні копії поїздок: Налаштування → %1$s. Переглядайте їх у %2$s або аналізуйте копії на eucviewer.ried.no.\n\nУ тому самому розділі можна приєднатися до публічних таблиць лідерів на eucstats.ried.no</string>
     <string name="welcome_tut_outro_end">Під час їзди дивіться на дорогу, а не в цей застосунок!</string>
     <string name="welcome_tut_speed">Ваша швидкість наживо. Одиниці можна змінити: Налаштування → %1$s</string>
@@ -1139,7 +1139,7 @@
     <string name="recording_summary_points">Рядки</string>
     <string name="recording_summary_top_speed">Макс. швидкість</string>
     <string name="recording_summary_avg_speed">Сер. швидкість</string>
-    <string name="recording_summary_max_temp">Т-ра макс.</string>
+    <string name="recording_summary_max_temp">Макс. темп.</string>
     <string name="recording_summary_energy">Енергія</string>
     <string name="recording_summary_consumption">Витрата</string>
     <string name="recording_summary_battery">Заряд (-%1$d%%)</string>
@@ -1376,7 +1376,7 @@
     <string name="online_profile_save_rate_limited">Забагато запитів, спробуйте пізніше.</string>
     <string name="online_profile_save_failed">Не вдалося зберегти (HTTP %1$d). Спробуйте ще раз.</string>
     <string name="online_restore_title">Знайдено збережений профіль</string>
-    <string name="online_restore_body_new">У цій папці знайдено збережений профіль: %1$s. Продовживши, ви знову приєднаєтеся до публічної таблиці лідерів як цей райдер, його ім\'я, прапор, аватар і статистика поїздок публічні. Новий профіль не створюється.</string>
+    <string name="online_restore_body_new">У цій папці знайдено збережений профіль: %1$s. Продовживши, ви знову приєднаєтеся до публічної таблиці лідерів як цей райдер: його ім\'я, прапор, аватар і статистика поїздок публічні. Новий профіль не створюється.</string>
     <string name="online_restore_body_switch">Знайдено інший збережений профіль: %1$s. Якщо продовжити, цей телефон перемкнеться на того райдера, але спершу поточний профіль збережеться в резервній копії.</string>
     <string name="online_restore_confirm">Продовжити як %1$s</string>
     <string name="online_rejoin_title">Відновити профіль</string>

@@ -37,8 +37,8 @@ internal class IosDashboardHost : DashboardHost {
     override val isDevBuild: Boolean = isDebugBuild && gitBranch.isNotEmpty() && gitBranch != "main" && gitBranch != "HEAD"
     // Spoken commands run on iOS too (IosVoiceCommands).
     override val supportsVoiceCommands: Boolean = true
-    // No watch has an iPhone side (SettingsHost.hiddenSections, docs/IOS_PARITY.md).
-    override val supportsWatches: Boolean = false
+    // The Apple Watch and Garmin, not Wear OS.
+    override val wearOsWatches: Boolean = false
 
     // The phone app's res/raw/license.txt, copied into the iOS resources (generateIosAppArt).
     override fun licenseText(): String = runCatching {

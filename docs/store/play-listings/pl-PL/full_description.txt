@@ -1,0 +1,48 @@
+EUC Planet to otwartoźródłowa aplikacja dla Twojego monocykla elektrycznego: telemetria na żywo, nawigacja działająca offline, nakładki na wideo oraz obsługa zegarków, widżetów, HUD i inteligentnych okularów w jednej aplikacji. Bez reklam, bez subskrypcji, bez konta, a żadne dane nie opuszczają Twojego telefonu, chyba że sam je udostępnisz. Kup ją tutaj, aby wesprzeć rozwój, lub pobierz za darmo z GitHuba. W Twoim języku.
+
+TELEMETRIA NA ŻYWO
+• Duży wskaźnik prędkości z opcjonalnym kolorowym pasem na Twoich progach: bezpiecznie / ostrzeżenie / niebezpieczeństwo.
+• Bateria, napięcie, prąd, PWM, temperatura, dystans i przebieg, każde z wykresem historii.
+• Wybierz, które wskaźniki wypełniają pulpit, i stwórz własne szybkie akcje.
+• Jednostki metryczne, imperialne lub mieszane.
+
+NAWIGATOR
+• Trasy z wieloma przystankami, które preferują spokojne ulice i ścieżki, z głosowymi wskazówkami zakręt po zakręcie i szybkim wyznaczaniem nowej trasy.
+• Stacje ładowania i przystanki po drodze, prosto na mapie.
+• Obszary offline: pobierz mapę i dane tras dla okolic, w których jeździsz, a trasy, ich ponowne wyznaczanie i wskazówki zakrętów działają bez zasięgu.
+• Jedź śladem GPX dokładnie tak, jak go narysowano, udostępnij trasę linkiem lub kodem QR albo szukaj nieoznaczonych miejsc w trybie poszukiwania skarbów.
+
+OVERLAY STUDIO
+• Nagrywaj wideo aparatem telefonu z konfigurowalną nakładką telemetrii: tarcze, wskaźniki, wykresy, tekst, minimapa i warstwy z kilku kamer.
+• Eksportuj gotowy plik MP4 lub przezroczystą nakładkę do połączenia z nagraniami z GoPro / drona.
+
+NA NADGARSTKU
+• Wear OS: tarcza na cały ekran, mapa, baterie koła / telefonu / zegarka oraz sterowanie klaksonem / światłem / głosem.
+• Garmin: prędkość, bateria, PWM, temperatura i dystans na zegarkach Connect IQ i Edge.
+• Amazfit (Zepp OS): ta sama tarcza na nadgarstku.
+
+WIĘCEJ SPOSOBÓW PODGLĄDU
+• Widżety na ekranie głównym i pływające okno obraz w obrazie.
+• HUD na telefonie nad innymi aplikacjami, HUD w kasku na Motoeye E6 lub inteligentne okulary ENGO.
+• Radar tylny: Garmin Varia pokazuje nadjeżdżające pojazdy i prędkość zbliżania.
+
+ALARMY I GŁOS
+• Własne alarmy progowe dla prędkości, baterii, temperatury, PWM, napięcia lub prądu, z sygnałami dźwiękowymi, głosem i wibracjami.
+• Raporty głosowe, polecenia głosowe, komunikaty o zdarzeniach i opcjonalny dźwięk silnika zależny od prędkości.
+
+NAGRYWANIE PRZEJAZDÓW
+• GPS + telemetria w pliku CSV zgodnym z DarknessBot, nagrywane automatycznie po połączeniu.
+• Porównaj dwa przejazdy obok siebie i synchronizuj przejazdy oraz ustawienia z Dropboksem.
+• Wspólne przejazdy: udostępniaj swoją jazdę na żywo linkiem lub kodem QR, z szyfrowaniem end-to-end.
+
+INTEGRACJE
+• Przyciski Flic 2 i klawisze głośności do sterowania bez użycia rąk, nawet przy wyłączonym ekranie.
+• Zewnętrzny GPS BLE (RaceBox) dla prędkości i wysokości z dokładnością co do centymetrów.
+
+OBSŁUGIWANE KOŁA
+Zweryfikowane: InMotion V14 (50GB / 50S), P6. Przetestowane przez użytkowników: InMotion V6, V8S, LeaperKim Lynx S i Oryx, NOSFET Aeon, Begode Mten3, EX30, E20, Master, KingSong KS-16X, KS-18XL. W testach: wiele innych modeli InMotion, Begode, LeaperKim, NOSFET i KingSong. Czekają na testerów: InMotion V12 oraz od V5 do V10, Ninebot Z. Pomóż dodać swoje koło: połącz się i wyślij raport koła z banera w aplikacji.
+
+Zgłoszenia błędów: github.com/eried/eucplanet/issues
+Pomysły: ideas.ried.no/euc-planet
+Telegram: t.me/EUCPlanetApp
+Kod źródłowy: github.com/eried/eucplanet
