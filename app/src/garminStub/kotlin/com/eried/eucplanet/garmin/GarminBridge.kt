@@ -26,6 +26,10 @@ class GarminBridge(
     val pairedDevices: kotlinx.coroutines.flow.StateFlow<List<String>> =
         kotlinx.coroutines.flow.MutableStateFlow(emptyList())
 
+    /** Always-empty in the stub variant. */
+    val clockUnsupported: kotlinx.coroutines.flow.StateFlow<Set<String>> =
+        kotlinx.coroutines.flow.MutableStateFlow(emptySet())
+
     /** Always-zero in the stub variant, no Garmin sends ever fire. */
     val deliveryRateHz: kotlinx.coroutines.flow.StateFlow<Double> =
         kotlinx.coroutines.flow.MutableStateFlow(0.0)

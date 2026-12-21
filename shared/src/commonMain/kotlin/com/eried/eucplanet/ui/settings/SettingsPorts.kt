@@ -104,12 +104,22 @@ interface WatchLinks {
     val amazfitLastSuccessAtMs: StateFlow<Long>
     /** The Apple Watch with the watch app, on the iPhone; none on Android. */
     val appleWatches: StateFlow<List<String>> get() = NO_APPLE_WATCH
+    /**
+     * Names of the paired Garmin watches whose dial can't show the clock
+     * (the Instinct), as each watch app reported at launch.
+     */
+    val garminClockUnsupported: StateFlow<Set<String>>
+        get() = NO_NAMES
     /** Wakes the watch app on every transport that can. */
     fun pingWatchesToWake()
     /** True where the rider picks the Garmin watches by hand (the iPhone, through Garmin Connect). */
     val garminPickable: Boolean get() = false
     /** Opens Garmin Connect to pick the watches, where [garminPickable]. */
     fun pickGarminWatches() = Unit
+
+    companion object {
+        val NO_NAMES: StateFlow<Set<String>> = MutableStateFlow(emptySet())
+    }
 }
 
 private val NO_APPLE_WATCH: StateFlow<List<String>> = MutableStateFlow(emptyList())

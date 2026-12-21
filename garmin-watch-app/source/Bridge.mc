@@ -277,7 +277,10 @@ class PhoneBridge {
         var info = Control.WATCH_INFO_PREFIX +
             "model=" + stats.partNumber +
             "|fw=" + stats.firmwareVersion[0] + "." + stats.firmwareVersion[1] +
-            "|lang=" + stats.systemLanguage;
+            "|lang=" + stats.systemLanguage +
+            // The Instinct's lens window covers the clock's spot, so the dial
+            // never draws it there; the phone shows "Not available on <name>".
+            "|clock=" + (stats.screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON ? "0" : "1");
         transmitControl(info);
     }
 

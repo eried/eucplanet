@@ -83,6 +83,10 @@ object IosGarmin {
     /** The last heartbeat from a watch: the end-to-end proof it reads the frames. */
     val lastSuccessAtMs: StateFlow<Long> = _lastSuccessAtMs.asStateFlow()
 
+    private val _clockUnsupported = MutableStateFlow<Set<String>>(emptySet())
+    /** Names of the watches whose dial can't show the clock (the Instinct), from their info line. */
+    val clockUnsupported: StateFlow<Set<String>> = _clockUnsupported.asStateFlow()
+
     /** Asks Garmin Connect Mobile for the watches. */
     fun pickWatches() {
         sdk?.pickWatches() ?: Log.w(TAG, "pick: no Garmin SDK")
@@ -127,6 +131,15 @@ object IosGarmin {
                 val info = cmd.removePrefix(AmazfitControl.WATCH_INFO_PREFIX)
                 Log.i(TAG, "watch info: $info")
                 DiagnosticsLogger.info("garmin: $info")
+                watches.firstOrNull { it.id == id }?.name?.let { name ->
+                    // Missing field (an older watch app) counts as able to show it.
+                    _clockUnsupported.value =
+                        if (com.eried.eucplanet.watch.WatchInfo.clockSupported(info) == false) {
+                            _clockUnsupported.value + name
+                        } else {
+                            _clockUnsupported.value - name
+                        }
+                }
                 // The watch app just (re)started: its frame count is back at zero.
                 _lastSuccessAtMs.value = now
                 pacing.reopen(id)

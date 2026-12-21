@@ -595,6 +595,7 @@
     <string name="watch_show_speed_unit_desc">Показывать подпись единиц рядом с большим числом скорости.</string>
     <string name="watch_show_clock">Время</string>
     <string name="watch_show_clock_desc">Показывает время на часах, на поддерживаемых моделях.</string>
+    <string name="watch_clock_unavailable">Недоступно на %1$s</string>
     <string name="watch_prioritize_pwm">Приоритет PWM</string>
     <string name="watch_prioritize_pwm_desc">Полоса и число PWM крупнее скорости.</string>
     <string name="watch_dial_rotation">Поворот циферблата</string>

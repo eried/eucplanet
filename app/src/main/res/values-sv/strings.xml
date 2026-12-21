@@ -595,6 +595,7 @@
     <string name="watch_show_speed_unit_desc">Visa enheten bredvid den stora hastighetssiffran.</string>
     <string name="watch_show_clock">Klocka</string>
     <string name="watch_show_clock_desc">Visar tiden på klockan, på klockor som stöds.</string>
+    <string name="watch_clock_unavailable">Inte tillgängligt på %1$s</string>
     <string name="watch_prioritize_pwm">Prioritera PWM</string>
     <string name="watch_prioritize_pwm_desc">Gör PWM-stapeln och siffran större än hastigheten.</string>
     <string name="watch_dial_rotation">Urtavlans rotation</string>

@@ -28,7 +28,12 @@ data class PairedSurface(
      * (the Connect IQ Mobile SDK rate-caps near 1 Hz, so the measured
      * value tracks closely to that on the wire).
      */
-    val updateRateHz: Double = 0.0
+    val updateRateHz: Double = 0.0,
+    /**
+     * Whether this watch's dial can draw the clock, as the watch app said at
+     * launch (see WatchInfo). Null until it says, or for an app too old to.
+     */
+    val clockSupported: Boolean? = null,
 ) {
     /** APPLE_WATCH only on the iPhone (IosWatchBridge). */
     enum class Kind { WEAR_OS, GARMIN, AMAZFIT, APPLE_WATCH }

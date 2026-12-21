@@ -719,7 +719,8 @@ Page(
           api = si.minAPI || ''
         }
       } catch (e) {}
-      this.sendControl(CONTROL.INFO_PREFIX + 'model=' + model + '|fw=' + fw + '|api=' + api)
+      // clock=1: every Amazfit dial has a spot for the clock (round and square).
+      this.sendControl(CONTROL.INFO_PREFIX + 'model=' + model + '|fw=' + fw + '|api=' + api + '|clock=1')
     },
 
     sendControl(cmd) {

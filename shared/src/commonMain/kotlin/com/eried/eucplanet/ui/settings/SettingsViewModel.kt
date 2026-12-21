@@ -230,7 +230,8 @@ class SettingsViewModel(
             watches.amazfitDevices,
             watches.amazfitRateHz,
             watches.amazfitLastSuccessAtMs,
-            watches.appleWatches
+            watches.appleWatches,
+            watches.garminClockUnsupported
         ) { args ->
             @Suppress("UNCHECKED_CAST") val wear = args[0] as List<String>
             @Suppress("UNCHECKED_CAST") val garmin = args[1] as List<String>
@@ -241,6 +242,7 @@ class SettingsViewModel(
             val amazfitHz = args[6] as Double
             val lastAmazfitMs = args[7] as Long
             @Suppress("UNCHECKED_CAST") val apple = args[8] as List<String>
+            @Suppress("UNCHECKED_CAST") val garminNoClock = args[9] as Set<String>
             val wearHz = settings?.let { wearRateHzFor(it.watchUpdateRate) } ?: 5.0
             // "Active" = the watch acked within its live window. Reading
             // the timestamp (not the rolling rate) avoids the 0/1/0/1
@@ -260,7 +262,12 @@ class SettingsViewModel(
                     add(PairedSurface(PairedSurface.Kind.WEAR_OS, name, wearActive, wearHz))
                 }
                 garmin.forEach { name ->
-                    add(PairedSurface(PairedSurface.Kind.GARMIN, name, garminActive, garminHz))
+                    add(
+                        PairedSurface(
+                            PairedSurface.Kind.GARMIN, name, garminActive, garminHz,
+                            clockSupported = if (name in garminNoClock) false else null,
+                        )
+                    )
                 }
                 amazfit.forEach { name ->
                     add(PairedSurface(PairedSurface.Kind.AMAZFIT, name, amazfitActive, amazfitHz))

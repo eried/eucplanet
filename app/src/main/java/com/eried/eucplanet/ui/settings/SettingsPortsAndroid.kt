@@ -105,6 +105,7 @@ class AndroidWatchLinks(
     override val amazfitDevices = amazfit.pairedDevices
     override val amazfitRateHz = amazfit.deliveryRateHz
     override val amazfitLastSuccessAtMs = amazfit.lastSuccessAtMs
+    override val garminClockUnsupported = garmin.clockUnsupported
 
     // Wear OS gets the /euc/wake message, Garmin fires openApplication().
     override fun pingWatchesToWake() {

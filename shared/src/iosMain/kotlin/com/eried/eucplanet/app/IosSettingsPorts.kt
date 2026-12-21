@@ -222,6 +222,7 @@ internal object IosWatchLinks : WatchLinks {
     override val amazfitRateHz: StateFlow<Double> get() = IosAmazfit.bridge.deliveryRateHz
     override val amazfitLastSuccessAtMs: StateFlow<Long> get() = IosAmazfit.bridge.lastSuccessAtMs
     override val appleWatches: StateFlow<List<String>> get() = IosWatchBridge.watches
+    override val garminClockUnsupported: StateFlow<Set<String>> get() = IosGarmin.clockUnsupported
     // The Apple Watch and Amazfit apps cannot be woken from the phone; a Garmin's can.
     override fun pingWatchesToWake() = IosGarmin.pingToWake()
     // Garmin Connect Mobile hands over the watches on request (GarminBridge.swift).
