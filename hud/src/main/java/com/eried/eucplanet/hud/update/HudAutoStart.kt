@@ -1,5 +1,6 @@
 package com.eried.eucplanet.hud.update
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -7,9 +8,11 @@ import android.content.Intent
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.InputDevice
+import android.view.KeyEvent
 import com.eried.eucplanet.hud.HudActivity
 import com.eried.eucplanet.hud.net.HudDiag
 import com.eried.eucplanet.hud.net.HudWifi
+import com.eried.eucplanet.hud.protocol.HudDebug
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
@@ -26,6 +29,9 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * presses a key, the app also comes back each time another screen takes
  * over, which covers a remote that connects after the app opened.
  *
+ * Which device the remote is gets kept on the HUD: the one the rider steers
+ * the app with, or before that one seen connected that looks like a remote.
+ *
  * Every step is noted, and the notes go to the phone once it links, so they
  * land in the rider's Service Mode log.
  */
@@ -34,6 +40,11 @@ object HudAutoStart {
     private const val KEY_ON = "on"
     private const val KEY_REMOTE_ID = "remote_id"
     private const val KEY_REMOTE_NAME = "remote_name"
+    private const val KEY_REMOTE_MISSES = "remote_misses"
+
+    /** Test harness: `setprop debug.eucplanet.hud.builtinsteer 0` makes the
+     *  emulator a HUD with nothing of its own to steer it, like a MotoEye. */
+    private const val DEBUG_BUILTIN_STEER = "debug.eucplanet.hud.builtinsteer"
     private const val MAX_NOTES = 40
     private const val DEVICES_NOTED = 12
     private const val DEVICE_NAME_CHARS = 24
@@ -75,6 +86,7 @@ object HudAutoStart {
 
     /** The input devices as last noted, so only a change is noted again. */
     @Volatile private var devicesNoted = ""
+    @Volatile private var slowNoted = false
 
     private val notes = ConcurrentLinkedQueue<String>()
 
@@ -95,6 +107,7 @@ object HudAutoStart {
         riderActed = false
         returns = 0
         devicesNoted = ""
+        slowNoted = false
         note("HUD started ${start / 1000} s ago, first look in ${HudAutoStartGate.CHECK_SECONDS} s")
         scheduleCheck(context, start, missing = 0, waited = false)
     }
@@ -113,6 +126,8 @@ object HudAutoStart {
                 waited = intent.getBooleanExtra(EXTRA_WAITED, false),
             )
         } else {
+            // A remote that connected since the app opened is seen here.
+            remoteNow(context)
             noteDevices()
             if (inFront) {
                 note("app in front, nothing to do")
@@ -169,14 +184,107 @@ object HudAutoStart {
             }
             return
         }
+        keepRemote(context, device, seenOnly = false)
+    }
+
+    /**
+     * The app came to the front. A remote connected right now is kept when
+     * none is known yet, so the next start waits for it without the rider
+     * having pressed a key first.
+     */
+    fun noteRemoteSeen(context: Context) {
+        remoteNow(context)
+    }
+
+    /** Keeps [device] as the remote. One in use is not one that stays away. */
+    private fun keepRemote(context: Context, device: InputDevice, seenOnly: Boolean) {
         val id = device.descriptor.orEmpty()
         val name = device.name.orEmpty()
         if (id.isEmpty() && name.isEmpty()) return
         val prefs = prefs(context)
-        if (prefs.getString(KEY_REMOTE_ID, null) == id && prefs.getString(KEY_REMOTE_NAME, null) == name) return
-        prefs.edit().putString(KEY_REMOTE_ID, id).putString(KEY_REMOTE_NAME, name).apply()
-        note("the remote is \"$name\"")
+        val same = prefs.getString(KEY_REMOTE_ID, null) == id && prefs.getString(KEY_REMOTE_NAME, null) == name
+        if (same && prefs.getInt(KEY_REMOTE_MISSES, 0) == 0) return
+        prefs.edit().putString(KEY_REMOTE_ID, id).putString(KEY_REMOTE_NAME, name).remove(KEY_REMOTE_MISSES).apply()
+        if (!same) note("the remote is \"$name\"" + if (seenOnly) ", seen connected" else "")
     }
+
+    /** What a look knows about the remote. */
+    private class Remote(
+        val name: String,
+        val known: Boolean,
+        val there: Boolean,
+        val misses: Int,
+    ) {
+        val expected get() = HudAutoStartGate.expectsRemote(misses)
+    }
+
+    /**
+     * The remote as it stands. With none known, one that is connected and
+     * looks like a remote is kept. Seeing it ends the count of starts
+     * without it.
+     */
+    private fun remoteNow(context: Context): Remote {
+        val prefs = prefs(context)
+        val devices = devices()
+        var id = prefs.getString(KEY_REMOTE_ID, null).orEmpty()
+        var name = prefs.getString(KEY_REMOTE_NAME, null).orEmpty()
+        if (id.isEmpty() && name.isEmpty()) {
+            devices.firstOrNull {
+                HudAutoStartGate.looksLikeRemote(it.isVirtual, detachable(it), arrowKeys(it))
+            }?.let {
+                keepRemote(context, it, seenOnly = true)
+                id = it.descriptor.orEmpty()
+                name = it.name.orEmpty()
+            }
+        }
+        val known = id.isNotEmpty() || name.isNotEmpty()
+        val knownIn = known && devices.any {
+            !it.isVirtual && ((id.isNotEmpty() && it.descriptor == id) || (name.isNotEmpty() && it.name == name))
+        }
+        val builtInSteers = HudDebug.read(DEBUG_BUILTIN_STEER) != "0"
+        val canSteer = devices.any {
+            HudAutoStartGate.steers(it.isVirtual, arrowKeys(it), touch(it)) && (builtInSteers || detachable(it))
+        }
+        val there = HudAutoStartGate.remoteThere(known, knownIn, canSteer)
+        var misses = prefs.getInt(KEY_REMOTE_MISSES, 0)
+        if (there && misses != 0) {
+            prefs.edit().remove(KEY_REMOTE_MISSES).apply()
+            misses = 0
+        }
+        return Remote(name, known, there, misses)
+    }
+
+    /** The app opens. A start without the remote counts against waiting
+     *  for it on the next ones. */
+    private fun countStart(context: Context, remote: Remote) {
+        if (remote.there || !remote.expected) return
+        val misses = remote.misses + 1
+        prefs(context).edit().putInt(KEY_REMOTE_MISSES, misses).apply()
+        if (!HudAutoStartGate.expectsRemote(misses)) {
+            note("no remote on $misses starts in a row, not waited for until one is back")
+        }
+    }
+
+    private fun devices(): List<InputDevice> = runCatching {
+        InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
+    }.getOrDefault(emptyList())
+
+    /** Whether Android says the device can be taken away (Bluetooth, USB).
+     *  Android 10 made the call public; older ones have it all the same,
+     *  and where one does not the answer is no. */
+    @SuppressLint("NewApi")
+    private fun detachable(device: InputDevice): Boolean =
+        runCatching { device.isExternal }.getOrDefault(false)
+
+    private fun arrowKeys(device: InputDevice): Boolean = runCatching {
+        device.hasKeys(
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+        ).all { it }
+    }.getOrDefault(false)
+
+    private fun touch(device: InputDevice): Boolean =
+        device.sources and InputDevice.SOURCE_TOUCHSCREEN == InputDevice.SOURCE_TOUCHSCREEN
 
     /** Called from [HudActivity] when it comes to the front or leaves it. */
     fun setInFront(front: Boolean) {
@@ -201,29 +309,28 @@ object HudAutoStart {
             return
         }
         val since = (now - start) / 1000
-        val prefs = prefs(context)
-        val remoteId = prefs.getString(KEY_REMOTE_ID, null).orEmpty()
-        val remoteName = prefs.getString(KEY_REMOTE_NAME, null).orEmpty()
-        val remoteKnown = remoteId.isNotEmpty() || remoteName.isNotEmpty()
-        val remoteIn = remoteKnown && remoteIn(remoteId, remoteName)
+        val remote = remoteNow(context)
         val wifiIn = HudWifi.joined(context)
-        val missing = HudAutoStartGate.missing(since, remoteKnown, remoteIn, wifiIn)
+        val missing = HudAutoStartGate.missing(since, remote.expected, remote.there, wifiIn)
         if (!waited) {
-            val remote = when {
-                !remoteKnown -> "no remote known yet"
-                remoteIn -> "remote \"$remoteName\" in"
-                else -> "remote \"$remoteName\" out"
+            val text = when {
+                remote.known -> "remote \"${remote.name}\" ${if (remote.there) "in" else "out"}"
+                remote.there -> "no remote known, the HUD can be steered without one"
+                else -> "no remote known, nothing to steer the HUD with yet"
             }
-            note("$remote, Wi-Fi ${if (wifiIn) "in" else "out"}")
+            val waitedFor = if (remote.expected) "" else ", not waited for"
+            note("$text$waitedFor, Wi-Fi ${if (wifiIn) "in" else "out"}")
         }
         noteDevices()
 
         val remoteGivenUp = missingBefore and HudAutoStartGate.REMOTE != 0 &&
-            missing and HudAutoStartGate.REMOTE == 0 && !remoteIn
+            missing and HudAutoStartGate.REMOTE == 0 && !remote.there
         if (remoteGivenUp) note("no remote after ${HudAutoStartGate.REMOTE_WAIT_SECONDS} s, going on without it")
 
-        when (HudAutoStartGate.step(since, missing, missingBefore, waited)) {
+        val step = HudAutoStartGate.step(missing, missingBefore, waited)
+        when (step) {
             HudAutoStartGate.Step.OPEN -> {
+                countStart(context, remote)
                 note("opening the app")
                 watchUntil = now + (REOPEN_SECONDS.last() + 30) * 1000L
                 openedItself = true
@@ -238,39 +345,40 @@ object HudAutoStart {
                 scheduleCheck(context, start, missing, waited = true)
             }
             HudAutoStartGate.Step.WAIT -> {
-                if (missing != missingBefore) note("waiting for ${missingText(missing, remoteName)}")
-                scheduleCheck(context, start, missing, waited = true)
+                if (missing != missingBefore) note("waiting for ${missingText(missing, remote.name)}")
+                val pace = HudAutoStartGate.lookSeconds(step, since)
+                if (pace != HudAutoStartGate.CHECK_SECONDS && !slowNoted) {
+                    slowNoted = true
+                    note("no Wi-Fi after ${HudAutoStartGate.WIFI_WAIT_SECONDS} s, looking every $pace s from here")
+                }
+                scheduleCheck(context, start, missing, waited = true, seconds = pace)
             }
-            HudAutoStartGate.Step.STOP ->
-                note("no Wi-Fi after ${HudAutoStartGate.WIFI_WAIT_SECONDS} s, the app stays closed")
         }
     }
 
     private fun missingText(missing: Int, remoteName: String): String {
         val parts = mutableListOf<String>()
-        if (missing and HudAutoStartGate.REMOTE != 0) parts += "the remote \"$remoteName\""
+        if (missing and HudAutoStartGate.REMOTE != 0) {
+            parts += if (remoteName.isEmpty()) "a remote" else "the remote \"$remoteName\""
+        }
         if (missing and HudAutoStartGate.WIFI != 0) parts += "Wi-Fi"
         return parts.joinToString(" and ")
     }
-
-    /** Whether the kept remote is among the input devices right now. The
-     *  name stands in where a HUD gives a device no lasting id. */
-    private fun remoteIn(id: String, name: String): Boolean = runCatching {
-        InputDevice.getDeviceIds().any { deviceId ->
-            val device = InputDevice.getDevice(deviceId) ?: return@any false
-            !device.isVirtual &&
-                ((id.isNotEmpty() && device.descriptor == id) || (name.isNotEmpty() && device.name == name))
-        }
-    }.getOrDefault(false)
 
     /** Notes the input devices when they changed. With the remote off and
      *  then on, the log shows whether this HUD lists its remote at all. */
     private fun noteDevices() {
         val now = runCatching {
-            InputDevice.getDeviceIds().toList()
-                .mapNotNull { InputDevice.getDevice(it) }
+            devices()
                 .filter { !it.isVirtual }
-                .map { "\"${it.name.orEmpty().take(DEVICE_NAME_CHARS)}\"" }
+                .map {
+                    val what = when {
+                        HudAutoStartGate.looksLikeRemote(false, detachable(it), arrowKeys(it)) -> " (remote)"
+                        HudAutoStartGate.steers(false, arrowKeys(it), touch(it)) -> " (steers)"
+                        else -> ""
+                    }
+                    "\"${it.name.orEmpty().take(DEVICE_NAME_CHARS)}\"$what"
+                }
                 .distinct()
                 .sorted()
                 .take(DEVICES_NOTED)
@@ -298,11 +406,14 @@ object HudAutoStart {
         }.onFailure { note("open refused: ${it.message}") }
     }
 
-    private fun scheduleCheck(context: Context, start: Long, missing: Int, waited: Boolean) {
-        schedule(
-            context, HudAutoStartGate.CHECK_SECONDS, slot = 0, kind = KIND_CHECK, start = start,
-            missing = missing, waited = waited,
-        )
+    private fun scheduleCheck(
+        context: Context,
+        start: Long,
+        missing: Int,
+        waited: Boolean,
+        seconds: Int = HudAutoStartGate.CHECK_SECONDS,
+    ) {
+        schedule(context, seconds, slot = 0, kind = KIND_CHECK, start = start, missing = missing, waited = waited)
     }
 
     private fun schedule(

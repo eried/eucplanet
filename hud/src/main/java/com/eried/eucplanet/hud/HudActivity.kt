@@ -211,6 +211,7 @@ class HudActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.eried.eucplanet.hud.update.HudAutoStart.setInFront(true)
+        com.eried.eucplanet.hud.update.HudAutoStart.noteRemoteSeen(this)
     }
 
     override fun onPause() {
