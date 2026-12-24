@@ -301,10 +301,10 @@ class WheelDiagnosticsViewModel(
     private suspend fun attachAppConfig() {
         val s = settingsRepository.get()
         DiagnosticsLogger.note("--- BEGIN app config ---")
-        // toString on the data class gives every field=value in one line; we
+        // Every field=value in one line, without the private ones; we
         // hard-wrap to roughly 200 chars so the log entries stay readable
         // and don't blow the per-line ellipsis the on-screen view uses.
-        s.toString().chunked(200).forEach { DiagnosticsLogger.note(it) }
+        diagnosticsConfigText(s).chunked(200).forEach { DiagnosticsLogger.note(it) }
         DiagnosticsLogger.note("--- END app config ---")
     }
 

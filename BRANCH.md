@@ -37,6 +37,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Import (new): keeps the names and wheels of your trips, reads WheelLog logs with their real date and distance, takes zips with folders in them and very large archives, skips rides that are already in the list, and says what it did.
 - Trips (new): splitting, joining, renaming and Export all no longer freeze the screen on long rides, and Export all says so when the phone is full.
 - iPhone (new): a Dropbox download that is cut off half way is tried again instead of replacing the trip with an empty file.
+- Service mode (new): "App config" in a shared log no longer contains your Dropbox access, home and work places or wheel passwords. If you shared such a log before with Dropbox linked, remove EUC Planet under Connected apps on dropbox.com and link it again.
 - Units (new): the Studio's radar elements, the radar and GPS sensor settings and the battery screen's temperature follow your units (mph, feet, Fahrenheit).
 - Amazfit 0.1.4 (Zepp store): carries the Clock, which the store's 0.1.3 lacked. In Zepp's review.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
