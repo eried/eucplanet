@@ -58,7 +58,10 @@ actual class HttpClient actual constructor(
         var failure: String? = null
         NSURLSession.sharedSession.dataTaskWithRequest(req) { data, response, error ->
             val http = response as? NSHTTPURLResponse
-            if (http == null) {
+            // A transfer cut off after its headers comes back with both: the 200
+            // it started with and the error it ended in, and no data. That is
+            // not an empty file, it is no answer, as OkHttp has it on Android.
+            if (http == null || error != null) {
                 failure = error?.localizedDescription ?: "no response"
             } else {
                 val headers = http.allHeaderFields.entries.associate { (k, v) -> k.toString() to v.toString() }
