@@ -941,6 +941,7 @@
     <string name="speed_legal_tiltback">Legális tiltback</string>
     <string name="speed_legal_alarm">Legális riasztás</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -1894,12 +1895,9 @@
     <string name="studio_cfg_radar_minimal">Minimális</string>
     <string name="studio_cfg_radar_mirror_hint">A radar látja, mi van mögötted, de azt nem, hogy melyik oldalon, ezért mindkét jelölő a veszély szerint világít.</string>
     <string name="studio_cfg_radar_range">Hatótáv</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_cfg_radar_distance_labels">Távolságfeliratok</string>
     <string name="studio_radar_none">Nincs radar</string>
     <string name="studio_radar_clear">Szabad</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_camera_label">Kamera</string>
     <string name="studio_cfg_replace_image">Kép cseréje</string>
     <string name="studio_cfg_chroma_key">Egy szín átlátszóvá tétele</string>

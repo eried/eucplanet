@@ -941,6 +941,7 @@
     <string name="speed_legal_tiltback">Laillinen tiltback</string>
     <string name="speed_legal_alarm">Laillinen hälytys</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -1894,12 +1895,9 @@
     <string name="studio_cfg_radar_minimal">Minimaalinen</string>
     <string name="studio_cfg_radar_mirror_hint">Tutka näkee taaksesi mutta ei erota puolta, joten molemmat merkit syttyvät uhan mukaan.</string>
     <string name="studio_cfg_radar_range">Kantama</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_cfg_radar_distance_labels">Etäisyystekstit</string>
     <string name="studio_radar_none">Ei tutkaa</string>
     <string name="studio_radar_clear">Vapaa</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_camera_label">Kamera</string>
     <string name="studio_cfg_replace_image">Korvaa kuva</string>
     <string name="studio_cfg_chroma_key">Tee väristä läpinäkyvä</string>

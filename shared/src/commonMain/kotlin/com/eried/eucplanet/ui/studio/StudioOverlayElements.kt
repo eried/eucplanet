@@ -101,6 +101,11 @@ import com.eried.eucplanet.hud.protocol.OverlayElementType
 import com.eried.eucplanet.hud.protocol.MapTraceMode
 import com.eried.eucplanet.data.model.WheelData
 import kotlinx.coroutines.launch
+import com.eried.eucplanet.hud.protocol.AltitudeUnit
+import com.eried.eucplanet.ui.metrics.RadarText
+import com.eried.eucplanet.ui.metrics.radarApproachText
+import com.eried.eucplanet.ui.metrics.radarDistanceText
+import com.eried.eucplanet.ui.metrics.shortLengthUnit
 
 /** Everything an overlay element needs to render itself with live data. */
 data class StudioElementData(
@@ -820,15 +825,17 @@ private fun RadarMirror(element: OverlayElement, data: StudioElementData) {
                         // Number on its own line so the digits sit dead-centre;
                         // the unit + closing speed ride a smaller line below
                         // (a "12 m" string would push the number off-centre).
+                        val lengthUnit = AltitudeUnit.resolve(data.altitudeUnit, data.distanceUnit)
                         Text(
-                            text = "${closest.distanceM}",
+                            text = "${RadarText.distance(closest.distanceM, lengthUnit)}",
                             color = fg,
                             fontWeight = FontWeight.Bold,
                             fontSize = (w * 0.17f).coerceIn(20f, 54f).sp,
                             maxLines = 1
                         )
                         Text(
-                            text = stringResource(Res.string.studio_radar_mirror_closing_fmt, targets.maxOf { it.approachSpeedKmh }),
+                            text = shortLengthUnit(lengthUnit) + " · +" +
+                                radarApproachText(targets.maxOf { it.approachSpeedKmh }, data.speedUnit),
                             color = markColor,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = (w * 0.055f).coerceIn(9f, 20f).sp,
@@ -884,8 +891,10 @@ private fun RadarMinimal(element: OverlayElement, data: StudioElementData) {
         closest == null -> { dotColor = green; line1 = stringResource(Res.string.studio_radar_clear); line2 = null }
         else -> {
             dotColor = levelColor(maxLevel)
-            line1 = stringResource(Res.string.studio_cfg_radar_range_fmt, closest.distanceM)
-            line2 = stringResource(Res.string.studio_radar_closing_fmt, targets.maxOf { it.approachSpeedKmh })
+            line1 = radarDistanceText(
+                closest.distanceM, AltitudeUnit.resolve(data.altitudeUnit, data.distanceUnit)
+            )
+            line2 = "+" + radarApproachText(targets.maxOf { it.approachSpeedKmh }, data.speedUnit)
         }
     }
     BoxWithConstraints(

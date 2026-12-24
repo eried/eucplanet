@@ -49,6 +49,7 @@ import com.eried.eucplanet.diagnostics.DiagnosticsLogger
 import com.eried.eucplanet.platform.format
 import com.eried.eucplanet.platform.stringResource
 import com.eried.eucplanet.resources.*
+import com.eried.eucplanet.util.Units
 
 /**
  * Section in the Integration tab for pairing/unpairing an external BLE GPS box.
@@ -108,7 +109,8 @@ fun ExternalGpsSection(
             PairedExternalGpsCard(
                 deviceName = pairedName ?: pairedAddress!!,
                 connectionState = connectionState,
-                liveSpeedKmh = sample?.speedKmh
+                liveSpeedKmh = sample?.speedKmh,
+                speedUnit = settings?.let { Units.effectiveSpeedUnit(it) } ?: "kmh"
             )
 
             // Disconnect / Reconnect sits on the left half, Forget on the
@@ -464,7 +466,8 @@ private fun UnpairedExternalGpsCard(
 private fun PairedExternalGpsCard(
     deviceName: String,
     connectionState: ConnectionState,
-    liveSpeedKmh: Float?
+    liveSpeedKmh: Float?,
+    speedUnit: String
 ) {
     val stateLabel = when (connectionState) {
         ConnectionState.CONNECTED -> stringResource(Res.string.external_gps_state_connected)
@@ -494,7 +497,10 @@ private fun PairedExternalGpsCard(
             // Combine the connection-state label and the live speed onto a
             // single line so the card stays compact: "Connected, 28.7 km/h".
             val combinedLine = if (connectionState == ConnectionState.CONNECTED && liveSpeedKmh != null) {
-                stateLabel + "  ·  " + "%.1f km/h".format(liveSpeedKmh)
+                stateLabel + "  ·  " + "%.1f %s".format(
+                    Units.speed(liveSpeedKmh, speedUnit),
+                    stringResource(Units.speedUnitRes(speedUnit))
+                )
             } else {
                 stateLabel
             }

@@ -983,6 +983,7 @@
     <string name="speed_legal_tiltback">Tiltback hợp luật</string>
     <string name="speed_legal_alarm">Cảnh báo hợp luật</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -1969,12 +1970,9 @@
     <string name="studio_cfg_radar_minimal">Tối giản</string>
     <string name="studio_cfg_radar_mirror_hint">Radar thấy được phía sau nhưng không biết xe ở bên nào, nên cả hai điểm đánh dấu đều sáng theo mức nguy hiểm.</string>
     <string name="studio_cfg_radar_range">Phạm vi</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_cfg_radar_distance_labels">Nhãn khoảng cách</string>
     <string name="studio_radar_none">Không có radar</string>
     <string name="studio_radar_clear">Trống</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_camera_label">Camera</string>
     <string name="studio_cfg_replace_image">Thay ảnh</string>
     <string name="studio_cfg_chroma_key">Làm một màu trong suốt</string>

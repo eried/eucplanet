@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import com.eried.eucplanet.util.Units
 
 /** Everything the Battery screen renders. */
 data class ChargingUiState(
@@ -47,6 +48,8 @@ data class ChargingUiState(
     /** True when the wheel reports two distinct battery packs. */
     val hasPacks: Boolean = false,
     val maxTemp: Float = 0f,
+    /** The rider's temperature unit, "C", "F" or "K"; [maxTemp] itself is in °C. */
+    val tempUnit: String = "C",
     val battery1: Float = 0f,
     val battery2: Float = 0f,
     val ratePctPerMin: Float = 0f,
@@ -127,7 +130,8 @@ class ChargingMonitorViewModel(
             settings.chargingNotify80, settings.chargingNotifyFull, settings.chargingNotifyCustom, settings.chargingNotifyCustomPct, bms,
             settings.advanced.cellLowWarnMv, settings.advanced.cellLowDangerMv,
             settings.advanced.cellHighMv,
-            targetPercent = settings.chargingTargetPercent.toFloat())
+            targetPercent = settings.chargingTargetPercent.toFloat(),
+            tempUnit = Units.effectiveTempUnit(settings))
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -226,6 +230,7 @@ class ChargingMonitorViewModel(
         cellLowDangerMv: Int = 80,
         cellHighMv: Int = 40,
         targetPercent: Float = 80f,
+        tempUnit: String = "C",
     ): ChargingUiState {
         val charging = status == ChargeStatus.Charging || status == ChargeStatus.Full
         val connected = status != ChargeStatus.Disconnected
@@ -270,6 +275,7 @@ class ChargingMonitorViewModel(
             // history, so a disconnect doesn't hide the frozen band chart.
             hasPacks = seenPacks || (frozen && snap.packMinHistory.isNotEmpty()),
             maxTemp = data.maxTemperature,
+            tempUnit = tempUnit,
             battery1 = data.battery1Percent,
             battery2 = data.battery2Percent,
             // At 100 % the charge is done, stop reporting a rate (the wheel just

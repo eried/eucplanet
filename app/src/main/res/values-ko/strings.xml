@@ -772,6 +772,7 @@
     <string name="speed_legal_tiltback">리걸 틸트백</string>
     <string name="speed_legal_alarm">리걸 알람</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2065,15 +2066,12 @@
     <string name="studio_cfg_radar_distance_labels">거리 레이블</string>
     <string name="studio_radar_none">레이더 없음</string>
     <string name="studio_radar_clear">안전</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_radar_lane">차선</string>
     <string name="studio_cfg_radar_minimal">최소</string>
     <string name="studio_cfg_radar_mirror">미러</string>
     <string name="studio_cfg_radar_mirror_hint">레이더는 뒤쪽을 감지하지만 어느 쪽인지는 알 수 없어서, 위험도에 따라 양쪽 마커가 함께 켜집니다.</string>
     <string name="studio_cfg_radar_mode">레이더 보기</string>
     <string name="studio_cfg_radar_range">범위</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_element_radar">레이더</string>
     <string name="studio_hint_radar">후방 레이더: 다가오는 차량</string>
     <string name="studio_save_keep_both">둘 다 유지</string>

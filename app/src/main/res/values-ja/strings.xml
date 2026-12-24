@@ -772,6 +772,7 @@
     <string name="speed_legal_tiltback">リーガルチルトバック</string>
     <string name="speed_legal_alarm">リーガルアラーム</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2065,15 +2066,12 @@
     <string name="studio_cfg_radar_distance_labels">距離ラベル</string>
     <string name="studio_radar_none">レーダーなし</string>
     <string name="studio_radar_clear">車両なし</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_radar_lane">レーン</string>
     <string name="studio_cfg_radar_minimal">ミニマル</string>
     <string name="studio_cfg_radar_mirror">ミラー</string>
     <string name="studio_cfg_radar_mirror_hint">レーダーは後方を検知しますが、左右どちら側かは分かりません。そのため両方のマーカーが危険度に応じて点灯します。</string>
     <string name="studio_cfg_radar_mode">レーダー表示</string>
     <string name="studio_cfg_radar_range">範囲</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_element_radar">レーダー</string>
     <string name="studio_hint_radar">後方レーダー: 接近する車両</string>
     <string name="studio_save_keep_both">両方を保持</string>

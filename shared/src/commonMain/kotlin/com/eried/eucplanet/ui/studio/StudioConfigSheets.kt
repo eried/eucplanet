@@ -2222,7 +2222,7 @@ fun ElementConfigSheet(
                 }
                 LabeledSlider(
                     stringResource(Res.string.studio_cfg_radar_range),
-                    stringResource(Res.string.studio_cfg_radar_range_fmt, element.radarRangeM.roundToInt()),
+                    "${element.radarRangeM.roundToInt()} ${stringResource(Res.string.unit_m)}",
                     element.radarRangeM, 40f, 200f, steps = 7
                 ) { onChange(element.copy(radarRangeM = it)) }
                 if (element.radarMode == "LANE") {

@@ -983,6 +983,7 @@
     <string name="speed_legal_tiltback">Tiltback legal</string>
     <string name="speed_legal_alarm">Alarm legal</string>
     <string name="unit_kmh">km/j</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/dtk</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -1969,12 +1970,9 @@
     <string name="studio_cfg_radar_minimal">Minimal</string>
     <string name="studio_cfg_radar_mirror_hint">Radar melihat ke belakang Anda tapi tidak tahu dari sisi mana, jadi kedua penanda menyala sesuai tingkat bahaya.</string>
     <string name="studio_cfg_radar_range">Jangkauan</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_cfg_radar_distance_labels">Label jarak</string>
     <string name="studio_radar_none">Tidak ada radar</string>
     <string name="studio_radar_clear">Aman</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/j</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/j</string>
     <string name="studio_cfg_camera_label">Kamera</string>
     <string name="studio_cfg_replace_image">Ganti gambar</string>
     <string name="studio_cfg_chroma_key">Jadikan satu warna transparan</string>

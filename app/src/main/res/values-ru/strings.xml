@@ -772,6 +772,7 @@
     <string name="speed_legal_tiltback">Тилтбэк (лег.)</string>
     <string name="speed_legal_alarm">Сигнал (лег.)</string>
     <string name="unit_kmh">км/ч</string>
+    <string name="unit_m">м</string>
     <string name="unit_ms">м/с</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2095,15 +2096,12 @@
     <string name="studio_cfg_radar_distance_labels">Метки расстояния</string>
     <string name="studio_radar_none">Нет радара</string>
     <string name="studio_radar_clear">Чисто</string>
-    <string name="studio_radar_closing_fmt">+%1$d км/ч</string>
-    <string name="studio_radar_mirror_closing_fmt">м · +%1$d км/ч</string>
     <string name="studio_cfg_radar_lane">Полоса</string>
     <string name="studio_cfg_radar_minimal">Минимальный</string>
     <string name="studio_cfg_radar_mirror">Зеркало</string>
     <string name="studio_cfg_radar_mirror_hint">Радар видит, что сзади кто-то есть, но не видит, с какой стороны, поэтому оба маркера загораются по уровню угрозы.</string>
     <string name="studio_cfg_radar_mode">Вид радара</string>
     <string name="studio_cfg_radar_range">Дальность</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d м</string>
     <string name="studio_element_radar">Радар</string>
     <string name="studio_hint_radar">Радар заднего вида: приближающиеся машины</string>
     <string name="studio_save_keep_both">Сохранить оба</string>

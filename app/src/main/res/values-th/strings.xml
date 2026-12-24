@@ -983,6 +983,7 @@
     <string name="speed_legal_tiltback">Tiltback ตามกฎหมาย</string>
     <string name="speed_legal_alarm">เตือนตามกฎหมาย</string>
     <string name="unit_kmh">กม./ชม.</string>
+    <string name="unit_m">ม.</string>
     <string name="unit_ms">ม./วิ</string>
     <string name="unit_kn">นอต</string>
     <string name="unit_mph">mph</string>
@@ -1969,12 +1970,9 @@
     <string name="studio_cfg_radar_minimal">เรียบง่าย</string>
     <string name="studio_cfg_radar_mirror_hint">เรดาร์เห็นข้างหลังคุณแต่ไม่รู้ว่ารถอยู่ฝั่งไหน สัญลักษณ์ทั้งสองข้างจึงสว่างตามระดับอันตราย</string>
     <string name="studio_cfg_radar_range">ระยะ</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d ม.</string>
     <string name="studio_cfg_radar_distance_labels">ป้ายระยะทาง</string>
     <string name="studio_radar_none">ไม่มีเรดาร์</string>
     <string name="studio_radar_clear">โล่ง</string>
-    <string name="studio_radar_closing_fmt">+%1$d กม./ชม.</string>
-    <string name="studio_radar_mirror_closing_fmt">ม. · +%1$d กม./ชม.</string>
     <string name="studio_cfg_camera_label">กล้อง</string>
     <string name="studio_cfg_replace_image">แทนที่รูปภาพ</string>
     <string name="studio_cfg_chroma_key">ทำให้สีหนึ่งโปร่งใส</string>

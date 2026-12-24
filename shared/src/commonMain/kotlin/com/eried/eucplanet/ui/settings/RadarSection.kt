@@ -36,11 +36,14 @@ import com.eried.eucplanet.ble.radar.RadarScanResult
 import com.eried.eucplanet.data.model.RadarFrame
 import com.eried.eucplanet.data.model.ThreatLevel
 import com.eried.eucplanet.ui.common.HintText
+import com.eried.eucplanet.ui.metrics.radarApproachText
+import com.eried.eucplanet.ui.metrics.radarDistanceText
 import com.eried.eucplanet.ui.theme.appColors
 import com.eried.eucplanet.ui.theme.themedSegmentedColors
 import com.eried.eucplanet.ui.theme.themedSwitchColors
 import com.eried.eucplanet.platform.stringResource
 import com.eried.eucplanet.platform.pluralStringResource
+import com.eried.eucplanet.util.Units
 import com.eried.eucplanet.resources.*
 
 /**
@@ -60,6 +63,7 @@ fun RadarSection(
     val scanResults by viewModel.scanResults.collectAsState()
     val connectionState by viewModel.connectionState.collectAsState()
     val frame by viewModel.currentFrame.collectAsState()
+    val settings by settingsViewModel.settings.collectAsState()
     // Scans ask to turn Bluetooth on rather than reporting that it is off.
     val startScan = rememberScanStarter()
 
@@ -77,7 +81,9 @@ fun RadarSection(
             PairedRadarCard(
                 deviceName = pairedName ?: pairedAddress!!,
                 connectionState = connectionState,
-                frame = frame
+                frame = frame,
+                speedUnit = settings?.let { Units.effectiveSpeedUnit(it) } ?: "kmh",
+                altitudeUnit = settings?.let { Units.effectiveAltitudeUnit(it) } ?: "m"
             )
 
             Row(
@@ -225,7 +231,9 @@ private fun UnpairedRadarCard(
 private fun PairedRadarCard(
     deviceName: String,
     connectionState: ConnectionState,
-    frame: RadarFrame?
+    frame: RadarFrame?,
+    speedUnit: String,
+    altitudeUnit: String
 ) {
     val stateLabel = when (connectionState) {
         ConnectionState.CONNECTED -> stringResource(Res.string.radar_state_connected)
@@ -294,7 +302,8 @@ private fun PairedRadarCard(
                                 ThreatLevel.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
                             Text(
-                                "#${t.id}  ·  ${t.distanceM} m  ·  ${t.approachSpeedKmh} km/h",
+                                "#${t.id}  ·  ${radarDistanceText(t.distanceM, altitudeUnit)}  ·  " +
+                                    radarApproachText(t.approachSpeedKmh, speedUnit),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = color
                             )

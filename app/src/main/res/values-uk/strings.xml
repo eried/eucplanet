@@ -772,6 +772,7 @@
     <string name="speed_legal_tiltback">Тілтбек (лег.)</string>
     <string name="speed_legal_alarm">Тривога (лег.)</string>
     <string name="unit_kmh">км/год</string>
+    <string name="unit_m">м</string>
     <string name="unit_ms">м/с</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2094,15 +2095,12 @@
     <string name="platform_feature_not_yet">Поки немає на iPhone</string>
     <string name="studio_radar_none">Немає радара</string>
     <string name="studio_radar_clear">Чисто</string>
-    <string name="studio_radar_closing_fmt">+%1$d км/год</string>
-    <string name="studio_radar_mirror_closing_fmt">м · +%1$d км/год</string>
     <string name="studio_cfg_radar_lane">Смуга</string>
     <string name="studio_cfg_radar_minimal">Мінімальний</string>
     <string name="studio_cfg_radar_mirror">Дзеркало</string>
     <string name="studio_cfg_radar_mirror_hint">Радар бачить, що позаду, але не з якого боку, тому обидві позначки світяться залежно від загрози.</string>
     <string name="studio_cfg_radar_mode">Вигляд радара</string>
     <string name="studio_cfg_radar_range">Дальність</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d м</string>
     <string name="studio_element_radar">Радар</string>
     <string name="studio_hint_radar">Задній радар: транспорт, що наближається</string>
     <string name="studio_save_keep_both">Зберегти обидва</string>

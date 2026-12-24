@@ -470,7 +470,7 @@
     <string name="action_chip_phone_volume_up">Vol up</string>
     <string name="action_chip_phone_volume_down">Vol down</string>
     <string name="action_chip_phone_mute">Mute</string>
-    <string name="action_chip_phone_torch">Torch</string>
+    <string name="action_chip_phone_torch">Flashlight</string>
     <string name="action_chip_open_navigation">Show map</string>
     <string name="action_chip_open_studio">Overlay studio</string>
     <string name="action_chip_open_about">About</string>
@@ -1059,6 +1059,7 @@
     <string name="speed_legal_tiltback">Legal tiltback</string>
     <string name="speed_legal_alarm">Legal alarm</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2162,12 +2163,9 @@
     <string name="studio_cfg_radar_minimal">Minimal</string>
     <string name="studio_cfg_radar_mirror_hint">The radar sees behind you but not which side, so both markers light by threat.</string>
     <string name="studio_cfg_radar_range">Range</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_cfg_radar_distance_labels">Distance labels</string>
     <string name="studio_radar_none">No radar</string>
     <string name="studio_radar_clear">Clear</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_camera_label">Camera</string>
     <string name="studio_cfg_replace_image">Replace image</string>
     <string name="studio_cfg_chroma_key">Make a colour transparent</string>

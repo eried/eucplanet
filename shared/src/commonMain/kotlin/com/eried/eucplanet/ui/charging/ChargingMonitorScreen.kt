@@ -114,6 +114,7 @@ import com.eried.eucplanet.platform.rememberStringFormatter
 import com.eried.eucplanet.platform.stringResource
 import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.ui.common.screenGeometry
+import com.eried.eucplanet.util.Units
 
 // How far the animated % may run ahead of the last reading.
 private const val MAX_LEAD = 1.2f
@@ -1258,7 +1259,10 @@ private fun InfoTabs(state: ChargingUiState) {
                                     "%+.2f%%".format(packs.max() - packs.min()))
                             }
                         }
-                        StatRow(stringResource(Res.string.charging_stat_temp), "%.0f°C".format(state.maxTemp))
+                        StatRow(
+                            stringResource(Res.string.charging_stat_temp),
+                            "%.0f%s".format(Units.temperature(state.maxTemp, state.tempUnit), Units.tempUnit(state.tempUnit))
+                        )
                       }
                     }
                     "power" -> {

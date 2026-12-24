@@ -772,6 +772,7 @@
     <string name="speed_legal_tiltback">Legal-Tiltback</string>
     <string name="speed_legal_alarm">Legal-Alarm</string>
     <string name="unit_kmh">km/h</string>
+    <string name="unit_m">m</string>
     <string name="unit_ms">m/s</string>
     <string name="unit_kn">kn</string>
     <string name="unit_mph">mph</string>
@@ -2113,15 +2114,12 @@
     <string name="platform_feature_not_yet">Noch nicht auf dem iPhone</string>
     <string name="studio_radar_none">Kein Radar</string>
     <string name="studio_radar_clear">Frei</string>
-    <string name="studio_radar_closing_fmt">+%1$d km/h</string>
-    <string name="studio_radar_mirror_closing_fmt">m · +%1$d km/h</string>
     <string name="studio_cfg_radar_lane">Spur</string>
     <string name="studio_cfg_radar_minimal">Minimal</string>
     <string name="studio_cfg_radar_mirror">Spiegel</string>
     <string name="studio_cfg_radar_mirror_hint">Das Radar sieht, was hinter dir ist, aber nicht auf welcher Seite. Deshalb leuchten beide Marker je nach Gefahr.</string>
     <string name="studio_cfg_radar_mode">Radaransicht</string>
     <string name="studio_cfg_radar_range">Reichweite</string>
-    <string name="studio_cfg_radar_range_fmt">%1$d m</string>
     <string name="studio_element_radar">Radar</string>
     <string name="studio_hint_radar">Heckradar: Fahrzeuge von hinten</string>
     <string name="studio_save_keep_both">Beide behalten</string>
