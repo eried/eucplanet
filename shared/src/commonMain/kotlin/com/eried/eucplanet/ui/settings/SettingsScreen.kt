@@ -8632,7 +8632,7 @@ private fun SettingsSearchField(
         trailingIcon = {
             if (text.isNotEmpty()) {
                 IconButton(onClick = { text = "" }) {
-                    Icon(Icons.Default.Close, contentDescription = null)
+                    Icon(Icons.Default.Close, stringResource(Res.string.studio_viewport_clear_image))
                 }
             }
         },

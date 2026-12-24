@@ -395,7 +395,7 @@ private fun EndpointField(
     val dropdownIcon: (@Composable () -> Unit)? = if (presets.isEmpty()) null else {
         {
             IconButton(onClick = { expanded = true }, enabled = enabled) {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                Icon(Icons.Default.ArrowDropDown, stringResource(Res.string.charging_options))
             }
         }
     }

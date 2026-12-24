@@ -835,7 +835,7 @@ private fun RouteBuilderContent(
                                 IconButton(onClick = {
                                     searchText = ""
                                     viewModel.clearSearch()
-                                }) { Icon(Icons.Default.Close, null) }
+                                }) { Icon(Icons.Default.Close, stringResource(Res.string.studio_viewport_clear_image)) }
                             }
                         },
                         singleLine = true,
