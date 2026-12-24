@@ -20,6 +20,7 @@ import com.eried.eucplanet.service.RideRecorder
 import com.eried.eucplanet.data.repository.WheelChoice
 import com.eried.eucplanet.data.repository.recoverKilledRecordings
 import com.eried.eucplanet.data.repository.KilledTripResume
+import com.eried.eucplanet.data.repository.STRAY_TRIP_FILES
 import com.eried.eucplanet.data.repository.TripLibrary
 import com.eried.eucplanet.data.repository.TripTools
 import com.eried.eucplanet.data.repository.TripWheelLog
@@ -183,12 +184,9 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
 
     override suspend fun allTripFileNames(): List<String> = dao.observeAll().first().map { it.fileName }
 
-    override suspend fun clearAll() {
-        if (recorder.recording.value) return
-        val fm = NSFileManager.defaultManager
-        dao.observeAll().first().forEach { fm.removeItemAtPath("$tripsDir/${it.fileName}", null) }
-        dao.observeAll().first().forEach { dao.delete(it) }
-        IosFolderSync.sync.recountFolderConflictsIfWarned()
+    override suspend fun clearAll() = library.deleteAll(dao.observeAll().first()) {
+        NSFileManager.defaultManager.contentsOfDirectoryAtPath(tripsDir, null).orEmpty().map { it.toString() }
+            .filter { it.substringAfterLast('.').lowercase() in STRAY_TRIP_FILES }
     }
 
     override suspend fun startRecording() = recorder.startRecording()
@@ -232,8 +230,6 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
         archive = { IosDropboxSync.trips.archiveTripFiles(it) },
         delete = { deleteTrip(it) },
     )
-
-    override suspend fun archiveAllTrips(): Int = archiveTrips(dao.observeAll().first())
 
     // --- the trip tools, shared with Android's TripRepository ---
 
@@ -308,7 +304,8 @@ internal object IosTrips : DashboardTrips, SettingsTrips, RecordingTrips, RideRe
             counter++
         }
         val data = if (bytes.isEmpty()) NSData() else bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
-        data.writeToFile("$tripsDir/$name", true)
+        // A row for a file that is not there opens empty and can never be backed up.
+        check(data.writeToFile("$tripsDir/$name", true)) { "could not write $name" }
         return name
     }
 

@@ -2532,6 +2532,11 @@
     <string name="trip_tools_split_failed">이 주행을 나누지 못했습니다</string>
     <string name="trip_tools_combine_done">주행을 새 주행으로 합쳤습니다</string>
     <string name="trip_tools_combine_failed">주행을 합치지 못했습니다</string>
+    <string name="trip_import_done">가져온 주행: %1$d</string>
+    <string name="trip_import_skipped">이미 목록에 있음: %1$d</string>
+    <string name="trip_import_failed">읽을 수 없음: %1$d</string>
+    <string name="trip_import_undated">날짜를 읽을 수 없음: %1$d</string>
+    <string name="trip_import_none">이 파일에서 주행을 찾지 못했습니다</string>
     <string name="trip_tools_wheel_current">현재</string>
     <string name="trip_tools_combine_summary">주행 %1$d개를 새 주행 하나로 합칩니다.</string>
     <string name="phone_hud_desc">오버레이 스튜디오 레이아웃을 다른 앱 위에 띄웁니다. 지도나 음악 앱을 쓰면서도 휠 상태를 볼 수 있습니다.</string>

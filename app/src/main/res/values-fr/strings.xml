@@ -2539,6 +2539,11 @@
     <string name="trip_tools_split_failed">Impossible de diviser ce trajet</string>
     <string name="trip_tools_combine_done">Trajets combinés en un nouveau trajet</string>
     <string name="trip_tools_combine_failed">Impossible de combiner ces trajets</string>
+    <string name="trip_import_done">Trajets importés : %1$d</string>
+    <string name="trip_import_skipped">Déjà dans la liste : %1$d</string>
+    <string name="trip_import_failed">Illisibles : %1$d</string>
+    <string name="trip_import_undated">Sans date lisible : %1$d</string>
+    <string name="trip_import_none">Aucun trajet trouvé dans ce fichier</string>
     <string name="trip_tools_wheel_current">Actuelle</string>
     <string name="trip_tools_combine_summary">Combine %1$d trajets en un nouveau trajet.</string>
     <string name="phone_hud_desc">Affiche une mise en page Overlay Studio par-dessus les autres applications, pour garder votre roue à l\'œil pendant que vous utilisez la carte ou la musique.</string>

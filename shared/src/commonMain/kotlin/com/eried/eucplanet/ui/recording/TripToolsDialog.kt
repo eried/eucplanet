@@ -432,7 +432,7 @@ fun SplitTripDialog(
             if (cuts.isNotEmpty()) {
                 val chosen = cuts.filter { it.index in selected.value }
                 TextButton(
-                    onClick = { onConfirm(chosen, archiveSource) },
+                    onClick = { onConfirm(chosen, canArchive && archiveSource) },
                     enabled = chosen.isNotEmpty(),
                     shape = RoundedCornerShape(12.dp),
                 ) { Text(stringResource(Res.string.action_apply)) }
@@ -637,7 +637,7 @@ fun CombineTripsDialog(
         confirmButton = {
             if (ordered.size >= 2 && !nothingReachable) {
                 TextButton(
-                    onClick = { onConfirm(range, archiveSources) },
+                    onClick = { onConfirm(range, canArchive && archiveSources) },
                     enabled = range.size >= 2,
                     shape = RoundedCornerShape(12.dp),
                 ) { Text(stringResource(Res.string.action_apply)) }

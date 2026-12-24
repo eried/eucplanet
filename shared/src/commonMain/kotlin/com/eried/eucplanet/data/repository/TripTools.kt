@@ -7,6 +7,9 @@ import com.eried.eucplanet.platform.Log
 import com.eried.eucplanet.platform.System
 import com.eried.eucplanet.platform.formatLocalDateUs
 import com.eried.eucplanet.util.TripCsv
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 
 /**
  * The trip tools, the same on both phones: save a section, split, combine,
@@ -32,6 +35,13 @@ class TripTools(
     private fun stamp(): String = formatLocalDateUs("yyyyMMdd_HHmmss", now())
 
     /**
+     * Each tool reads and writes whole trip files, several times over. They are
+     * called from the trip list, on the main thread, where a long ride froze
+     * the screen for seconds.
+     */
+    private suspend fun <T> offMain(work: suspend () -> T): T = withContext(Dispatchers.IO) { work() }
+
+    /**
      * Write a section of [source] out as a new trip and return its row.
      *
      * Non-destructive: [source] is untouched, so a misjudged range costs the
@@ -46,19 +56,20 @@ class TripTools(
      * @param endMs absolute epoch millis, inclusive
      * @return the new trip, or null when the range held no rows
      */
-    suspend fun saveTripSection(source: TripRecord, startMs: Long, endMs: Long): TripRecord? {
-        if (!files.exists(source.fileName)) return null
-        return saveSectionInternal(source, startMs, endMs, index = 0)
+    suspend fun saveTripSection(source: TripRecord, startMs: Long, endMs: Long): TripRecord? = offMain {
+        if (!files.exists(source.fileName)) return@offMain null
+        saveSectionInternal(source, startMs, endMs, index = 0).getOrNull()
     }
 
     /** Shared by [saveTripSection] and [splitTrip]. [index] > 0 numbers the
-     *  piece so a split does not produce several identically named files. */
+     *  piece so a split does not produce several identically named files.
+     *  Null when the range holds no rows, a failure when it could not be written. */
     private suspend fun saveSectionInternal(
         source: TripRecord,
         startMs: Long,
         endMs: Long,
         index: Int,
-    ): TripRecord? {
+    ): Result<TripRecord?> {
         val stamp = stamp() + if (index > 0) "_$index" else ""
         val destName = TripDerive.sectionFileName(source.fileName, stamp)
         val rows = runCatching {
@@ -66,11 +77,11 @@ class TripTools(
         }.getOrElse { e ->
             Log.e(TAG, "Could not write trip section", e)
             runCatching { files.delete(destName) }
-            return null
+            return Result.failure(e)
         }
         if (rows <= 0) {
             runCatching { files.delete(destName) }
-            return null
+            return Result.success(null)
         }
         stampDerived(destName, source.wheelMetaJson)
         val metrics = TripCsv.metricsFrom(readQuads(destName))
@@ -85,7 +96,7 @@ class TripTools(
             wheelMetaJson = source.wheelMetaJson,
         )
         val id = tripDao.insert(record)
-        return record.copy(id = id)
+        return Result.success(record.copy(id = id))
     }
 
     /** The wheel the trip row knows, written into a derived file; see
@@ -213,7 +224,7 @@ class TripTools(
      *
      * @return true when the row was updated
      */
-    suspend fun changeTripWheel(trip: TripRecord, wheel: WheelChoice): Boolean {
+    suspend fun changeTripWheel(trip: TripRecord, wheel: WheelChoice): Boolean = offMain {
         rewriteInPlace(trip.fileName, "Wheel rewrite failed for", "Could not swap in the rewritten") { src, out ->
             TripDerive.rewriteWheelIdentity(src, out, wheel.extraFields())
         }
@@ -222,7 +233,7 @@ class TripTools(
         // file rewrite above now clears.
         tripDao.updateWheelMeta(trip.id, wheel.toJson())
         resync(trip.id)
-        return true
+        true
     }
 
     /**
@@ -234,14 +245,14 @@ class TripTools(
      * as [changeTripWheel] so a mid-write kill can never leave the rider with
      * neither file. Re-syncs afterwards.
      */
-    suspend fun renameTrip(trip: TripRecord, name: String): Boolean {
+    suspend fun renameTrip(trip: TripRecord, name: String): Boolean = offMain {
         val clean = name.trim().take(60)
         rewriteInPlace(trip.fileName, "Trip name rewrite failed for", "Could not swap in the renamed") { src, out ->
             TripDerive.rewriteTripName(src, out, clean)
         }
         tripDao.updateCustomName(trip.id, clean.ifBlank { null })
         resync(trip.id)
-        return true
+        true
     }
 
     /** Rewrites [fileName] through [rewrite] into a .rewrite file, then swaps it in by way of a .bak. */
@@ -280,11 +291,16 @@ class TripTools(
      * Non-destructive: [source] is untouched. Pieces carry no `tripUuid`, so
      * they are backed up but never reach the leaderboard.
      *
-     * @return the pieces created, empty when nothing could be written
+     * All the pieces or none: the rider may have asked for [source] to be
+     * archived afterwards, and a phone that ran out of room half way would
+     * then have lost the part that was not written. A range with no rows in it
+     * (two cuts in one gap) is no failure, there is nothing to write.
+     *
+     * @return the pieces created, empty when one of them could not be written
      */
-    suspend fun splitTrip(source: TripRecord, boundariesMs: List<Long>): List<TripRecord> {
-        if (boundariesMs.isEmpty()) return emptyList()
-        if (!files.exists(source.fileName)) return emptyList()
+    suspend fun splitTrip(source: TripRecord, boundariesMs: List<Long>): List<TripRecord> = offMain {
+        if (boundariesMs.isEmpty()) return@offMain emptyList()
+        if (!files.exists(source.fileName)) return@offMain emptyList()
         // Turn the cut points into inclusive ranges covering the whole ride.
         val edges = (listOf(Long.MIN_VALUE) + boundariesMs.sorted()) + listOf(Long.MAX_VALUE)
         val out = ArrayList<TripRecord>()
@@ -292,14 +308,21 @@ class TripTools(
             val from = edges[i]
             val to = if (edges[i + 1] == Long.MAX_VALUE) Long.MAX_VALUE else edges[i + 1] - 1
             val piece = saveSectionInternal(source, from, to, index = i + 1)
-            if (piece != null) out.add(piece)
+            if (piece.isFailure) {
+                for (made in out) {
+                    tripDao.delete(made)
+                    runCatching { files.delete(made.fileName) }
+                }
+                return@offMain emptyList()
+            }
+            piece.getOrNull()?.let { out.add(it) }
         }
         // A piece is a new file in the trips folder, which the folder worker
         // and the Dropbox sync would both pick up eventually - but only at
         // their next run. A rename pushes straight away, and a rider who just
         // cut a ride in three has the same expectation.
         out.forEach { resync(it.id) }
-        return out
+        out
     }
 
     /**
@@ -309,19 +332,19 @@ class TripTools(
      * a split piece does not: it is a trip the rider assembled, not one the app
      * recorded.
      */
-    suspend fun combineTrips(sources: List<TripRecord>): TripRecord? {
+    suspend fun combineTrips(sources: List<TripRecord>): TripRecord? = offMain {
         val ordered = sources.sortedBy { it.startTime }
         val present = ordered.map { it.fileName }.filter { files.exists(it) }
-        if (present.size < 2) return null
+        if (present.size < 2) return@offMain null
         val destName = TripDerive.sectionFileName(ordered.first().fileName, stamp() + "_join")
         val rows = runCatching {
             files.write(destName) { sink -> TripDerive.writeJoined(present.map { files.lines(it) }, sink) }
         }.getOrElse { e ->
             Log.e(TAG, "Could not join trips", e)
             runCatching { files.delete(destName) }
-            return null
+            return@offMain null
         }
-        if (rows <= 0) { runCatching { files.delete(destName) }; return null }
+        if (rows <= 0) { runCatching { files.delete(destName) }; return@offMain null }
         stampDerived(destName, ordered.first().wheelMetaJson)
         val metrics = TripCsv.metricsFrom(readQuads(destName))
         val record = TripRecord(
@@ -333,6 +356,6 @@ class TripTools(
             tripUuid = null,
             wheelMetaJson = ordered.first().wheelMetaJson,
         )
-        return record.copy(id = tripDao.insert(record)).also { resync(it.id) }
+        record.copy(id = tripDao.insert(record)).also { resync(it.id) }
     }
 }

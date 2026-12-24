@@ -1614,6 +1614,11 @@
     <string name="trip_tools_combine_mixed_wheels">Някои от тях са карани с друго моноколело. Разстоянието и енергията ще бъдат обединени.</string>
     <string name="trip_tools_combine_done">Пътуванията са обединени в ново</string>
     <string name="trip_tools_combine_failed">Тези пътувания не можаха да се обединят</string>
+    <string name="trip_import_done">Импортирани пътувания: %1$d</string>
+    <string name="trip_import_skipped">Вече в списъка: %1$d</string>
+    <string name="trip_import_failed">Не можаха да се прочетат: %1$d</string>
+    <string name="trip_import_undated">Без четима дата: %1$d</string>
+    <string name="trip_import_none">В този файл не са намерени пътувания</string>
     <string name="widget_customize">Персонализиране</string>
     <string name="widget_how_to_add">Задръжте началния екран, докоснете Джаджи и изберете EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Задръжте началния екран, докоснете Редактиране, после Добавяне на изпълним модул и изберете EUC Planet.</string>

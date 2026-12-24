@@ -2536,6 +2536,11 @@
     <string name="trip_tools_split_failed">Kan deze rit niet splitsen</string>
     <string name="trip_tools_combine_done">Ritten samengevoegd tot een nieuwe</string>
     <string name="trip_tools_combine_failed">Kan die ritten niet samenvoegen</string>
+    <string name="trip_import_done">Geïmporteerde ritten: %1$d</string>
+    <string name="trip_import_skipped">Al in de lijst: %1$d</string>
+    <string name="trip_import_failed">Niet te lezen: %1$d</string>
+    <string name="trip_import_undated">Zonder leesbare datum: %1$d</string>
+    <string name="trip_import_none">Geen ritten gevonden in dit bestand</string>
     <string name="trip_tools_wheel_current">Huidig</string>
     <string name="trip_tools_combine_summary">Voegt %1$d ritten samen tot één nieuwe rit.</string>
     <string name="phone_hud_desc">Legt een Overlay Studio-indeling over andere apps, zodat je je wiel blijft zien terwijl je kaarten of muziek gebruikt.</string>

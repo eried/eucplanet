@@ -91,7 +91,8 @@ class SettingsShortcutsTest {
         assertTrue("deleting a trip leaves its conflict counted",
             library.substringAfter("suspend fun delete(").take(900).contains("recountFolderConflictsIfWarned()"))
         assertTrue("clearing the library leaves the conflicts counted",
-            repo.substringAfter("suspend fun clearAll()").take(900).contains("recountFolderConflictsIfWarned()"))
+            repo.substringAfter("suspend fun clearAll()").take(200).contains("library.deleteAll(") &&
+                library.substringAfter("suspend fun deleteAll(").take(1200).contains("recountFolderConflictsIfWarned()"))
     }
 
     @Test fun `a manual sync counts again when it ends, however it ends`() {

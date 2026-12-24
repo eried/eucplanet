@@ -9,6 +9,9 @@ import com.eried.eucplanet.platform.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** What [TripLibrary.deleteAll] clears from the trips folder beside the trips themselves. */
+val STRAY_TRIP_FILES = setOf("csv", "dbb", "zip")
+
 /**
  * What both phones do to a trip in the library: delete it, and send an
  * edited one (renamed, its wheel changed, split or joined) to the backup
@@ -44,6 +47,28 @@ class TripLibrary(
         // The trip may have been one of the copies that differed.
         folderSync().recountFolderConflictsIfWarned()
         return true
+    }
+
+    /**
+     * Removes every trip but the one being recorded: its file is still being
+     * written, and the rider can delete it once the ride is over. [strayFiles]
+     * lists what else lies in the trips folder, to leave it clean.
+     */
+    suspend fun deleteAll(trips: List<TripRecord>, strayFiles: () -> List<String>) {
+        val live = trips.firstOrNull { it.id == recordingTripId() }
+        for (trip in trips) {
+            if (trip.id == live?.id) continue
+            forgetPending(trip.id)
+            dao.delete(trip)
+            runCatching { deleteFile(trip.fileName) }
+                .onFailure { Log.w(tag, "could not delete ${trip.fileName}", it) }
+        }
+        for (name in strayFiles()) {
+            if (live != null && name.startsWith(live.fileName.substringBeforeLast('.'), ignoreCase = true)) continue
+            runCatching { deleteFile(name) }
+        }
+        // Nothing left on the phone to differ from the folder.
+        folderSync().recountFolderConflictsIfWarned()
     }
 
     /**

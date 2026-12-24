@@ -2532,6 +2532,11 @@
     <string name="trip_tools_split_failed">無法拆分這趟行程</string>
     <string name="trip_tools_combine_done">行程已合併為一個新行程</string>
     <string name="trip_tools_combine_failed">無法合併這些行程</string>
+    <string name="trip_import_done">已匯入行程：%1$d</string>
+    <string name="trip_import_skipped">已在清單中：%1$d</string>
+    <string name="trip_import_failed">無法讀取：%1$d</string>
+    <string name="trip_import_undated">沒有可讀取的日期：%1$d</string>
+    <string name="trip_import_none">此檔案中找不到行程</string>
     <string name="trip_tools_wheel_current">目前</string>
     <string name="trip_tools_combine_summary">將 %1$d 個行程合併為一個新行程。</string>
     <string name="phone_hud_desc">將疊加層工作室的版面顯示在其他應用程式上層，讓你使用地圖或音樂時也能看到獨輪車資料。</string>

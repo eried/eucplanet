@@ -42,6 +42,6 @@ class ZipFilesJvmTest {
         }
         val read = ZipFiles.tripCsvs(bos.toByteArray())
         assertEquals(trips.keys.toList(), read.map { it.name })
-        read.forEach { assertArrayEquals(trips.getValue(it.name).encodeToByteArray(), it.bytes) }
+        read.forEach { assertArrayEquals(trips.getValue(it.name).encodeToByteArray(), it.read()) }
     }
 }

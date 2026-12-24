@@ -2421,6 +2421,11 @@
     <string name="trip_tools_split_failed">Kunne ikke dele opp denne turen</string>
     <string name="trip_tools_combine_done">Turer slått sammen til en ny</string>
     <string name="trip_tools_combine_failed">Kunne ikke slå sammen turene</string>
+    <string name="trip_import_done">Importerte turer: %1$d</string>
+    <string name="trip_import_skipped">Allerede i listen: %1$d</string>
+    <string name="trip_import_failed">Kunne ikke leses: %1$d</string>
+    <string name="trip_import_undated">Uten lesbar dato: %1$d</string>
+    <string name="trip_import_none">Fant ingen turer i denne filen</string>
     <string name="trip_tools_wheel_current">Nåværende</string>
     <string name="trip_tools_combine_summary">Slår sammen %1$d turer til en ny tur.</string>
     <string name="phone_hud_desc">Tegner et Overlay Studio-oppsett oppå andre apper, så du ser hjulet mens du bruker kart eller musikk.</string>

@@ -19,6 +19,9 @@ import kotlin.test.assertTrue
 
 /** A trips folder in memory for the trip tools, over the sync tests' [MemoryTripFiles]. */
 class MemoryToolFiles(val store: MemoryTripFiles = MemoryTripFiles { 0L }) : TripToolFiles {
+    /** File names that end so cannot be written, as on a full phone. */
+    var noRoomFor: String? = null
+
     override fun exists(name: String) = name in store.stored
     override fun length(name: String) = store.stored[name]?.bytes?.size?.toLong() ?: 0L
     override fun delete(name: String) = store.stored.remove(name) != null
@@ -32,6 +35,7 @@ class MemoryToolFiles(val store: MemoryTripFiles = MemoryTripFiles { 0L }) : Tri
             block((store.text(name) ?: error("$name is gone")).readerLines())
     }
     override fun <R> write(name: String, block: (LineSink) -> R): R {
+        noRoomFor?.let { check(!name.endsWith(it)) { "no room for $name" } }
         val out = StringBuilder()
         var any = false
         val r = block(LineSink { any = true; out.append(it).append('\n') })
@@ -149,6 +153,22 @@ class TripToolsTest {
         assertEquals(pieces.map { it.id }, resynced, "each piece goes to the backups at once")
         assertEquals(ride(10, name = "Coast road"), text(src.fileName), "the source is untouched")
         assertEquals(3, dao.all.size)
+    }
+
+    @Test fun aSplitThatRunsOutOfRoomLeavesNothingBehind() = run {
+        val src = recorded("trip_a.csv", ride(10))
+        files.noRoomFor = "_2.csv"
+        assertEquals(emptyList(), tools.splitTrip(src, listOf(TripCsv.parseDate("01.06.2026 20:20:06.204")!!)))
+        assertEquals(setOf("trip_a.csv"), files.store.stored.keys, "the first piece goes too")
+        assertEquals(listOf(src.id), dao.all.map { it.id })
+        assertTrue(resynced.isEmpty())
+    }
+
+    @Test fun twoCutsInOneGapAreNoFailure() = run {
+        val src = recorded("trip_a.csv", ride(10))
+        val after = TripCsv.parseDate("01.06.2026 20:20:06.204")!!
+        // Nothing was recorded between the two: that piece has no rows.
+        assertEquals(2, tools.splitTrip(src, listOf(after - 300, after - 100)).size)
     }
 
     @Test fun aSectionIsOneDerivedTrip() = run {

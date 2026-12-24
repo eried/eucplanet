@@ -63,7 +63,7 @@ internal object IosRecordingPlatform : RecordingPlatform {
      * As Android: every trip CSV in one plain trips_export.zip, shared through
      * the share sheet. Written to the temporary folder, not beside the trips.
      */
-    override suspend fun exportAllAsZip() {
+    override suspend fun exportAllAsZip(): Boolean {
         val path = withContext(Dispatchers.Default) {
             val dir = IosTrips.tripsDir
             val names = NSFileManager.defaultManager.contentsOfDirectoryAtPath(dir, null)
@@ -100,31 +100,34 @@ internal object IosRecordingPlatform : RecordingPlatform {
                 fm.removeItemAtPath(path, null)
                 null
             }
-        } ?: return
+        } ?: return false
         withContext(Dispatchers.Main) { share(listOf(NSURL.fileURLWithPath(path))) }
+        return true
     }
 
     /** A picked CSV, or the CSVs in a .zip or .dbb (sniffed by its magic, as Android does for an unknown name). */
-    override suspend fun readImport(uri: String): List<ImportedFile> {
-        val url = NSURL.URLWithString(uri) ?: return emptyList()
+    override suspend fun readImport(uri: String, onFile: suspend (ImportedFile) -> Unit) {
+        val url = NSURL.URLWithString(uri) ?: return
         val scoped = url.startAccessingSecurityScopedResource()
         try {
-            val data = NSData.dataWithContentsOfURL(url) ?: return emptyList()
+            val data = NSData.dataWithContentsOfURL(url) ?: return
             val n = data.length.toInt()
             val bytes = if (n == 0) ByteArray(0) else data.bytes!!.readBytes(n)
             val displayName = url.lastPathComponent?.lowercase().orEmpty()
             val isZip = displayName.endsWith(".zip") || displayName.endsWith(".dbb") ||
                 (bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte())
             if (isZip) {
-                return try {
-                    ZipFiles.tripCsvs(bytes).map { ImportedFile(it.name, it.bytes) }
+                val csvs = try {
+                    ZipFiles.tripCsvs(bytes)
                 } catch (e: Exception) {
                     Log.w(TAG, "Import: ${url.lastPathComponent} is not a readable zip: ${e.message}")
-                    emptyList()
+                    return
                 }
+                for (csv in csvs) onFile(ImportedFile(csv.name, csv.read()))
+                return
             }
             val name = url.lastPathComponent?.takeIf { it.isNotBlank() } ?: "imported_${com.eried.eucplanet.platform.System.currentTimeMillis()}.csv"
-            return listOf(ImportedFile(name, bytes))
+            onFile(ImportedFile(name, bytes))
         } finally {
             if (scoped) url.stopAccessingSecurityScopedResource()
         }

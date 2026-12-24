@@ -16,11 +16,14 @@ object ZipFiles {
 
     class Entry(val name: String, val bytes: ByteArray)
 
+    /** A file in an archive, unpacked only when [read] is called. */
+    class Packed(val name: String, val read: () -> ByteArray)
+
     /**
      * The CSVs a trip import takes out of [zip]: files ending in .csv, not
      * folders and not macOS's __MACOSX shadow copies, as Android's importer.
      */
-    fun tripCsvs(zip: ByteArray): List<Entry> = read(zip).filter {
+    fun tripCsvs(zip: ByteArray): List<Packed> = list(zip).filter {
         val n = it.name.lowercase()
         !n.endsWith("/") && n.endsWith(".csv") && !n.startsWith("__macosx")
     }
@@ -85,13 +88,16 @@ object ZipFiles {
      * with a trailing data descriptor read too). Stored and deflated entries;
      * anything else, or a damaged archive, throws.
      */
-    fun read(zip: ByteArray): List<Entry> {
+    fun read(zip: ByteArray): List<Entry> = list(zip).map { Entry(it.name, it.read()) }
+
+    /** As [read], but each file is unpacked on demand, so a large archive never sits in memory unpacked. */
+    fun list(zip: ByteArray): List<Packed> {
         val end = (zip.size - 22 downTo maxOf(0, zip.size - 22 - 0xFFFF))
             .firstOrNull { zip.u32(it) == 0x06054b50L }
             ?: throw IllegalArgumentException("not a zip")
         val count = zip.u16(end + 10)
         var at = zip.u32(end + 16).toInt()
-        val out = ArrayList<Entry>(count)
+        val out = ArrayList<Packed>(count)
         repeat(count) {
             require(zip.u32(at) == 0x02014b50L) { "bad central directory" }
             val method = zip.u16(at + 10)
@@ -106,13 +112,11 @@ object ZipFiles {
 
             require(zip.u32(localAt) == 0x04034b50L) { "bad local header for $name" }
             val dataAt = localAt + 30 + zip.u16(localAt + 26) + zip.u16(localAt + 28)
-            val raw = zip.copyOfRange(dataAt, dataAt + compressed)
-            val bytes = when (method) {
-                0 -> raw
-                8 -> if (size == 0) ByteArray(0) else inflateRaw(raw)
-                else -> throw IllegalArgumentException("$name: compression method $method")
+            require(method == 0 || method == 8) { "$name: compression method $method" }
+            out += Packed(name) {
+                val raw = zip.copyOfRange(dataAt, dataAt + compressed)
+                if (method == 0) raw else if (size == 0) ByteArray(0) else inflateRaw(raw)
             }
-            out += Entry(name, bytes)
         }
         return out
     }

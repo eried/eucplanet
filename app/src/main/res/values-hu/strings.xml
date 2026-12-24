@@ -1454,6 +1454,11 @@
     <string name="trip_tools_combine_mixed_wheels">Néhány közülük másik egykerekűvel készült. A távolság és az energia összeadódik.</string>
     <string name="trip_tools_combine_done">A menetekből egy új menet lett</string>
     <string name="trip_tools_combine_failed">Ezeket a meneteket nem sikerült egyesíteni</string>
+    <string name="trip_import_done">Importált menetek: %1$d</string>
+    <string name="trip_import_skipped">Már a listában: %1$d</string>
+    <string name="trip_import_failed">Nem olvasható: %1$d</string>
+    <string name="trip_import_undated">Olvasható dátum nélkül: %1$d</string>
+    <string name="trip_import_none">Nem található menet ebben a fájlban</string>
     <string name="widget_customize">Testreszabás</string>
     <string name="widget_how_to_add">Nyomd hosszan a kezdőképernyőt, koppints a Widgetek elemre, majd válaszd az EUC Planetet.</string>
     <string name="widget_how_to_add_iphone">Tartsd nyomva a Főképernyőt, koppints a Szerkesztés, majd a Widget hozzáadása elemre, és válaszd az EUC Planetet.</string>

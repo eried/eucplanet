@@ -584,18 +584,6 @@ class TripRepository(
     suspend fun stopRecording() = recorder.stopRecording()
 
     /**
-     * Cancel and discard the just-finished trip during the grace window. Equivalent
-     * to calling [deleteTrip] on the pending trip, kept as an explicit entry point
-     * for screens that want a "just throw it away" call without holding the
-     * TripRecord. No-op if no trip is pending.
-     */
-    suspend fun cancelPendingTrip() {
-        val trip = recorder.pending ?: return
-        deleteTrip(trip)
-        Log.i(TAG, "Pending trip discarded: ${trip.fileName}")
-    }
-
-    /**
      * Delete and the edited-trip push, shared with the iPhone: the trip being
      * recorded is never deleted, one in its discard grace never reaches the
      * folder, and an edit goes up in-process with the workers as the retry net.
@@ -702,28 +690,16 @@ class TripRepository(
         // the rider is left doing this again.
         archiveThenDeleteTrips(trips, TAG, archive = { syncManager.archiveTripFiles(it) }, delete = { deleteTrip(it) })
 
-    /** Delete every trip here, archiving the backup copies as it goes. */
-    suspend fun archiveAllTrips(): Int = archiveTrips(tripDao.observeAll().first())
-
     suspend fun insertTrip(trip: TripRecord): Long = tripDao.insert(trip)
 
     suspend fun updateTrip(trip: TripRecord) = tripDao.update(trip)
 
     suspend fun getTripById(id: Long): TripRecord? = tripDao.getById(id)
 
-    suspend fun clearAll() {
-        if (recorder.recording.value) stopRecording()
-        // Drop any pending trip so the user-initiated wipe doesn't leave a
-        // ghost finalize job waiting to enqueue a sync upload.
-        cancelPendingTrip()
-        val dir = getTripsDir()
-        // Delete all CSV and DBB files
-        dir.listFiles()?.forEach { f ->
-            if (f.extension.lowercase() in listOf("csv", "dbb")) f.delete()
-        }
-        tripDao.deleteAll()
-        // Nothing left on the phone to differ from the folder.
-        syncManager.recountFolderConflictsIfWarned()
+    /** Every trip but the one being recorded, and the trip files and old exports no row names. */
+    suspend fun clearAll() = library.deleteAll(tripDao.observeAll().first()) {
+        getTripsDir().listFiles().orEmpty().map { it.name }
+            .filter { it.substringAfterLast('.').lowercase() in STRAY_TRIP_FILES }
     }
 
     fun getTripFile(trip: TripRecord): File = File(getTripsDir(), trip.fileName)

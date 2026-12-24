@@ -35,7 +35,6 @@ interface RecordingTrips {
     suspend fun deleteTrip(trip: TripRecord)
     /** Deletes the trips here after moving their backup copies into the archive; how many went. */
     suspend fun archiveTrips(trips: List<TripRecord>): Int
-    suspend fun archiveAllTrips(): Int
     suspend fun clearAll()
 
     suspend fun knownWheels(): List<WheelChoice>
@@ -70,11 +69,15 @@ interface RecordingPlatform {
     /** Shares a link or other text through the system share sheet. */
     fun shareText(text: String)
 
-    /** Zips every trip CSV and shares the archive. */
-    suspend fun exportAllAsZip()
+    /** Zips every trip CSV and shares the archive; false when it could not be written. */
+    suspend fun exportAllAsZip(): Boolean
 
-    /** The CSVs in the file [uri] the picker returned, unpacked when it is a .zip or .dbb. */
-    suspend fun readImport(uri: String): List<ImportedFile>
+    /**
+     * Hands [onFile] the CSVs in the file [uri] the picker returned, unpacked
+     * when it is a .zip or .dbb. One at a time: an archive of every ride does
+     * not fit in memory at once.
+     */
+    suspend fun readImport(uri: String, onFile: suspend (ImportedFile) -> Unit)
 
     /** A shared string in the rider's language, formatted like Android's getString. */
     fun text(res: StringResource, vararg args: Any): String

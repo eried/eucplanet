@@ -1575,6 +1575,11 @@
     <string name="trip_tools_combine_mixed_wheels">Alguns destes foram feitos noutra roda. A distância e a energia serão somadas.</string>
     <string name="trip_tools_combine_done">Percursos juntos num novo</string>
     <string name="trip_tools_combine_failed">Não foi possível juntar esses percursos</string>
+    <string name="trip_import_done">Percursos importados: %1$d</string>
+    <string name="trip_import_skipped">Já na lista: %1$d</string>
+    <string name="trip_import_failed">Não foi possível ler: %1$d</string>
+    <string name="trip_import_undated">Sem data legível: %1$d</string>
+    <string name="trip_import_none">Nenhum percurso encontrado neste ficheiro</string>
     <string name="widget_customize">Personalizar</string>
     <string name="widget_how_to_add">Mantenha premido o ecrã principal, toque em Widgets e escolha EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Mantenha premido o ecrã principal, toque em Editar, depois em Adicionar widget, e escolha EUC Planet.</string>

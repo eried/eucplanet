@@ -1529,6 +1529,11 @@
     <string name="trip_tools_combine_mixed_wheels">Beberapa di antaranya dikendarai dengan EUC lain. Jarak dan energi akan digabungkan.</string>
     <string name="trip_tools_combine_done">Perjalanan digabung menjadi perjalanan baru</string>
     <string name="trip_tools_combine_failed">Tidak dapat menggabungkan perjalanan tersebut</string>
+    <string name="trip_import_done">Perjalanan diimpor: %1$d</string>
+    <string name="trip_import_skipped">Sudah ada di daftar: %1$d</string>
+    <string name="trip_import_failed">Tidak dapat dibaca: %1$d</string>
+    <string name="trip_import_undated">Tanpa tanggal yang terbaca: %1$d</string>
+    <string name="trip_import_none">Tidak ada perjalanan di berkas ini</string>
     <string name="widget_customize">Sesuaikan</string>
     <string name="widget_how_to_add">Tekan lama layar utama, ketuk Widget, lalu pilih EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Sentuh lama Layar Utama, ketuk Edit, lalu Tambah Widget, dan pilih EUC Planet.</string>

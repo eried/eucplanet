@@ -2399,6 +2399,11 @@
     <string name="trip_tools_split_failed">无法拆分此行程</string>
     <string name="trip_tools_combine_done">行程已合并为一条新行程</string>
     <string name="trip_tools_combine_failed">无法合并这些行程</string>
+    <string name="trip_import_done">已导入行程：%1$d</string>
+    <string name="trip_import_skipped">已在列表中：%1$d</string>
+    <string name="trip_import_failed">无法读取：%1$d</string>
+    <string name="trip_import_undated">没有可读取的日期：%1$d</string>
+    <string name="trip_import_none">此文件中未找到行程</string>
     <string name="trip_tools_wheel_current">当前</string>
     <string name="trip_tools_combine_summary">将 %1$d 条行程合并为一条新行程。</string>
     <string name="phone_hud_desc">将叠加工作室布局显示在其他应用之上，这样使用地图或听音乐时也能看到独轮车数据。</string>

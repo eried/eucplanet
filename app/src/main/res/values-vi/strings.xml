@@ -1529,6 +1529,11 @@
     <string name="trip_tools_combine_mixed_wheels">Một số chuyến chạy bằng xe khác. Quãng đường và năng lượng sẽ được cộng lại.</string>
     <string name="trip_tools_combine_done">Đã gộp các chuyến thành chuyến mới</string>
     <string name="trip_tools_combine_failed">Không thể gộp các chuyến đó</string>
+    <string name="trip_import_done">Số chuyến đã nhập: %1$d</string>
+    <string name="trip_import_skipped">Đã có trong danh sách: %1$d</string>
+    <string name="trip_import_failed">Không đọc được: %1$d</string>
+    <string name="trip_import_undated">Không có ngày đọc được: %1$d</string>
+    <string name="trip_import_none">Không tìm thấy chuyến nào trong tệp này</string>
     <string name="widget_customize">Tùy chỉnh</string>
     <string name="widget_how_to_add">Nhấn giữ màn hình chính, chạm Tiện ích, rồi chọn EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Chạm và giữ Màn hình chính, chạm Sửa, rồi Thêm tiện ích, và chọn EUC Planet.</string>

@@ -35,8 +35,8 @@ class ZipFilesTest {
         assertEquals(listOf("trips/", "trips/trip_a.csv", "B.CSV", "__MACOSX/._trip_a.csv", "notes.txt"), all.map { it.name })
         val trips = ZipFiles.tripCsvs(zip)
         assertEquals(listOf("trips/trip_a.csv", "B.CSV"), trips.map { it.name })
-        assertEquals(csv, trips[0].bytes.decodeToString())
-        assertEquals("Date,Speed\n", trips[1].bytes.decodeToString())
+        assertEquals(csv, trips[0].read().decodeToString())
+        assertEquals("Date,Speed\n", trips[1].read().decodeToString())
     }
 
     private companion object {

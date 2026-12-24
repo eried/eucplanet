@@ -63,6 +63,21 @@ class TripLibraryTest {
         assertEquals(emptyList(), forgotten)
     }
 
+    @Test fun deletingEverythingKeepsOnlyTheRideBeingRecorded() = runBlocking {
+        val phone = FolderTestPhone()
+        val old = phone.record("trip_a.csv", csv)
+        val now = phone.record("trip_now.csv", csv)
+        phone.files.writeWhole("orphan.csv", csv.encodeToByteArray())
+        phone.files.writeWhole("trips_export.zip", ByteArray(3))
+        val forgotten = mutableListOf<Long>()
+        library(phone, this, recording = now.id, forgotten = forgotten)
+            .deleteAll(listOf(old, now)) { phone.files.files().map { it.name } }
+        assertEquals(listOf("trip_now.csv"), phone.files.files().map { it.name })
+        assertNull(phone.dao.getById(old.id))
+        assertNotNull(phone.dao.getById(now.id))
+        assertEquals(listOf(old.id), forgotten)
+    }
+
     @Test fun withNoBackupSetAnEditMarksNothing() = runBlocking {
         val phone = FolderTestPhone()
         val trip = phone.record("trip_b.csv", csv, status = 2)

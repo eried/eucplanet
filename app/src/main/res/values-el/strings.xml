@@ -1573,6 +1573,11 @@
     <string name="trip_tools_combine_mixed_wheels">Κάποιες από αυτές έγιναν με άλλο μονότροχο. Η απόσταση και η ενέργεια θα αθροιστούν.</string>
     <string name="trip_tools_combine_done">Οι διαδρομές συνδυάστηκαν σε μία νέα</string>
     <string name="trip_tools_combine_failed">Δεν ήταν δυνατός ο συνδυασμός των διαδρομών</string>
+    <string name="trip_import_done">Διαδρομές που εισήχθησαν: %1$d</string>
+    <string name="trip_import_skipped">Ήδη στη λίστα: %1$d</string>
+    <string name="trip_import_failed">Δεν διαβάστηκαν: %1$d</string>
+    <string name="trip_import_undated">Χωρίς αναγνώσιμη ημερομηνία: %1$d</string>
+    <string name="trip_import_none">Δεν βρέθηκαν διαδρομές σε αυτό το αρχείο</string>
     <string name="widget_customize">Προσαρμογή</string>
     <string name="widget_how_to_add">Πατήστε παρατεταμένα την αρχική οθόνη, πατήστε Γραφικά στοιχεία και επιλέξτε EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Αγγίξτε παρατεταμένα την οθόνη Αφετηρίας, αγγίξτε Επεξεργασία, μετά Προσθήκη widget, και επιλέξτε EUC Planet.</string>

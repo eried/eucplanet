@@ -2531,6 +2531,11 @@
     <string name="trip_tools_split_failed">Bu sürüş bölünemedi</string>
     <string name="trip_tools_combine_done">Sürüşler yeni bir sürüşte birleştirildi</string>
     <string name="trip_tools_combine_failed">Bu sürüşler birleştirilemedi</string>
+    <string name="trip_import_done">İçe aktarılan sürüş: %1$d</string>
+    <string name="trip_import_skipped">Zaten listede: %1$d</string>
+    <string name="trip_import_failed">Okunamadı: %1$d</string>
+    <string name="trip_import_undated">Okunabilir tarihi olmayan: %1$d</string>
+    <string name="trip_import_none">Bu dosyada sürüş bulunamadı</string>
     <string name="trip_tools_wheel_current">Mevcut</string>
     <string name="trip_tools_combine_summary">%1$d sürüşü tek bir yeni sürüşte birleştirir.</string>
     <string name="phone_hud_desc">Overlay Studio düzenini diğer uygulamaların üstünde gösterir, harita veya müzik açıkken de tekerinizi görürsünüz.</string>

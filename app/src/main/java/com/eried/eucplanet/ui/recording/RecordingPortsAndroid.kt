@@ -31,6 +31,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -58,7 +59,6 @@ class AndroidRecordingTrips(private val trips: TripRepository) : RecordingTrips 
     override suspend fun updateTrip(trip: TripRecord) = trips.updateTrip(trip)
     override suspend fun deleteTrip(trip: TripRecord) = trips.deleteTrip(trip)
     override suspend fun archiveTrips(trips: List<TripRecord>) = this.trips.archiveTrips(trips)
-    override suspend fun archiveAllTrips() = trips.archiveAllTrips()
     override suspend fun clearAll() = trips.clearAll()
 
     override suspend fun knownWheels() = trips.knownWheels()
@@ -148,23 +148,33 @@ class AndroidRecordingPlatform(
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    override suspend fun exportAllAsZip() {
-        val tripsDir = trips.getTripsDir()
-        val csvFiles = tripsDir.listFiles { f -> f.extension == "csv" } ?: return
-        if (csvFiles.isEmpty()) return
-
+    override suspend fun exportAllAsZip(): Boolean {
         // Plain .zip so phones and desktops open it natively; the importer
-        // (ours and the viewer's) accepts .zip and .dbb alike. Drop any
-        // stale archive from the .dbb era.
-        File(tripsDir, "trips_export.dbb").delete()
-        val zipFile = File(tripsDir, "trips_export.zip")
-        ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zos ->
-            for (csv in csvFiles) {
-                zos.putNextEntry(ZipEntry(csv.name))
-                BufferedInputStream(FileInputStream(csv)).use { it.copyTo(zos) }
-                zos.closeEntry()
+        // (ours and the viewer's) accepts .zip and .dbb alike. In the cache,
+        // not beside the trips: there it outlived Delete all, with every
+        // route in it.
+        val zipFile = withContext(Dispatchers.IO) {
+            val tripsDir = trips.getTripsDir()
+            for (old in OLD_EXPORTS) File(tripsDir, old).delete()
+            val csvFiles = tripsDir.listFiles { f -> f.extension == "csv" }.orEmpty()
+            if (csvFiles.isEmpty()) return@withContext null
+            val zip = File(File(context.cacheDir, "shared").apply { mkdirs() }, "trips_export.zip")
+            try {
+                ZipOutputStream(BufferedOutputStream(FileOutputStream(zip))).use { zos ->
+                    for (csv in csvFiles) {
+                        zos.putNextEntry(ZipEntry(csv.name))
+                        BufferedInputStream(FileInputStream(csv)).use { it.copyTo(zos) }
+                        zos.closeEntry()
+                    }
+                }
+                zip
+            } catch (e: IOException) {
+                // A phone with no room for the archive, most of the time.
+                Log.w(TAG, "Export: could not write ${zip.name}", e)
+                zip.delete()
+                null
             }
-        }
+        } ?: return false
 
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", zipFile)
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -173,10 +183,11 @@ class AndroidRecordingPlatform(
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_trips_chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return true
     }
 
     /** A .dbb (ZIP of CSVs), a .zip or a .csv; an unknown extension is sniffed for the ZIP magic. */
-    override suspend fun readImport(uri: String): List<ImportedFile> = withContext(Dispatchers.IO) {
+    override suspend fun readImport(uri: String, onFile: suspend (ImportedFile) -> Unit) = withContext(Dispatchers.IO) {
         val parsed = Uri.parse(uri)
         val contentResolver = context.contentResolver
         // Resolve actual filename from content URI
@@ -185,13 +196,12 @@ class AndroidRecordingPlatform(
         }?.lowercase() ?: parsed.lastPathSegment?.substringAfterLast("/")?.lowercase() ?: ""
 
         Log.i(TAG, "Import: displayName=$displayName")
-        val out = ArrayList<ImportedFile>()
         if (displayName.endsWith(".dbb") || displayName.endsWith(".zip")) {
-            contentResolver.openInputStream(parsed)?.use { unzipCsvs(it, out) }
+            contentResolver.openInputStream(parsed)?.use { unzipCsvs(it, onFile) }
         } else if (displayName.endsWith(".csv")) {
             contentResolver.openInputStream(parsed)?.use { inputStream ->
                 val csvName = displayName.substringAfterLast("/").ifEmpty { "imported_${System.currentTimeMillis()}.csv" }
-                out.add(ImportedFile(csvName, inputStream.readBytes()))
+                onFile(ImportedFile(csvName, inputStream.readBytes()))
             }
         } else {
             // Unknown extension, try as ZIP first, fall back to CSV
@@ -199,24 +209,24 @@ class AndroidRecordingPlatform(
                 val bytes = inputStream.readBytes()
                 if (bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()) {
                     // ZIP magic bytes, treat as .dbb
-                    unzipCsvs(bytes.inputStream(), out)
+                    unzipCsvs(bytes.inputStream(), onFile)
                 } else {
                     // Try as CSV
                     val csvName = displayName.ifEmpty { "imported_${System.currentTimeMillis()}.csv" }
-                    out.add(ImportedFile(csvName, bytes))
+                    onFile(ImportedFile(csvName, bytes))
                 }
             }
         }
-        out
+        Unit
     }
 
-    private fun unzipCsvs(input: InputStream, out: MutableList<ImportedFile>) {
+    private suspend fun unzipCsvs(input: InputStream, onFile: suspend (ImportedFile) -> Unit) {
         ZipInputStream(BufferedInputStream(input)).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
                 val name = entry.name.lowercase()
                 if (!entry.isDirectory && name.endsWith(".csv") && !name.startsWith("__macosx")) {
-                    out.add(ImportedFile(entry.name, zis.readBytes()))
+                    onFile(ImportedFile(entry.name, zis.readBytes()))
                 }
                 entry = zis.nextEntry
             }
@@ -228,5 +238,8 @@ class AndroidRecordingPlatform(
 
     private companion object {
         const val TAG = "RecordingVM"
+
+        /** Where Export all used to write, beside the trips. */
+        val OLD_EXPORTS = listOf("trips_export.zip", "trips_export.dbb")
     }
 }

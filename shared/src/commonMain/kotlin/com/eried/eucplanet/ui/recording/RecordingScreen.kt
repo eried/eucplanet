@@ -171,7 +171,10 @@ fun RecordingScreen(
     }
 
     if (showClearDialog) {
-        var archiveAll by remember(showClearDialog) { mutableStateOf(true) }
+        var archiveChosen by remember(showClearDialog) { mutableStateOf(true) }
+        // The box is only there with a backup set: without one there is
+        // nothing to archive, and the text must say the trips are gone.
+        val archiveAll = canArchiveTrips && archiveChosen
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
             shape = RoundedCornerShape(12.dp),
@@ -195,7 +198,7 @@ fun RecordingScreen(
                         checked = archiveAll,
                         title = stringResource(Res.string.recording_delete_archive),
                         desc = stringResource(Res.string.recording_delete_archive_desc),
-                        onCheckedChange = { archiveAll = it },
+                        onCheckedChange = { archiveChosen = it },
                     )
                     }
                 }
@@ -316,7 +319,7 @@ fun RecordingScreen(
         // it. Deleting inside the grace period, before the first upload, the
         // row offered to archive a file that was never written. The choice
         // only appears when there is something to move.
-        val thisTripHasBackup = hasBackupCopy(tripToDelete!!)
+        val thisTripHasBackup = tripToDelete!!.hasBackupCopy()
         val offerArchive = canArchiveTrips && thisTripHasBackup
         var archiveBackups by remember(tripToDelete) { mutableStateOf(true) }
         AlertDialog(
@@ -763,19 +766,6 @@ private fun PendingStatusIcon() {
 }
 
 /**
- * Whether a backup anywhere actually holds this trip.
- *
- * Status 2 is uploaded and 4 is a trip that came FROM Dropbox, which a backup
- * holds by definition. A timestamp means one landed. Anything else - never
- * sent, in flight, failed - means there is no copy to archive and nothing for
- * the cloud to promise.
- */
-private fun hasBackupCopy(trip: TripRecord): Boolean =
-    trip.uploadStatus == 2 || trip.uploadStatus == 4 ||
-        trip.dropboxStatus == 2 ||
-        trip.uploadedAt != null || trip.dropboxUploadedAt != null
-
-/**
  * One icon for the trip's backups (folder, Dropbox) and the leaderboard.
  *
  * One, deliberately: a cloud per destination is a control for each instead of
@@ -809,7 +799,7 @@ private fun TripStatusIcon(
     val backupWaiting = (folderConfigured && trip.uploadStatus == 1) ||
         (dropboxLinked && trip.dropboxStatus == 1)
     val backupAt = (trip.dropboxUploadedAt ?: trip.uploadedAt)?.let { formatMediumDateShortTime(it) }
-    val backupHeld = hasBackupCopy(trip)
+    val backupHeld = trip.hasBackupCopy()
 
     // The leaderboard used to drive message and tap behaviour only. It now
     // picks between two GREENS, which keeps the original rule intact: the

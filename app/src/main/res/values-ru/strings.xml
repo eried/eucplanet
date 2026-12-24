@@ -2536,6 +2536,11 @@
     <string name="trip_tools_split_failed">Не удалось разделить эту поездку</string>
     <string name="trip_tools_combine_done">Поездки объединены в новую</string>
     <string name="trip_tools_combine_failed">Не удалось объединить эти поездки</string>
+    <string name="trip_import_done">Импортировано поездок: %1$d</string>
+    <string name="trip_import_skipped">Уже в списке: %1$d</string>
+    <string name="trip_import_failed">Не удалось прочитать: %1$d</string>
+    <string name="trip_import_undated">Без читаемой даты: %1$d</string>
+    <string name="trip_import_none">В этом файле нет поездок</string>
     <string name="trip_tools_wheel_current">Текущее</string>
     <string name="trip_tools_combine_summary">Объединяет поездки (%1$d) в одну новую.</string>
     <string name="phone_hud_desc">Показывает макет Overlay Studio поверх других приложений, чтобы следить за моноколесом, пока открыты карты или музыка.</string>

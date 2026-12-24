@@ -1662,6 +1662,11 @@
     <string name="trip_tools_combine_mixed_wheels">Some of these were ridden on a different wheel. Distance and energy will be combined.</string>
     <string name="trip_tools_combine_done">Trips combined into a new one</string>
     <string name="trip_tools_combine_failed">Could not combine those trips</string>
+    <string name="trip_import_done">Trips imported: %1$d</string>
+    <string name="trip_import_skipped">Already in the list: %1$d</string>
+    <string name="trip_import_failed">Could not be read: %1$d</string>
+    <string name="trip_import_undated">Without a readable date: %1$d</string>
+    <string name="trip_import_none">No trips found in this file</string>
         <string name="widget_customize">Customize</string>
     <string name="widget_how_to_add">Long press your home screen, tap Widgets, then pick EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Touch and hold your Home Screen, tap Edit, then Add Widget, and pick EUC Planet.</string>

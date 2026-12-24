@@ -2536,6 +2536,11 @@
     <string name="trip_tools_split_failed">Nie udało się podzielić tego przejazdu</string>
     <string name="trip_tools_combine_done">Połączono przejazdy w nowy</string>
     <string name="trip_tools_combine_failed">Nie udało się połączyć tych przejazdów</string>
+    <string name="trip_import_done">Zaimportowane przejazdy: %1$d</string>
+    <string name="trip_import_skipped">Już na liście: %1$d</string>
+    <string name="trip_import_failed">Nie udało się odczytać: %1$d</string>
+    <string name="trip_import_undated">Bez czytelnej daty: %1$d</string>
+    <string name="trip_import_none">W tym pliku nie znaleziono przejazdów</string>
     <string name="trip_tools_wheel_current">Bieżące</string>
     <string name="trip_tools_combine_summary">Łączy przejazdy (%1$d) w jeden nowy.</string>
     <string name="phone_hud_desc">Wyświetla układ z Overlay Studio nad innymi aplikacjami, żeby mieć koło na oku, gdy używasz map lub muzyki.</string>

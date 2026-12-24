@@ -1618,6 +1618,11 @@
     <string name="trip_tools_combine_mixed_wheels">Niektoré z nich ste išli na inom kolese. Vzdialenosť a energia sa sčítajú.</string>
     <string name="trip_tools_combine_done">Jazdy spojené do novej</string>
     <string name="trip_tools_combine_failed">Tieto jazdy sa nepodarilo spojiť</string>
+    <string name="trip_import_done">Importované jazdy: %1$d</string>
+    <string name="trip_import_skipped">Už v zozname: %1$d</string>
+    <string name="trip_import_failed">Nepodarilo sa prečítať: %1$d</string>
+    <string name="trip_import_undated">Bez čitateľného dátumu: %1$d</string>
+    <string name="trip_import_none">V tomto súbore sa nenašli žiadne jazdy</string>
     <string name="widget_customize">Prispôsobiť</string>
     <string name="widget_how_to_add">Dlho podržte plochu, klepnite na Miniaplikácie a vyberte EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Dlho podržte plochu, klepnite na Upraviť, potom na Pridať widget a vyberte EUC Planet.</string>

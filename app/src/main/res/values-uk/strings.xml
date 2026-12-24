@@ -2533,6 +2533,11 @@
     <string name="trip_tools_split_failed">Не вдалося розділити цю поїздку</string>
     <string name="trip_tools_combine_done">Поїздки об\'єднано в нову</string>
     <string name="trip_tools_combine_failed">Не вдалося об\'єднати ці поїздки</string>
+    <string name="trip_import_done">Імпортовано поїздок: %1$d</string>
+    <string name="trip_import_skipped">Уже в списку: %1$d</string>
+    <string name="trip_import_failed">Не вдалося прочитати: %1$d</string>
+    <string name="trip_import_undated">Без читабельної дати: %1$d</string>
+    <string name="trip_import_none">У цьому файлі немає поїздок</string>
     <string name="trip_tools_wheel_current">Поточне</string>
     <string name="trip_tools_combine_summary">Об\'єднує поїздки (%1$d) в одну нову.</string>
     <string name="phone_hud_desc">Показує макет Overlay Studio поверх інших застосунків, щоб ви бачили дані колеса, коли користуєтеся картами чи музикою.</string>

@@ -1454,6 +1454,11 @@
     <string name="trip_tools_combine_mixed_wheels">Osa näistä ajettiin eri yksipyöräisellä. Matka ja energia lasketaan yhteen.</string>
     <string name="trip_tools_combine_done">Matkat yhdistetty uudeksi</string>
     <string name="trip_tools_combine_failed">Matkoja ei voitu yhdistää</string>
+    <string name="trip_import_done">Tuodut matkat: %1$d</string>
+    <string name="trip_import_skipped">Jo luettelossa: %1$d</string>
+    <string name="trip_import_failed">Ei voitu lukea: %1$d</string>
+    <string name="trip_import_undated">Ilman luettavaa päivämäärää: %1$d</string>
+    <string name="trip_import_none">Tästä tiedostosta ei löytynyt matkoja</string>
     <string name="widget_customize">Mukauta</string>
     <string name="widget_how_to_add">Paina kotinäyttöä pitkään, napauta Widgetit ja valitse EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Paina Koti-valikkoa pitkään, napauta Muokkaa, sitten Lisää widget ja valitse EUC Planet.</string>

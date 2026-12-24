@@ -2532,6 +2532,11 @@
     <string name="trip_tools_split_failed">No se ha podido dividir este viaje</string>
     <string name="trip_tools_combine_done">Viajes combinados en uno nuevo</string>
     <string name="trip_tools_combine_failed">No se han podido combinar esos viajes</string>
+    <string name="trip_import_done">Viajes importados: %1$d</string>
+    <string name="trip_import_skipped">Ya estaban en la lista: %1$d</string>
+    <string name="trip_import_failed">No se han podido leer: %1$d</string>
+    <string name="trip_import_undated">Sin fecha legible: %1$d</string>
+    <string name="trip_import_none">No se han encontrado viajes en este archivo</string>
     <string name="trip_tools_wheel_current">Actual</string>
     <string name="trip_tools_combine_summary">Combina %1$d viajes en uno nuevo.</string>
     <string name="phone_hud_desc">Muestra un diseño de Overlay Studio encima de otras apps, para ver tu rueda mientras usas mapas o música.</string>

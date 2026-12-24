@@ -1456,6 +1456,11 @@
     <string name="trip_tools_combine_mixed_wheels">Některé z nich jste jeli na jiném monokole. Vzdálenost a energie se sečtou.</string>
     <string name="trip_tools_combine_done">Jízdy spojeny do nové</string>
     <string name="trip_tools_combine_failed">Tyto jízdy se nepodařilo spojit</string>
+    <string name="trip_import_done">Importované jízdy: %1$d</string>
+    <string name="trip_import_skipped">Už v seznamu: %1$d</string>
+    <string name="trip_import_failed">Nepodařilo se přečíst: %1$d</string>
+    <string name="trip_import_undated">Bez čitelného data: %1$d</string>
+    <string name="trip_import_none">V tomto souboru nejsou žádné jízdy</string>
     <string name="widget_customize">Přizpůsobit</string>
     <string name="widget_how_to_add">Podržte prst na ploše, klepněte na Widgety a vyberte EUC Planet.</string>
     <string name="widget_how_to_add_iphone">Podržte prst na ploše, klepněte na Upravit, pak na Přidat widget a vyberte EUC Planet.</string>

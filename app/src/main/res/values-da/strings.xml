@@ -2549,6 +2549,11 @@
     <string name="trip_tools_split_failed">Kunne ikke opdele denne tur</string>
     <string name="trip_tools_combine_done">Ture kombineret til en ny</string>
     <string name="trip_tools_combine_failed">Kunne ikke kombinere turene</string>
+    <string name="trip_import_done">Importerede ture: %1$d</string>
+    <string name="trip_import_skipped">Allerede på listen: %1$d</string>
+    <string name="trip_import_failed">Kunne ikke læses: %1$d</string>
+    <string name="trip_import_undated">Uden læsbar dato: %1$d</string>
+    <string name="trip_import_none">Der blev ikke fundet ture i denne fil</string>
     <string name="trip_tools_wheel_current">Nuværende</string>
     <string name="trip_tools_combine_summary">Kombinerer %1$d ture til én ny tur.</string>
     <string name="phone_hud_desc">Vis et Overlay Studio-layout oven på andre apps, så du kan holde øje med hjulet, mens du bruger kort eller musik.</string>

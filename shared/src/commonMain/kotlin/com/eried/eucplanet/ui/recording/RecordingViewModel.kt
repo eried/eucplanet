@@ -11,6 +11,7 @@ import com.eried.eucplanet.platform.Log
 import com.eried.eucplanet.platform.System
 import com.eried.eucplanet.resources.*
 import com.eried.eucplanet.util.TripCsv
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -106,7 +108,7 @@ class RecordingViewModel(
      * offer to do something to files that do not exist.
      */
     val canArchiveTrips: StateFlow<Boolean> = settingsRepository.settings
-        .map { it.dropboxAccessToken.isNotBlank() || it.syncFolderUri != null }
+        .map { it.hasTripBackup }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
     val tempUnit: StateFlow<String> = settingsRepository.settings
@@ -457,194 +459,59 @@ class RecordingViewModel(
     }
 
     fun exportAllAsZip() {
-        viewModelScope.launch { platform.exportAllAsZip() }
+        viewModelScope.launch {
+            if (!platform.exportAllAsZip()) _toasts.send(platform.text(Res.string.charging_export_failed))
+        }
     }
 
     // --- Import ---
 
     /**
-     * Import trips from a .dbb (ZIP of CSVs) or .csv URI.
-     * Returns the number of trips imported.
+     * Import trips from a .dbb (ZIP of CSVs) or .csv URI, and say what came of
+     * it. [onResult] gets the number of trips imported.
      */
     fun importTrips(uri: String, onResult: (Int) -> Unit) {
         viewModelScope.launch {
             _importing.value = true
             try {
-                val count = withContext(Dispatchers.IO) { importTripsFromUri(uri) }
-                onResult(count)
+                val result = withContext(Dispatchers.IO) {
+                    val importer = TripImporter(tripRepository)
+                    try {
+                        platform.readImport(uri) { importer.add(it) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // What was read before the file turned out damaged stays.
+                        Log.e(TAG, "Import failed", e)
+                    }
+                    importer.result
+                }
+                _toasts.send(importMessage(result))
+                onResult(result.imported)
             } finally {
                 _importing.value = false
             }
         }
     }
 
-    private suspend fun importTripsFromUri(uri: String): Int {
-        var imported = 0
-        try {
-            for (file in platform.readImport(uri)) {
-                if (importSingleCsv(file.name, file.bytes)) imported++
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Import failed", e)
-        }
-        return imported
-    }
-
-    /**
-     * Returns the CSV converted to the canonical column layout when it is a
-     * euc.world native app export (detected by its `datetime` + `gps_lat`
-     * header), else null. Wheel identity from euc.world's extra column
-     * (both the 2023 `eucModel` and current `euc.model` key spellings)
-     * moves into our Extra column as wheel.* events; phone metadata is
-     * dropped. Timestamps lose their timezone suffix so every parser in
-     * the ecosystem keeps the ride's wall-clock.
-     */
-    private fun convertEucWorldCsvOrNull(csvBytes: ByteArray): ByteArray? {
-        val text = try { csvBytes.decodeToString() } catch (_: Exception) { return null }
-        val nl = text.indexOf('\n')
-        if (nl <= 0) return null
-        val hdr = text.substring(0, nl).trim().split(",").map { it.trim().lowercase() }
-        if (!hdr.contains("datetime") || !hdr.contains("gps_lat")) return null
-        fun col(name: String) = hdr.indexOf(name)
-        val iDate = col("datetime"); val iSpeed = col("speed"); val iVolt = col("voltage")
-        val iTemp = col("temp"); val iBatt = col("battery"); val iAlt = col("gps_alt")
-        val iLat = col("gps_lat"); val iLon = col("gps_lon"); val iMil = col("distance_total")
-        val iGps = col("gps_speed"); val iCur = col("current"); val iExtra = col("extra")
-        val tzTail = Regex("([+-]\\d{2}:?\\d{2})$")
-
-        val lines = text.split('\n')
-        val id = HashMap<String, String>()
-        val keyMap = mapOf(
-            "euc.name" to "name", "eucBluetoothName" to "name",
-            "euc.serial" to "serial", "eucSerial" to "serial",
-            "euc.model" to "model", "eucModel" to "model",
-            "euc.make" to "brand",
-            "euc.firmware" to "firmware", "eucFirmware" to "firmware",
-            "eucBluetoothAddress" to "mac",
-        )
-        if (iExtra >= 0) {
-            for (i in 1 until minOf(lines.size, 400)) {
-                val extra = lines[i].trim('\r').split(",").getOrNull(iExtra)?.trim() ?: continue
-                val eq = extra.indexOf('=')
-                if (eq <= 0) continue
-                val k = keyMap[extra.substring(0, eq).trim()] ?: continue
-                if (!id.containsKey(k)) id[k] = extra.substring(eq + 1).trim()
-            }
-        }
-        val pairs = ArrayList<String>()
-        id["name"]?.let { pairs.add("wheel.name=$it") }
-        id["mac"]?.let { pairs.add("wheel.mac=" + it.replace(":", "").replace("-", "").uppercase()) }
-        id["brand"]?.let { pairs.add("wheel.brand=$it") }
-        id["model"]?.let { pairs.add("wheel.model=$it") }
-        id["serial"]?.let { pairs.add("wheel.serial=$it") }
-        id["firmware"]?.let { pairs.add("wheel.firmware=$it") }
-
-        val sb = StringBuilder(text.length)
-        sb.append("Date,Speed,Voltage,Temperature,Battery level,Altitude,Latitude,Longitude,Total mileage,GPS speed,Current,PWM,G-Force,G-Force X,G-Force Y,Torque,Phase current,Extra\n")
-        var out = 0
-        for (i in 1 until lines.size) {
-            val line = lines[i].trim('\r')
-            if (line.isBlank()) continue
-            val c = line.split(",")
-            fun cell(idx: Int) = if (idx >= 0) (c.getOrNull(idx)?.trim() ?: "") else ""
-            val date = cell(iDate).replace(tzTail, "")
-            if (date.isBlank()) continue
-            sb.append(date).append(',')
-                .append(cell(iSpeed)).append(',')
-                .append(cell(iVolt)).append(',')
-                .append(cell(iTemp)).append(',')
-                .append(cell(iBatt)).append(',')
-                .append(cell(iAlt)).append(',')
-                .append(cell(iLat)).append(',')
-                .append(cell(iLon)).append(',')
-                .append(cell(iMil)).append(',')
-                .append(cell(iGps)).append(',')
-                .append(cell(iCur))
-                .append(",,,,,,,") // empty PWM, G-Forces, Torque, Phase current, then Extra
-                .append(if (out < pairs.size) pairs[out] else "")
-                .append('\n')
-            out++
-        }
-        if (out == 0) return null
-        Log.i(TAG, "Import: converted euc.world CSV ($out rows, wheel: ${id["model"] ?: id["name"] ?: "unknown"})")
-        return sb.toString().encodeToByteArray()
-    }
-
-    private suspend fun importSingleCsv(originalName: String, csvBytes: ByteArray): Boolean {
-        val baseName = originalName.removeSuffix(".csv").removeSuffix(".CSV")
-
-        // euc.world's native app export uses its own lowercase header
-        // (datetime, gps_lat, ...). Stored verbatim it mis-parses: the
-        // column fallbacks land on speed averages instead of lat/lon.
-        // Convert to the canonical layout (wheel identity from its extra
-        // column moves into ours) before writing; other formats pass
-        // through untouched.
-        val storedBytes = convertEucWorldCsvOrNull(csvBytes) ?: csvBytes
-
-        val targetName = tripRepository.writeImportedTrip(baseName, storedBytes)
-
-        val lines = storedBytes.decodeToString().lines()
-        if (lines.size < 2) {
-            tripRepository.deleteTripFile(targetName)
-            return false
-        }
-
-        var startTime = System.currentTimeMillis()
-        var endTime = startTime
-        var distance = 0f
-
-        try {
-            // Detect column layout from header so foreign exports (different
-            // column order / names) still line up.
-            val header = lines[0].lowercase().split(",").map { it.trim() }
-            val dateIdx = TripCsv.Columns.date(header).takeIf { it >= 0 } ?: 0
-            val latIdx = TripCsv.Columns.latitude(header).takeIf { it >= 0 } ?: 6
-            val lonIdx = TripCsv.Columns.longitude(header).takeIf { it >= 0 } ?: 7
-            val mileageIdx = TripCsv.Columns.mileage(header).takeIf { it >= 0 } ?: 8
-
-            val rows = ArrayList<TripCsv.Quad>(lines.size)
-            for (i in 1 until lines.size) {
-                val line = lines[i].trim()
-                if (line.isEmpty()) continue
-                val parts = line.split(",")
-                if (parts.size < 2) continue
-                rows.add(
-                    TripCsv.Quad(
-                        date = parts.getOrNull(dateIdx)?.trim().orEmpty(),
-                        lat = parts.getOrNull(latIdx)?.trim()?.toDoubleOrNull() ?: 0.0,
-                        lon = parts.getOrNull(lonIdx)?.trim()?.toDoubleOrNull() ?: 0.0,
-                        mileage = parts.getOrNull(mileageIdx)?.trim()?.toFloatOrNull() ?: 0f,
-                    )
-                )
-            }
-
-            // One shared definition: duration from first..last timestamp,
-            // distance from GPS great-circle (bounded per step) or the mileage
-            // DELTA -- never the raw odometer reading, which is the lifetime
-            // total (the old import stored that as the trip length).
-            val metrics = TripCsv.metricsFrom(rows)
-            if (metrics.valid) {
-                startTime = metrics.startMs
-                endTime = metrics.endMs
-            }
-            distance = metrics.distanceKm
-        } catch (_: Exception) { }
-
-        tripRepository.insertTrip(
-            TripRecord(
-                startTime = startTime,
-                endTime = endTime,
-                fileName = targetName,
-                distanceKm = distance
-            )
-        )
-        return true
+    /** What was added, then what was not, each only when there is some. */
+    private fun importMessage(r: TripImportResult): String {
+        if (r.imported == 0 && r.skipped == 0) return platform.text(Res.string.trip_import_none)
+        return buildList {
+            add(platform.text(Res.string.trip_import_done, r.imported))
+            if (r.skipped > 0) add(platform.text(Res.string.trip_import_skipped, r.skipped))
+            if (r.failed > 0) add(platform.text(Res.string.trip_import_failed, r.failed))
+            if (r.undated > 0) add(platform.text(Res.string.trip_import_undated, r.undated))
+        }.joinToString("  ·  ")
     }
 
     // --- Clear all ---
 
     /**
-     * Clear the trip list, keeping the files when [archive] is set.
+     * Clear the trip list, moving the backup copies to the archive when
+     * [archive] is set. A ride no backup holds then stays: the rider asked to
+     * keep the files, so nothing goes without its copy being safe. With no
+     * backup set up there is no archive, and this is a plain delete.
      *
      * Archiving a whole library is the one case where doing it a file at a
      * time would be felt: the repository batches the Dropbox side, and the
@@ -653,17 +520,7 @@ class RecordingViewModel(
      */
     fun clearAllTrips(archive: Boolean, onDone: () -> Unit) {
         viewModelScope.launch {
-            if (archive) {
-                val n = tripRepository.archiveAllTrips()
-                _toasts.send(
-                    if (n > 0) platform.text(Res.string.trip_tools_archived, n)
-                    else platform.text(Res.string.trip_tools_archive_failed)
-                )
-                // Whatever could not be archived stays: the rider asked to
-                // keep the files, so nothing goes without its copy being safe.
-            } else {
-                tripRepository.clearAll()
-            }
+            if (!archive || !archive(tripRepository.allTrips.first())) tripRepository.clearAll()
             onDone()
         }
     }
@@ -797,12 +654,16 @@ class RecordingViewModel(
     }
 
     /** Move superseded sources into the archive and say how many went. */
-    private suspend fun archive(sources: List<TripRecord>) {
-        val n = tripRepository.archiveTrips(sources)
+    private val tripArchive = TripArchive(tripRepository) { settingsRepository.get() }
+
+    /** Archives [sources] and says how it went; false, saying nothing, with no backup to archive in. */
+    private suspend fun archive(sources: List<TripRecord>): Boolean {
+        val n = tripArchive.archive(sources) ?: return false
         _toasts.send(
             if (n == sources.size) platform.text(Res.string.trip_tools_archived, n)
             else platform.text(Res.string.trip_tools_archive_failed)
         )
+        return true
     }
 
     /**

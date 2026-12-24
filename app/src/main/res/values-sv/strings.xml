@@ -2534,6 +2534,11 @@
     <string name="trip_tools_split_failed">Kunde inte dela upp den här turen</string>
     <string name="trip_tools_combine_done">Turerna har slagits ihop till en ny tur</string>
     <string name="trip_tools_combine_failed">Kunde inte slå ihop de turerna</string>
+    <string name="trip_import_done">Importerade turer: %1$d</string>
+    <string name="trip_import_skipped">Redan i listan: %1$d</string>
+    <string name="trip_import_failed">Kunde inte läsas: %1$d</string>
+    <string name="trip_import_undated">Utan läsbart datum: %1$d</string>
+    <string name="trip_import_none">Inga turer hittades i den här filen</string>
     <string name="trip_tools_wheel_current">Nuvarande</string>
     <string name="trip_tools_combine_summary">Slår ihop %1$d turer till en ny tur.</string>
     <string name="phone_hud_desc">Ritar en Overlay Studio-layout ovanpå andra appar, så att du ser hjulet medan du använder kartor eller musik.</string>

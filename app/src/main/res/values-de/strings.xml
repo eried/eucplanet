@@ -2554,6 +2554,11 @@
     <string name="trip_tools_split_failed">Diese Fahrt konnte nicht aufgeteilt werden</string>
     <string name="trip_tools_combine_done">Fahrten zu einer neuen zusammengefügt</string>
     <string name="trip_tools_combine_failed">Diese Fahrten konnten nicht zusammengefügt werden</string>
+    <string name="trip_import_done">Importierte Fahrten: %1$d</string>
+    <string name="trip_import_skipped">Bereits in der Liste: %1$d</string>
+    <string name="trip_import_failed">Nicht lesbar: %1$d</string>
+    <string name="trip_import_undated">Ohne lesbares Datum: %1$d</string>
+    <string name="trip_import_none">In dieser Datei wurden keine Fahrten gefunden</string>
     <string name="trip_tools_wheel_current">Aktuell</string>
     <string name="trip_tools_combine_summary">Fügt %1$d Fahrten zu einer neuen zusammen.</string>
     <string name="phone_hud_desc">Legt ein Overlay-Studio-Layout über andere Apps, damit du dein Wheel im Blick hast, während du Karten oder Musik nutzt.</string>

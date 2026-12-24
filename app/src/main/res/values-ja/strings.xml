@@ -2534,6 +2534,11 @@
     <string name="trip_tools_split_failed">このトリップを分割できませんでした</string>
     <string name="trip_tools_combine_done">トリップを結合して新しいトリップを作成しました</string>
     <string name="trip_tools_combine_failed">トリップを結合できませんでした</string>
+    <string name="trip_import_done">読み込んだトリップ: %1$d</string>
+    <string name="trip_import_skipped">すでに一覧にあるもの: %1$d</string>
+    <string name="trip_import_failed">読み取れなかったもの: %1$d</string>
+    <string name="trip_import_undated">日付を読み取れないもの: %1$d</string>
+    <string name="trip_import_none">このファイルにトリップが見つかりませんでした</string>
     <string name="trip_tools_wheel_current">現在</string>
     <string name="trip_tools_combine_summary">%1$d 件のトリップを 1 つの新しいトリップに結合します。</string>
     <string name="phone_hud_desc">Overlay Studio のレイアウトを他のアプリの上に表示します。マップや音楽を使いながらホイールの状態を確認できます。</string>
