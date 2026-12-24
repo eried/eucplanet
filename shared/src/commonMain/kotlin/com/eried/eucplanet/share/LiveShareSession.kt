@@ -27,6 +27,22 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
+ * The leaderboard rider linked on this phone. [storeId] is a secret: on its
+ * own it changes, exports and deletes the profile, so it never leaves the
+ * phone for anyone but the leaderboard.
+ */
+class LinkedRider(private val storeId: String, val profile: RiderProfile) {
+    /**
+     * The picture address other riders may get: none when it holds the rider's
+     * id. Until December 2026 the only address was /riders/<id>/avatar, and
+     * every group ride handed the id to everyone in it. Without a picture the
+     * group shows the rider's initial on their colour.
+     */
+    val pictureForOthers: String? =
+        profile.avatarUrl?.takeUnless { storeId.isBlank() || it.contains(storeId, ignoreCase = true) }
+}
+
+/**
  * The live location share, one room protocol for both phones: the relay's
  * WebSocket ([ShareSocket], whatever the phone opens it with), each position
  * sealed with [ShareCipher], published every 3 s or 10 m, peers aged and
@@ -44,8 +60,8 @@ open class LiveShareSession(
     private val sockets: ShareSocket.Factory,
     /** The phone's own fix, or null while it has none. */
     private val location: () -> PhoneLocation?,
-    /** The linked leaderboard profile, or null when none is linked or it cannot be read. */
-    private val loadProfile: suspend () -> RiderProfile?,
+    /** The linked leaderboard rider, or null when none is linked or it cannot be read. */
+    private val loadRider: suspend () -> LinkedRider?,
     /** Runs on every join, before the choice is saved. */
     private val onJoin: () -> Unit,
     dispatcher: CoroutineDispatcher,
@@ -163,7 +179,8 @@ open class LiveShareSession(
      * held on this phone, tens of kilobytes of it, and the payload is re-sent
      * every three seconds: putting it on the wire would multiply each rider's
      * traffic by orders of magnitude to redraw a dot. Friends see the palette
-     * dot (or the profile avatar, which is a real https URL).
+     * dot (or the profile avatar, a real https URL, see
+     * [LinkedRider.pictureForOthers]).
      */
     override suspend fun identityFor(mode: IdentityMode, sessionName: String, shareStats: Boolean): Identity {
         // The local rider is never a peer and must not consume an index from
@@ -175,9 +192,11 @@ open class LiveShareSession(
             IdentityMode.ANON -> Identity(mode, "Rider #${(1000..9999).random()}", myColor, null, null, null, shareStats)
             IdentityMode.SESSION -> Identity(mode, sessionName.ifBlank { "Rider" }, myColor, null, null, null, shareStats)
             IdentityMode.PROFILE -> {
-                val p = loadProfile()
-                if (p == null) identityFor(IdentityMode.SESSION, sessionName, shareStats)
-                else Identity(mode, p.displayName ?: "Rider", myColor, null, p.avatarUrl, p.flag, shareStats)
+                val rider = loadRider()
+                if (rider == null) identityFor(IdentityMode.SESSION, sessionName, shareStats)
+                else with(rider.profile) {
+                    Identity(mode, displayName ?: "Rider", myColor, null, rider.pictureForOthers, flag, shareStats)
+                }
             }
         }
     }

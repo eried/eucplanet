@@ -5,6 +5,7 @@ import com.eried.eucplanet.data.repository.SettingsRepository
 import com.eried.eucplanet.data.repository.WheelRepository
 import com.eried.eucplanet.platform.HttpClient
 import com.eried.eucplanet.platform.Log
+import com.eried.eucplanet.share.LinkedRider
 import com.eried.eucplanet.share.LiveShareSession
 import com.eried.eucplanet.share.ShareSocket
 import kotlinx.cinterop.ObjCSignatureOverride
@@ -45,11 +46,11 @@ internal class IosShareSession(
     wheelData = wheelRepository.wheelData,
     sockets = IosShareSockets,
     location = { IosLocation.fix.value },
-    loadProfile = {
-        IosEucStats.riderStoreId.value?.let {
+    loadRider = {
+        IosEucStats.riderStoreId.value?.let { id ->
             withContext(Dispatchers.IO) {
-                runCatching { EucStatsApi(HttpClient()) { IosEucStats.baseUrl }.getProfile(it) }.getOrNull()
-            }
+                runCatching { EucStatsApi(HttpClient()) { IosEucStats.baseUrl }.getProfile(id) }.getOrNull()
+            }?.let { LinkedRider(id, it) }
         }
     },
     // The GPS that the dot is drawn from.

@@ -34,9 +34,10 @@ class ShareSession(
     wheelData = wheelRepository.wheelData,
     sockets = OkHttpShareSockets(OkHttpClient()),
     location = { tripRepository.currentLocation.value?.toPhoneLocation() },
-    loadProfile = {
-        val storeId = syncManager.readRiderIdFile()
-        storeId?.let { runCatching { eucStatsApi.getProfile(it) }.getOrNull() }
+    loadRider = {
+        syncManager.readRiderIdFile()?.let { id ->
+            runCatching { eucStatsApi.getProfile(id) }.getOrNull()?.let { LinkedRider(id, it) }
+        }
     },
     onJoin = { ensureForegroundService(context) },
     dispatcher = Dispatchers.IO,

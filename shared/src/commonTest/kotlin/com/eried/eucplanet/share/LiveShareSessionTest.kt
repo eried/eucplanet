@@ -61,6 +61,10 @@ class LiveShareSessionTest {
         }
     }
 
+    private companion object {
+        const val RIDER_ID = "3f2c9a51-7d1e-4b7a-9c55-0d8e4f6a2b13"
+    }
+
     private val settings = SettingsRepository(SettingsStore(MemoryDataStore(), startingUnits = { DefaultUnits.METRIC }))
     private val sockets = FakeSockets()
     private val timer = FakeTimer()
@@ -78,7 +82,7 @@ class LiveShareSessionTest {
         wheelData = wheel,
         sockets = sockets,
         location = { fix },
-        loadProfile = { profile },
+        loadRider = { profile?.let { LinkedRider(RIDER_ID, it) } },
         onJoin = { joins++ },
         dispatcher = Dispatchers.Unconfined,
         clock = { clock },
@@ -436,6 +440,32 @@ class LiveShareSessionTest {
             session.identityFor(IdentityMode.PROFILE, "Crew", true),
         )
         assertTrue(session.identityFor(IdentityMode.ANON, "", false).name.matches(Regex("Rider #\\d{4}")))
+    }
+
+    /**
+     * The rider's id alone changes, exports and deletes their leaderboard
+     * profile. The first picture address had it in the path, and every group
+     * ride handed it to everyone in the group.
+     */
+    @Test
+    fun theRiderIdNeverReachesTheGroup() = runBlocking<Unit> {
+        profile = RiderProfile("Ace", "NO", true, "https://a/api/v1/riders/$RIDER_ID/avatar", null, null, null)
+        val me = session.identityFor(IdentityMode.PROFILE, "Crew", false)
+        assertEquals(Identity(IdentityMode.PROFILE, "Ace", myColor, null, null, "NO", false), me)
+
+        val link = session.start(me)
+        val frame = JSONObject(opened().sent.single())
+        val plain = ShareCipher.decrypt(ShareCipher.deriveKey(link.key), link.roomId, ShareCipher.unb64u(frame.getString("ct")))
+            .decodeToString()
+        assertTrue("Ace" in plain)
+        assertTrue(!plain.contains(RIDER_ID, ignoreCase = true), plain)
+    }
+
+    @Test
+    fun aPublicPictureAddressStillReachesTheGroup() = runBlocking<Unit> {
+        val public = "https://a/api/v1/riders/p7Qz/avatar"
+        profile = RiderProfile("Ace", null, true, public, null, null, null)
+        assertEquals(public, session.identityFor(IdentityMode.PROFILE, "Crew", false).avatarUrl)
     }
 
     @Test
