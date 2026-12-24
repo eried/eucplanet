@@ -33,6 +33,11 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Amazfit: the speed unit (km/h, mph) and the battery values ("26%", "100%") no longer run into the arc: they move inward, or get a little smaller, as on Garmin and Wear OS.
 - Watches: a Clock switch in Settings, Watch (off by default) shows the time on the dial, in the watch's own 12 or 24 hour format: between the arc and the speed on round watches, in the top-right corner on square ones (Bip 6, Active 2 Square, Venu Sq). Not on the Instinct, whose lens window covers that space.
 - Watches (new): each watch app tells the phone whether its dial can show the clock, and Settings, Watch says "Not available on <watch>" under the Clock switch for a paired Instinct.
+- Trips (new): Split and Extend no longer delete the original trip when no backup is set up, and Delete all says so when there is no backup copy. Archiving only takes rides a backup really holds. Delete all keeps the ride being recorded, on both phones.
+- Import (new): keeps the names and wheels of your trips, reads WheelLog logs with their real date and distance, takes zips with folders in them and very large archives, skips rides that are already in the list, and says what it did.
+- Trips (new): splitting, joining, renaming and Export all no longer freeze the screen on long rides, and Export all says so when the phone is full.
+- iPhone (new): a Dropbox download that is cut off half way is tried again instead of replacing the trip with an empty file.
+- Units (new): the Studio's radar elements, the radar and GPS sensor settings and the battery screen's temperature follow your units (mph, feet, Fahrenheit).
 - Amazfit 0.1.4 (Zepp store): carries the Clock, which the store's 0.1.3 lacked. In Zepp's review.
 - Play rating: on a Play install, after ten rides of 1 km or more and no recent crash, Google's rating card may show once, when a ride ends and the app is open.
 - iPhone: tapping an eucplanet.ried.no share or route link opens the app directly, as on Android.
@@ -79,6 +84,9 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Coming from WheelLog or EUC World:** import a few logs (trip list, Import): are the dates, times, distances and the map right? Say the app the file came from.
+- **Split or extend a trip with no backup set:** is the original still in the list afterwards?
+- **Import your own Export all file twice:** does the second time say the trips are already in the list?
 - **Bluetooth manager:** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
 - **NOSFET Apex, Aero, Aeon or Xeno:** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
 - **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
