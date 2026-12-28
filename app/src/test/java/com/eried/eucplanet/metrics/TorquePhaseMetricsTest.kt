@@ -48,10 +48,11 @@ class TorquePhaseMetricsTest {
     }
 
     @Test fun `the euc-world import emits the same canonical header`() {
-        val vm = src("ui/recording/RecordingViewModel.kt")
-        assertTrue(vm.contains(header))
+        val importer = src("ui/recording/TripImporter.kt")
+        // The header is one string over two source lines.
+        assertTrue(importer.replace(Regex("\"\\s*\\+\\s*\""), "").contains(header))
         // Its row builder pads the columns it cannot fill, keeping Extra last.
-        assertTrue(vm.contains("\",,,,,,,\""))
+        assertTrue(importer.contains("\",,,,,,,\""))
     }
 
     @Test fun `the trip reader resolves the columns tolerantly`() {

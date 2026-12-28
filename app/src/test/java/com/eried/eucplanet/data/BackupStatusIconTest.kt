@@ -136,8 +136,8 @@ class BackupStatusIconTest {
         assertTrue("status 4 counts as an upload in flight", !waiting.contains("== 4"))
         // backupHeld is the shared hasBackupCopy predicate now: the delete
         // dialog asks the same question before offering to archive a file.
-        val held = screen.substringAfter("private fun hasBackupCopy").substringBefore("@Composable")
-        assertTrue("status 4 does not count as held by a backup", held.contains("trip.uploadStatus == 4"))
+        val held = src("ui/recording/TripBackup.kt").substringAfter("fun TripRecord.hasBackupCopy").substringBefore("fun ")
+        assertTrue("status 4 does not count as held by a backup", held.contains("uploadStatus == 4"))
     }
 
     @Test fun `the tap still acts on what the rider can fix`() {
