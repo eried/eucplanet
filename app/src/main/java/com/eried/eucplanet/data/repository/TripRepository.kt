@@ -1,5 +1,7 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.data.model.GpsSpeedCheck
+import kotlinx.coroutines.Job
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
@@ -249,6 +251,7 @@ class TripRepository(
                     locationUpdatesActive = false
                     Log.i(TAG, "GPS tier=OFF - released (background, disconnected, idle)")
                 }
+                forgetSpeed()
                 _currentLocation.value = null
                 return true
             }
@@ -267,6 +270,7 @@ class TripRepository(
                 // tier change swaps power level without a gap in fixes.
                 fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
                 locationUpdatesActive = true
+                fixIntervalMs = interval
                 Log.i(TAG, "GPS tier=$tier priority=$priority interval=${interval}ms")
                 true
             } catch (e: SecurityException) {
@@ -373,10 +377,47 @@ class TripRepository(
             }
             // Track mock-location usage during the active recording.
             if (recorder.recording.value) recorder.noteFix(isMockLocation(loc))
-            _currentLocation.value = loc
-            _lastKnownLocation.value = loc
+            var checked = loc
+            for (fix in result.locations) checked = withCheckedSpeed(fix)
+            _currentLocation.value = checked
+            _lastKnownLocation.value = checked
+            dropSpeedWhenStale(checked)
             onGpsFix()
         }
+    }
+
+    private val speedCheck = GpsSpeedCheck()
+    @Volatile private var fixIntervalMs = 1000L
+    private var staleSpeedJob: Job? = null
+
+    /** What the phone claimed for the last fix, m/s, and its error, before [GpsSpeedCheck]. For the Service Mode log. */
+    @Volatile var claimedSpeed: Pair<Float, Float?>? = null
+        private set
+
+    /** [fix] with the speed worth using, see [GpsSpeedCheck]. Main thread, like every fix. */
+    private fun withCheckedSpeed(fix: Location): Location {
+        val claimed = if (fix.hasSpeed()) fix.speed else null
+        val error = if (fix.hasSpeedAccuracy()) fix.speedAccuracyMetersPerSecond else null
+        claimedSpeed = claimed?.let { it to error }
+        val speed = speedCheck.speedFor(
+            fix.latitude, fix.longitude, claimed, error, fix.elapsedRealtimeNanos / 1_000_000)
+        if (speed == claimed) return fix
+        return Location(fix).apply { if (speed == null) removeSpeed() else this.speed = speed }
+    }
+
+    /** No new fix (a tunnel, a garage): the last speed must not stand as live. */
+    private fun dropSpeedWhenStale(fix: Location) {
+        staleSpeedJob?.cancel()
+        if (!fix.hasSpeed()) return
+        staleSpeedJob = scope.launch {
+            delay(fixIntervalMs + GpsSpeedCheck.HOLD_MS)
+            _currentLocation.compareAndSet(fix, Location(fix).apply { removeSpeed() })
+        }
+    }
+
+    private fun forgetSpeed() {
+        staleSpeedJob?.cancel()
+        claimedSpeed = null
     }
 
     // --- GPS signal state machine: voice for genuine satellite loss/regain only ---
@@ -463,7 +504,8 @@ class TripRepository(
                             "acc=${"%.1f".format(cached.accuracy)}m " +
                             "age=${(System.currentTimeMillis() - cached.time)}ms"
                     )
-                    _currentLocation.value = cached
+                    // The position only: a cached speed is up to 15 s old.
+                    _currentLocation.value = Location(cached).apply { removeSpeed() }
                 }
             }
             val cts = CancellationTokenSource()
@@ -479,7 +521,7 @@ class TripRepository(
                             "lon=${"%.6f".format(fresh.longitude)} " +
                             "acc=${"%.1f".format(fresh.accuracy)}m"
                     )
-                    _currentLocation.value = fresh
+                    _currentLocation.value = Location(fresh).apply { removeSpeed() }
                 }
             }
         } catch (e: SecurityException) {
