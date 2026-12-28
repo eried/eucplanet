@@ -1,5 +1,6 @@
 package com.eried.eucplanet.crews
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -115,9 +116,18 @@ class CrewsPairActivity : ComponentActivity() {
 
     /** Every way out ends here: Done, Close, Not me and Back. */
     override fun finish() {
-        if (startedForPass) moveTaskToBack(true)
+        if (startedForPass && inOwnTask()) moveTaskToBack(true)
         super.finish()
     }
+
+    /**
+     * An app can open the link inside its own task (an in-app browser, a QR
+     * scanner). A plain finish() already returns to it, and moving that task
+     * back would send the app away too.
+     */
+    private fun inOwnTask(): Boolean =
+        getSystemService(ActivityManager::class.java).appTasks
+            .any { runCatching { it.taskInfo.taskId == taskId }.getOrDefault(false) }
 
     private companion object {
         const val KEY_STARTED_FOR_PASS = "started_for_pass"
