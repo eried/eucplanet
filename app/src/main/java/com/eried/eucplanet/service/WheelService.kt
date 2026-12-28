@@ -1227,7 +1227,13 @@ class WheelService : LifecycleService() {
         val source = if (external != null) "external" else "phone"
         val accuracy = loc?.takeIf { it.hasAccuracy() }?.let { " accuracy %.0fm".format(it.accuracy) }
             ?: ""
-        DiagnosticsLogger.note("gps %s: %.2f km/h%s".format(source, speed, accuracy))
+        // The phone's own claim beside it when the app did not believe it.
+        val claim = tripRepository.claimedSpeed?.takeIf { external == null }?.let { (ms, error) ->
+            val kmh = ms * 3.6f
+            val doubted = if (kotlin.math.abs(kmh - speed) > 0.05f) " phone said %.2f".format(kmh) else ""
+            doubted + (error?.let { " error %.1f km/h".format(it * 3.6f) } ?: "")
+        } ?: ""
+        DiagnosticsLogger.note("gps %s: %.2f km/h%s%s".format(source, speed, accuracy, claim))
     }
 
     /**

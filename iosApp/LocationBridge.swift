@@ -83,6 +83,7 @@ final class LocationBridge: NSObject, LocationSdk, CLLocationManagerDelegate {
             altitude: l.altitude,
             verticalAccuracy: l.verticalAccuracy,
             speed: l.speed,
+            speedAccuracy: l.speedAccuracy,
             course: l.course,
             horizontalAccuracy: l.horizontalAccuracy,
             timeMs: Int64(l.timestamp.timeIntervalSince1970 * 1000)

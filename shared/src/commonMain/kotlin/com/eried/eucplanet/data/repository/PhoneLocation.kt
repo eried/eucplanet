@@ -28,4 +28,7 @@ data class PhoneLocation(
     fun hasBearing(): Boolean = bearingKnown
     fun hasAccuracy(): Boolean = accuracyKnown
     fun hasAltitude(): Boolean = altitudeKnown
+
+    /** The same position with its speed not known. */
+    fun withoutSpeed() = copy(speed = 0f, speedKnown = false)
 }

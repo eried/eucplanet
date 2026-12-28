@@ -82,9 +82,12 @@ New features before they settle. Ride it only when you can cut the ride short.
 - iPhone: a wheel that connects but sends nothing for 15 s is let go with the same notice as Android, so you can power-cycle it.
 - iPhone: screens turn to landscape where your rotate settings allow (trip details split, navigator), a Listen action for Shortcuts, Siri and the Action button, offline areas keep downloading when iOS gives background time, and the preliminary wheel banner.
 - iPhone: the Flic icon and the TRIP tile open their screens, a second stop no longer loses the first trip's upload, no "No backup" warning with a backup folder set, the triggered report resets the metrics when asked, alarm timeline labels show, About shows the licence and build.
+- GPS speed (new, both phones): no more impossible speeds (144 mph) when the phone corrects its position, at GPS start, after a tunnel or between tall buildings. That also stops false GPS speed alarms. When the GPS signal is lost, the last speed disappears after a few seconds instead of standing as live.
+- Group rides (new, both phones): the picture address that held your private leaderboard id is no longer sent. The group sees your initial until the leaderboard offers a safe picture address.
 
 ## Please test
 
+- **GPS speed:** after a ride, open the GPS speed tile: is the maximum believable next to the wheel's? Ride through a tunnel or a garage: does the speed go away, then come back? If a wild number still shows, ride with Service Mode on and send the file.
 - **Coming from WheelLog or EUC World:** import a few logs (trip list, Import): are the dates, times, distances and the map right? Say the app the file came from.
 - **Split or extend a trip with no backup set:** is the original still in the list afterwards?
 - **Import your own Export all file twice:** does the second time say the trips are already in the list?
