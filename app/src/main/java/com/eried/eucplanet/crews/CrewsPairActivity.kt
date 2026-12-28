@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import com.eried.eucplanet.MainActivity
 import com.eried.eucplanet.share.ShareLinks
 import com.eried.eucplanet.ui.navigator.QrScannerArea
 import com.eried.eucplanet.ui.theme.EucPlanetTheme
@@ -42,6 +43,14 @@ class CrewsPairActivity : ComponentActivity() {
      */
     private val link = mutableStateOf<PairLink?>(null)
 
+    /**
+     * The app was started only for this pass, by a link in a browser. Leaving
+     * the pass then goes back there. The pass shares its task with
+     * MainActivity, so a plain finish() showed the dashboard whenever an old
+     * EUC Planet task was still in Recents.
+     */
+    private var startedForPass = false
+
     private val host = object : CrewsPairHost {
         @Composable
         override fun QrScanner(
@@ -57,9 +66,10 @@ class CrewsPairActivity : ComponentActivity() {
         // The pass is its own activity with no nav controller, so it starts MainActivity,
         // which navigates once the graph exists (LeaderboardSetupLaunch).
         override fun openLeaderboardSettings() {
+            startedForPass = false
             runCatching {
                 startActivity(
-                    Intent(this@CrewsPairActivity, Class.forName("com.eried.eucplanet.MainActivity"))
+                    Intent(this@CrewsPairActivity, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra(
                             com.eried.eucplanet.ui.settings.LeaderboardSetupLaunch.EXTRA_OPEN_LEADERBOARD,
@@ -72,6 +82,8 @@ class CrewsPairActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        startedForPass = savedInstanceState?.getBoolean(KEY_STARTED_FOR_PASS)
+            ?: (intent?.action == Intent.ACTION_VIEW && !MainActivity.live)
         link.value = PairLink.parse(intent?.dataString)
         setContent {
             EucPlanetTheme {
@@ -94,6 +106,21 @@ class CrewsPairActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         link.value = PairLink.parse(intent.dataString)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_STARTED_FOR_PASS, startedForPass)
+    }
+
+    /** Every way out ends here: Done, Close, Not me and Back. */
+    override fun finish() {
+        if (startedForPass) moveTaskToBack(true)
+        super.finish()
+    }
+
+    private companion object {
+        const val KEY_STARTED_FOR_PASS = "started_for_pass"
     }
 }
 

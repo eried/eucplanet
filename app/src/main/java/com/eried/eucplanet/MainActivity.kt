@@ -508,8 +508,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    companion object {
+        private var instances = 0
+
+        /** The main screen exists in this process, shown or in the background. One Android only remembers for Recents does not count. */
+        val live: Boolean get() = instances > 0
+    }
+
+    override fun onDestroy() {
+        instances--
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instances++
         enableEdgeToEdge()
         consumeShareIntent(intent)
         consumeWeatherIntent(intent)
