@@ -181,6 +181,8 @@ fun HudApp(
                                 hud = hud,
                                 cameraIndex = controller.cameraIndex,
                                 rotation = controller.cameraRotation,
+                                zoom = controller.cameraZoom,
+                                setup = controller.cameraSetup,
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
@@ -199,6 +201,8 @@ fun HudApp(
                                 withCamera = true,
                                 cameraIndex = controller.cameraIndex,
                                 cameraRotation = controller.cameraRotation,
+                                cameraZoom = controller.cameraZoom,
+                                cameraSetup = controller.cameraSetup,
                                 onCamerasFound = controller::onCamerasFound,
                                 cameraHandedOff = controller.cameraHandedOff,
                                 cameraTakeBack = controller.cameraTakeBack,
@@ -256,6 +260,7 @@ fun HudApp(
                         ButtonActionGuideOverlay(
                             screen = controller.current,
                             shortActions = controller.shortActions(),
+                            setup = controller.cameraSetup,
                             up = hud.joystickUp,
                             down = hud.joystickDown,
                             left = hud.joystickLeft,
@@ -588,6 +593,10 @@ private fun ScreenChangeToast(
  * there's nothing to teach for that arm. The whole overlay is skipped when no
  * direction has anything to show.
  *
+ * OK gets a fifth row where it changes what UP and DOWN do (the camera
+ * screens), and pressing it there ([setup] flips) shows the guide again with
+ * the new lines.
+ *
  * Trigger + auto-hide mirror [ScreenChangeToast] -- shown only on screen change,
  * so the guide always rides with the screen message.
  */
@@ -595,6 +604,7 @@ private fun ScreenChangeToast(
 private fun ButtonActionGuideOverlay(
     screen: HudUiController.Screen,
     shortActions: HudUiController.ShortActions,
+    setup: Boolean,
     up: String,
     down: String,
     left: String,
@@ -609,7 +619,8 @@ private fun ButtonActionGuideOverlay(
         Arm("▲", shortActions.up, up),
         Arm("▼", shortActions.down, down),
         Arm("◀", shortActions.left, left),
-        Arm("▶", shortActions.right, right)
+        Arm("▶", shortActions.right, right),
+        Arm("●", shortActions.center, "")
     ).filter { it.shortLine != null || it.longLabel.isNotBlank() }
     // Nothing to teach in any direction: don't draw the card.
     if (arms.isEmpty()) return
@@ -617,7 +628,7 @@ private fun ButtonActionGuideOverlay(
     var visible by remember { mutableStateOf(false) }
     // Re-show only on screen change (rides with the screen toast); a d-pad press
     // does not flash it on its own.
-    androidx.compose.runtime.LaunchedEffect(screen) {
+    androidx.compose.runtime.LaunchedEffect(screen, setup) {
         visible = true
         kotlinx.coroutines.delay(JOYSTICK_GUIDE_DURATION_MS)
         visible = false
@@ -663,12 +674,17 @@ private fun ButtonActionArm(
     val hasShort = !shortLine.isNullOrBlank()
     val hasLong = longLabel.isNotBlank()
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // One glyph column: the OK dot is narrower than the arrows, and its
+        // line would start left of theirs.
+        val glyphWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 12.sp.toDp() }
         Text(
             text = glyph,
             color = accent,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1
+            maxLines = 1,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.widthIn(min = glyphWidth)
         )
         Spacer(Modifier.width(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {

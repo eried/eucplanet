@@ -2,13 +2,16 @@ package com.eried.eucplanet.hud.ui
 
 import android.view.KeyEvent
 import com.eried.eucplanet.hud.ui.screens.otherAppBusy
+import com.eried.eucplanet.hud.ui.screens.splitZoom
+import com.eried.eucplanet.hud.ui.screens.zoomLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * UP and DOWN on the camera screens pick the camera and turn the picture.
+ * UP and DOWN on the camera screens zoom, and in camera setup (OK) pick the
+ * camera and turn the picture.
  *
  * A MotoEye can report its rear camera as the front one and mount the sensor
  * another way round than the E6 the 270 degree default was tuned on, so the
@@ -20,6 +23,9 @@ class HudCameraControlTest {
         applyEnabledScreens(listOf(screen.name))
     }
 
+    /** On [screen] with OK pressed once: UP and DOWN set up the camera. */
+    private fun inSetup(screen: HudUiController.Screen) = onScreen(screen).apply { centerAction() }
+
     @Test
     fun defaultsAreTheE6Setup() {
         val c = HudUiController()
@@ -29,7 +35,7 @@ class HudCameraControlTest {
 
     @Test
     fun upStepsToTheNextCameraAndSaves() {
-        val c = onScreen(HudUiController.Screen.Camera)
+        val c = inSetup(HudUiController.Screen.Camera)
         var saved: Pair<Int, Int>? = null
         c.onCameraChanged = { i, r -> saved = i to r }
         c.upAction()
@@ -39,7 +45,7 @@ class HudCameraControlTest {
 
     @Test
     fun downTurnsNinetyDegreesAndWraps() {
-        val c = onScreen(HudUiController.Screen.CustomCam)
+        val c = inSetup(HudUiController.Screen.CustomCam)
         c.downAction()
         assertEquals(0, c.cameraRotation)
         c.downAction()
@@ -59,9 +65,133 @@ class HudCameraControlTest {
 
     @Test
     fun guideNamesTheCameraActions() {
-        val a = onScreen(HudUiController.Screen.Camera).shortActions()
+        val a = inSetup(HudUiController.Screen.Camera).shortActions()
         assertEquals("Next camera", a.up)
         assertEquals("Rotate", a.down)
+        assertEquals("Done", a.center)
+    }
+
+    @Test
+    fun upAndDownZoomUntilOkSwitchesThem() {
+        // Remy, Dec 2026: zoom the rear camera with UP and DOWN. Those keys
+        // picked the camera and turned it, which a rider sets once.
+        val c = onScreen(HudUiController.Screen.Camera)
+        val a = c.shortActions()
+        assertEquals("Zoom in", a.up)
+        assertEquals("Zoom out", a.down)
+        assertEquals("Camera setup", a.center)
+        c.upAction()
+        assertEquals(1.5f, c.cameraZoom)
+        assertEquals("the camera stays", 0, c.cameraIndex)
+        c.downAction()
+        assertEquals(1f, c.cameraZoom)
+        assertEquals("and so does its turn", 270, c.cameraRotation)
+    }
+
+    @Test
+    fun zoomStopsAtBothEnds() {
+        val c = onScreen(HudUiController.Screen.CustomCam)
+        c.downAction()
+        assertEquals(1f, c.cameraZoom)
+        repeat(10) { c.upAction() }
+        assertEquals(4f, c.cameraZoom)
+        repeat(10) { c.downAction() }
+        assertEquals(1f, c.cameraZoom)
+    }
+
+    @Test
+    fun zoomIsSavedOnlyWhenItChanges() {
+        val c = onScreen(HudUiController.Screen.Camera)
+        val saved = mutableListOf<Pair<Int, Float>>()
+        c.onCameraZoomChanged = { i, z -> saved += i to z }
+        c.downAction()
+        c.upAction()
+        c.upAction()
+        assertEquals(listOf(0 to 1.5f, 0 to 2f), saved)
+    }
+
+    @Test
+    fun eachCameraKeepsItsOwnZoom() {
+        val c = onScreen(HudUiController.Screen.Camera)
+        c.onCamerasFound(2)
+        c.upAction()
+        c.upAction()
+        c.centerAction()
+        c.upAction()
+        assertEquals(1, c.cameraIndex)
+        assertEquals("the other camera opens at the whole picture", 1f, c.cameraZoom)
+        c.upAction()
+        assertEquals(2f, c.cameraZoom)
+    }
+
+    @Test
+    fun okSwitchesBackToZoom() {
+        val c = inSetup(HudUiController.Screen.Camera)
+        assertTrue(c.cameraSetup)
+        c.centerAction()
+        assertFalse(c.cameraSetup)
+        c.upAction()
+        assertEquals(0, c.cameraIndex)
+        assertEquals(1.5f, c.cameraZoom)
+    }
+
+    @Test
+    fun anotherScreenEndsCameraSetup() {
+        val c = HudUiController().apply {
+            applyEnabledScreens(listOf("Camera", "Telemetry"))
+        }
+        c.previousScreen()
+        c.centerAction()
+        assertTrue(c.cameraSetup)
+        c.nextScreen()
+        c.previousScreen()
+        assertFalse("a ride starts on zoom", c.cameraSetup)
+    }
+
+    @Test
+    fun okLeavesTheKeysAloneWhileThePictureIsOff() {
+        val c = onScreen(HudUiController.Screen.Camera)
+        c.handOffCamera()
+        c.centerAction()
+        assertFalse(c.cameraSetup)
+        assertEquals(null, c.shortActions().center)
+    }
+
+    @Test
+    fun okStillTogglesTheLightOnTheDashboard() {
+        val c = onScreen(HudUiController.Screen.Dashboard)
+        val sent = mutableListOf<com.eried.eucplanet.hud.protocol.HudCommand>()
+        c.onCommand = { sent += it }
+        c.centerAction()
+        assertEquals(listOf<Any>(com.eried.eucplanet.hud.protocol.HudCommand.ToggleLight), sent)
+        assertFalse(c.cameraSetup)
+    }
+
+    @Test
+    fun restoreKeepsASavedZoomInsideTheStops() {
+        val c = HudUiController()
+        c.restoreCamera(index = 1, rotations = emptyMap(), zooms = mapOf(1 to 3f, 0 to 99f, -1 to 2f))
+        assertEquals(3f, c.cameraZoom)
+        c.restoreCamera(index = 0, rotations = emptyMap(), zooms = mapOf(0 to 99f))
+        assertEquals(4f, c.cameraZoom)
+        c.restoreCamera(index = 0, rotations = emptyMap(), zooms = mapOf(0 to Float.NaN))
+        assertEquals(1f, c.cameraZoom)
+    }
+
+    @Test
+    fun theCameraZoomsFirstAndThePictureDoesTheRest() {
+        assertEquals("a lens that reaches it does it all", 2f to 1f, splitZoom(2f, 4f))
+        assertEquals("a lens that stops at 2", 2f to 2f, splitZoom(4f, 2f))
+        assertEquals("a camera that cannot zoom", 1f to 3f, splitZoom(3f, 1f))
+        assertEquals(1f to 1f, splitZoom(1f, 8f))
+        assertEquals("a broken report counts as no zoom", 1f to 1.5f, splitZoom(1.5f, Float.NaN))
+        assertEquals(1f to 1f, splitZoom(0.5f, 0f))
+    }
+
+    @Test
+    fun theZoomReadsAsTheRiderSaysIt() {
+        assertEquals("2x", zoomLabel(2f))
+        assertEquals("1.5x", zoomLabel(1.5f))
     }
 
     @Test
@@ -78,7 +208,7 @@ class HudCameraControlTest {
     @Test
     fun eachCameraKeepsItsOwnTurn() {
         // Josh: turning the front camera also turned the rear one.
-        val c = onScreen(HudUiController.Screen.Camera)
+        val c = inSetup(HudUiController.Screen.Camera)
         c.onCamerasFound(2)
         val saved = mutableListOf<Pair<Int, Int>>()
         c.onCameraChanged = { i, r -> saved += i to r }
@@ -97,7 +227,7 @@ class HudCameraControlTest {
 
     @Test
     fun upWrapsAtTheCamerasFound() {
-        val c = onScreen(HudUiController.Screen.Camera)
+        val c = inSetup(HudUiController.Screen.Camera)
         c.onCamerasFound(2)
         c.upAction()
         c.upAction()

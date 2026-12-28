@@ -105,8 +105,8 @@ class HudActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         controller = HudUiController()
-        // The rider's camera pick (UP) and turn (DOWN) survive a restart:
-        // a MotoEye that reports its rear camera as the front one needs it
+        // The rider's camera pick, turn and zoom survive a restart: a
+        // MotoEye that reports its rear camera as the front one needs it
         // set once, not every ride.
         val cameraPrefs = getSharedPreferences(CAMERA_PREFS, MODE_PRIVATE)
         val savedIndex = cameraPrefs.getInt(PREF_CAMERA_INDEX, 0)
@@ -121,7 +121,14 @@ class HudActivity : ComponentActivity() {
                 PREF_CAMERA_ROTATION_LEGACY, HudUiController.DEFAULT_CAMERA_ROTATION
             )
         }
-        controller.restoreCamera(savedIndex, rotations)
+        val zooms = cameraPrefs.all.mapNotNull { (key, value) ->
+            val i = key.removePrefix(PREF_CAMERA_ZOOM_PREFIX).toIntOrNull()
+            if (key.startsWith(PREF_CAMERA_ZOOM_PREFIX) && i != null && value is Float) i to value else null
+        }.toMap()
+        controller.restoreCamera(savedIndex, rotations, zooms)
+        controller.onCameraZoomChanged = { index, zoom ->
+            cameraPrefs.edit().putFloat(PREF_CAMERA_ZOOM_PREFIX + index, zoom).apply()
+        }
         controller.onCameraChanged = { index, rotation ->
             cameraPrefs.edit()
                 .putInt(PREF_CAMERA_INDEX, index)
@@ -204,11 +211,21 @@ class HudActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.eried.eucplanet.hud.update.HudAutoStart.setInFront(true)
+        com.eried.eucplanet.hud.update.HudAutoStart.noteRemoteSeen(this)
     }
 
     override fun onPause() {
         com.eried.eucplanet.hud.update.HudAutoStart.setInFront(false)
         super.onPause()
+    }
+
+    override fun onStop() {
+        // A prompt on top (camera permission) pauses the app but leaves it
+        // on screen, so it does not get here.
+        if (!isChangingConfigurations) {
+            com.eried.eucplanet.hud.update.HudAutoStart.onHidden(this, leftByRider = isFinishing)
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -229,6 +246,9 @@ class HudActivity : ComponentActivity() {
         if (HudAppUpdate.problem.value != null) {
             if (event.action == KeyEvent.ACTION_UP) HudAppUpdate.dismissProblem()
             return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in REMOTE_KEYS) {
+            com.eried.eucplanet.hud.update.HudAutoStart.noteRemoteKey(this, event.deviceId)
         }
         when (event.action) {
             KeyEvent.ACTION_DOWN -> controller.noteKey(event.keyCode, down = true, atMs = event.eventTime)
@@ -422,5 +442,17 @@ class HudActivity : ComponentActivity() {
         const val PREF_CAMERA_INDEX = "camera_index"
         const val PREF_CAMERA_ROTATION_PREFIX = "camera_rotation_"
         const val PREF_CAMERA_ROTATION_LEGACY = "camera_rotation"
+        const val PREF_CAMERA_ZOOM_PREFIX = "camera_zoom_"
+
+        /** The keys the remote steers the app with. The input device they
+         *  come from is what auto start waits for at the next start. */
+        val REMOTE_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+        )
     }
 }

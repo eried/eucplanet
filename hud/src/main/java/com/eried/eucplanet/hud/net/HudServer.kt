@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import android.net.wifi.SupplicantState
 import android.net.wifi.WifiManager
 import android.util.Log
 import com.eried.eucplanet.hud.protocol.HudAppPush
@@ -769,17 +768,8 @@ class HudServer(private val context: Context) {
         )
     }
 
-    /** True when `wlan0` reports a completed association with a real DHCP
-     *  address. We deliberately do NOT check the BSSID: without location
-     *  permission Android redacts it to 02:00:00:00:00:00, which would
-     *  false-negative. SupplicantState COMPLETED + a non-zero IP is the
-     *  location-free "we're joined" signal. */
-    @Suppress("DEPRECATION")
-    private fun readAssociated(): Boolean = runCatching {
-        val wifi = wifiManager() ?: return false
-        val info = wifi.connectionInfo ?: return false
-        info.supplicantState == SupplicantState.COMPLETED && info.ipAddress != 0
-    }.getOrDefault(false)
+    /** Whether `wlan0` has joined a network, see [HudWifi.joined]. */
+    private fun readAssociated(): Boolean = HudWifi.joined(context)
 
     private fun wifiManager(): WifiManager? =
         context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager

@@ -455,7 +455,7 @@
     <string name="section_hud_companion">HUD Motoeye</string>
     <string name="hud_server_enabled">Aktifkan tautan data</string>
     <string name="hud_auto_start">Buka aplikasi HUD otomatis</string>
-    <string name="hud_auto_start_desc">Membuka aplikasi HUD saat HUD menyala. Setelah dipasang, buka sekali secara manual.</string>
+    <string name="hud_auto_start_desc">Membuka aplikasi HUD saat HUD menyala, setelah remote dan Wi-Fi terhubung. Setelah dipasang, buka sekali secara manual.</string>
     <string name="engo_hud_enabled">HUD kacamata ENGO</string>
     <string name="engo_scan_hint">Nyalakan kacamata. Kacamata hanya terhubung ke satu perangkat, jadi putuskan dulu dari jam tangan atau aplikasi ActiveLook.</string>
     <string name="engo_pages_title">Sesuaikan</string>

@@ -137,6 +137,8 @@ object HudAppUpdate {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val prompt = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                // Android's prompt goes on top; the app must not come back over it.
+                HudAutoStart.riderActed()
                 if (prompt != null) runCatching { activity.startActivity(prompt) }
                     .onFailure { _problem.value = it.message }
             }
@@ -164,6 +166,7 @@ object HudAppUpdate {
     /** Open Android's own "uninstall this app?" prompt. */
     fun remove(activity: Activity) {
         _removeAsked.value = false
+        HudAutoStart.riderActed()
         @Suppress("DEPRECATION")
         runCatching {
             activity.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${activity.packageName}")))
