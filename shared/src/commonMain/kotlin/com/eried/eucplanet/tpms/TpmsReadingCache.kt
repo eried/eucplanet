@@ -89,6 +89,7 @@ class DataStoreTpmsReadingCache(
                     s.volts?.let { put("volts", it.toDouble()) }
                     s.batteryPercent?.let { put("batteryPercent", it) }
                     put("atMs", s.atMs)
+                    if (s.onClock) put("onClock", true)
                 })
             }
         }.toString()
@@ -108,6 +109,7 @@ class DataStoreTpmsReadingCache(
                     volts = if (o.has("volts")) o.optDouble("volts", 0.0).toFloat() else null,
                     batteryPercent = if (o.has("batteryPercent")) o.optInt("batteryPercent", 0) else null,
                     atMs = o.optLong("atMs", 0L),
+                    onClock = o.optBoolean("onClock", false),
                 )
             }
         }.getOrDefault(emptyList())

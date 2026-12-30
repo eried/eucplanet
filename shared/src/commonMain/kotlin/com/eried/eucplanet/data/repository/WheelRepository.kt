@@ -826,6 +826,7 @@ class WheelRepository(
                 val has = reading != null
                 val battery = reading?.batteryPercent ?: -1
                 val tireTemp = reading?.tempC ?: Float.NaN
+                val quiet = reading?.quiet ?: false
                 val current = _wheelData.value
                 // Only when it actually moved. A wheel relaying its own sensor
                 // submits on every frame, so without this the frame the parser
@@ -833,7 +834,7 @@ class WheelRepository(
                 // times a second for no change at all - and each of those is a
                 // chance to write back a frame that has since been replaced.
                 if (current.tirePressureKpa != kpa || current.hasTirePressure != has ||
-                    current.tpmsBatteryPercent != battery ||
+                    current.tpmsBatteryPercent != battery || current.tireReadingQuiet != quiet ||
                     // NaN never equals itself, so compare the bits.
                     current.tireTempC.toRawBits() != tireTemp.toRawBits()
                 ) {
@@ -842,6 +843,7 @@ class WheelRepository(
                         hasTirePressure = has,
                         tpmsBatteryPercent = battery,
                         tireTempC = tireTemp,
+                        tireReadingQuiet = quiet,
                     )
                 }
             }
@@ -2369,6 +2371,7 @@ class WheelRepository(
                     hasTirePressure = tyre != null,
                     tpmsBatteryPercent = tyre?.batteryPercent ?: -1,
                     tireTempC = tyre?.tempC ?: Float.NaN,
+                    tireReadingQuiet = tyre?.quiet ?: false,
                     // Link RSSI comes from the GATT layer, not the wheel frame;
                     // fold in the latest read (keep the last value between reads).
                     rssiDbm = bleManager.rssiDbm.value ?: previous.rssiDbm,

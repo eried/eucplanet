@@ -51,6 +51,9 @@ val VOICE_READS: List<Pair<String, Boolean>> = listOf(
     "TIRE_TEMP" to true,
 )
 
+/** Read from the tyre's sensor, so not said again once it has gone quiet. */
+private val FROM_TYRE_SENSOR = setOf("TIRE_PRESSURE", "TIRE_TEMP", "TPMS_BATTERY")
+
 /**
  * Live raw values for the metrics with no spoken report of their own.
  * Callers format them with formatMetric, which adds the rider's units.
@@ -58,7 +61,9 @@ val VOICE_READS: List<Pair<String, Boolean>> = listOf(
 val EXTRACTORS: Map<String, (com.eried.eucplanet.data.model.WheelData) -> Float?> =
     VOICE_READS.associate { (key, filtered) ->
         val def = com.eried.eucplanet.data.model.MetricRegistry.def(key)
-        key to if (filtered) {
+        key to if (key in FROM_TYRE_SENSOR) {
+            { w: com.eried.eucplanet.data.model.WheelData -> if (w.tireReadingQuiet) null else def.read(w) }
+        } else if (filtered) {
             { w: com.eried.eucplanet.data.model.WheelData -> def.read(w) }
         } else {
             { w: com.eried.eucplanet.data.model.WheelData -> def.readRaw(w) }

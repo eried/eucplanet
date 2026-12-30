@@ -26,6 +26,8 @@ data class TpmsReading(
     val batteryPercent: Int? = null,
     /** The sensor's temperature in °C, or null when it does not say (the wheel's own). */
     val tempC: Float? = null,
+    /** The cap should have spoken again by now, see [TpmsPolicy.isQuiet]. */
+    val quiet: Boolean = false,
 )
 
 /**
@@ -82,6 +84,20 @@ object TpmsPolicy {
      * and then the wheel's own reading beats showing nothing.
      */
     const val PAIRED_STALE_AFTER_MS = 60 * 60 * 1000L
+
+    /**
+     * How long the voice keeps reading out a cap that reports on a clock.
+     *
+     * Such a cap speaks every 200 seconds, so this is three reports missed in
+     * a row: the phone is not hearing it, and saying the old number again
+     * would pass it off as new. Tiles and alarms keep
+     * [PAIRED_STALE_AFTER_MS].
+     */
+    const val CLOCKED_QUIET_AFTER_MS = 10 * 60 * 1000L
+
+    /** True when a cap that reports on a clock ([onClock]) has missed its turns. */
+    fun isQuiet(onClock: Boolean, atMs: Long, nowMs: Long): Boolean =
+        onClock && nowMs - atMs >= CLOCKED_QUIET_AFTER_MS
 
     /** One source that could be the active one. */
     data class Candidate(

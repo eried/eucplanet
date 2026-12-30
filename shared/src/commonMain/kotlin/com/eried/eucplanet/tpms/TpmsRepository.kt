@@ -100,6 +100,8 @@ class TpmsRepository(
         /** What the cap says it is doing; only leakage and inflation matter. */
         val state: LyTpmsDecoder.State? = null,
         val atMs: Long = 0L,
+        /** The cap reports at a fixed interval, see [TpmsFamilies.speaksOnAClock]. */
+        val onClock: Boolean = false,
     )
 
     private val _sensors = MutableStateFlow<List<SensorState>>(emptyList())
@@ -197,13 +199,18 @@ class TpmsRepository(
     }
 
     /** A directly paired sensor reported. An unknown address is adopted, a known one updates its row. */
-    fun submitPaired(kpa: Float, address: String? = null, nowMs: Long = System.currentTimeMillis()) {
+    fun submitPaired(
+        kpa: Float,
+        address: String? = null,
+        nowMs: Long = System.currentTimeMillis(),
+        onClock: Boolean = false,
+    ) {
         if (address != null) {
             // Every paired cap is heard, not just the first one. A rider with
             // three wheels has three caps, and the one that just spoke is the
             // one with something to say.
             if (_sensors.value.none { it.address == address }) adopt(address)
-            mutate(address) { it.copy(kpa = kpa, atMs = nowMs) }
+            mutate(address) { it.copy(kpa = kpa, atMs = nowMs, onClock = onClock) }
             persist()
         }
         pairedReading = TpmsPolicy.readingOf(kpa, TpmsSource.PAIRED, nowMs) ?: pairedReading
@@ -283,7 +290,14 @@ class TpmsRepository(
             active.source == TpmsSource.WHEEL -> wheelReading
             active.address == null -> pairedReading
             else -> _sensors.value.firstOrNull { it.address == active.address }
-                ?.let { s -> s.kpa?.let { TpmsReading(it, TpmsSource.PAIRED, s.atMs, s.batteryPercent, s.tempC) } }
+                ?.let { s ->
+                    s.kpa?.let {
+                        TpmsReading(
+                            it, TpmsSource.PAIRED, s.atMs, s.batteryPercent, s.tempC,
+                            quiet = TpmsPolicy.isQuiet(s.onClock, s.atMs, nowMs),
+                        )
+                    }
+                }
         }
         _current.value = picked
         _pressureKpa.value = picked?.kpa ?: 0f

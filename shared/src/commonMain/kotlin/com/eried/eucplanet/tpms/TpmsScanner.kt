@@ -180,9 +180,10 @@ class TpmsScanner(
             while (true) {
                 delay(STALENESS_TICK_MS)
                 tpms.refresh()
-                // Android turns a scan that has run for half an hour down to
-                // low power, which hears about one cap burst in twelve. A
-                // fresh scan starts at the mode it asked for.
+                // Android 14 and 15 turn a scan that has run for ten minutes
+                // down to low power, which listens a tenth of the time (a
+                // twentieth with the screen off) and misses most cap bursts.
+                // A fresh scan starts at the mode it asked for.
                 if (monitoring && watchReopenDue(System.currentTimeMillis(), scanStartedMs)) resumeMonitoring()
             }
         }
@@ -485,7 +486,8 @@ class TpmsScanner(
             if (!alreadyKnown && monitoring) return
             if (!alreadyKnown) tpms.adopt(address)
             // The number goes in when the packet decodes to one.
-            decoded?.let { tpms.submitPaired(it, address, now) }
+            val onClock = TpmsFamilies.speaksOnAClock(result.manufacturer, address)
+            decoded?.let { tpms.submitPaired(it, address, now, onClock) }
             // The same packet carries the air temperature, so it costs nothing
             // to keep and answers "did the tyre lose air or just cool down".
             if (tpms.sensors.value.any { it.address == address }) {
@@ -570,8 +572,13 @@ class TpmsScanner(
         /** Minutes the Service Mode watch keeps the filter, then drops it, in turn. */
         private const val SLICE_MINUTES = 2
 
-        /** A watch is reopened this often, well inside Android's half hour. */
-        private const val WATCH_REOPEN_MS = 20 * 60_000L
+        /**
+         * A watch is reopened this often, inside Android's ten minutes
+         * (DEFAULT_SCAN_TIMEOUT_MILLIS in Android 14 and 15). It was twenty,
+         * on the belief that the limit is half an hour, so half of every ride
+         * was heard at low power.
+         */
+        private const val WATCH_REOPEN_MS = 8 * 60_000L
 
         /** True when a watch opened at [startedMs] is old enough to reopen. */
         internal fun watchReopenDue(nowMs: Long, startedMs: Long): Boolean = nowMs - startedMs >= WATCH_REOPEN_MS

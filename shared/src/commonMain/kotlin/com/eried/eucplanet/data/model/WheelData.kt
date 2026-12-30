@@ -156,6 +156,11 @@ data class WheelData(
      * is none or it does not say (a wheel's own relayed sensor never does).
      */
     val tireTempC: Float = Float.NaN,
+    /**
+     * The cap speaking for the tyre has missed its turns, so the values above
+     * are old. The voice skips them; tiles and alarms keep them.
+     */
+    val tireReadingQuiet: Boolean = false,
     val pcMode: Int = -1,  // 0=lock, 1=drive, 2=shutdown, 3=idle (-1=unknown/no telemetry yet)
     /**
      * Lock state as the wheel reports it in its own telemetry, or null when the

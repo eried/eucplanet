@@ -60,8 +60,11 @@ class TpmsMonitorFilterTest {
 
     @Test fun `a watch is reopened before Android turns it down`() {
         val start = 1_000_000L
-        assertEquals(false, TpmsScanner.watchReopenDue(start + 19 * 60_000L, start))
-        assertEquals(true, TpmsScanner.watchReopenDue(start + 20 * 60_000L, start))
+        // Android 14 and 15 turn a filtered scan down after ten minutes. The
+        // check runs on a 15 s tick, so it has to be due well before that.
+        val androidLimit = 10 * 60_000L
+        assertEquals(false, TpmsScanner.watchReopenDue(start + 7 * 60_000L, start))
+        assertEquals(true, TpmsScanner.watchReopenDue(start + androidLimit - 60_000L, start))
     }
 
     @Test fun `a search outlasts the slowest cap`() {

@@ -74,4 +74,12 @@ object TpmsFamilies {
 
     /** 16-bit advertised services, as four hex digits: the "BR" caps. */
     val serviceUuids16: List<String> = listOf(PechamTpmsDecoder.SERVICE)
+
+    /**
+     * True for a cap that reports at a fixed interval whatever the pressure
+     * does, so its silence means something. Only the Wicarlink / LY family is
+     * measured: one burst every 200.2 s at steady pressure.
+     */
+    fun speaksOnAClock(manufacturer: List<Pair<Int, ByteArray>>, address: String): Boolean =
+        manufacturer.any { (id, raw) -> LyTpmsDecoder.pressureKpa(id, raw, address) != null }
 }
