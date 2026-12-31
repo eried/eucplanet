@@ -72,7 +72,7 @@ class TorquePhaseMetricsTest {
         // The 0x07 frame carries battery current; the phase current it reports
         // is the last one Live A sent, so the phase chart stays phase current.
         assertTrue("Begode extended", src("ble/BegodeParser.kt").contains("phaseCurrent = lastPhaseCurrent"))
-        assertTrue("Veteran", src("ble/VeteranParser.kt").contains("phaseCurrent = current"))
+        assertTrue("Veteran", src("ble/VeteranParser.kt").contains("phaseCurrent = phaseCurrent"))
     }
 
     // --- Trip details -------------------------------------------------------

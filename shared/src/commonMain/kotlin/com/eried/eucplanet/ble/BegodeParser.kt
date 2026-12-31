@@ -288,6 +288,7 @@ class BegodeParser {
             current = current,
             // Before 0x07 arms, the same value on both fields on purpose: Begode
             // transmits phase current, and `current` has always shown it here.
+            currentIsPhase = !hasExtrasCurrent,
             phaseCurrent = phaseCurrent,
             batteryPercent = battPct,
             pwm = lastPwmPct,
@@ -439,6 +440,7 @@ class BegodeParser {
             speed = lastSpeedKmh,
             voltage = lastVoltage,
             current = battCurrent,
+            currentIsPhase = !hasExtrasCurrent,
             phaseCurrent = lastPhaseCurrent,
             batteryPercent = lastBatteryPct,
             pwm = lastPwmPct,

@@ -84,8 +84,20 @@ class VeteranOryxTest {
     fun `oryx voltage, current and temperature parse correctly`() {
         val d = decode(ORYX_FORWARD)!!
         assertEquals(171.63f, d.voltage, 0.01f)
-        assertEquals(0.9f, d.current, 0.05f)
+        // The wire carries phase current; 14.68 % PWM is the battery's share.
+        assertEquals(0.9f, d.phaseCurrent, 0.001f)
+        assertEquals(0.9f * 0.1468f, d.current, 0.001f)
+        assertEquals((d.voltage * d.current).toInt(), d.batteryPower)
         assertEquals(41.17f, d.maxTemperature, 0.05f)
+    }
+
+    @Test
+    fun `on the charger the current is the charger's own and is not scaled`() {
+        // Byte 23 is the charge flag. The parser itself does not check the CRC.
+        val d = decode(ORYX_FORWARD.copyOf().also { it[23] = 1 })!!
+        assertEquals(true, d.charging)
+        assertEquals(0.9f, d.current, 0.001f)
+        assertEquals(false, d.currentIsPhase)
     }
 
     @Test

@@ -16,6 +16,10 @@ data class WheelData(
      *  it is derived from torque (the wheel sends no phase-current field), so it
      *  stays 0 on wheels that neither send nor derive it. */
     val phaseCurrent: Float = 0f,
+    /** True when [current] is the motor's phase current because the wheel sent
+     *  no battery current. It reads several times too high at low speed, so the
+     *  energy count scales it by [pwm] first (see ChargeEnergy.batteryPowerW). */
+    val currentIsPhase: Boolean = false,
     val temperatures: List<Float> = emptyList(),
     val maxTemperature: Float = 0f,
     val tripDistance: Float = 0f,        // km

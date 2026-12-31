@@ -6,6 +6,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - 0.29.1 (294), the Play beta, is cut from this branch: everything below is in it except the lines marked (new).
 - Helmet HUD with a MotoEye: the camera screens no longer cut a DVR clip, and the live picture comes back by itself after the recording stops (checked by Josh).
+- Energy (new): Wh used and Regen are no longer swapped, so Wh/km and range can fill in. LeaperKim, NOSFET and Begode count battery energy, not motor current, which read far too high. A top-up after 100% no longer counts as riding.
+- LeaperKim and NOSFET (new): Current and Power show the battery's, so they read lower than before. Motor current has its own tile, Phase A. An alarm on Current needs a new, lower threshold.
 - NOSFET control profiles now keep model-specific settings together. Light, speed alarm, and lock behavior stays the same.
 - NOSFET Apex, Aero, Aeon and Xeno no longer show Lock/Unlock once the app identifies the wheel.
 - NOSFET Xeno uses the wheel's settings command when you save a speed alarm.
@@ -104,6 +106,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 - **Split or extend a trip with no backup set:** is the original still in the list afterwards?
 - **Import your own Export all file twice:** does the second time say the trips are already in the list?
 - **Bluetooth manager:** open it from Settings, Advanced: are your wheel, tyre caps and Flic buttons listed with the right names? Hold the dashboard Bluetooth icon: do the menu items do what they say?
+- **LeaperKim, NOSFET and Begode riders:** after a ride, is Wh used close to what the charger puts back? Send both numbers, the battery percent before and after, and the wheel.
+- **Any other wheel:** does Energy grow while you ride and Regen only when you brake?
 - **NOSFET Apex, Aero, Aeon or Xeno:** connect, wait for the wheel name, and check that Lock/Unlock is hidden. Say which model connected.
 - **NOSFET Xeno:** while stopped, save a speed alarm and reconnect to check that the wheel reports the new value. Restore your original setting afterward.
 - **Tyre cap owners:** close and reopen the app: is the last reading there straight away? Does the wheel still connect and update as before on a ride?

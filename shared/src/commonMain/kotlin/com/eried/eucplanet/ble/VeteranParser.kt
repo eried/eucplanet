@@ -176,10 +176,9 @@ class VeteranParser {
 
             val voltage = voltageCv / 100f
             val speedKmh = rawSpeed / 10f
-            // Note: this offset carries PHASE current. We expose it on the
-            // `current` field for now; downstream consumers that need bus
-            // current have to derive it from phase * pwm / 100.
-            val current = rawCurrent / 10f
+            // This offset carries PHASE (motor) current; the battery's share
+            // of it is worked out below, once PWM and the charge flag are read.
+            val phaseCurrent = rawCurrent / 10f
             val tripKm = rawTrip / 1000f
             val totalKm = rawTotal / 1000f
             val tempC = rawTempC / 100f
@@ -187,9 +186,8 @@ class VeteranParser {
             // Hardware PWM is only meaningful on mVer >= 2 (Abrams onwards
             // per spec). Older firmwares put garbage there. Fall back to
             // the model-based gate when mVer is unknown.
-            val pwm = if (frame.size >= 36 && (mVer >= 2 || hasValidPwm(resolvedModel))) {
-                ByteUtils.getUint16BE(frame, 34) / 100f
-            } else 0f
+            val pwmValid = frame.size >= 36 && (mVer >= 2 || hasValidPwm(resolvedModel))
+            val pwm = if (pwmValid) ByteUtils.getUint16BE(frame, 34) / 100f else 0f
 
             // Pitch angle in hundredths of a degree, signed. Positive forward.
             val pitch = if (frame.size >= 34) ByteUtils.getInt16BE(frame, 32) / 100f else 0f
@@ -203,10 +201,6 @@ class VeteranParser {
             val percent = oryxBatterySoc(frame, resolvedModel)
                 ?: batteryPercentForModel(voltageCv, resolvedModel)
 
-            // Veteran frames don't carry power directly; estimate from
-            // voltage * current so the POWER tile populates.
-            val powerW = (voltage * current).toInt()
-
             // Charge mode byte at offset 0x17 (= 23). >0 means the wheel is
             // on a charger. The base current field at offset 0x10 is too
             // coarse for the balance-phase tail at 100 % (the charger
@@ -215,13 +209,24 @@ class VeteranParser {
             // this explicit flag. All wheel pages carry it identically.
             val chargingFlag = frame.size > 23 && (frame[23].toInt() and 0xFF) > 0
 
+            // Battery current = phase current x duty cycle. Not on the charger:
+            // there the same offset carries the charger's own current and PWM
+            // is about 0. Firmware without a PWM field keeps the phase reading,
+            // marked as such, so nothing counts it as energy from the battery.
+            val current = if (pwmValid && !chargingFlag) {
+                phaseCurrent * pwm.coerceIn(0f, 100f) / 100f
+            } else phaseCurrent
+
+            // Veteran frames don't carry power directly; estimate from
+            // voltage * current so the POWER tile populates.
+            val powerW = (voltage * current).toInt()
+
             return WheelData(
                 speed = speedKmh,
                 voltage = voltage,
                 current = current,
-                // The offset carries PHASE current (see the note above), so the
-                // dedicated field mirrors it for surfaces that ask for phase.
-                phaseCurrent = current,
+                currentIsPhase = !pwmValid && !chargingFlag,
+                phaseCurrent = phaseCurrent,
                 batteryPercent = percent,
                 pwm = pwm,
                 temperatures = listOf(tempC),

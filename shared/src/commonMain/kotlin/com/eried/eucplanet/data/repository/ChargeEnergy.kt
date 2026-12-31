@@ -1,16 +1,17 @@
 package com.eried.eucplanet.data.repository
 
+import com.eried.eucplanet.data.model.WheelData
+
 /**
  * Energy integration for the charging session.
  *
- * Wheels do not agree on which direction of power is positive. InMotion V1
- * (V8S and family) reports discharge as POSITIVE power, its idle +3 W matches
- * EUC World and V x I exactly, so its charge current is negative. InMotion V2
- * (V14) and the other decoded families are the other way round.
+ * Positive power is discharge on both InMotion generations (a P6 capture shows
+ * +67.92 A accelerating and -1.82 A braking), KingSong and Ninebot. Begode and
+ * LeaperKim / NOSFET follow the motor's wiring, so it differs between wheels.
  *
- * [stepWh] resolves that here, once, so the accumulators downstream mean what
- * their names say: positive is energy INTO the battery, negative is energy out
- * of it. Consumers must not re-apply a family flip of their own.
+ * [stepWh] takes the direction and returns positive for energy INTO the battery
+ * and negative for energy out of it. [SessionEnergy] sorts a live session with
+ * it, so consumers must not re-apply a flip of their own.
  *
  * Kept free of Android so it can be unit-tested directly.
  */
@@ -54,7 +55,7 @@ object ChargeEnergy {
      * @param prevPowerW  V x I at the previous sample, in the wheel's own sign
      * @param nowPowerW   V x I at this sample, in the wheel's own sign
      * @param dtMs        elapsed since the previous sample
-     * @param dischargeIsPositivePower  true for InMotion V1, false elsewhere
+     * @param dischargeIsPositivePower  positive power leaves the battery
      * @param charging    the wheel reports itself charging right now
      * @param measuresChargeCurrent  the wheel puts a real charge current on the wire
      */
@@ -71,6 +72,21 @@ object ChargeEnergy {
         val raw = ((prevPowerW + nowPowerW) * 0.5f) * (dtMs / 3_600_000f)
         if (charging) return kotlin.math.abs(raw)
         return if (dischargeIsPositivePower) -raw else raw
+    }
+
+    /**
+     * Watts at the battery for the energy count.
+     *
+     * V x I, except on a wheel whose current is the motor's phase current: the
+     * battery only supplies the duty-cycle share of that, so it is scaled by
+     * PWM. With no PWM to scale by the answer is 0, and the tile stays blank
+     * instead of showing a figure several times too high. A charger's current
+     * does not pass through the motor, so it is never scaled.
+     */
+    fun batteryPowerW(data: WheelData, charging: Boolean): Float {
+        val watts = data.voltage * data.current
+        if (charging || !data.currentIsPhase) return watts
+        return watts * kotlin.math.abs(data.pwm).coerceAtMost(100f) / 100f
     }
 
     /**
@@ -137,4 +153,59 @@ object ChargeEnergy {
         val asNegative = integrate(dischargeIsPositivePower = false)
         return if (asNegative.netWh >= 0f) asNegative else integrate(dischargeIsPositivePower = true)
     }
+}
+
+/**
+ * The running Wh of one connection, sorted into used and returned.
+ *
+ * Charging is kept apart, because a wheel on the charger is taking energy in
+ * whatever its sign says. Riding is kept as two totals by sign. Where the
+ * family's sign is known, positive is used. Where it depends on the wiring, the
+ * larger total is used: a ride always spends more than it brakes back, the rule
+ * [ChargeEnergy.rideEnergy] applies to a recorded trip. Both results only climb.
+ */
+class SessionEnergy {
+    private var chargedWh = 0f
+    private var positiveWh = 0f
+    private var negativeWh = 0f
+
+    /** From the last sample, not asked for again on reading: a dropped link
+     *  resets the adapter, and the ride's totals must not swap with it. */
+    private var signKnown = true
+
+    fun reset() {
+        chargedWh = 0f
+        positiveWh = 0f
+        negativeWh = 0f
+    }
+
+    fun add(
+        prevPowerW: Float,
+        nowPowerW: Float,
+        dtMs: Long,
+        charging: Boolean,
+        measuresChargeCurrent: Boolean,
+        currentSignKnown: Boolean,
+    ) {
+        signKnown = currentSignKnown
+        val wh = ChargeEnergy.stepWh(
+            prevPowerW, nowPowerW, dtMs,
+            dischargeIsPositivePower = true,
+            charging = charging,
+            measuresChargeCurrent = measuresChargeCurrent,
+        )
+        when {
+            charging -> chargedWh += wh
+            wh < 0f -> positiveWh -= wh
+            else -> negativeWh += wh
+        }
+    }
+
+    /** Wh out of the battery. */
+    val outWh: Float
+        get() = if (signKnown) positiveWh else maxOf(positiveWh, negativeWh)
+
+    /** Wh into the battery: the charger, plus regen while riding. */
+    val inWh: Float
+        get() = chargedWh + if (signKnown) negativeWh else minOf(positiveWh, negativeWh)
 }

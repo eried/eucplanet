@@ -528,6 +528,13 @@ data class WheelCapabilities(
      */
     val reportsChargeCurrent: Boolean = true,
     /**
+     * Positive current is known to mean drawing from the battery. False for
+     * Begode and LeaperKim / NOSFET, where the sign follows the motor's wiring
+     * and differs between wheels: there the ride itself tells which way is
+     * consumption, see [com.eried.eucplanet.data.repository.SessionEnergy].
+     */
+    val currentSignKnown: Boolean = true,
+    /**
      * The wheel states its lock only in reply to the app asking, never in its
      * regular telemetry. Until that reply lands after a connect the app does
      * not know the lock, so the tile waits instead of guessing "unlocked" and
@@ -628,6 +635,7 @@ data class WheelCapabilities(
             hasDRL = false,
             needsAuthForLock = false,
             hasBeeperVolume = true,
+            currentSignKnown = false,
         )
 
         /**
@@ -637,6 +645,7 @@ data class WheelCapabilities(
          * captured from a Lynx S btsnoop in June 2026.
          */
         val VETERAN = WheelCapabilities(
+            currentSignKnown = false,
             hasHorn = true,
             hasLight = true,
             hasLock = true,        // LdAp 25-byte frame (Lynx S capture, no PIN)

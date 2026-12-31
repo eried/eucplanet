@@ -84,7 +84,7 @@ data class ChargingSnapshot(
     val sessionEnergyWh: Float = 0f,
     /** Wh into the battery this session: charging, plus regen while riding.
      *  Already normalised for the wheel family's sign convention by
-     *  [ChargeEnergy.stepWh], so consumers must not flip it again. */
+     *  [SessionEnergy], so consumers must not flip it again. */
     val sessionEnergyInWh: Float = 0f,
     /** Wh out of the battery this session, as a positive magnitude. Same
      *  normalisation as [sessionEnergyInWh]. */
@@ -466,24 +466,9 @@ class WheelRepository(
     private var pubPackMax: List<List<MetricSample>> = emptyList()
     private var pubPackAvg: List<List<MetricSample>> = emptyList()
     private var lastPredictionLogMs = 0L
-    // Trapezoidal energy integral for the session, signed by
-    // ChargeEnergy.stepWh: positive is into the battery.
-    private var sessionEnergyWh = 0f
-    // Session energy split by direction so the Battery screen can show the ride
-    // loss and the charge gain separately (net = in - out). Sign-based on the
-    // instantaneous power, so a V14 (~0 A while charging) still accumulates a
-    // real "out" over the ride while its "in" stays ~0.
-    private var sessionEnergyInWh = 0f
-    private var sessionEnergyOutWh = 0f
-
-    /**
-     * InMotion V1 (V8S and family) reports discharge as POSITIVE power, so its
-     * charge current is negative. Every other decoded family is the other way
-     * round. Read by the energy integrator so the session buckets are filed by
-     * meaning rather than by raw sign.
-     */
-    private val dischargeIsPositivePower: Boolean
-        get() = wheelAdapter.familyId == "inmotion_v1"
+    // The session's Wh, split so the Battery screen can show the ride loss and
+    // the charge gain separately. SessionEnergy decides which is which.
+    private val sessionEnergy = SessionEnergy()
     private var sessionLastEnergyMs = 0L
     private var sessionLastPowerW = 0f
     private val _chargingSnapshot = MutableStateFlow(ChargingSnapshot())
@@ -598,9 +583,7 @@ class WheelRepository(
         // reset that landed between its read and its write was undone, and
         // Wh used carried on from the old total.
         synchronized(chargeLock) {
-            sessionEnergyWh = 0f
-            sessionEnergyInWh = 0f
-            sessionEnergyOutWh = 0f
+            sessionEnergy.reset()
             sessionLastEnergyMs = 0L
             sessionLastPowerW = 0f
         }
@@ -1193,6 +1176,9 @@ class WheelRepository(
         // Charging itself only drives the prediction + green colour.
         val connected = status != ChargeStatus.Disconnected
         if (connected) {
+            // Full counts too: 100 % shows before the charger is done, and what it
+            // still puts in was filed as riding.
+            val onCharger = status == ChargeStatus.Charging || status == ChargeStatus.Full
             if (!chargingSessionActive) {
                 chargingSessionActive = true
                 chargingEstimator.reset()
@@ -1205,38 +1191,32 @@ class WheelRepository(
                 predictionHistory.clear()
                 chargeHistChanged = true
                 lastPredictionLogMs = 0L
-                sessionEnergyWh = 0f
-                sessionEnergyInWh = 0f
-                sessionEnergyOutWh = 0f
+                sessionEnergy.reset()
                 chargedThisSession = false
                 sessionLastEnergyMs = data.timestamp
-                sessionLastPowerW = data.voltage * data.current
+                sessionLastPowerW = ChargeEnergy.batteryPowerW(data, onCharger)
             }
-            if (status == ChargeStatus.Charging || status == ChargeStatus.Full) {
+            if (onCharger) {
                 chargedThisSession = true
             }
             val pct = batteryPercentOf(data)
             chargingEstimator.addSample(data.timestamp, pct)
             // Trapezoidal energy integration: avg(prev, now) * dt. Capped dt
             // so a long pause/clock jump doesn't accumulate a phantom bucket.
-            val nowPowerW = data.voltage * data.current
+            val nowPowerW = ChargeEnergy.batteryPowerW(data, onCharger)
             // 0 marks "no sample to integrate from": session start, or the
             // first sample after the link dropped. Without this the gap across
             // a disconnection would be integrated as if the wheel had been
             // charging the whole time.
             val dtMs = if (sessionLastEnergyMs == 0L) 0L else data.timestamp - sessionLastEnergyMs
-            // Signed by the family's convention inside ChargeEnergy, so the two
-            // buckets mean what they say: In = into the battery (charging),
-            // Out = out of it (riding). Nothing downstream re-flips.
-            val incWh = ChargeEnergy.stepWh(
-                sessionLastPowerW, nowPowerW, dtMs, dischargeIsPositivePower,
-                charging = status == ChargeStatus.Charging,
+            // SessionEnergy resolves the wheel's sign, so In is into the
+            // battery and Out is out of it. Nothing downstream re-flips.
+            sessionEnergy.add(
+                sessionLastPowerW, nowPowerW, dtMs,
+                charging = onCharger,
                 measuresChargeCurrent = wheelAdapter.capabilities.reportsChargeCurrent,
+                currentSignKnown = wheelAdapter.capabilities.currentSignKnown,
             )
-            if (incWh != 0f) {
-                sessionEnergyWh += incWh
-                if (incWh >= 0f) sessionEnergyInWh += incWh else sessionEnergyOutWh -= incWh
-            }
             sessionLastEnergyMs = data.timestamp
             sessionLastPowerW = nowPowerW
             // History for the charts is downsampled so a multi-hour charge
@@ -1302,9 +1282,9 @@ class WheelRepository(
             targetEtaMs = committedTargetEtaMs,
             fullEtaMs = committedFullEtaMs,
             predictionHistory = pubPredictionHist,
-            sessionEnergyWh = sessionEnergyWh,
-            sessionEnergyInWh = sessionEnergyInWh,
-            sessionEnergyOutWh = sessionEnergyOutWh,
+            sessionEnergyWh = sessionEnergy.inWh - sessionEnergy.outWh,
+            sessionEnergyInWh = sessionEnergy.inWh,
+            sessionEnergyOutWh = sessionEnergy.outWh,
             estimatedChargedWh = estimatedChargedWh(est),
             packMinHistory = pubPackMin,
             packMaxHistory = pubPackMax,
@@ -1340,9 +1320,7 @@ class WheelRepository(
         predictionHistory.clear()
         lastPredictionLogMs = 0L
         chargeLastHistMs = 0L
-        sessionEnergyWh = 0f
-        sessionEnergyInWh = 0f
-        sessionEnergyOutWh = 0f
+        sessionEnergy.reset()
         chargedThisSession = false
         sessionLastEnergyMs = 0L
         sessionLastPowerW = 0f
@@ -2380,11 +2358,11 @@ class WheelRepository(
                     // second emission per frame.
                     //
                     // The family's sign convention is resolved once, in
-                    // ChargeEnergy.stepWh, so the buckets already mean energy
+                    // SessionEnergy, so the buckets already mean energy
                     // into and out of the battery. Out = consumed, In = regen
                     // while riding, on every family. Do NOT re-flip here.
-                    whConsumed = sessionEnergyOutWh,
-                    whRegen = sessionEnergyInWh,
+                    whConsumed = sessionEnergy.outWh,
+                    whRegen = sessionEnergy.inWh,
                     // Display-only: the rider can have the percentage worked out
                     // from pack voltage when the wheel's own number disagrees
                     // with its display. Only this field changes; voltage, the raw

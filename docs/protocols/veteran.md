@@ -134,7 +134,13 @@ The hardware reports the absolute value on some firmwares. Expose a
 | 1 | use the i16 sign as-is |
 | -1 | invert the sign (some hardware revisions report inverted) |
 
-Recommend exposing the same toggle in the app, default 1.
+EUC Planet has no such toggle. It keeps the sign as sent, and the energy count
+takes the larger direction of a ride as consumption (`SessionEnergy`).
+
+Offset 16 is motor current. The battery supplies the duty-cycle share of it:
+`I_batt = I_phase * PWM`, which is what the app shows as Current and uses for
+power and Wh. While the charge flag is set the field is the charger's own current
+and is used as it is.
 
 ### Word-swapped 32-bit fields
 
