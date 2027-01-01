@@ -88,11 +88,11 @@ Strings: one new one, `recording_chart_combined`, in all 31 locales. The transla
 - `:app:assembleDebug` and `:app:assembleBranch` build.
 - New tests: `ChartTimelineTest`, `CombinedChartTest`, `ForwardGTest`.
 - Drag, hold, pinch and the MIN and MAX taps, on the real screen on a PC, with a recorded ride of 5421 rows.
+- `ChartCardGestureTest`: 9 tests, 0 failed, on an Android 14 emulator. It needs a device: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.eried.eucplanet.ui.recording.ChartCardGestureTest`
 
 ## What was not checked
 
 - **On a phone.** Smoothness on a long ride, and how easy the buttons are to hit, are still open. Both are under *Please test* in `BRANCH.md`.
-- **`ChartCardGestureTest`** only compiles so far. It needs a device: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.eried.eucplanet.ui.recording.ChartCardGestureTest`
 - **The iPhone app.** The code is all in `commonMain`, but it has never been compiled for iOS.
 - **The watch and HUD apps** were not run. Nothing of theirs is touched.
 
