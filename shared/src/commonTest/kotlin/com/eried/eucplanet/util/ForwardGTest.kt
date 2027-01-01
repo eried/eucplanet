@@ -63,6 +63,27 @@ class ForwardGTest {
         assertEquals(0f, off[3], 0.001f)
     }
 
+    @Test fun oneBadReportDoesNotCount() {
+        for (bad in listOf(199f, 0f)) for (step in listOf(200L, 500L, 1_000L)) {
+            val g = ForwardG.series(times(9, step), FloatArray(9) { if (it == 4) bad else 60f })
+            g.forEach { assertEquals(0f, it, 0.001f, "$bad every $step ms: $g") }
+        }
+    }
+
+    @Test fun aLongerBadStretchIsBlankAndNeverStretchesTheScale() {
+        val speeds = FloatArray(20) { if (it in 8..11) 199f else 30f }
+        val g = ForwardG.series(times(20, 1_000), speeds)
+        assertTrue(g.all { it.isNaN() || it == 0f }, g.toString())
+    }
+
+    @Test fun hardBrakingIsKept() {
+        // 1.2 g, held for a second and a half, then steady.
+        val lost = 1.2f * 35.30394f
+        val g = ForwardG.series(times(12, 250), FloatArray(12) { 70f - lost * (it.coerceIn(3, 9) - 3) * 0.25f })
+        assertEquals(-1.2f, g.min(), 0.001f)
+        assertTrue(g.none { it.isNaN() })
+    }
+
     @Test fun reportsTooFarApartGiveNothing() {
         assertTrue(ForwardG.series(times(5, 10_000), FloatArray(5) { it * 10f }).all { it.isNaN() })
         assertEquals(1, ForwardG.series(longArrayOf(0), floatArrayOf(5f)).size)

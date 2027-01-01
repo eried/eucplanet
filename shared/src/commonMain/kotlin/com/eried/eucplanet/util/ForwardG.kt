@@ -19,9 +19,17 @@ object ForwardG {
 
     private const val KMH_PER_G_SECOND = 9.80665f * 3.6f
 
+    /** A report that leaves both its neighbors harder than this, and the same
+     *  way, is a bad reading: no wheel gains and loses speed like that. */
+    private const val LONE_SPIKE_G = 1.5f
+
+    /** More than any rider feels speeding up or braking, so it is a bad reading too. */
+    private const val MAX_G = 3f
+
     /**
      * One g per row, NaN where there is none to give: with no report near
-     * enough, and where [speedKmh] is NaN (no wheel speed).
+     * enough, where [speedKmh] is NaN (no wheel speed), and where the speed
+     * jumps in a way no ride does.
      */
     fun series(timesMs: LongArray, speedKmh: FloatArray): List<Float> {
         if (timesMs.size != speedKmh.size) return List(speedKmh.size) { Float.NaN }
@@ -34,9 +42,26 @@ object ForwardG {
             report[i] = first.lastIndex
         }
         val times = LongArray(first.size) { timesMs[first[it]] }
-        val speeds = FloatArray(first.size) { speedKmh[first[it]] }
+        val speeds = withoutSpikes(times, FloatArray(first.size) { speedKmh[first[it]] })
         val g = FloatArray(first.size) { at(it, times, speeds) }
-        return List(report.size) { g[report[it]] }
+        return List(report.size) { g[report[it]].takeIf { v -> abs(v) <= MAX_G } ?: Float.NaN }
+    }
+
+    /** [speeds] with each lone bad report put on the line between its neighbors. */
+    private fun withoutSpikes(times: LongArray, speeds: FloatArray): FloatArray {
+        val out = speeds.copyOf()
+        for (i in 1 until speeds.lastIndex) {
+            val before = times[i] - times[i - 1]
+            val after = times[i + 1] - times[i]
+            if (before > MAX_WINDOW_MS || after > MAX_WINDOW_MS) continue
+            // Against the corrected one before it, so a second bad report is seen too.
+            val up = (speeds[i] - out[i - 1]) / (before / 1_000f) / KMH_PER_G_SECOND
+            val down = (speeds[i] - speeds[i + 1]) / (after / 1_000f) / KMH_PER_G_SECOND
+            // False as well where a speed is missing (NaN), so none is made up.
+            val spike = (up > LONE_SPIKE_G && down > LONE_SPIKE_G) || (up < -LONE_SPIKE_G && down < -LONE_SPIKE_G)
+            if (spike) out[i] = out[i - 1] + (speeds[i + 1] - out[i - 1]) * before / (before + after)
+        }
+        return out
     }
 
     private fun at(row: Int, times: LongArray, speeds: FloatArray): Float {

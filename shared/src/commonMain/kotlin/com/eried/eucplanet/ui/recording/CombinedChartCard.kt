@@ -112,7 +112,8 @@ fun CombinedChartCard(
 ) {
     if (timesMs.isEmpty() || lines.any { it.values.size != timesMs.size }) return
     val colors = MaterialTheme.appColors
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(CHART_LABEL_CACHE)
+    var onScreen by remember { mutableStateOf(true) }
     val curTimes = rememberUpdatedState(timesMs)
 
     Card(
@@ -145,8 +146,10 @@ fun CombinedChartCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(COMBINED_PLOT_HEIGHT + CHART_AXIS_HEIGHT)
+                    .whileOnScreen { onScreen = it }
                     .timelineTouch(timeline) { curTimes.value }
             ) {
+                if (!onScreen) return@Canvas
                 val view = timeline.view(timesMs.first(), timesMs.last())
                 val w = size.width
                 val plotH = size.height - CHART_AXIS_HEIGHT.toPx()

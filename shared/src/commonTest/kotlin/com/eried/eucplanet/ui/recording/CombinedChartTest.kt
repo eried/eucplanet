@@ -34,6 +34,10 @@ class CombinedChartTest {
         assertTrue(COMBINED_DEFAULT.size <= COMBINED_MAX)
     }
 
+    @Test fun theNewGraphsStartSwitchedOff() {
+        assertTrue(listOf("combined", "forwardG").all { it in EXTRA_CHART_KEYS && it in CHART_KEYS_DEFAULT })
+    }
+
     @Test fun thePickIsCutToTheRideAndNeverEmpty() {
         assertEquals(COMBINED_DEFAULT, combinedShown(emptyList(), COMBINED_KEYS))
         assertEquals(listOf("speed"), combinedShown(listOf("pwm"), listOf("speed", "battery")))

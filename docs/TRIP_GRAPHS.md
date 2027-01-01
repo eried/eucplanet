@@ -5,7 +5,7 @@ For whoever merges branch `history-ui` of slydunan/eucplanet. It starts at `f307
 | Commit | What | Take it? |
 |---|---|---|
 | `d9d51cd4b` | The feature: timeline, Combined graph, Forward g | Yes |
-| `4ccf463a7` | `-PappIdSuffix` and `-PappName`, so a fork can install beside the official app | Optional, nothing depends on it. Without the two properties the id and name are unchanged |
+| `4ccf463a7` | `-PappIdSuffix` and `-PappName`, so a fork can install beside the official app | No, taken out again |
 | The one adding this file | This guide and its screenshots | Optional |
 
 ## What the rider gets
@@ -18,8 +18,8 @@ The screenshots are the real `TripDetailScreen` drawn on a PC with a made-up rid
 
 - **Timeline.** Every graph has a fixed line in the middle. Drag sideways to move the ride under it, flick to run on, two fingers to zoom around the line, double tap for the whole ride. All graphs and the map dot share one timeline. An up or down drag still scrolls the page.
 - **MIN and MAX** are buttons. A tap slides that moment to the line and keeps the zoom. They cover the stretch on screen, not the whole ride.
-- **Combined graph**, first in the list: up to four metrics, each on its own scale in its own color. The button in its corner picks them.
-- **Forward g graph**, worked out from wheel speed, so it also works on old trips.
+- **Combined graph**, off until switched on in Customize, then first in the list: up to four metrics, each on its own scale in its own color. The button in its corner picks them.
+- **Forward g graph**, off until switched on in Customize. Worked out from wheel speed, so it also works on old trips.
 
 ## Behavior that changed on purpose
 
@@ -57,7 +57,8 @@ Strings: one new one, `recording_chart_combined`, in all 31 locales. The transla
 - **Every change of trim goes through `applyTrim`**, which also opens the graphs up to the new stretch. Do not set `trimRange` directly. The one place that does is the reset when another trip loads, where the timeline is new anyway.
 - **`ChartTimeline.rideTimes` covers the frames where the timestamps are still being parsed**, on opening and after each live refresh.
 - **Combined scales all have five equal steps**, so one set of gridlines is a round number on each of them. That is why they come from `ChartTimeline.axis` and not from `GraphScale.pad`.
-- **Forward g** takes, for each row, the two wheel reports around it whose distance is closest to 0.5 s. Repeated rows count once. It is NaN over a gap of more than 2 s and where there is no wheel speed. A trip with one report a second gets a 1 s window. It is computed over the whole ride and then cut, so a trim does not blank its edges.
+- **Forward g** takes, for each row, the two wheel reports around it whose distance is closest to 0.5 s. Repeated rows count once. It is NaN over a gap of more than 2 s and where there is no wheel speed. A trip with one report a second gets a 1 s window. It is computed over the whole ride and then cut, so a trim does not blank its edges. A lone bad speed report is put on the line between its neighbors, and anything over 3 g is left blank, or one bad reading flattens the whole graph.
+- **Charts draw only while they are on screen** (`whileOnScreen`) and keep their labels laid out (`CHART_LABEL_CACHE`). The page is one layer, so otherwise every chart redraws on every frame of a drag.
 - **Forward g is not a `CompareMetric`**, because it needs the neighboring rows. That is why the compare code adds it separately.
 - `COMBINED_KEYS` comes from `CompareMetric`, so a new metric there also shows up in the picker. Give it a line in `combinedStyle`, or it is drawn as altitude.
 

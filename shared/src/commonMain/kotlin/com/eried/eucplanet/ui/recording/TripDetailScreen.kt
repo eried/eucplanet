@@ -1232,7 +1232,7 @@ fun TripDetailScreen(
             // trip actually has that data, so those charts never render empty,
             // regardless of the saved order.
             val allCharts: List<Pair<String, @Composable ColumnScope.() -> Unit>> = buildList {
-                if (combinedKeys.isNotEmpty()) add("combined" to combinedCard)
+                if ("combined" in extraCharts && combinedKeys.isNotEmpty()) add("combined" to combinedCard)
                 add("speed" to {
                     val (speedShown, speedScale) = rememberChartSeries(dataPoints, allPoints, speedUnit) { pts ->
                         pts.map { com.eried.eucplanet.util.Units.speed(it.speed, speedUnit) }
@@ -1248,7 +1248,7 @@ fun TripDetailScreen(
                 })
                 // Kept while the ride's times are still being read, so the
                 // charts below do not jump when it fills in.
-                if (elapsedMs.size != allPoints.size || fullForwardG.any { !it.isNaN() }) {
+                if ("forwardG" in extraCharts && (elapsedMs.size != allPoints.size || fullForwardG.any { !it.isNaN() })) {
                     add("forwardG" to {
                         ChartCard(stringResource(Res.string.metric_chip_forward_g),
                             shownForwardG,
@@ -2087,7 +2087,8 @@ private val EXTRA_TILE_KEYS = setOf(
  * upgrade. The rider sees one list either way, the difference is only which
  * store the switch writes to.
  */
-private val EXTRA_CHART_KEYS = setOf(
+internal val EXTRA_CHART_KEYS = setOf(
+    "combined", "forwardG",
     "speedSmooth", "batterySmooth", "currentSmooth", "pwmSmooth", "power", "altitude",
     "torque", "phaseCurrent", "batteryEnvelope",
 )

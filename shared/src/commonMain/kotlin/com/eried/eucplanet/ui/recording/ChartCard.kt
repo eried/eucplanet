@@ -24,8 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +43,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
@@ -85,6 +89,10 @@ internal val CHART_STATS_PADDING = 6.dp
 /** Drawn steps across a chart. The plot is about 1000 px wide, and each step
  *  draws its lowest and highest sample. */
 internal const val DRAWN_STEPS = 600
+
+/** Labels a chart keeps laid out. The default of 8 is fewer than one chart
+ *  prints, so every label was laid out again on every frame of a drag. */
+internal const val CHART_LABEL_CACHE = 64
 
 /**
  * Optional secondary series drawn behind the main chart line. Used by the
@@ -191,7 +199,8 @@ fun ChartCard(
     val bounds = GraphScale.pad(dataMin, dataMax, minSpan)
 
     val colors = MaterialTheme.appColors
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(CHART_LABEL_CACHE)
+    var onScreen by remember { mutableStateOf(true) }
     // The gesture pointerInputs below are keyed on the timeline only and do not
     // restart when a live trip grows, so they read the times through this.
     val curTimes = rememberUpdatedState(timesMs)
@@ -209,8 +218,10 @@ fun ChartCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height((if (compare != null) CHART_PLOT_HEIGHT * 2 else CHART_PLOT_HEIGHT) + CHART_AXIS_HEIGHT)
+                    .whileOnScreen { onScreen = it }
                     .timelineTouch(timeline) { curTimes.value }
             ) {
+                if (!onScreen) return@Canvas
                 // Read here and not in the card's body: a drag changes it every
                 // frame, and this way a frame is one redraw, not a rebuild.
                 val view = timeline.view(timesMs.first(), timesMs.last())
@@ -421,6 +432,11 @@ internal fun chartNumber(v: Float?, decimals: Int): String {
     val s = "%.${decimals}f".format(v)
     return if (s.startsWith("-") && s.none { it in '1'..'9' }) s.drop(1) else s
 }
+
+/** Says whether any of this can be seen. The page draws all its charts on every
+ *  frame of a drag, and most of them are scrolled away. */
+internal fun Modifier.whileOnScreen(onChange: (Boolean) -> Unit): Modifier =
+    onGloballyPositioned { onChange(!it.boundsInWindow().isEmpty) }
 
 /** All a chart does under a finger. Double-tap goes back to the whole ride. */
 internal fun Modifier.timelineTouch(timeline: TripTimelineState, times: () -> LongArray): Modifier = this
