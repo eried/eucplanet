@@ -4,7 +4,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
-- Trip details: the graphs have a fixed line in the middle. Drag sideways to move the ride under it, two fingers to zoom, double tap for the whole ride, tap MIN or MAX to jump to that moment. The value, time and min / avg / max show on each graph and the map dot follows. Zooming no longer trims the trip, the funnel does.
+- Trip details: the graphs have a fixed line in the middle. Tap a spot to bring it to the line, drag sideways (or hold, then drag) to move the ride under it, two fingers to zoom, double tap for the whole ride, tap MIN or MAX to jump to that moment. The value, time and min / avg / max show on each graph and the map dot follows. Zooming no longer trims the trip, the funnel does.
 - Trip details: new Combined graph at the top, up to four metrics over the same stretch of ride, each with its own scale in its own color. The button in its corner picks them. Each shows its min and max, tap one to jump to that moment.
 - Trip details: new Forward g graph, worked out from wheel speed (up is speeding up, down is braking). It works on old trips too. Each point uses the two readings closest to half a second apart, so a trip recorded slower than that gets a longer window.
 - 0.29.1 (294), the Play beta, is cut from this branch: everything below is in it except the lines marked (new).

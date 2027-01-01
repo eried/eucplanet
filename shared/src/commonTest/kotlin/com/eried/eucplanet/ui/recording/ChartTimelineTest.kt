@@ -29,6 +29,20 @@ class ChartTimelineTest {
     }
 
     @Test
+    fun aTapNamesTheMomentUnderTheFinger() {
+        val v = TimelineView(300_000.0, 100_000.0)
+        assertEquals(250_000L, ChartTimeline.timeAt(v, 0f, first, last))
+        assertEquals(300_000L, ChartTimeline.timeAt(v, 0.5f, first, last))
+        assertEquals(325_000L, ChartTimeline.timeAt(v, 0.75f, first, last))
+    }
+
+    @Test
+    fun aTapBesideTheRideGoesToItsNearestEnd() {
+        assertEquals(0L, ChartTimeline.timeAt(TimelineView(0.0, 100_000.0), 0.1f, first, last))
+        assertEquals(600_000L, ChartTimeline.timeAt(TimelineView(600_000.0, 100_000.0), 0.9f, first, last))
+    }
+
+    @Test
     fun bothEndsOfTheRideReachTheLineAndStopThere() {
         val v = TimelineView(300_000.0, 600_000.0)
         assertEquals(0.0, ChartTimeline.pan(v, 5f, first, last).centerMs)

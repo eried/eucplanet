@@ -38,9 +38,11 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
@@ -422,10 +424,19 @@ internal fun chartNumber(v: Float?, decimals: Int): String {
     return if (s.startsWith("-") && s.none { it in '1'..'9' }) s.drop(1) else s
 }
 
+/** How long a still finger takes to grab a chart, as on the metric graphs. */
+private const val CHART_HOLD_MS = 300L
+
 /** All a chart does under a finger. Double-tap goes back to the whole ride. */
-internal fun Modifier.timelineTouch(timeline: TripTimelineState, times: () -> LongArray): Modifier = this
-    .pointerInput(timeline) { detectTapGestures(onDoubleTap = { timeline.reset() }) }
-    .pointerInput(timeline) { timelineGestures(timeline, times) }
+@Composable
+internal fun Modifier.timelineTouch(timeline: TripTimelineState, times: () -> LongArray): Modifier {
+    val haptics = LocalHapticFeedback.current
+    return this
+        .pointerInput(timeline) { detectTapGestures(onDoubleTap = { timeline.reset() }) }
+        .pointerInput(timeline) {
+            timelineGestures(timeline, times) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+        }
+}
 
 /** [segment] closed down (or up) to [baseY], for its filled area. */
 private fun DrawScope.closedAt(segment: Path, baseY: Float): Path {
@@ -439,15 +450,21 @@ private fun DrawScope.closedAt(segment: Path, baseY: Float): Path {
 }
 
 /**
- * One finger sideways slides the timeline, two fingers zoom it. An up or down
- * drag is left alone, so the page still scrolls with a finger on a chart.
+ * A quick tap brings the moment under the finger to the line. One finger
+ * sideways slides the timeline, two fingers zoom it. An up or down drag is left
+ * alone, so the page still scrolls with a finger on a chart, unless the finger
+ * was held still first: then the chart is grabbed ([onGrab]) and the page stays.
  */
 private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timelineGestures(
     timeline: TripTimelineState,
     times: () -> LongArray,
+    onGrab: () -> Unit,
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
+        // A touch that catches a running timeline, or a scrolling page, only
+        // stops it. It is not a tap on a moment.
+        var tap = !timeline.running && !down.isConsumed
         timeline.stop()
         val velocity = VelocityTracker()
         velocity.addPointerInputChange(down)
@@ -455,13 +472,27 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
         var sliding = false
         var scrolling = false
         var pinched = false
+        var heldMs = 0L
         while (true) {
-            val event = awaitPointerEvent()
+            val event = if (sliding || scrolling || pinched) awaitPointerEvent() else {
+                withTimeoutOrNull((CHART_HOLD_MS - heldMs).coerceAtLeast(1L)) { awaitPointerEvent() }
+            }
+            if (event == null) {
+                tap = false
+                sliding = true
+                onGrab()
+                continue
+            }
+            heldMs = event.changes.first().uptimeMillis - down.uptimeMillis
             val pressed = event.changes.filter { it.pressed }
             if (pressed.isEmpty()) {
                 // The lift counts too: it is what says the finger had stopped,
                 // so a timeline held still stays where it was put.
-                event.changes.firstOrNull()?.let { velocity.addPointerInputChange(it) }
+                event.changes.firstOrNull()?.let {
+                    velocity.addPointerInputChange(it)
+                    // Already consumed means the touch was taken away, not lifted.
+                    if (it.isConsumed) tap = false
+                }
                 break
             }
             val first = times().first()
@@ -499,8 +530,14 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
             timeline.panBy(delta.x / size.width, first, last)
             change.consume()
         }
-        if (sliding && !pinched) {
-            timeline.fling(velocity.calculateVelocity().x / size.width, times().first(), times().last())
+        if (pinched) return@awaitEachGesture
+        val first = times().first()
+        val last = times().last()
+        if (sliding) {
+            timeline.fling(velocity.calculateVelocity().x / size.width, first, last)
+        } else if (tap && !scrolling) {
+            val at = ChartTimeline.timeAt(timeline.view(first, last), down.position.x / size.width, first, last)
+            timeline.goTo(at, first, last)
         }
     }
 }

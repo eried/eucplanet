@@ -16,7 +16,7 @@ For whoever merges branch `history-ui` of slydunan/eucplanet. It starts at `f307
 
 The screenshots are the real `TripDetailScreen` drawn on a PC with a made-up ride and a stand-in for the map. They are not from a phone.
 
-- **Timeline.** Every graph has a fixed line in the middle. Drag sideways to move the ride under it, flick to run on, two fingers to zoom around the line, double tap for the whole ride. All graphs and the map dot share one timeline. An up or down drag still scrolls the page.
+- **Timeline.** Every graph has a fixed line in the middle. Tap a spot to bring that moment to the line. Drag sideways to move the ride under it, flick to run on. Hold first to grab the graph, so the page cannot scroll while dragging. Also two fingers to zoom around the line, double tap for the whole ride. All graphs and the map dot share one timeline. An up or down drag still scrolls the page.
 - **MIN and MAX** are buttons. A tap slides that moment to the line and keeps the zoom. They cover the stretch on screen, not the whole ride.
 - **Combined graph**, first in the list: up to four metrics, each on its own scale in its own color. The button in its corner picks them.
 - **Forward g graph**, worked out from wheel speed, so it also works on old trips.
@@ -88,11 +88,11 @@ Strings: one new one, `recording_chart_combined`, in all 31 locales. The transla
 - `:app:assembleDebug` and `:app:assembleBranch` build.
 - New tests: `ChartTimelineTest`, `CombinedChartTest`, `ForwardGTest`.
 - Drag, hold, pinch and the MIN and MAX taps, on the real screen on a PC, with a recorded ride of 5421 rows.
+- `ChartCardGestureTest`: 9 tests, 0 failed, on an Android 14 emulator. It needs a device: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.eried.eucplanet.ui.recording.ChartCardGestureTest`
 
 ## What was not checked
 
 - **On a phone.** Smoothness on a long ride, and how easy the buttons are to hit, are still open. Both are under *Please test* in `BRANCH.md`.
-- **`ChartCardGestureTest`** only compiles so far. It needs a device: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.eried.eucplanet.ui.recording.ChartCardGestureTest`
 - **The iPhone app.** The code is all in `commonMain`, but it has never been compiled for iOS.
 - **The watch and HUD apps** were not run. Nothing of theirs is touched.
 

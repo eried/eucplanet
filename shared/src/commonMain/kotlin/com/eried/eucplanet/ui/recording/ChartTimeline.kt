@@ -67,6 +67,10 @@ object ChartTimeline {
     fun pan(view: TimelineView, dragFrac: Float, firstMs: Long, lastMs: Long): TimelineView =
         clamp(view.copy(centerMs = view.centerMs - dragFrac * view.spanMs), firstMs, lastMs)
 
+    /** The moment drawn at [frac] of the chart's width, held to the ride. */
+    fun timeAt(view: TimelineView, frac: Float, firstMs: Long, lastMs: Long): Long =
+        (view.startMs + frac * view.spanMs).roundToLong().coerceIn(firstMs, maxOf(firstMs, lastMs))
+
     /** Zooms by [factor] around the line. Above 1 zooms in. */
     fun zoom(view: TimelineView, factor: Float, firstMs: Long, lastMs: Long): TimelineView {
         if (!factor.isFinite() || factor <= 0f) return view
@@ -301,6 +305,9 @@ class TripTimelineState(private val scope: CoroutineScope) {
 
     /** False until the rider moves it: the whole ride, and no dot on the map. */
     val touched: Boolean get() = moved != null
+
+    /** True while a flick runs on or a tapped moment slides to the line. */
+    val running: Boolean get() = fling?.isActive == true
 
     /** What to show of a stretch running from [firstMs] to [lastMs]. */
     fun view(firstMs: Long, lastMs: Long): TimelineView =
