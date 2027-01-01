@@ -1412,6 +1412,7 @@
     <string name="recording_chart_speed_smooth">ความเร็ว เฉลี่ย (%1$s)</string>
     <string name="recording_chart_current_smooth">กระแส เฉลี่ย (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM เฉลี่ย (%)</string>
+    <string name="recording_chart_combined">รวม</string>
     <string name="recording_chart_power">กำลัง (W)</string>
     <string name="recording_chart_altitude">ความสูง (m)</string>
     <string name="widget_description">ค่าต่างๆ และคำสั่งด่วน</string>

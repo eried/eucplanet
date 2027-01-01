@@ -1167,6 +1167,7 @@
     <string name="recording_chart_speed_smooth">Snelheid, gemiddeld (%1$s)</string>
     <string name="recording_chart_current_smooth">Stroom, gemiddeld (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, gemiddeld (%)</string>
+    <string name="recording_chart_combined">Gecombineerd</string>
     <string name="recording_chart_power">Vermogen (W)</string>
     <string name="recording_chart_altitude">Hoogte (m)</string>
 

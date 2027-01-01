@@ -1455,6 +1455,7 @@
     <string name="recording_chart_speed_smooth">Ταχύτητα, μέσος όρος (%1$s)</string>
     <string name="recording_chart_current_smooth">Ρεύμα, μέσος όρος (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, μέσος όρος (%)</string>
+    <string name="recording_chart_combined">Συνδυαστικό</string>
     <string name="recording_chart_power">Ισχύς (W)</string>
     <string name="recording_chart_altitude">Υψόμετρο (m)</string>
     <string name="widget_description">Μετρήσεις και γρήγορες ενέργειες</string>

@@ -1368,6 +1368,7 @@
     <string name="recording_chart_speed_smooth">Sebesség, átlag (%1$s)</string>
     <string name="recording_chart_current_smooth">Áram, átlag (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, átlag (%)</string>
+    <string name="recording_chart_combined">Kombinált</string>
     <string name="recording_chart_power">Teljesítmény (W)</string>
     <string name="recording_chart_altitude">Magasság (m)</string>
     <string name="widget_description">Mérőszámok és gyorsműveletek</string>

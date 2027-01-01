@@ -1497,6 +1497,7 @@
     <string name="recording_chart_speed_smooth">Rýchlosť, priemer (%1$s)</string>
     <string name="recording_chart_current_smooth">Prúd, priemer (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, priemer (%)</string>
+    <string name="recording_chart_combined">Kombinovaný</string>
     <string name="recording_chart_power">Výkon (W)</string>
     <string name="recording_chart_altitude">Nadmorská výška (m)</string>
     <string name="widget_description">Metriky a rýchle akcie</string>

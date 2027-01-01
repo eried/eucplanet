@@ -1,11 +1,6 @@
 package com.eried.eucplanet.ui.recording
 
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
@@ -68,31 +63,20 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import com.eried.eucplanet.platform.stringResource
 import com.eried.eucplanet.platform.format
 import com.eried.eucplanet.platform.formatLocalDate
@@ -100,16 +84,13 @@ import com.eried.eucplanet.platform.formatMediumDateShortTime
 import com.eried.eucplanet.platform.rememberStringFormatter
 import com.eried.eucplanet.ui.common.screenGeometry
 import kotlinx.coroutines.IO
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eried.eucplanet.util.TripCsv
+import com.eried.eucplanet.util.ForwardG
 import com.eried.eucplanet.util.GraphScale
 import com.eried.eucplanet.resources.*
-import kotlin.math.roundToInt
 import com.eried.eucplanet.data.model.TripRecord
 import com.eried.eucplanet.ui.common.HintText
 import com.eried.eucplanet.ui.common.TrimTimeDialog
@@ -147,13 +128,9 @@ fun TripDetailScreen(
     var allPoints by remember { mutableStateOf<List<TripDataPoint>>(emptyList()) }
     // Elapsed-ms window into the ride, null when the full trip is shown.
     var trimRange by remember { mutableStateOf<LongRange?>(null) }
-    // Live pinch window on the charts, fractions of the CURRENT trim. Only
-    // ever non-full while two fingers are down: releasing them commits the
-    // slice into trimRange below, because the trim IS this screen's zoom.
-    var chartWindow by remember(trip.id) { mutableStateOf(0f..1f) }
     // Handle-drag preview: where the trim WILL be when the finger lifts. The
-    // bar's handles and the chart window track this per frame; the heavy
-    // recompute waits for the release, same as the pinch.
+    // bar's handles and the charts track this per frame; the heavy
+    // recompute waits for the release.
     var pendingTrim by remember(trip.id) { mutableStateOf<LongRange?>(null) }
     // The exact-times dialog, now reached from the span in the trim bar rather
     // than straight off the funnel.
@@ -193,102 +170,39 @@ fun TripDetailScreen(
     }
     val trimmed = trimRange != null
 
-    // The shared scrub cursor, and the clock that eventually takes it away.
-    //
-    // It used to vanish the instant the finger lifted, so reading the numbers
-    // meant holding still on the glass. It now stays for a few seconds and
-    // fades, and ANY touch that means "still reading" - scrubbing, pinching,
-    // dragging a trim handle - restarts the clock, because lining a zoom up
-    // around the cursor should not be what removes it.
-    // Held against the FULL ride, not the trimmed slice. A pinch that commits
-    // a trim re-bases every chart index, so a cursor stored as a slice index
-    // would come back pointing at some other moment of the ride, or fall off
-    // the end and disappear, exactly when the rider was zooming in to read it.
-    var scrubAnchor by remember { mutableStateOf<Int?>(null) }
-    var scrubActivity by remember { mutableStateOf(0) }
-    var scrubFading by remember { mutableStateOf(false) }
-    val scrubAlpha by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (scrubFading) 0f else 1f,
-        animationSpec = androidx.compose.animation.core.tween(SCRUB_FADE_MS),
-        label = "tripScrubFade",
-    )
-    // Where the trimmed slice starts in the full ride, so the anchor above and
-    // the indices the charts speak in can be converted either way.
+    // Where the trimmed slice starts in the full ride, to go between the
+    // indices of the two.
     val trimOffset = remember(elapsedMs, trimRange) { TripTrim.startIndex(elapsedMs, trimRange) }
-    val scrubIndex = scrubAnchor?.minus(trimOffset)?.takeIf { it in dataPoints.indices }
-    val keepScrubAlive: () -> Unit = { if (scrubAnchor != null) scrubActivity++ }
-    val onScrub: (Int?) -> Unit = { i -> scrubAnchor = i?.plus(trimOffset); scrubActivity++ }
-    LaunchedEffect(scrubActivity, scrubAnchor) {
-        if (scrubAnchor == null) {
-            scrubFading = false
-            return@LaunchedEffect
-        }
-        scrubFading = false
-        kotlinx.coroutines.delay(SCRUB_HOLD_MS)
-        scrubFading = true
-        // Cleared only once it has gone, so the map dot and the other charts
-        // do not blink out from under a still-visible cursor.
-        kotlinx.coroutines.delay(SCRUB_FADE_MS.toLong())
-        scrubAnchor = null
-        scrubFading = false
+    // One timeline for every chart and the map dot. It holds ride time, not a
+    // sample index, so a trim or a live refresh leaves it on the same moment.
+    // Zooming it never trims: the funnel does that.
+    val timelineScope = rememberCoroutineScope()
+    val timeline = remember(trip.id) { TripTimelineState(timelineScope) }
+    val lastTimes = remember(trip.id) { arrayOfNulls<LongArray>(1) }
+    val rideTimes = remember(allPoints, elapsedMs) {
+        ChartTimeline.rideTimes(elapsedMs, allPoints.size, lastTimes[0]).also { lastTimes[0] = it }
     }
-
-    // The pinch-to-trim bridge. During the gesture the charts slice their
-    // drawing only (cheap, smooth); when the fingers lift, the slice becomes
-    // the real trim, so the tiles, map, header and trim bar all follow, once.
-    val onWindow: (ClosedFloatingPointRange<Float>) -> Unit = { w ->
-        chartWindow = w
-        keepScrubAlive()
-        // Live link to the trim bar: while the pinch is in flight, the
-        // handles and span label already sit where the trim WILL land.
-        val fullDur = if (elapsedMs.isEmpty()) 0L else elapsedMs.last()
-        if (fullDur > 0L) {
-            val cur0 = trimRange?.first ?: 0L
-            val cur1 = trimRange?.last ?: fullDur
-            val span = (cur1 - cur0).coerceAtLeast(1L)
-            pendingTrim = if (w.start <= 0.001f && w.endInclusive >= 0.999f) null
-            else (cur0 + (w.start * span).toLong())..(cur0 + (w.endInclusive * span).toLong())
-        }
+    val sliceTimes = remember(rideTimes, dataPoints, trimOffset) {
+        val end = trimOffset + dataPoints.size
+        if (end <= rideTimes.size) rideTimes.copyOfRange(trimOffset, end)
+        else ChartTimeline.rideTimes(LongArray(0), dataPoints.size, null)
     }
-    val onWindowCommit: (Float) -> Unit = commit@ { netZoom ->
-        // The end of a pinch is the moment the rider looks at the result, so
-        // the clock starts from here rather than from the last drag frame.
-        keepScrubAlive()
-        val w = chartWindow
-        chartWindow = 0f..1f
+    // Worked out over the whole ride and then cut, so a trim never blanks the
+    // rows at its edges. It needs the real times: until they are parsed, after
+    // opening and after each live refresh, the last good rows stand in.
+    val lastForwardG = remember(trip.id) { arrayOfNulls<List<Float>>(1) }
+    val fullForwardG = remember(allPoints, elapsedMs) {
+        if (elapsedMs.size == allPoints.size && elapsedMs.any { it > 0L })
+            ForwardG.series(rideTimes, wheelSpeeds(allPoints)).also { lastForwardG[0] = it }
+        else List(allPoints.size) { lastForwardG[0]?.getOrNull(it) ?: Float.NaN }
+    }
+    // Every change of trim goes through here, so the charts always open up to
+    // the stretch that was just chosen.
+    val applyTrim: (LongRange?) -> Unit = { r ->
         pendingTrim = null
-        val fullDur = if (elapsedMs.isEmpty()) 0L else elapsedMs.last()
-        if (fullDur <= 0L) return@commit
-        val cur0 = trimRange?.first ?: 0L
-        val cur1 = trimRange?.last ?: fullDur
-        val atFull = w.start <= 0.001f && w.endInclusive >= 0.999f
-        if (atFull) {
-            // Pinching outward while already showing the whole selection
-            // lifts the trim: zooming past full IS un-trimming. Deliberate
-            // only: a real outward pinch, not a wiggle that ends at full.
-            if (netZoom < 0.9f) trimRange = null
-            return@commit
-        }
-        val span = (cur1 - cur0).coerceAtLeast(1L)
-        val newS = cur0 + (w.start * span).toLong()
-        val newE = cur0 + (w.endInclusive * span).toLong()
-        if (newS <= 0L && newE >= fullDur) {
-            trimRange = null
-            return@commit
-        }
-        // Never commit a slice too thin to chart; the pinch just snaps back.
-        if (TripTrim.countInRange(elapsedMs, newS..newE) < TripTrim.MIN_POINTS) return@commit
-        trimRange = newS..newE
-        // Deliberately does NOT open or close the trim bar: the funnel icon
-        // tints from the trimmed state on its own, and the bar stays however
-        // the rider left it. If it happens to be open, its handles already
-        // tracked the pinch live.
-    }
-    val onResetView: () -> Unit = {
-        keepScrubAlive()
-        chartWindow = 0f..1f
-        pendingTrim = null
-        trimRange = null
+        timeline.preview(null)
+        trimRange = r
+        timeline.showAll()
     }
     var showShareDialog by remember { mutableStateOf(false) }
     // Trip Details customizer sheet (pencil in the top bar). Hoisted here so the
@@ -313,6 +227,7 @@ fun TripDetailScreen(
     // Opt-in extra graphs (smoothed variants, power, altitude) and the window
     // the smoothed ones average over.
     val extraCharts by viewModel.tripExtraCharts.collectAsState()
+    val savedCombined by viewModel.tripCombinedCharts.collectAsState()
     // Opt-in extra stat tiles (start->end battery, energy, consumption).
     val extraTiles by viewModel.tripExtraTiles.collectAsState()
     val smoothWindow by viewModel.smoothingWindowSamples.collectAsState()
@@ -338,7 +253,7 @@ fun TripDetailScreen(
             pointsInRange = { r -> TripTrim.countInRange(elapsedMs, r) },
             onConfirm = { s, e ->
                 // Reset comes back as the full span, which is "no trim".
-                trimRange = if (s <= 0L && e >= full) null else s..e
+                applyTrim(if (s <= 0L && e >= full) null else s..e)
                 showTrim = false
             },
             onDismiss = { showTrim = false },
@@ -398,14 +313,12 @@ fun TripDetailScreen(
                     // Still only a trim: Reset in the trim bar brings A back.
                     val full = elapsedMs.lastOrNull() ?: 0L
                     val shared = TripCompare.overlapMs(full, b.durationMs, offset)
-                    chartWindow = 0f..1f
-                    pendingTrim = null
-                    trimRange = when {
+                    applyTrim(when {
                         shared == null -> trimRange
                         shared.first <= 0L && shared.last >= full -> null
                         TripTrim.countInRange(elapsedMs, shared) < TripTrim.MIN_POINTS -> trimRange
                         else -> shared
-                    }
+                    })
                 }
                 compareDraftTrip = null
                 compareDraft = null
@@ -636,10 +549,12 @@ fun TripDetailScreen(
                 val skeletonTiles = applyOrder(TILE_KEYS_DEFAULT, savedTileOrder)
                     .count { it !in hiddenTiles && (it !in EXTRA_TILE_KEYS || it in extraTiles) }
                 val skeletonCharts = applyOrder(CHART_KEYS_DEFAULT, savedChartOrder)
-                    .count { it !in hiddenCharts && (it !in EXTRA_CHART_KEYS || it in extraCharts) }
+                    .filter { it !in hiddenCharts && (it !in EXTRA_CHART_KEYS || it in extraCharts) }
                 TripDetailSkeleton(
                     tileCount = skeletonTiles,
-                    chartCount = skeletonCharts,
+                    chartCount = skeletonCharts.size,
+                    combinedAt = skeletonCharts.indexOf("combined"),
+                    combinedRows = savedCombined.ifEmpty { COMBINED_DEFAULT }.size.coerceAtMost(COMBINED_MAX),
                     modifier = Modifier.padding(padding),
                 )
             }
@@ -821,14 +736,9 @@ fun TripDetailScreen(
                 }
             }
             val mapPoints = if (isLive) (pinnedTrace ?: gpsPoints) else gpsPoints
-            // The scrubbed sample's own GPS fix (from the full dataPoints, which the
-            // chart index maps onto), or null if it had none.
-            val scrubPoint = scrubIndex?.let { i ->
-                dataPoints.getOrNull(i)?.takeIf { it.latitude != 0.0 && it.longitude != 0.0 }
-            }
             // Tooltip for that dot: the wall-clock time of the sample and how far
             // into the ride it is. The dot alone says where, not when, which is
-            // the question being asked when a rider drags a chart cursor and
+            // the question being asked when a rider drags the timeline and
             // watches the map. Elapsed is computed from the two timestamps, with
             // the parser resolved once per section instead of per drag.
             val scrubParse = remember(dataPoints) {
@@ -845,12 +755,12 @@ fun TripDetailScreen(
             val rideStartMs = remember(allPoints, scrubParse) {
                 scrubParse?.let { p -> allPoints.firstNotNullOfOrNull { p(it.date) } }
             }
-            val scrubLabel = scrubPoint?.let { p ->
+            fun momentLabel(p: TripDataPoint): String {
                 val clock = timePartOf(p.date)
                 val at = scrubParse?.invoke(p.date)
                 fun since(start: Long) = com.eried.eucplanet.util.Units
                     .humanDuration(((at!! - start) / 1000).coerceAtLeast(0))
-                when {
+                return when {
                     at == null -> clock
                     // Trimmed: how far into the RIDE, then how far into the
                     // section in brackets, so the rider can place the moment in
@@ -891,6 +801,9 @@ fun TripDetailScreen(
                             bv.map { if (it.isNaN()) it else it.coerceAtMost(top) }
                         }
                         m.key to (TripCompare.fit(elapsedMs, cmp.ms, bv, compareOffsetMs) to scale)
+                    } + ForwardG.series(cmp.ms, wheelSpeeds(cmp.points)).let { g ->
+                        // Needs its neighbours, so it is not a CompareMetric.
+                        "forwardG" to (TripCompare.fit(elapsedMs, cmp.ms, g.toFloatArray(), compareOffsetMs) to g)
                     }
                 }
             fun cmpShown(key: String): ChartOverlay? {
@@ -913,13 +826,6 @@ fun TripDetailScreen(
                     cmp.points.filterIndexed { i, _ -> (cmp.ms[i] + compareOffsetMs) in r }
                 }
             }
-            // B on the map: its fix nearest the scrubbed moment.
-            val comparePoint = if (cmp == null) null else scrubAnchor
-                ?.let { elapsedMs.getOrNull(it) }
-                ?.let { TripCompare.nearestIndex(cmp.ms, it, compareOffsetMs) }
-                ?.let { cmp.points[it] }
-                ?.takeIf { it.latitude != 0.0 && it.longitude != 0.0 }
-
             // Speed chart overlays: wheel speed (main line) vs GPS / RaceBox speed,
             // NaN where a series has no reading so the line breaks instead of zeroing.
             val gpsSpeedSeries = dataPoints.map {
@@ -957,14 +863,14 @@ fun TripDetailScreen(
                 "ms" -> GraphScale.SPAN_SPEED_MS
                 else -> GraphScale.SPAN_SPEED_KMH
             }
-            // The speed chart's axis cap and peak badge, over the WHOLE ride.
+            // The speed chart's axis cap, over the WHOLE ride.
             // The Top Speed tile follows the trim, which is the point of
             // trimming; the chart's vertical scale does not, or zooming into a
             // slow stretch would blow it up to full height (see
             // rememberChartSeries). Duration comes from the ride's own first
             // and last timestamps rather than from the elapsed table, which is
             // still being parsed off-thread during the first frames.
-            val fullSpeedAxis = remember(allPoints, speedUnit) {
+            val fullSpeedCap = remember(allPoints, speedUnit) {
                 val parse = allPoints.firstNotNullOfOrNull {
                     com.eried.eucplanet.util.TripCsv.parserFor(it.date)
                 }
@@ -977,8 +883,7 @@ fun TripDetailScreen(
                         .toInt().coerceIn(2, n)
                 else 1
                 val speeds = allPoints.map { it.speed }
-                com.eried.eucplanet.util.Units.speed(sustainedTopSpeed(speeds, window), speedUnit) to
-                    com.eried.eucplanet.util.Units.speed(speeds.maxOrNull() ?: 0f, speedUnit)
+                com.eried.eucplanet.util.Units.speed(sustainedTopSpeed(speeds, window), speedUnit)
             }
             val tempMinSpan = if (tempUnit == "F") GraphScale.SPAN_TEMPERATURE_F
                 else GraphScale.SPAN_TEMPERATURE_C
@@ -986,6 +891,25 @@ fun TripDetailScreen(
             // Route map, reused inline (portrait) and docked on the rider's chosen
             // side (landscape).
             val routeMap: @Composable (Modifier) -> Unit = { mod ->
+                // Read in here so a drag recomposes the map's dot, not the
+                // screen. Null until the timeline is first moved: no dot.
+                val centreIndex by remember(timeline, sliceTimes) {
+                    derivedStateOf {
+                        if (!timeline.touched || sliceTimes.isEmpty()) null
+                        else ChartTimeline.nearest(
+                            sliceTimes, timeline.view(sliceTimes.first(), sliceTimes.last()).centerMs,
+                        )
+                    }
+                }
+                // The sample under the charts' centre line, if it has a GPS fix.
+                val scrubPoint = centreIndex?.let { dataPoints.getOrNull(it) }
+                    ?.takeIf { it.latitude != 0.0 && it.longitude != 0.0 }
+                // B on the map: its fix nearest the same moment.
+                val comparePoint = if (cmp == null) null else centreIndex
+                    ?.let { elapsedMs.getOrNull(it + trimOffset) }
+                    ?.let { TripCompare.nearestIndex(cmp.ms, it, compareOffsetMs) }
+                    ?.let { cmp.points[it] }
+                    ?.takeIf { it.latitude != 0.0 && it.longitude != 0.0 }
                 RouteMapView(
                     points = mapPoints,
                     fadedPoints = if (trimmed) fullGpsPoints else emptyList(),
@@ -997,7 +921,7 @@ fun TripDetailScreen(
                     liveLon = liveLocation?.longitude,
                     scrubLat = scrubPoint?.latitude,
                     scrubLon = scrubPoint?.longitude,
-                    scrubLabel = scrubLabel.orEmpty(),
+                    scrubLabel = scrubPoint?.let { momentLabel(it) }.orEmpty(),
                     compareLat = comparePoint?.latitude,
                     compareLon = comparePoint?.longitude,
                     wheelSwitches = wheelSwitches,
@@ -1197,34 +1121,19 @@ fun TripDetailScreen(
                         startMs = (pendingTrim ?: trimRange)?.first ?: 0L,
                         endMs = (pendingTrim ?: trimRange)?.last ?: full,
                         onRange = { s, e ->
-                            keepScrubAlive()
-                            // Per-frame PREVIEW only: the handles and the chart
-                            // window follow the finger; the heavy recompute
+                            // Per-frame PREVIEW only: the handles and the charts
+                            // follow the finger; the heavy recompute
                             // (dataPoints, tiles, map) waits for the release.
                             pendingTrim = s..e
-                            val cur0 = trimRange?.first ?: 0L
-                            val cur1 = trimRange?.last ?: full
-                            val span = (cur1 - cur0).coerceAtLeast(1L).toFloat()
-                            val ws = ((s - cur0) / span).coerceIn(0f, 1f)
-                            val we = ((e - cur0) / span).coerceIn(0f, 1f)
-                            chartWindow = if (we > ws + 0.005f) ws..we else 0f..1f
+                            timeline.preview(s..e)
                         },
                         onRangeEnd = {
-                            keepScrubAlive()
                             val p = pendingTrim
-                            pendingTrim = null
-                            chartWindow = 0f..1f
-                            if (p != null) {
-                                // Back to the full span is "no trim", so the rest
-                                // of the screen returns to the untrimmed path.
-                                trimRange = if (p.first <= 0L && p.last >= full) null else p
-                            }
+                            // Back to the full span is "no trim", so the rest
+                            // of the screen returns to the untrimmed path.
+                            if (p != null) applyTrim(if (p.first <= 0L && p.last >= full) null else p)
                         },
-                        onReset = {
-                            pendingTrim = null
-                            chartWindow = 0f..1f
-                            trimRange = null
-                        },
+                        onReset = { applyTrim(null) },
                         onEditExact = { showTrim = true },
                     )
                 }
@@ -1270,10 +1179,60 @@ fun TripDetailScreen(
                 }
             }
 
+            val shownForwardG = remember(fullForwardG, dataPoints, trimOffset) {
+                List(dataPoints.size) { fullForwardG.getOrElse(trimOffset + it) { Float.NaN } }
+            }
+            // What the combined graph can draw of this ride, and what it does.
+            val combinedKeys = remember(allPoints, fullForwardG) {
+                COMBINED_KEYS.filter { key ->
+                    CompareMetric.byKey(key)?.presentIn(allPoints) ?: fullForwardG.any { !it.isNaN() }
+                }
+            }
+            val combinedOn = combinedShown(savedCombined, combinedKeys)
+            val combinedPalette = with(MaterialTheme.appColors) {
+                listOf(metricBattery, metricPosition, metricTemp, metricVoltage, statusDanger)
+            }
+            val combinedCard: @Composable ColumnScope.() -> Unit = {
+                // Each metric keeps its own card's color; where two share one,
+                // the later takes the first color still free.
+                val taken = mutableListOf<Color>()
+                val lines = combinedOn.map { key ->
+                    val style = combinedStyle(key, speedUnitLabel, tempUnitLabel)
+                    val color = style.color.takeIf { it !in taken } ?: combinedPalette.firstOrNull { it !in taken } ?: style.color
+                    taken.add(color)
+                    key(key) {
+                        val metric = CompareMetric.byKey(key)
+                        val (shown, scale) = if (metric == null) shownForwardG to fullForwardG
+                            else rememberChartSeries(dataPoints, allPoints, speedUnit, tempUnit) { pts ->
+                                pts.map { cmpDisplay(key, metric.raw(it)) }
+                            }
+                        val minSpan = if (key == "speed") speedMinSpan else if (key == "temp") tempMinSpan else style.minSpan
+                        val cap = if (key == "speed") fullSpeedCap else null
+                        val axis = remember(scale, minSpan, cap) {
+                            val real = scale.filter { !it.isNaN() }
+                            val lo = real.minOrNull() ?: 0f
+                            ChartTimeline.axis(lo, cap?.coerceAtLeast(lo) ?: real.maxOrNull() ?: 0f, minSpan)
+                        }
+                        CombinedLine(key, stringResource(combinedName(key)), style.unit, color, shown, axis, style.decimals)
+                    }
+                }
+                CombinedChartCard(
+                    title = stringResource(Res.string.recording_chart_combined),
+                    lines = lines,
+                    choices = combinedKeys.map { it to stringResource(combinedName(it)) },
+                    onToggle = { key ->
+                        val now = savedCombined.ifEmpty { COMBINED_DEFAULT }
+                        viewModel.setCombinedCharts(if (key in combinedOn) now - key else now + key)
+                    },
+                    timesMs = sliceTimes, timeline = timeline,
+                )
+            }
+
             // Charts, as a keyed list. current / pwm are only present when the
             // trip actually has that data, so those charts never render empty,
             // regardless of the saved order.
             val allCharts: List<Pair<String, @Composable ColumnScope.() -> Unit>> = buildList {
+                if (combinedKeys.isNotEmpty()) add("combined" to combinedCard)
                 add("speed" to {
                     val (speedShown, speedScale) = rememberChartSeries(dataPoints, allPoints, speedUnit) { pts ->
                         pts.map { com.eried.eucplanet.util.Units.speed(it.speed, speedUnit) }
@@ -1282,11 +1241,24 @@ fun TripDetailScreen(
                         speedShown,
                         MaterialTheme.appColors.metricBattery, unitLabel = speedUnitLabel, minSpan = speedMinSpan,
                         overlays = speedOverlays + cmpOverlay("speed"),
-                        axisMax = fullSpeedAxis.first, peak = fullSpeedAxis.second,
+                        axisMax = fullSpeedCap,
                         scaleValues = speedScale, scaleOverlays = fullSpeedOverlays,
-                        scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                        timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("speed"), compareScale = cmpScale("speed"))
                 })
+                // Kept while the ride's times are still being read, so the
+                // charts below do not jump when it fills in.
+                if (elapsedMs.size != allPoints.size || fullForwardG.any { !it.isNaN() }) {
+                    add("forwardG" to {
+                        ChartCard(stringResource(Res.string.metric_chip_forward_g),
+                            shownForwardG,
+                            MaterialTheme.appColors.metricPosition, unitLabel = "g", minSpan = GraphScale.SPAN_FORWARD_G,
+                            scaleValues = fullForwardG, overlays = cmpOverlay("forwardG"),
+                            regenColor = MaterialTheme.appColors.metricBattery, decimals = 2,
+                            timesMs = sliceTimes, timeline = timeline,
+                            compare = cmpStacked("forwardG"), compareScale = cmpScale("forwardG"))
+                    })
+                }
                 add("battery" to {
                     val (batShown, batScale) = rememberChartSeries(dataPoints, allPoints) { pts ->
                         pts.map { it.battery.toFloat() }
@@ -1294,7 +1266,7 @@ fun TripDetailScreen(
                     ChartCard(stringResource(Res.string.recording_chart_battery), batShown,
                         MaterialTheme.appColors.metricVoltage, unitLabel = "%", minSpan = GraphScale.SPAN_BATTERY,
                         scaleValues = batScale, overlays = cmpOverlay("battery"),
-                        scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                        timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("battery"), compareScale = cmpScale("battery"))
                 })
                 add("temp" to {
@@ -1305,7 +1277,7 @@ fun TripDetailScreen(
                         tempShown,
                         MaterialTheme.appColors.metricTemp, unitLabel = tempUnitLabel, minSpan = tempMinSpan,
                         scaleValues = tempScale, overlays = cmpOverlay("temp"),
-                        scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                        timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("temp"), compareScale = cmpScale("temp"))
                 })
                 add("voltage" to {
@@ -1315,7 +1287,7 @@ fun TripDetailScreen(
                     ChartCard(stringResource(Res.string.recording_chart_voltage), voltShown,
                         MaterialTheme.appColors.statusDanger, unitLabel = "V", minSpan = GraphScale.SPAN_VOLTAGE,
                         scaleValues = voltScale, overlays = cmpOverlay("voltage"),
-                        scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                        timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("voltage"), compareScale = cmpScale("voltage"))
                 })
                 if (dataPoints.any { !it.current.isNaN() }) {
@@ -1328,7 +1300,7 @@ fun TripDetailScreen(
                             MaterialTheme.appColors.metricVoltage, unitLabel = "A", minSpan = GraphScale.SPAN_CURRENT,
                             scaleValues = curScale, overlays = cmpOverlay("current"),
                             regenColor = MaterialTheme.appColors.metricBattery,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("current"), compareScale = cmpScale("current"))
                     })
                 }
@@ -1341,7 +1313,7 @@ fun TripDetailScreen(
                             pwmShown,
                             MaterialTheme.appColors.metricTemp, unitLabel = "%", minSpan = GraphScale.SPAN_LOAD,
                             scaleValues = pwmScale, overlays = cmpOverlay("pwm"),
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("pwm"), compareScale = cmpScale("pwm"))
                     })
                 }
@@ -1360,7 +1332,7 @@ fun TripDetailScreen(
                             MaterialTheme.appColors.metricPosition, unitLabel = "Nm", minSpan = GraphScale.SPAN_TORQUE,
                             scaleValues = torqueScale, overlays = cmpOverlay("torque"),
                             regenColor = MaterialTheme.appColors.metricBattery,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("torque"), compareScale = cmpScale("torque"))
                     })
                 }
@@ -1374,7 +1346,7 @@ fun TripDetailScreen(
                             MaterialTheme.appColors.metricPosition, unitLabel = "A", minSpan = GraphScale.SPAN_PHASE_CURRENT,
                             scaleValues = phaseScale, overlays = cmpOverlay("phaseCurrent"),
                             regenColor = MaterialTheme.appColors.metricBattery,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("phaseCurrent"), compareScale = cmpScale("phaseCurrent"))
                     })
                 }
@@ -1390,7 +1362,7 @@ fun TripDetailScreen(
                             batSmShown,
                             MaterialTheme.appColors.metricVoltage, unitLabel = "%", minSpan = GraphScale.SPAN_BATTERY,
                             scaleValues = batSmScale,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha)
+                            timesMs = sliceTimes, timeline = timeline)
                     })
                 }
                 if ("batteryEnvelope" in extraCharts && dataPoints.any { it.battery > 0 }) {
@@ -1413,7 +1385,7 @@ fun TripDetailScreen(
                             envShown,
                             MaterialTheme.appColors.chartEnvelope, unitLabel = "%", minSpan = GraphScale.SPAN_BATTERY,
                             scaleValues = envScale,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha)
+                            timesMs = sliceTimes, timeline = timeline)
                     })
                 }
                 if ("speedSmooth" in extraCharts) {
@@ -1430,7 +1402,7 @@ fun TripDetailScreen(
                             spSmShown,
                             MaterialTheme.appColors.metricBattery, unitLabel = speedUnitLabel, minSpan = speedMinSpan,
                             scaleValues = spSmScale,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha)
+                            timesMs = sliceTimes, timeline = timeline)
                     })
                 }
                 if ("currentSmooth" in extraCharts && dataPoints.any { !it.current.isNaN() }) {
@@ -1443,7 +1415,7 @@ fun TripDetailScreen(
                             MaterialTheme.appColors.metricVoltage, unitLabel = "A", minSpan = GraphScale.SPAN_CURRENT,
                             scaleValues = curSmScale,
                             regenColor = MaterialTheme.appColors.metricBattery,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha)
+                            timesMs = sliceTimes, timeline = timeline)
                     })
                 }
                 if ("pwmSmooth" in extraCharts && dataPoints.any { !it.pwm.isNaN() }) {
@@ -1455,7 +1427,7 @@ fun TripDetailScreen(
                             pwmSmShown,
                             MaterialTheme.appColors.metricTemp, unitLabel = "%", minSpan = GraphScale.SPAN_LOAD,
                             scaleValues = pwmSmScale,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha)
+                            timesMs = sliceTimes, timeline = timeline)
                     })
                 }
                 if ("power" in extraCharts && dataPoints.any { !it.current.isNaN() }) {
@@ -1470,7 +1442,7 @@ fun TripDetailScreen(
                             MaterialTheme.appColors.statusDanger, unitLabel = "W", minSpan = 100f,
                             scaleValues = powScale, overlays = cmpOverlay("power"),
                             regenColor = MaterialTheme.appColors.metricBattery,
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("power"), compareScale = cmpScale("power"))
                     })
                 }
@@ -1483,7 +1455,7 @@ fun TripDetailScreen(
                             altShown,
                             MaterialTheme.appColors.metricPosition, unitLabel = "m", minSpan = 20f,
                             scaleValues = altScale, overlays = cmpOverlay("altitude"),
-                            scrubIndex = scrubIndex, onScrub = onScrub, window = chartWindow, onWindow = onWindow, onWindowCommit = onWindowCommit, onResetView = onResetView, scrubAlpha = scrubAlpha,
+                            timesMs = sliceTimes, timeline = timeline,
                             compare = cmpStacked("altitude"), compareScale = cmpScale("altitude"))
                     })
                 }
@@ -1542,7 +1514,9 @@ fun TripDetailScreen(
                 "maxPhaseCurrent" to stringResource(Res.string.recording_summary_max_phase_current),
             )
             val chartLabels: Map<String, String> = mapOf(
+                "combined" to stringResource(Res.string.recording_chart_combined),
                 "speed" to stringResource(Res.string.recording_chart_speed, speedUnitLabel),
+                "forwardG" to stringResource(Res.string.metric_chip_forward_g),
                 "battery" to stringResource(Res.string.recording_chart_battery),
                 "batteryEnvelope" to stringResource(Res.string.recording_chart_battery_envelope),
                 "temp" to stringResource(Res.string.recording_chart_temp, tempUnitLabel),
@@ -1576,7 +1550,7 @@ fun TripDetailScreen(
                     onReorderTiles = { viewModel.setTileOrder(it) },
                     onReorderCharts = { viewModel.setChartOrder(it) },
                     canReset = hiddenTiles.isNotEmpty() || hiddenCharts.isNotEmpty() ||
-                        extraCharts.isNotEmpty() || extraTiles.isNotEmpty() ||
+                        extraCharts.isNotEmpty() || extraTiles.isNotEmpty() || savedCombined.isNotEmpty() ||
                         savedTileOrder.isNotEmpty() || savedChartOrder.isNotEmpty(),
                     onReset = { viewModel.resetTripLayout() },
                     onDismiss = { showCustomize = false },
@@ -2033,7 +2007,8 @@ private fun TripDetailsSection(events: List<TripExtraEvent>) {
  * close to noise at the ~1 Hz sample rate, and PWM peaks are momentary.
  */
 internal val CHART_KEYS_DEFAULT = listOf(
-    "speed", "speedSmooth",
+    "combined",
+    "speed", "speedSmooth", "forwardG",
     "battery", "batterySmooth", "batteryEnvelope",
     "temp",
     "voltage",
@@ -2043,6 +2018,31 @@ internal val CHART_KEYS_DEFAULT = listOf(
     "power",
     "altitude",
 )
+
+/** How the combined graph draws a metric: its own card's color, unit and
+ *  smallest span. Speed and temperature take their span from the unit in use. */
+private class CombinedStyle(val color: Color, val unit: String, val minSpan: Float, val decimals: Int = 1)
+
+@Composable
+private fun combinedStyle(key: String, speedUnit: String, tempUnit: String): CombinedStyle {
+    val c = MaterialTheme.appColors
+    return when (key) {
+        "speed" -> CombinedStyle(c.metricBattery, speedUnit, GraphScale.SPAN_SPEED_KMH)
+        "forwardG" -> CombinedStyle(c.metricPosition, "g", GraphScale.SPAN_FORWARD_G, decimals = 2)
+        "battery" -> CombinedStyle(c.metricVoltage, "%", GraphScale.SPAN_BATTERY, decimals = 0)
+        "temp" -> CombinedStyle(c.metricTemp, tempUnit, GraphScale.SPAN_TEMPERATURE_C)
+        "voltage" -> CombinedStyle(c.statusDanger, "V", GraphScale.SPAN_VOLTAGE)
+        "current" -> CombinedStyle(c.metricVoltage, "A", GraphScale.SPAN_CURRENT)
+        "pwm" -> CombinedStyle(c.metricTemp, "%", GraphScale.SPAN_LOAD)
+        "torque" -> CombinedStyle(c.metricPosition, "Nm", GraphScale.SPAN_TORQUE)
+        "phaseCurrent" -> CombinedStyle(c.metricPosition, "A", GraphScale.SPAN_PHASE_CURRENT)
+        "power" -> CombinedStyle(c.statusDanger, "W", 100f, decimals = 0)
+        else -> CombinedStyle(c.metricPosition, "m", 20f)
+    }
+}
+
+private fun combinedName(key: String) =
+    CompareMetric.byKey(key)?.label ?: Res.string.metric_chip_forward_g
 
 /** How long a trip may take to load before the skeleton is shown. */
 private const val SKELETON_REVEAL_MS = 120L
@@ -2091,568 +2091,6 @@ private val EXTRA_CHART_KEYS = setOf(
     "speedSmooth", "batterySmooth", "currentSmooth", "pwmSmooth", "power", "altitude",
     "torque", "phaseCurrent", "batteryEnvelope",
 )
-
-/** How long the scrub read stays after the finger stops. Same as the weather
- *  panel's, because it is the same gesture answering the same question. */
-private const val SCRUB_HOLD_MS = 5000L
-
-/** And how long it takes to go, so it fades rather than blinking out. */
-private const val SCRUB_FADE_MS = 600
-
-/** Plot area of a chart card. Shared with the loading skeleton. */
-private val CHART_PLOT_HEIGHT = 80.dp
-
-/** Chart card inner padding. Shared with the loading skeleton. */
-private val CHART_CARD_PADDING = 12.dp
-
-/** Gap between a chart's title row and its plot. Shared with the skeleton. */
-private val CHART_TITLE_GAP = 8.dp
-
-/** Chart title text size. Shared with the skeleton, which sizes its title
- *  placeholder from it so the block matches at any font scale. */
-private val CHART_TITLE_SIZE = 12.sp
-
-/**
- * Optional secondary series drawn behind the main chart line. Used by the
- * speed chart to overlay external GPS speed (RaceBox) when available, with
- * NaN values treated as breaks in the line so missing samples don't pull
- * the curve down to zero. [label] tags the series in the scrub tooltip
- * (e.g. "GPS", "Ext"); null = overlay shown on the chart but not labelled
- * in the tooltip.
- */
-data class ChartOverlay(
-    val values: List<Float>,
-    val color: Color,
-    val label: String? = null,
-    /** Dashed, for the compared trip drawn over this one. */
-    val dashed: Boolean = false,
-)
-
-/**
- * Single-metric line chart card.
- *
- * NaN values in [values] are treated as gaps (the line breaks), so a trip CSV
- * that predates a column or has empty cells doesn't pull the curve to zero.
- *
- * When [regenColor] is non-null and the data crosses zero, the chart switches
- * to a bipolar two-colour split: the area + line above the zero baseline use
- * [color], everything below zero (regen braking, for the current chart) uses
- * [regenColor]. This mirrors the MetricGraph zero-baseline split on the
- * dashboard. Single-polarity data (no zero crossing) just draws the plain line.
- */
-@Composable
-fun ChartCard(
-    title: String,
-    values: List<Float>,
-    color: Color,
-    unitLabel: String,
-    minSpan: Float,
-    overlays: List<ChartOverlay> = emptyList(),
-    regenColor: Color? = null,
-    // Cap the y-axis at a realistic value (e.g. the speed chart passes the
-    // spike-rejected sustained top speed) so one lone GPS/sensor spike doesn't
-    // squash the whole ride into the floor. The spike then clips at the top and
-    // [peak], the true maximum, is shown in the corner label instead.
-    axisMax: Float? = null,
-    // The series the y-axis is measured from, when it differs from what is
-    // drawn: the WHOLE ride's values, so trimming or zooming to a quiet
-    // stretch does not restretch the chart around it. Null = measure what is
-    // drawn, which is the same thing on an untrimmed trip.
-    scaleValues: List<Float>? = null,
-    /** Whole-ride overlay series, for the same reason as [scaleValues]. */
-    scaleOverlays: List<List<Float>> = emptyList(),
-    /** Fades the scrub cursor and its tooltip out once the read is stale. A
-     *  finger still on the glass always draws at full strength. */
-    scrubAlpha: Float = 1f,
-    peak: Float? = null,
-    // Shared scrub cursor: [scrubIndex] is the sample index highlighted across
-    // every chart and the map; [onScrub] reports this chart's own scrub position
-    // so the other charts and the map marker follow along. The screen's timer
-    // clears it after release.
-    scrubIndex: Int? = null,
-    onScrub: ((Int?) -> Unit)? = null,
-    // Shared zoom window (fractions of the ride) and its updater. Two-finger
-    // pinch/pan reports through [onWindow]; the default renders the full ride.
-    window: ClosedFloatingPointRange<Float> = 0f..1f,
-    onWindow: ((ClosedFloatingPointRange<Float>) -> Unit)? = null,
-    // Fired when the two-finger gesture ends, with the net zoom factor, so
-    // the screen can commit the slice into the real trim.
-    onWindowCommit: ((Float) -> Unit)? = null,
-    onResetView: (() -> Unit)? = null,
-    // The compared trip in Stacked view: its own band under this one, on the
-    // same y-scale, index for index with [values]. Overlay view passes it in
-    // [overlays] instead, dashed.
-    compare: ChartOverlay? = null,
-    /** The compared trip's whole series, so its range counts in the y-scale. */
-    compareScale: List<Float>? = null,
-) {
-    if (values.isEmpty()) return
-
-    // Zoom windowing: shadow the inputs with the visible slice, so the whole
-    // body below (drawing, scrub) simply works on what is on screen.
-    // Indices crossing the boundary are mapped back to the full-ride domain,
-    // so the map marker and the other charts keep meaning the same moment.
-    val fullValues = values
-    val fullOverlays = overlays
-    val n0 = values.size
-    val fullView = (window.start <= 0f && window.endInclusive >= 1f) || n0 < 3
-    val winA = if (fullView) 0 else (window.start * (n0 - 1)).roundToInt().coerceIn(0, n0 - 2)
-    val winB = if (fullView) n0 - 1 else (window.endInclusive * (n0 - 1)).roundToInt().coerceIn(winA + 1, n0 - 1)
-    @Suppress("NAME_SHADOWING") val values =
-        if (fullView) values else values.subList(winA, winB + 1)
-    @Suppress("NAME_SHADOWING") val overlays =
-        if (fullView) overlays
-        else overlays.map {
-            if (it.values.size == n0) it.copy(values = it.values.subList(winA, winB + 1)) else it
-        }
-    @Suppress("NAME_SHADOWING") val compare =
-        if (fullView || compare == null || compare.values.size != n0) compare
-        else compare.copy(values = compare.values.subList(winA, winB + 1))
-    @Suppress("NAME_SHADOWING") val scrubIndex =
-        scrubIndex?.minus(winA)?.takeIf { it in 0..(winB - winA) }
-    val onScrubRaw = onScrub
-    @Suppress("NAME_SHADOWING") val onScrub: ((Int?) -> Unit)? =
-        if (onScrubRaw == null) null else { i -> onScrubRaw(i?.plus(winA)) }
-    val curWindow = rememberUpdatedState(window)
-    // The gesture pointerInputs below are keyed on Unit and never restart, so
-    // they must read the callbacks through updated state: the plain params
-    // would freeze at the FIRST composition, when the screen's elapsed-time
-    // table was still empty, and every commit would silently bail.
-    val curOnWindow = rememberUpdatedState(onWindow)
-    val curOnCommit = rememberUpdatedState(onWindowCommit)
-    val curOnReset = rememberUpdatedState(onResetView)
-
-    // Y-axis bounds include any overlay min/max so secondary lines stay on-scale.
-    // NaN means "no data this row", so those rows never push the bounds.
-    //
-    // Measured from the whole ride ([scaleValues]) rather than from what is on
-    // screen: the window narrows TIME only. Zooming into a slow stretch used
-    // to blow it up to full height, which made a pinch feel like it changed
-    // the data rather than the view.
-    //
-    // Scanned rather than filtered: this runs for every chart on every pinch
-    // frame, and the two filtered copies it used to allocate were tens of
-    // thousands of floats each, per chart, per frame.
-    var scanLo = Float.POSITIVE_INFINITY
-    var scanHi = Float.NEGATIVE_INFINITY
-    fun scan(vs: List<Float>) {
-        for (v in vs) {
-            if (v.isNaN()) continue
-            if (v < scanLo) scanLo = v
-            if (v > scanHi) scanHi = v
-        }
-    }
-    scan(scaleValues ?: fullValues)
-    if (scaleValues != null) scaleOverlays.forEach { scan(it) }
-    else fullOverlays.forEach { scan(it.values) }
-    // The compared trip counts too, in either view. Its top is kept apart so
-    // [axisMax], which is this trip's cap, cannot clip the other trip flat.
-    val compareSeries = compareScale ?: compare?.values
-        ?: overlays.firstOrNull { it.dashed }?.values
-    val compareHi = compareSeries?.let { vs ->
-        var hi = Float.NEGATIVE_INFINITY
-        for (v in vs) if (!v.isNaN() && v > hi) hi = v
-        scan(vs)
-        hi.takeIf { it.isFinite() }
-    }
-    val dataMin = if (scanLo.isFinite()) scanLo else 0f
-    val dataMaxRaw = if (scanHi.isFinite()) scanHi else 0f
-    // Axis upper bound: a caller-supplied realistic cap when given (never below
-    // the data floor), otherwise the raw maximum as before.
-    val dataMax = axisMax?.coerceAtLeast(dataMin)
-        ?.let { cap -> if (compareHi != null) maxOf(cap, compareHi) else cap }
-        ?: dataMaxRaw
-    val bounds = GraphScale.pad(dataMin, dataMax, minSpan)
-    val textMeasurer = rememberTextMeasurer()
-    val tooltipBg = MaterialTheme.colorScheme.surface
-    val tooltipFg = MaterialTheme.colorScheme.onSurface
-
-    var touchX by remember { mutableStateOf<Float?>(null) }
-    val haptics = LocalHapticFeedback.current
-
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(10.dp)
-    ) {
-        Column(modifier = Modifier.padding(CHART_CARD_PADDING)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(title, fontSize = CHART_TITLE_SIZE, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium)
-                // When a spike was clipped by [axisMax], show the true peak too so
-                // the rider still sees it (e.g. "0.0 - 35.0 (peak 80)").
-                val rangeLabel = if (peak != null && peak > dataMax + 0.5f)
-                    "%.1f - %.1f (peak %.0f)".format(dataMin, dataMax, peak)
-                else
-                    "%.1f - %.1f".format(dataMin, dataMax)
-                // What the SECTION on screen spans, when that is not simply
-                // the whole ride. The y-axis belongs to the ride now, so
-                // without this a zoomed stretch carries no numbers of its
-                // own; the zoom factor that used to sit here told the rider
-                // nothing they could act on, and the funnel already answers
-                // "how much am I looking at". Measured from what is drawn,
-                // so it survives the pinch committing into a trim.
-                var viewLo = Float.POSITIVE_INFINITY
-                var viewHi = Float.NEGATIVE_INFINITY
-                fun scanView(vs: List<Float>) {
-                    for (v in vs) {
-                        if (v.isNaN()) continue
-                        if (v < viewLo) viewLo = v
-                        if (v > viewHi) viewHi = v
-                    }
-                }
-                scanView(values)
-                overlays.forEach { scanView(it.values) }
-                compare?.let { scanView(it.values) }
-                val sectionDiffers = viewLo.isFinite() && viewHi.isFinite() &&
-                    (viewLo > dataMin + 0.05f || viewHi < dataMax - 0.05f)
-                val label = if (sectionDiffers)
-                    rangeLabel + "  \u00b7  " + "%.1f - %.1f".format(viewLo, viewHi)
-                else rangeLabel
-                Text(label, fontSize = 11.sp,
-                    color = color, fontWeight = FontWeight.Medium)
-            }
-
-            Spacer(Modifier.height(CHART_TITLE_GAP))
-
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(if (compare != null) CHART_PLOT_HEIGHT * 2 else CHART_PLOT_HEIGHT)
-                    .pointerInput(values) {
-                        // Long-press to scrub. A simple down-and-drag does NOT
-                        // activate the cursor, that gesture is reserved for the
-                        // parent column's vertical scroll. Once the rider holds
-                        // their finger for ~longPressTimeoutMillis without lifting
-                        // or moving past touchSlop, we vibrate, claim the gesture,
-                        // and start tracking horizontal drag until they lift.
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            val longPress =
-                                awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
-                            // Long-press confirmed, the chart now owns the gesture.
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            longPress.consume()
-                            // Track locally for this chart's smooth cursor AND
-                            // publish the integer sample index so the other charts
-                            // and the map marker highlight the same moment.
-                            fun report(x: Float) {
-                                touchX = x
-                                if (onScrub != null && values.size > 1) {
-                                    val sx = size.width / (values.size - 1).toFloat()
-                                    onScrub((x / sx + 0.5f).toInt().coerceIn(0, values.size - 1))
-                                }
-                            }
-                            report(longPress.position.x)
-                            drag(longPress.id) { change ->
-                                report(change.position.x)
-                                change.consume()
-                            }
-                            // Deliberately NOT cleared: the read is left
-                            // standing so the rider can look at the numbers
-                            // with their finger off the glass. The screen's
-                            // timer takes it away.
-                            touchX = null
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        // Double-tap zooms back out to the full ride.
-                        detectTapGestures(onDoubleTap = {
-                            curOnReset.value?.invoke() ?: curOnWindow.value?.invoke(0f..1f)
-                        })
-                    }
-                    .pointerInput(Unit) {
-                        // Two fingers zoom and pan the shared window. One finger
-                        // stays reserved for the page scroll and the long-press
-                        // scrub above, so the three gestures never collide.
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            var sawMulti = false
-                            var netZoom = 1f
-                            // True once the window actually left the full view
-                            // during this gesture. A pinch that dips in and
-                            // comes back must never read as an un-trim.
-                            var leftFull = false
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val pressed = event.changes.count { it.pressed }
-                                if (pressed >= 2 && curOnWindow.value != null) {
-                                    sawMulti = true
-                                    val zoom = event.calculateZoom()
-                                    netZoom *= zoom
-                                    val pan = event.calculatePan()
-                                    val centroid = event.calculateCentroid()
-                                    if (zoom != 1f || pan.x != 0f) {
-                                        val nw = ChartWindow.zoomPan(
-                                            curWindow.value,
-                                            zoom,
-                                            (centroid.x / size.width).coerceIn(0f, 1f),
-                                            pan.x / size.width,
-                                        )
-                                        if (nw.start > 0.001f || nw.endInclusive < 0.999f) leftFull = true
-                                        curOnWindow.value?.invoke(nw)
-                                    }
-                                    event.changes.forEach { it.consume() }
-                                } else if (pressed == 0) {
-                                    break
-                                } else if (sawMulti) {
-                                    // Down to one finger after a pinch: end the
-                                    // gesture instead of letting the leftover
-                                    // finger scroll the page.
-                                    event.changes.forEach { it.consume() }
-                                }
-                            }
-                            // A gesture that zoomed in at any point can only
-                            // commit or cancel, never lift the trim: the lift
-                            // signal (netZoom) is passed only for a pure
-                            // outward pinch that stayed pinned at full.
-                            if (sawMulti) curOnCommit.value?.invoke(if (leftFull) 1f else netZoom)
-                        }
-                    }
-            ) {
-                if (values.size < 2) return@Canvas
-                val w = size.width
-                // Stacked compare: this trip keeps the top band, the compared
-                // one gets the bottom band, same scale, a small gap between.
-                val fullH = size.height
-                val bandGap = if (compare != null) 6.dp.toPx() else 0f
-                val h = if (compare != null) (fullH - bandGap) / 2f else fullH
-                val range = bounds.range
-                val stepX = w / (values.size - 1).toFloat()
-                // Drawing is STRIDED past ~1200 points: the chart is ~1000 px
-                // wide, so beyond two samples per pixel there is nothing to
-                // see, and building 20k-point Paths per frame is what made
-                // pinching at full view stutter. Scrub and tooltips still
-                // read the full-resolution data.
-                val drawStride = (values.size / 1200).coerceAtLeast(1)
-
-                // Overlay series first so the main line draws on top. NaN values
-                // break the line so empty CSV cells don't pull the curve to zero.
-                overlays.forEach { overlay ->
-                    if (overlay.values.size < 2) return@forEach
-                    val overlayPath = Path()
-                    var penDown = false
-                    fun plotOverlay(idx: Int) {
-                        val value = overlay.values[idx]
-                        if (value.isNaN()) {
-                            penDown = false
-                            return
-                        }
-                        val x = idx * stepX
-                        // Clamp to the chart box so a value above the (capped) axis
-                        // clips at the top edge instead of drawing outside.
-                        val y = (h - ((value - bounds.min) / range) * h).coerceIn(0f, h)
-                        if (!penDown) {
-                            overlayPath.moveTo(x, y)
-                            penDown = true
-                        } else {
-                            overlayPath.lineTo(x, y)
-                        }
-                    }
-                    for (idx in overlay.values.indices step drawStride) plotOverlay(idx)
-                    if ((overlay.values.size - 1) % drawStride != 0) plotOverlay(overlay.values.size - 1)
-                    drawPath(
-                        overlayPath,
-                        color = overlay.color,
-                        style = Stroke(
-                            width = 1.5f,
-                            pathEffect = if (overlay.dashed)
-                                PathEffect.dashPathEffect(floatArrayOf(10f, 6f)) else null,
-                        )
-                    )
-                }
-
-                // Main series. NaN values break the line into segments so empty
-                // CSV cells don't draw spurious connectors through the chart.
-                val segments = mutableListOf<Path>()
-                var segment: Path? = null
-                fun plotMain(idx: Int) {
-                    val value = values[idx]
-                    if (value.isNaN()) {
-                        segment = null
-                        return
-                    }
-                    val x = idx * stepX
-                    // Clamp to the chart box so a value above the (capped) axis
-                    // clips at the top edge instead of drawing outside.
-                    val y = (h - ((value - bounds.min) / range) * h).coerceIn(0f, h)
-                    val seg = segment
-                    if (seg == null) {
-                        val p = Path()
-                        p.moveTo(x, y)
-                        segments.add(p)
-                        segment = p
-                    } else {
-                        seg.lineTo(x, y)
-                    }
-                }
-                for (idx in values.indices step drawStride) plotMain(idx)
-                if ((values.size - 1) % drawStride != 0) plotMain(values.size - 1)
-
-                val regen = regenColor
-                val zeroCrosses = bounds.min < 0f && bounds.max > 0f
-                if (regen != null && zeroCrosses) {
-                    // Bipolar split at the zero baseline. Build the filled area
-                    // per segment (curve closed down to the zero line), then
-                    // clip above/below zero into the two colours.
-                    val zeroY = h - ((0f - bounds.min) / range) * h
-                    segments.forEach { seg ->
-                        val fill = Path()
-                        fill.addPath(seg)
-                        val b = seg.getBounds()
-                        fill.lineTo(b.right, zeroY)
-                        fill.lineTo(b.left, zeroY)
-                        fill.close()
-                        clipRect(top = 0f, bottom = zeroY) {
-                            drawPath(fill, color = color.copy(alpha = 0.18f))
-                            drawPath(seg, color = color, style = Stroke(width = 2f))
-                        }
-                        clipRect(top = zeroY, bottom = h) {
-                            drawPath(fill, color = regen.copy(alpha = 0.18f))
-                            drawPath(seg, color = regen, style = Stroke(width = 2f))
-                        }
-                    }
-                    drawLine(color.copy(alpha = 0.4f), Offset(0f, zeroY), Offset(w, zeroY),
-                        strokeWidth = 1.5f)
-                } else {
-                    segments.forEach { seg ->
-                        drawPath(seg, color = color, style = Stroke(width = 2f))
-                    }
-                }
-
-                // Stacked compare band: the other trip, filled, on the same
-                // scale, NaN where it was not riding at this moment.
-                if (compare != null && compare.values.size == values.size) {
-                    val top = h + bandGap
-                    var bSeg: Path? = null
-                    val bSegs = mutableListOf<Path>()
-                    fun plotB(idx: Int) {
-                        val value = compare.values[idx]
-                        if (value.isNaN()) { bSeg = null; return }
-                        val x = idx * stepX
-                        val y = top + (h - ((value - bounds.min) / range) * h).coerceIn(0f, h)
-                        val seg = bSeg
-                        if (seg == null) {
-                            bSegs.add(Path().also { it.moveTo(x, y); bSeg = it })
-                        } else seg.lineTo(x, y)
-                    }
-                    for (idx in compare.values.indices step drawStride) plotB(idx)
-                    if ((compare.values.size - 1) % drawStride != 0) plotB(compare.values.size - 1)
-                    bSegs.forEach { seg ->
-                        val b = seg.getBounds()
-                        val fill = Path().apply {
-                            addPath(seg)
-                            lineTo(b.right, top + h)
-                            lineTo(b.left, top + h)
-                            close()
-                        }
-                        drawPath(fill, color = compare.color.copy(alpha = 0.18f))
-                        drawPath(seg, color = compare.color, style = Stroke(width = 2f))
-                    }
-                    // Which band is which, in the corner like eucviewer.
-                    val tagStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    val tagA = textMeasurer.measure("A", tagStyle.copy(color = color))
-                    val tagB = textMeasurer.measure("B", tagStyle.copy(color = compare.color))
-                    drawText(tagA, topLeft = Offset(w - tagA.size.width - 2f, 0f))
-                    drawText(tagB, topLeft = Offset(w - tagB.size.width - 2f, top))
-                }
-
-                // Cursor position: this chart's own touch while it is being
-                // scrubbed, otherwise the shared index driven by whichever chart
-                // the rider is touching (so every chart shows the same moment).
-                val tx = touchX ?: scrubIndex?.let { it.toFloat() * stepX }
-                if (tx != null) {
-                    val cursorX = tx.coerceIn(0f, w)
-                    val floatIdx = (cursorX / stepX).coerceIn(0f, (values.size - 1).toFloat())
-                    val leftIdx = floatIdx.toInt().coerceIn(0, values.size - 1)
-                    val rightIdx = (leftIdx + 1).coerceAtMost(values.size - 1)
-                    val frac = floatIdx - leftIdx
-                    // Tooltip skips NaN gaps: if either bracketing sample is NaN,
-                    // fall back to the nearest finite one so the readout stays sane.
-                    val lv = values[leftIdx]
-                    val rv = values[rightIdx]
-                    val interpValue = when {
-                        lv.isNaN() && rv.isNaN() -> return@Canvas
-                        lv.isNaN() -> rv
-                        rv.isNaN() -> lv
-                        else -> lv + (rv - lv) * frac
-                    }
-                    val cursorY = (h - ((interpValue - bounds.min) / range) * h).coerceIn(0f, h)
-
-                    // Full strength while the finger is down, fading once
-                    // the read is only a memory of where it was.
-                    val ca = if (touchX != null) 1f else scrubAlpha
-                    drawLine(color.copy(alpha = 0.5f * ca), Offset(cursorX, 0f), Offset(cursorX, fullH), strokeWidth = 1.5f)
-                    drawCircle(color.copy(alpha = ca), radius = 4f, center = Offset(cursorX, cursorY))
-                    drawCircle(Color.White.copy(alpha = ca), radius = 2f, center = Offset(cursorX, cursorY))
-
-                    // Sample each labelled overlay at the cursor too. NaN
-                    // values are treated as "no sample here" and skipped,
-                    // matching how the overlay line itself breaks on NaN.
-                    fun sampleAt(series: List<Float>): Float? {
-                        if (series.size != values.size) return null
-                        val lv2 = series[leftIdx]
-                        val rv2 = series[rightIdx]
-                        return when {
-                            lv2.isNaN() && rv2.isNaN() -> null
-                            lv2.isNaN() -> rv2
-                            rv2.isNaN() -> lv2
-                            else -> lv2 + (rv2 - lv2) * frac
-                        }
-                    }
-                    val labelStyle = TextStyle(
-                        fontSize = 10.sp, color = tooltipFg, fontWeight = FontWeight.Medium
-                    )
-                    // Lines for the tooltip: main value first (always present),
-                    // each labelled overlay with its colour, then a delta row
-                    // per overlay so the rider sees "wheel vs GPS" at a glance.
-                    data class TLine(val text: String, val tint: Color)
-                    val lines = mutableListOf<TLine>()
-                    lines += TLine("%.1f %s".format(interpValue, unitLabel), tooltipFg)
-                    overlays.forEach { ov ->
-                        val lbl = ov.label ?: return@forEach
-                        val s = sampleAt(ov.values) ?: return@forEach
-                        lines += TLine("$lbl %.1f".format(s), ov.color)
-                        lines += TLine("Δ %+.1f".format(s - interpValue), ov.color)
-                    }
-                    if (compare != null) {
-                        sampleAt(compare.values)?.let { s ->
-                            val by = h + bandGap + (h - ((s - bounds.min) / range) * h).coerceIn(0f, h)
-                            drawCircle(compare.color.copy(alpha = ca), radius = 4f, center = Offset(cursorX, by))
-                            drawCircle(Color.White.copy(alpha = ca), radius = 2f, center = Offset(cursorX, by))
-                            lines += TLine("${compare.label ?: "B"} %.1f".format(s), compare.color)
-                            lines += TLine("Δ %+.1f".format(s - interpValue), compare.color)
-                        }
-                    }
-                    val measuredLines = lines.map { line ->
-                        line to textMeasurer.measure(line.text, labelStyle.copy(color = line.tint))
-                    }
-                    val padX = 5f
-                    val padY = 2f
-                    val lineGap = 1f
-                    val boxW = (measuredLines.maxOf { it.second.size.width } + padX * 2)
-                    val boxH = measuredLines.sumOf { it.second.size.height } + padY * 2 +
-                        lineGap * (measuredLines.size - 1).coerceAtLeast(0)
-                    val boxX = (cursorX - boxW / 2f).coerceIn(0f, w - boxW)
-                    val boxY = (cursorY - boxH - 6f).coerceAtLeast(0f)
-                    drawRoundRect(
-                        color = tooltipBg.copy(alpha = tooltipBg.alpha * ca),
-                        topLeft = Offset(boxX, boxY),
-                        size = Size(boxW, boxH.toFloat()),
-                        cornerRadius = CornerRadius(5f, 5f)
-                    )
-                    var rowY = boxY + padY
-                    measuredLines.forEach { (_, layout) ->
-                        drawText(layout, topLeft = Offset(boxX + padX, rowY), alpha = ca)
-                        rowY += layout.size.height + lineGap
-                    }
-                }
-            }
-        }
-    }
-}
 
 /**
  * Smart battery / voltage summary for a trip, computed over a validity mask.
@@ -2988,6 +2426,10 @@ private fun TripDetailSkeleton(
     tileCount: Int,
     /** Visible graph cards. */
     chartCount: Int,
+    /** Which of them is the taller combined graph, or -1. */
+    combinedAt: Int,
+    /** Metrics on the combined graph, each a row of numbers. */
+    combinedRows: Int,
     modifier: Modifier = Modifier,
 ) {
     val shimmer = rememberInfiniteTransition(label = "trip-skeleton")
@@ -3059,14 +2501,17 @@ private fun TripDetailSkeleton(
 
         Spacer(Modifier.height(16.dp))
         // The real card's height, built from the card's own metrics: padding
-        // top and bottom, the one-line title, the gap, and the plot. It was a
+        // top and bottom, the two rows of numbers, the gap, the plot and its
+        // time strip. It was a
         // flat 150dp, which drew every graph slot taller than the graph that
         // replaced it, so the whole column shifted up as the data landed.
-        val chartHeight = CHART_CARD_PADDING * 2 + CHART_TITLE_GAP + CHART_PLOT_HEIGHT +
-            with(LocalDensity.current) { (CHART_TITLE_SIZE.value * 1.2f).sp.toDp() }
+        val chartHeight = CHART_CARD_PADDING * 2 + CHART_TITLE_GAP + CHART_PLOT_HEIGHT + CHART_AXIS_HEIGHT + CHART_STATS_PADDING * 2 +
+            with(LocalDensity.current) { CHART_VALUE_LINE.toDp() + CHART_STATS_LINE.toDp() }
+        val combinedHeight = CHART_CARD_PADDING * 2 + COMBINED_TITLE_HEIGHT + CHART_TITLE_GAP + COMBINED_PLOT_HEIGHT + CHART_AXIS_HEIGHT +
+            (with(LocalDensity.current) { CHART_STATS_LINE.toDp() } + CHART_STATS_PADDING * 2 + COMBINED_ROW_GAP) * combinedRows
         repeat(chartCount) { i ->
             if (i > 0) Spacer(Modifier.height(12.dp))
-            Block(chartHeight, Modifier.fillMaxWidth(), corner = 10.dp)
+            Block(if (i == combinedAt) combinedHeight else chartHeight, Modifier.fillMaxWidth(), corner = 10.dp)
         }
         Spacer(Modifier.height(16.dp))
     }

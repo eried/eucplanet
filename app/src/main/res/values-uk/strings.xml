@@ -1169,6 +1169,7 @@
     <string name="recording_chart_speed_smooth">Швидкість, середнє (%1$s)</string>
     <string name="recording_chart_current_smooth">Струм, середнє (А)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, середнє (%)</string>
+    <string name="recording_chart_combined">Зведений</string>
     <string name="recording_chart_power">Потужність (Вт)</string>
     <string name="recording_chart_altitude">Висота (м)</string>
 

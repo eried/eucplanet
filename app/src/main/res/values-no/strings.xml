@@ -422,6 +422,7 @@
     <string name="recording_chart_speed_smooth">Fart, gjennomsnitt (%1$s)</string>
     <string name="recording_chart_current_smooth">Strøm, gjennomsnitt (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, gjennomsnitt (%)</string>
+    <string name="recording_chart_combined">Kombinert</string>
     <string name="recording_chart_power">Effekt (W)</string>
     <string name="recording_chart_altitude">Høyde (m)</string>
 

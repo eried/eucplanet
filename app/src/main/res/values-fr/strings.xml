@@ -1168,6 +1168,7 @@
     <string name="recording_chart_speed_smooth">Vitesse, moyenne (%1$s)</string>
     <string name="recording_chart_current_smooth">Courant, moyenne (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, moyenne (%)</string>
+    <string name="recording_chart_combined">Combiné</string>
     <string name="recording_chart_power">Puissance (W)</string>
     <string name="recording_chart_altitude">Altitude (m)</string>
 

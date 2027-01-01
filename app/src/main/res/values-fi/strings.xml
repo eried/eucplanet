@@ -1368,6 +1368,7 @@
     <string name="recording_chart_speed_smooth">Nopeus, keskiarvo (%1$s)</string>
     <string name="recording_chart_current_smooth">Virta, keskiarvo (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, keskiarvo (%)</string>
+    <string name="recording_chart_combined">Yhdistetty</string>
     <string name="recording_chart_power">Teho (W)</string>
     <string name="recording_chart_altitude">Korkeus (m)</string>
     <string name="widget_description">Mittarit ja pikatoiminnot</string>

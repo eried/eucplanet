@@ -1169,6 +1169,7 @@
     <string name="recording_chart_speed_smooth">Скорость, среднее (%1$s)</string>
     <string name="recording_chart_current_smooth">Ток, среднее (А)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, среднее (%)</string>
+    <string name="recording_chart_combined">Сводный</string>
     <string name="recording_chart_power">Мощность (Вт)</string>
     <string name="recording_chart_altitude">Высота (м)</string>
 

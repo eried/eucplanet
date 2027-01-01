@@ -276,6 +276,7 @@ object SettingsJson {
         put("tripChartOrder", s.tripChartOrder)
         put("tripHiddenCharts", s.tripHiddenCharts)
         put("tripExtraCharts", s.tripExtraCharts)
+        put("tripCombinedCharts", s.tripCombinedCharts)
         put("tripExtraTiles", s.tripExtraTiles)
         put("widgetMetrics", s.widget.metrics)
         put("widgetActions", s.widget.actions)
@@ -804,6 +805,7 @@ object SettingsJson {
         tripChartOrder = j.optString("tripChartOrder", base.tripChartOrder),
         tripHiddenCharts = j.optString("tripHiddenCharts", base.tripHiddenCharts),
         tripExtraCharts = j.optString("tripExtraCharts", base.tripExtraCharts),
+        tripCombinedCharts = j.optString("tripCombinedCharts", base.tripCombinedCharts),
         tripExtraTiles = j.optString("tripExtraTiles", base.tripExtraTiles),
         widget = com.eried.eucplanet.data.model.WidgetSettings(
             metrics = j.optString("widgetMetrics", base.widget.metrics),

@@ -1167,6 +1167,7 @@
     <string name="recording_chart_speed_smooth">Fart, gennemsnit (%1$s)</string>
     <string name="recording_chart_current_smooth">Strøm, gennemsnit (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, gennemsnit (%)</string>
+    <string name="recording_chart_combined">Kombineret</string>
     <string name="recording_chart_power">Effekt (W)</string>
     <string name="recording_chart_altitude">Højde (m)</string>
 
