@@ -1163,6 +1163,7 @@
     <string name="recording_chart_speed_smooth">Hastighet, medel (%1$s)</string>
     <string name="recording_chart_current_smooth">Ström, medel (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, medel (%)</string>
+    <string name="recording_chart_combined">Kombinerad</string>
     <string name="recording_chart_power">Effekt (W)</string>
     <string name="recording_chart_altitude">Höjd (m)</string>
 

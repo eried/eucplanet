@@ -1412,6 +1412,7 @@
     <string name="recording_chart_speed_smooth">Kecepatan, rata-rata (%1$s)</string>
     <string name="recording_chart_current_smooth">Arus, rata-rata (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, rata-rata (%)</string>
+    <string name="recording_chart_combined">Gabungan</string>
     <string name="recording_chart_power">Daya (W)</string>
     <string name="recording_chart_altitude">Ketinggian (m)</string>
     <string name="widget_description">Metrik dan tindakan cepat</string>

@@ -1164,6 +1164,7 @@
     <string name="recording_chart_speed_smooth">Hız, ortalama (%1$s)</string>
     <string name="recording_chart_current_smooth">Akım, ortalama (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, ortalama (%)</string>
+    <string name="recording_chart_combined">Birleşik</string>
     <string name="recording_chart_power">Güç (W)</string>
     <string name="recording_chart_altitude">Yükseklik (m)</string>
 

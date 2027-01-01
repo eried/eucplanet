@@ -1456,6 +1456,7 @@
     <string name="recording_chart_speed_smooth">Velocidade, média (%1$s)</string>
     <string name="recording_chart_current_smooth">Corrente, média (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, média (%)</string>
+    <string name="recording_chart_combined">Combinado</string>
     <string name="recording_chart_power">Potência (W)</string>
     <string name="recording_chart_altitude">Altitude (m)</string>
     <string name="widget_description">Métricas e ações rápidas</string>

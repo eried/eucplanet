@@ -163,6 +163,11 @@ class RecordingViewModel(
         .map { csvToList(it.tripExtraCharts).toSet() }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptySet())
 
+    /** Metrics on the combined graph. Empty = the default pick. */
+    val tripCombinedCharts: StateFlow<List<String>> = settingsRepository.settings
+        .map { csvToList(it.tripCombinedCharts) }
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
+
     /** Extra stat tiles the rider switched on (start battery, energy, consumption).
      *  Empty = the original tiles only. */
     val tripExtraTiles: StateFlow<Set<String>> = settingsRepository.settings
@@ -219,6 +224,13 @@ class RecordingViewModel(
         }
     }
 
+    /** Persist the metrics the rider picked for the combined graph. */
+    fun setCombinedCharts(keys: List<String>) {
+        viewModelScope.launch {
+            settingsRepository.update { s -> s.copy(tripCombinedCharts = keys.joinToString(",")) }
+        }
+    }
+
     /** Persist the rider's stat-tile display order as a compact CSV of tile keys. */
     fun setTileOrder(order: List<String>) {
         viewModelScope.launch {
@@ -233,7 +245,7 @@ class RecordingViewModel(
         }
     }
 
-    /** Restore the Trip Details layout to defaults: clears the six customizer
+    /** Restore the Trip Details layout to defaults: clears the seven customizer
      *  settings, so nothing stays hidden, switched on or reordered. */
     fun resetTripLayout() {
         viewModelScope.launch {
@@ -242,6 +254,7 @@ class RecordingViewModel(
                     tripHiddenTiles = "",
                     tripHiddenCharts = "",
                     tripExtraCharts = "",
+                    tripCombinedCharts = "",
                     tripExtraTiles = "",
                     tripTileOrder = "",
                     tripChartOrder = "",

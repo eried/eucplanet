@@ -470,6 +470,7 @@
     <string name="recording_chart_speed_smooth">平均速度 (%1$s)</string>
     <string name="recording_chart_current_smooth">平均电流 (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">平均 PWM (%)</string>
+    <string name="recording_chart_combined">组合</string>
     <string name="recording_chart_power">功率 (W)</string>
     <string name="recording_chart_altitude">海拔 (m)</string>
 

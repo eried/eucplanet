@@ -4,6 +4,9 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Worked on
 
+- Trip details: the graphs have a fixed line in the middle. Drag sideways to move the ride under it, two fingers to zoom, double tap for the whole ride, tap MIN or MAX to jump to that moment. The value, time and min / avg / max show on each graph and the map dot follows. Zooming no longer trims the trip, the funnel does.
+- Trip details: new Combined graph at the top, up to four metrics over the same stretch of ride, each with its own scale in its own color. The button in its corner picks them. Each shows its min and max, tap one to jump to that moment.
+- Trip details: new Forward g graph, worked out from wheel speed (up is speeding up, down is braking). It works on old trips too. Each point uses the two readings closest to half a second apart, so a trip recorded slower than that gets a longer window.
 - 0.29.1 (294), the Play beta, is cut from this branch: everything below is in it except the lines marked (new).
 - Helmet HUD with a MotoEye: the camera screens no longer cut a DVR clip, and the live picture comes back by itself after the recording stops (checked by Josh).
 - Energy (new): Wh used and Regen are no longer swapped, so Wh/km and range can fill in. LeaperKim, NOSFET and Begode count battery energy, not motor current, which read far too high. A top-up after 100% no longer counts as riding.
@@ -94,6 +97,8 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 ## Please test
 
+- **Trip details, a long ride:** drag, flick and pinch the graphs: is it smooth, does the map dot follow, and does the page still scroll with a finger on a graph? Say the phone.
+- **Trip details, the Combined graph:** pick four metrics: can you still read the scales and tell the lines apart, in light and dark? Are the min and max easy to hit?
 - **MotoEye riders:** on the camera screen press UP a few times: does the picture zoom in, and DOWN zoom back out? Does it glide smoothly from step to step, or stutter? Is it sharp enough at 2x and 3x to be useful, or only bigger? A photo at 1x and at 3x helps.
 - **MotoEye riders:** press OK, then UP and DOWN: do the next camera and the rotation still work, and does OK bring zoom back? Does the zoom stay after you switch the HUD off and on?
 - **MotoEye riders who record:** with the picture zoomed, does a DVR clip still start, record and stop as before?

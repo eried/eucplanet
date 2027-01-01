@@ -121,6 +121,24 @@ fun extractExtraEvents(points: List<TripDataPoint>): List<TripExtraEvent> {
     return out
 }
 
+/**
+ * The speed of each row in km/h, NaN where it is not the wheel's.
+ *
+ * With no wheel connected the recorder puts the phone's GPS speed in the speed
+ * column. The Extra column says when that is: before the first wheel identity
+ * and from a disconnect to the next one. A file without any identity (an old
+ * trip, an import) is taken at its word.
+ */
+fun wheelSpeeds(points: List<TripDataPoint>): FloatArray {
+    fun identifies(extra: String) = extra.startsWith("wheel.name") || extra.startsWith("wheel.mac")
+    var on = points.none { identifies(it.extra) }
+    return FloatArray(points.size) { i ->
+        val extra = points[i].extra
+        if (identifies(extra)) on = true else if (extra.startsWith("wheel.disconnected")) on = false
+        if (on) points[i].speed else Float.NaN
+    }
+}
+
 /** "dd.MM.yyyy HH:mm:ss.SSS" or ISO "...T HH:mm:ss..." -> "HH:mm:ss". */
 fun timePartOf(date: String): String {
     val sep = date.indexOfFirst { it == ' ' || it == 'T' }

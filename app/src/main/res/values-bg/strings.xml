@@ -1495,6 +1495,7 @@
     <string name="recording_chart_speed_smooth">Скорост, средно (%1$s)</string>
     <string name="recording_chart_current_smooth">Ток, средно (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, средно (%)</string>
+    <string name="recording_chart_combined">Комбинирана</string>
     <string name="recording_chart_power">Мощност (W)</string>
     <string name="recording_chart_altitude">Надморска височина (м)</string>
     <string name="widget_description">Показатели и бързи действия</string>

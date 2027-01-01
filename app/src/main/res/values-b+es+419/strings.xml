@@ -1168,6 +1168,7 @@
     <string name="recording_chart_speed_smooth">Velocidad, promedio (%1$s)</string>
     <string name="recording_chart_current_smooth">Corriente, promedio (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, promedio (%)</string>
+    <string name="recording_chart_combined">Combinado</string>
     <string name="recording_chart_power">Potencia (W)</string>
     <string name="recording_chart_altitude">Altitud (m)</string>
 

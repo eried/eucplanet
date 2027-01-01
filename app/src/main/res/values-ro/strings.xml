@@ -1369,6 +1369,7 @@
     <string name="recording_chart_speed_smooth">Viteză, medie (%1$s)</string>
     <string name="recording_chart_current_smooth">Curent, medie (A)</string>
     <string name="recording_chart_pwm_smooth" formatted="false">PWM, medie (%)</string>
+    <string name="recording_chart_combined">Combinat</string>
     <string name="recording_chart_power">Putere (W)</string>
     <string name="recording_chart_altitude">Altitudine (m)</string>
     <string name="widget_description">Indicatori și acțiuni rapide</string>
