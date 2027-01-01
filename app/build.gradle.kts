@@ -44,11 +44,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // A fork can install next to the official app under its own name:
-        // ./gradlew assembleBranch -PappIdSuffix=.fork -PappName="My EUC Planet"
-        // Without these it is the official id and name.
-        applicationId = "com.eried.eucplanet" + (findProperty("appIdSuffix") ?: "")
-        manifestPlaceholders["appLabel"] = findProperty("appName") ?: "@string/app_name"
+        applicationId = "com.eried.eucplanet"
         minSdk = 29
         targetSdk = 36
         versionCode = 294
