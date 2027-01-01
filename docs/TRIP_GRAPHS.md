@@ -16,7 +16,7 @@ For whoever merges branch `history-ui` of slydunan/eucplanet. It starts at `f307
 
 The screenshots are the real `TripDetailScreen` drawn on a PC with a made-up ride and a stand-in for the map. They are not from a phone.
 
-- **Timeline.** Every graph has a fixed line in the middle. Drag sideways to move the ride under it, flick to run on, two fingers to zoom around the line, double tap for the whole ride. All graphs and the map dot share one timeline. An up or down drag still scrolls the page.
+- **Timeline.** Every graph has a fixed line in the middle. Tap a spot to bring that moment to the line. Drag sideways to move the ride under it, flick to run on. Hold first to grab the graph, so the page cannot scroll while dragging. Also two fingers to zoom around the line, double tap for the whole ride. All graphs and the map dot share one timeline. An up or down drag still scrolls the page.
 - **MIN and MAX** are buttons. A tap slides that moment to the line and keeps the zoom. They cover the stretch on screen, not the whole ride.
 - **Combined graph**, first in the list: up to four metrics, each on its own scale in its own color. The button in its corner picks them.
 - **Forward g graph**, worked out from wheel speed, so it also works on old trips.

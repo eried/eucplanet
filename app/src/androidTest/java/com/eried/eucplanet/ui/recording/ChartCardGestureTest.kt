@@ -7,7 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -127,6 +130,48 @@ class ChartCardGestureTest {
         content()
         drag(dx = 0f, dy = -200f)
         assertFalse(timeline.touched)
+    }
+
+    @Test
+    fun aQuickTapBringsThatMomentToTheLine() {
+        content()
+        rule.onNodeWithTag("chart").performTouchInput { click(Offset(width * 0.75f, centerY)) }
+        rule.waitForIdle()
+        // The card's padding shifts it a little from three quarters.
+        assertEquals(450_000.0, view().centerMs, 30_000.0)
+        assertEquals(600_000.0, view().spanMs, 1.0)
+    }
+
+    @Test
+    fun aDoubleTapStillShowsTheWholeRide() {
+        content()
+        drag(dx = 200f, dy = 0f)
+        rule.onNodeWithTag("chart").performTouchInput { doubleClick(Offset(width * 0.75f, centerY)) }
+        rule.waitForIdle()
+        assertFalse(timeline.touched)
+    }
+
+    @Test
+    fun aHoldWithoutMovingIsNotATap() {
+        content()
+        rule.onNodeWithTag("chart").performTouchInput { longClick(Offset(width * 0.75f, centerY)) }
+        rule.waitForIdle()
+        assertEquals(300_000.0, view().centerMs, 1.0)
+    }
+
+    @Test
+    fun afterAHoldEvenASmallDragMovesTheRide() {
+        content()
+        rule.onNodeWithTag("chart").performTouchInput {
+            down(center)
+            advanceEventTime(400)
+            // Less than the slop a drag without the hold has to cross.
+            moveBy(Offset(viewConfiguration.touchSlop / 2f, 0f))
+            advanceEventTime(500)
+            up()
+        }
+        rule.waitForIdle()
+        assertTrue("the line should sit earlier, view was ${view()}", view().centerMs < 300_000.0)
     }
 
     @Test
