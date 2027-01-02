@@ -9,6 +9,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 - Trip details: new Forward g graph, also off until you switch it on. It is worked out from wheel speed (up is speeding up, down is braking). It works on old trips too. Each point uses the two readings closest to half a second apart, so a trip recorded slower than that gets a longer window.
 - 0.29.1 (294), the Play beta, is cut from this branch: everything below is in it except the lines marked (new).
 - Helmet HUD with a MotoEye: the camera screens no longer cut a DVR clip, and the live picture comes back by itself after the recording stops (checked by Josh).
+- PWM tile (new): goes both ways. Braking that charges the battery shows as a green minus number and a green graph below zero; 60% and 80% keep their warning colors. InMotion (V11 and newer) and KingSong only, the others stay as they were. Limits, alarms, trips and the watches are unchanged.
 - Energy (new): Wh used and Regen are no longer swapped, so Wh/km and range can fill in. LeaperKim, NOSFET and Begode count battery energy, not motor current, which read far too high. A top-up after 100% no longer counts as riding.
 - LeaperKim and NOSFET (new): Current and Power show the battery's, so they read lower than before. Motor current has its own tile, Phase A. An alarm on Current needs a new, lower threshold.
 - NOSFET control profiles now keep model-specific settings together. Light, speed alarm, and lock behavior stays the same.
@@ -99,6 +100,7 @@ New features before they settle. Ride it only when you can cut the ride short.
 
 - **Trip details, a long ride:** drag, flick and pinch the graphs: is it smooth, does the map dot follow, and does the page still scroll with a finger on a graph? Say the phone.
 - **Trip details, the Combined graph:** switch it on with the pencil at the top, then pick four metrics: can you still read the scales and tell the lines apart, in light and dark? Are the min and max easy to hit?
+- **InMotion and KingSong riders, the PWM tile:** brake from a steady speed: does it turn green with a minus while you brake, and go back when you stop braking? Does it jump back and forth while you cruise? Say the wheel.
 - **MotoEye riders:** on the camera screen press UP a few times: does the picture zoom in, and DOWN zoom back out? Does it glide smoothly from step to step, or stutter? Is it sharp enough at 2x and 3x to be useful, or only bigger? A photo at 1x and at 3x helps.
 - **MotoEye riders:** press OK, then UP and DOWN: do the next camera and the rotation still work, and does OK bring zoom back? Does the zoom stay after you switch the HUD off and on?
 - **MotoEye riders who record:** with the picture zoomed, does a DVR clip still start, record and stop as before?

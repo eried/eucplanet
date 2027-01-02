@@ -120,6 +120,9 @@ data class FullMetricHistory(
     val voltage: List<MetricSample> = emptyList(),
     val current: List<MetricSample> = emptyList(),
     val load: List<MetricSample> = emptyList(),
+    /** [load] with the seconds that charged the battery below zero. Empty on a
+     *  wheel whose current does not say which way it flows. */
+    val loadTwoWay: List<MetricSample> = emptyList(),
     val speed: List<MetricSample> = emptyList(),
     /**
      * Rolling history for every other catalog metric the dashboard
@@ -469,6 +472,7 @@ class WheelRepository(
     // The session's Wh, split so the Battery screen can show the ride loss and
     // the charge gain separately. SessionEnergy decides which is which.
     private val sessionEnergy = SessionEnergy()
+    private val regenDetector = RegenDetector()
     private var sessionLastEnergyMs = 0L
     private var sessionLastPowerW = 0f
     private val _chargingSnapshot = MutableStateFlow(ChargingSnapshot())
@@ -522,6 +526,7 @@ class WheelRepository(
     private val voltHist = mutableListOf<MetricSample>()
     private val ampsHist = mutableListOf<MetricSample>()
     private val loadHist = mutableListOf<MetricSample>()
+    private val loadTwoWayHist = mutableListOf<MetricSample>()
     private val speedHist = mutableListOf<MetricSample>()
     // One buffer per non-legacy stat metric (wheel-sourced, phone / GPS
     // sourced, plus any not-yet-sourced supportsStats key). Keys mirror the
@@ -557,7 +562,10 @@ class WheelRepository(
             "TEMPERATURE" -> { tempHist.clear(); current.copy(temperature = emptyList()) }
             "VOLTAGE" -> { voltHist.clear(); current.copy(voltage = emptyList()) }
             "CURRENT" -> { ampsHist.clear(); current.copy(current = emptyList()) }
-            "LOAD" -> { loadHist.clear(); current.copy(load = emptyList()) }
+            "LOAD" -> {
+                loadHist.clear(); loadTwoWayHist.clear()
+                current.copy(load = emptyList(), loadTwoWay = emptyList())
+            }
             "SPEED" -> { speedHist.clear(); current.copy(speed = emptyList()) }
             else -> {
                 // Extras live in the keyed map; clear that one list and
@@ -609,7 +617,7 @@ class WheelRepository(
      */
     fun resetAllHistory() = synchronized(historyLock) {
         battHist.clear(); tempHist.clear(); voltHist.clear()
-        ampsHist.clear(); loadHist.clear(); speedHist.clear()
+        ampsHist.clear(); loadHist.clear(); loadTwoWayHist.clear(); speedHist.clear()
         extrasHist.values.forEach { it.clear() }
         _fullHistory.value = FullMetricHistory()
     }
@@ -2363,6 +2371,10 @@ class WheelRepository(
                     // while riding, on every family. Do NOT re-flip here.
                     whConsumed = sessionEnergy.outWh,
                     whRegen = sessionEnergy.inWh,
+                    regenActive = regenDetector.update(
+                        System.currentTimeMillis(), result.data.current, result.data.speed,
+                        signKnown = wheelAdapter.capabilities.currentSignKnown,
+                    ),
                     // Display-only: the rider can have the percentage worked out
                     // from pack voltage when the wheel's own number disagrees
                     // with its display. Only this field changes; voltage, the raw
@@ -2432,6 +2444,9 @@ class WheelRepository(
                         voltHist.add(MetricSample(now, d.voltage))
                         ampsHist.add(MetricSample(now, d.current))
                         loadHist.add(MetricSample(now, d.pwm.absoluteValue))
+                        if (wheelAdapter.capabilities.currentSignKnown) {
+                            loadTwoWayHist.add(MetricSample(now, d.pwmTwoWay))
+                        }
                         speedHist.add(MetricSample(now, d.speed.absoluteValue))
                         // Sample every extra metric on the same tick. Each
                         // EXTRA_HISTORY_METRICS entry feeds one buffer in
@@ -2453,7 +2468,7 @@ class WheelRepository(
                         // Drop anything older than the retention window from every
                         // buffer, from the front: see HistoryWindow.
                         val cutoff = now - historyWindowMs
-                        listOf(battHist, tempHist, voltHist, ampsHist, loadHist, speedHist)
+                        listOf(battHist, tempHist, voltHist, ampsHist, loadHist, loadTwoWayHist, speedHist)
                             .forEach { HistoryWindow.dropOlderThan(it, cutoff) }
                         extrasHist.values.forEach { HistoryWindow.dropOlderThan(it, cutoff) }
                         // The buffers keep at least 5 min so widening the stats
@@ -2470,6 +2485,7 @@ class WheelRepository(
                             voltage = voltHist.shown(),
                             current = ampsHist.shown(),
                             load = loadHist.shown(),
+                            loadTwoWay = loadTwoWayHist.shown(),
                             speed = speedHist.shown(),
                             extras = extrasHist.mapValues { (_, list) -> list.shown() }
                         )

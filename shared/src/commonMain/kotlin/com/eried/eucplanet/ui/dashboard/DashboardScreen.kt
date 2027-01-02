@@ -1511,11 +1511,17 @@ fun DashboardScreen(
                 wheelData.maxTemperature >= 105f -> MaterialTheme.appColors.gaugeWarn
                 else -> metricTempColor
             }
-            val loadColor = when {
+            val loadGraphColor = when {
                 live && pwm >= 80 -> MaterialTheme.appColors.statusDanger
                 live && pwm >= 60 -> MaterialTheme.appColors.statusWarn
                 else -> metricTempColor
             }
+            // Braking that charges the battery reads green, but a high PWM
+            // keeps its warning color either way.
+            val loadColor =
+                if (live && wheelData.regenActive && pwm < 60) MaterialTheme.appColors.chargingAccent
+                else loadGraphColor
+            val loadText = com.eried.eucplanet.ui.metrics.MetricText.twoWayPwm(wheelData)
 
             // No-data placeholder for tile values.
             val placeholder = "--"
@@ -1697,7 +1703,8 @@ fun DashboardScreen(
                 gpsAccuracyM = gpsLocation?.takeIf { it.hasAccuracy() }?.accuracy,
             )
             fun displayValueFor(metricKey: String): String =
-                com.eried.eucplanet.ui.metrics.MetricText.of(metricKey, metricInputs)
+                if (metricKey == "LOAD" && live) loadText
+                else com.eried.eucplanet.ui.metrics.MetricText.of(metricKey, metricInputs)
 
             // Lookup composite definition by id from the JSON blob the
             // editor writes. Returns null if the id isn't found (which
@@ -1909,10 +1916,15 @@ fun DashboardScreen(
                             )
                             "LOAD" -> LiveMetricTile(
                                 label = stringResource(Res.string.stat_load),
-                                value = centerOverride ?: if (live) "%.0f%%".format(pwm) else placeholder,
-                                accent = loadColor,
-                                sparkData = history.load,
-                                sparkStyle = spec?.sparkline ?: SparklineStyle.AREA,
+                                value = centerOverride ?: if (live) loadText else placeholder,
+                                accent = if (centerOverride == null) loadColor else loadGraphColor,
+                                // Two-way where the wheel says which way the
+                                // battery current flows, plain everywhere else.
+                                sparkData = history.loadTwoWay.ifEmpty { history.load },
+                                sparkStyle = if (history.loadTwoWay.isEmpty())
+                                    spec?.sparkline ?: SparklineStyle.AREA else SparklineStyle.AREA_BIPOLAR,
+                                sparkAccent = loadGraphColor,
+                                bipolarNegativeAccent = MaterialTheme.appColors.chargingAccent,
                                 sparklineEnabled = sparklineEnabled,
                                 cornerLeftLabel = cornerLeftLabel,
                                 cornerLeftValue = cornerLeftValue,

@@ -20,6 +20,10 @@ data class WheelData(
      *  no battery current. It reads several times too high at low speed, so the
      *  energy count scales it by [pwm] first (see ChargeEnergy.batteryPowerW). */
     val currentIsPhase: Boolean = false,
+    /** The battery is being charged by braking right now. Worked out on the
+     *  phone by [com.eried.eucplanet.data.repository.RegenDetector]; always
+     *  false on a wheel whose current does not say which way it flows. */
+    val regenActive: Boolean = false,
     val temperatures: List<Float> = emptyList(),
     val maxTemperature: Float = 0f,
     val tripDistance: Float = 0f,        // km
@@ -184,6 +188,11 @@ data class WheelData(
     val rssiDbm: Int = 0,
     val timestamp: Long = System.currentTimeMillis()
 ) {
+    /** PWM for a two-way display: positive while driving, negative while
+     *  braking charges the battery. Limits and alarms use the size alone. */
+    val pwmTwoWay: Float
+        get() = kotlin.math.abs(pwm).let { if (regenActive) -it else it }
+
     /**
      * Carry the fields no wheel reports across a telemetry frame.
      *

@@ -60,6 +60,12 @@ object MetricText {
         )
     }
 
+    /** PWM with a minus while braking charges the battery. Never "-0%". */
+    fun twoWayPwm(wheel: com.eried.eucplanet.data.model.WheelData): String {
+        val size = "%.0f%%".format(wheel.pwm.absoluteValue)
+        return if (wheel.pwmTwoWay < 0f && size != "0%") "-$size" else size
+    }
+
     fun of(key: String, i: MetricTextInputs): String {
         if (!i.live) return PLACEHOLDER
         val wheelData = i.wheel

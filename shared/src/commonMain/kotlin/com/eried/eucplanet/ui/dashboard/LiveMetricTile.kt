@@ -44,6 +44,7 @@ import com.eried.eucplanet.ui.theme.appColors
 fun LiveMetricTile(
     label: String,
     value: String,
+    /** Color of the numbers, and of the graph unless [sparkAccent] says otherwise. */
     accent: Color,
     sparkData: List<Float>,
     sparkStyle: SparklineStyle,
@@ -54,6 +55,8 @@ fun LiveMetricTile(
     bipolarBaseline: Float = 0f,
     /** Negative-lobe colour for [SparklineStyle.AREA_BIPOLAR]; defaults to [accent]. */
     bipolarNegativeAccent: Color? = null,
+    /** Graph color when the numbers change color on their own; defaults to [accent]. */
+    sparkAccent: Color = accent,
     /** Top-left side readout, label "MIN" / "MAX" / "AVG" / "P75", etc. */
     cornerLeftLabel: String? = null,
     cornerLeftValue: String? = null,
@@ -133,7 +136,7 @@ fun LiveMetricTile(
                             val y = yFor(v)
                             if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
                         }
-                        drawPath(path, color = accent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
+                        drawPath(path, color = sparkAccent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
                     }
 
                     SparklineStyle.SMOOTH_LINE -> {
@@ -156,7 +159,7 @@ fun LiveMetricTile(
                             }
                             path.lineTo(prevX, prevY)
                         }
-                        drawPath(path, color = accent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
+                        drawPath(path, color = sparkAccent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
                     }
 
                     SparklineStyle.AREA -> {
@@ -174,13 +177,13 @@ fun LiveMetricTile(
                         fillPath.lineTo(size.width, size.height)
                         fillPath.lineTo(0f, size.height)
                         fillPath.close()
-                        drawPath(fillPath, color = accent.copy(alpha = 0.08f))
-                        drawPath(linePath, color = accent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
+                        drawPath(fillPath, color = sparkAccent.copy(alpha = 0.08f))
+                        drawPath(linePath, color = sparkAccent.copy(alpha = 0.4f), style = Stroke(width = 2.5f))
                     }
 
                     SparklineStyle.AREA_BIPOLAR -> {
                         val baselineY = yFor(bipolarBaseline)
-                        val negAccent = bipolarNegativeAccent ?: accent
+                        val negAccent = bipolarNegativeAccent ?: sparkAccent
                         // Positive lobe, fill between the line and the
                         // baseline for samples that sit above baseline.
                         val posFill = Path()
@@ -194,7 +197,7 @@ fun LiveMetricTile(
                         }
                         posFill.lineTo(size.width, baselineY)
                         posFill.close()
-                        drawPath(posFill, color = accent.copy(alpha = 0.18f))
+                        drawPath(posFill, color = sparkAccent.copy(alpha = 0.18f))
 
                         // Negative lobe, mirror logic for samples below baseline.
                         val negFill = Path()
@@ -216,7 +219,7 @@ fun LiveMetricTile(
                             val y = yFor(v)
                             if (idx == 0) linePath.moveTo(x, y) else linePath.lineTo(x, y)
                         }
-                        drawPath(linePath, color = accent.copy(alpha = 0.5f), style = Stroke(width = 2.5f))
+                        drawPath(linePath, color = sparkAccent.copy(alpha = 0.5f), style = Stroke(width = 2.5f))
                     }
 
                     SparklineStyle.NONE -> Unit

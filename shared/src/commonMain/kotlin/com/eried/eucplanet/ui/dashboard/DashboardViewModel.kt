@@ -37,6 +37,7 @@ data class MetricHistory(
     val voltage: List<Float> = emptyList(),
     val current: List<Float> = emptyList(),
     val load: List<Float> = emptyList(),
+    val loadTwoWay: List<Float> = emptyList(),
     /**
      * Sparkline / stat window for every non-legacy catalog metric, keyed by
      * metric key (MOTOR_POWER, GPS_SPEED, MOTOR_TEMP, ...). Mirrors the
@@ -1014,6 +1015,7 @@ class DashboardViewModel(
                 voltage = full.voltage.takeLast(SPARKLINE_SIZE).map { it.value },
                 current = full.current.takeLast(SPARKLINE_SIZE).map { it.value },
                 load = full.load.takeLast(SPARKLINE_SIZE).map { it.value },
+                loadTwoWay = full.loadTwoWay.takeLast(SPARKLINE_SIZE).map { it.value },
                 // Same window as the legacy six, applied per extras buffer so
                 // every catalog metric's corner stats / sparkline resolve.
                 extras = full.extras.mapValues { (_, list) ->
